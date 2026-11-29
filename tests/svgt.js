@@ -19,6 +19,6 @@ const { chromium } = require('playwright'); const fs=require('fs');
   }
   console.log(errs.join('\n')||'no errors'); await b.close();
   const b2 = await chromium.launch(); const p2 = await b2.newPage({viewport:{width:1000,height:700}});
-  for (const t of list) { await p2.goto('file:///tmp/claude-0/-home-user/51efd926-8527-5a09-80d6-73a2016e5006/scratchpad/svgout/'+t+'.svg'); await p2.waitForTimeout(500); await p2.screenshot({path:`svgout/${t}-svg.png`}); }
+  for (const t of list) { await p2.goto('file://'+require('path').resolve(__dirname,'svgout')+'/'+t+'.svg'); await p2.waitForTimeout(500); await p2.screenshot({path:`svgout/${t}-svg.png`}); }
   await b2.close();
 })();
