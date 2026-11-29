@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="e0681f64">
+<meta name="app-build" content="e62a17e7">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -419,6 +419,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
   border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 .menu button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:11px;background:none;font-size:15px;font-weight:500;cursor:pointer;text-align:start}
 .menu button:hover{background:var(--bg)}
+.menu small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:1px}
 .menu[hidden]{display:none}
 
 /* ---------- sheets ---------- */
@@ -705,6 +706,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
     <button id="mNew" role="menuitem"></button>
     <button id="mSample" role="menuitem"></button>
     <button id="mImport" role="menuitem"></button>
+    <button id="mBackup" role="menuitem" hidden></button>
     <button id="mExp" role="menuitem" hidden></button>
     <button id="mStart" role="menuitem"></button>
     <button id="mTheme" role="menuitem"></button>
@@ -2137,6 +2139,7 @@ function initChrome() {
   $('#mSample').innerHTML = ic('spark', 20) + '<span>إضافة خريطة المثال</span>';
   $('#mImport').innerHTML = ic('upload', 20) + '<span>استيراد ملفات (XMind وغيرها)</span>';
   $('#mExp').innerHTML = ic('download', 20) + '<span>تصدير الخريطة…</span>';
+  $('#mBackup').innerHTML = ic('download', 20) + '<span>نسخة احتياطية لكل خرائطي<small id="bkWhen"></small></span>';
   $hint.textContent = coarse ? 'المس عقدة لتحديدها · اضغط مطولاً لتحريكها' : 'انقر عقدة لتحديدها · اسحبها لتغيير مكانها';
   refreshThemeItem();
 }
@@ -2953,8 +2956,24 @@ async function exportMaps(recs, single) {
   const maps = recs.map(m => ({ title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree }));
   const payload = { format: FORMAT, version: FORMAT_VERSION, app: 'ذاكرتي', exportedAt: new Date().toISOString(), maps };
   const day = new Date().toISOString().slice(0, 10), name = single ? `zakerati-${fileSlug(recs[0].title)}.json` : `zakerati-library-${day}.json`;
-  try { await dl.save({ filename: name, data: JSON.stringify(payload, null, 2) }); toast(single ? 'تم حفظ ملف الخريطة' : `تم حفظ ${maps.length} خرائط في ملف واحد`); }
+  try { await dl.save({ filename: name, data: JSON.stringify(payload, null, 2) }); toast(single ? 'تم حفظ ملف الخريطة' : `تم حفظ ${maps.length} خرائط في ملف واحد`); if (!single) bkMark(); return true; }
   catch (err) { if (!(err && err.code === 'declined')) toast('تعذّر حفظ الملف'); }
+  return false;
+}
+/* backup of the whole library: one file with every map (restore it with «استيراد ملفات»), plus a gentle reminder when it has been a while */
+const BK_KEY = 'zakerati.lastBackup', BK_DAYS = 14;
+const bkGet = k => { try { return +localStorage.getItem(k) || 0; } catch (_) { return 0; } };
+const bkSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
+function bkMark() { bkSet(BK_KEY, Date.now()); bkLabel(); }
+function bkLabel() { const e = $('#bkWhen'); if (!e) return; const t = bkGet(BK_KEY); e.textContent = t ? 'آخر نسخة: ' + new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'long' }) : 'لم تُؤخذ نسخة بعد'; }
+function backupAll() { closeMenu(); const recs = byRecent(); if (!recs.length) { toast('لا توجد خرائط لحفظها'); return; } exportMaps(recs, false); }
+function bkRemind() {
+  if (!bkGet('zakerati.firstSeen')) bkSet('zakerati.firstSeen', Date.now());
+  const now = Date.now(), last = bkGet(BK_KEY) || 0, first = bkGet('zakerati.firstSeen'), day = 864e5;
+  if (!dl || byRecent().filter(m => !m.auto).length < 2) return;                 // nothing worth saving yet
+  if (now - Math.max(last, first) < (last ? BK_DAYS : 3) * day) return;  // saved recently / just started using the app
+  if (now - bkGet('zakerati.bkNag') < day) return; bkSet('zakerati.bkNag', now);
+  toast('لم تأخذ نسخة احتياطية من خرائطك منذ مدة · القائمة ← نسخة احتياطية');
 }
 function parseProjectFile(text) {
   let data; try { data = JSON.parse(text); } catch (e) { return { error: 'bad' }; }
@@ -3481,7 +3500,7 @@ async function runExport(id, btn) {
     if (err && err.code === 'declined') $('#toast').classList.remove('on'); else toast('تعذّر إنشاء الملف على هذا الجهاز');
   } finally { btn.classList.remove('busy'); }
 }
-(async () => { try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (_) {} $('#mExp').hidden = !dl; if ($('#shLib').classList.contains('on')) renderLib(); })();
+(async () => { try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (_) {} $('#mExp').hidden = !dl; $('#mBackup').hidden = !dl; bkLabel(); if ($('#shLib').classList.contains('on')) renderLib(); })();
 
 /* ---------- wiring ---------- */
 function wire() {
@@ -3526,7 +3545,7 @@ function wire() {
   $('#mSample').onclick = () => { closeMenu(); createMap(sampleTree(), 'radial'); toast('أُضيفت خريطة المثال إلى خرائطك'); };
   $('#mExp').onclick = openExport;
   $('#expBody').addEventListener('click', e => { const r = e.target.closest('[data-exp]'); if (r) runExport(r.dataset.exp, r); });
-  $('#mImport').onclick = () => { closeMenu(); $('#fileIn').click(); };
+  $('#mImport').onclick = () => { closeMenu(); $('#fileIn').click(); }; $('#mBackup').onclick = backupAll;
   $('#repBody').addEventListener('click', e => { if (e.target.closest('#repLib')) { closeSheets(); openLib(); } });
   $('#fileIn').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) importFiles(f); });
   appEl.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); appEl.classList.add('dropfile'); } });
@@ -3835,6 +3854,7 @@ function deleteMap(id) {
   render(); fitView(false); updateSyncUI(); setTimeout(() => showHint(false), 900);
   if (startFresh) { select('root'); setTimeout(() => startEdit('root', true), 120); } // the cursor waits in the central node
   if (uid) startCloud(); else setStatus('local');
+  setTimeout(bkRemind, 2500);
 })();
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (layout && !editing) { render(); if (!userMoved) fitView(false); } });
 })();
