@@ -10,6 +10,16 @@
 5. **Firestore ثم Rules**: الصق محتوى `firestore.rules` من هذا المستودع ثم **Publish**.
 6. **Project settings (الترس) ثم General ثم Your apps ثم Web (</>)**: سجّل تطبيقاً باسم `mind` دون Hosting، وانسخ كائن `firebaseConfig` وأرسله (قيم عامة وليست أسراراً).
 
+## للاستخدام الشخصي: قصر الدخول على حسابك فقط
+بدّل قاعدة الخرائط في الخطوة 5 بهذه (ضع بريد Gmail الذي ستدخل به، ويمكن إضافة أكثر من بريد):
+```
+match /users/{uid}/maps/{mapId} {
+  allow read, write: if request.auth != null && request.auth.uid == uid
+    && request.auth.token.email in ['YOUR-EMAIL@gmail.com'];
+}
+```
+بهذا لا يستطيع أي حساب آخر تخزين أو قراءة أي بيانات حتى لو سجّل الدخول.
+
 ## بعد التفعيل (اختياري، يُنصح به)
 في Google Cloud Console ثم APIs & Services ثم Credentials: قيّد مفتاح الويب بمرجع HTTP هو `https://mind.qatif.link/*`.
 
