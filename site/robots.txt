@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mind.qatif.link/sitemap.xml
