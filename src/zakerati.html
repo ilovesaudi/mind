@@ -61,6 +61,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .tn.lv2{background:color-mix(in srgb,var(--c) 14%,var(--bg));border:2px solid var(--c);padding:6px 16px}
 .tn.lv3{background:transparent;border-bottom:2px solid var(--c);border-radius:6px 6px 0 0;font-size:15px;font-weight:500;padding:5px 10px}
 .tn.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.tn.lv3.sel{background:var(--accent-soft)}
+.tn.sel{outline:2px solid var(--accent);outline-offset:4px}
 .tn .t{display:block}
 .tg{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--ink);
   border:1.5px solid var(--c);display:none;align-items:center;justify-content:center;font:600 12px var(--font);padding:0;cursor:pointer;z-index:2}
@@ -601,6 +603,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
   <div class="dock" id="dock" role="toolbar" aria-label="أدوات العقدة">
     <button class="dk" id="bChild"></button>
     <button class="dk" id="bSib"></button>
+    <button class="dk" id="bColBr"></button>
+    <button class="dk" id="bExpBr"></button>
     <button class="dk" id="bEdit"></button>
     <button class="dk" id="bColor"></button>
     <button class="dk" id="bBrush"></button>
@@ -2072,6 +2076,7 @@ function updateUI() {
   $('#bChild').lastElementChild.textContent = 'فرع فرعي';
   const sib = $('#bSib'); sib.hidden = false; sib.disabled = !!isRoot;
   $('#bDel').disabled = !!isRoot;
+  { const hk = !!(f && f.n.children.length); $('#bColBr').disabled = !hk || (!f.n.children.some(c => c.children.length) && !!f.n.collapsed); $('#bExpBr').disabled = !hk; }
   $('#bChild').disabled = false;
   if (!f) { closeColorPop(); closeMorePop(); }
   $('#bUndo').disabled = !hist.length; $('#bRedo').disabled = !redoSt.length;
@@ -2087,7 +2092,7 @@ function initChrome() {
   $('#bUndo').innerHTML = ic('redo'); $('#bRedo').innerHTML = ic('undo'); $('#bMenu').innerHTML = ic('dots');
   $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#bTools').innerHTML = ic('tools'); $('#xSty').innerHTML = ic('x');
   $('#bZin').innerHTML = ic('plus'); $('#bZout').innerHTML = ic('minus'); $('#bFit').innerHTML = ic('fit'); $('#bFull').innerHTML = ic('fs'); syncFoldBtn();
-  btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bBrush'), 'brush', 'نمط'); btn($('#bMore'), 'dots', 'المزيد');
+  btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bColBr'), 'fold', 'طيّ الفرع'); btn($('#bExpBr'), 'unfold', 'فتح الفرع'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bBrush'), 'brush', 'نمط'); btn($('#bMore'), 'dots', 'المزيد');
   btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة'); btn($('#aFocus'), 'focus', 'تركيز'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
   $('#ncEdit').innerHTML = ic('edit', 18); $('#ncX').innerHTML = ic('x', 18);
   $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20);
@@ -2618,6 +2623,11 @@ function setFull(on) { // hides the top bar and, where the browser allows it, us
 }
 function toggleFull() { setFull(!fullOn); }
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if (fullOn && !fsEl() && document.documentElement.requestFullscreen) setFull(false); }));
+function foldBranch(fold) { // collapse / open the selected node together with everything under it
+  const f = state.sel && find(state.sel); if (!f || !f.n.children.length) return;
+  mutate(() => { walk(f.n, n => { if (n.children.length && !isRootId(n.id)) { if (fold) n.collapsed = true; else delete n.collapsed; } }); });
+  toast(fold ? 'تم طيّ الفرع وما تحته' : 'تم فتح الفرع وما تحته');
+}
 function foldAll(fold) { mutate(() => walk(rootNode(), (n, p) => { if (p && n.children.length) n.collapsed = fold; else if (!fold) delete n.collapsed; })); toast(fold ? 'تم طي كل الفروع' : 'تم توسيع كل الفروع'); }
 function numberKids(on) {
   const f = state.sel && find(state.sel); if (!f) return; const kids = f.n.children; if (!kids.length) { toast('لا توجد فروع لترقيمها'); return; }
@@ -2780,7 +2790,8 @@ vp.addEventListener('pointerdown', e => {
   if (e.target.isContentEditable) return;
   closeMenu(); clearTimeout(lpT);
   if (editing) editing.t.blur(); // a tap anywhere else accepts the typed text, like Enter
-  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (e.pointerType === 'touch' && [...ptrs.values()].some(q => q.pen)) return; // palm resting next to the Pencil is ignored
+  purgeStale(); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, pen: e.pointerType === 'pen', mouse: e.pointerType === 'mouse', t: performance.now() });
   if (ptrs.size === 1) {
     let el = e.target.closest('[data-id]'); const tg = e.target.closest('[data-toggle]');
     if (el && !el.isConnected) el = nodesEl.querySelector(`[data-id="${CSS.escape(el.dataset.id)}"]`); // the map was redrawn by the commit
@@ -2788,12 +2799,15 @@ vp.addEventListener('pointerdown', e => {
     const rhh = e.target.closest('[data-rh]'); if (rhh) { g = { type: 'relh', rel: rhh.dataset.rel, which: rhh.dataset.rh, pid: e.pointerId, sx: e.clientX, sy: e.clientY }; try { vp.setPointerCapture(e.pointerId); } catch (_) {} return; }
     g = { type: 'tap', id: el ? el.dataset.id : null, rel: rl ? rl.dataset.rel : null, sum: sm ? sm.dataset.sum : null, ico: (e.target.closest('[data-ico]') || {}).dataset ? e.target.closest('[data-ico]').dataset.ico : null, el, badge: bd ? bd.dataset.badge : null, tg: tg ? tg.dataset.toggle : null, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, pid: e.pointerId, mouse: e.pointerType === 'mouse' };
     if (canDrag(g.id) && !g.tg && !g.mouse) lpT = setTimeout(() => { if (g && g.type === 'tap') beginDrag(); }, 380); // long-press to pick up
-  } else { if (g && g.type === 'drag') endDrag(false); startPinch(); }
+  } else { if (g && g.type === 'drag') endDrag(false); if (g && g.type === 'relh') return; if ([...ptrs.values()].some(q => q.mouse)) return; startPinch(); }
 });
 vp.addEventListener('pointermove', e => {
-  const p = ptrs.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (!g) return;
+  const p = ptrs.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; p.t = performance.now(); if (!g) return;
   if (g.type === 'relh') { relDrag(e); return; }
   if (g.type === 'drag') { if (e.pointerId === g.pid) { g.cx = e.clientX; g.cy = e.clientY; updateDrag(); } return; }
+  if (g.type === 'pinch' && ptrs.size >= 2 && nTouch === 1 && [...ptrs.values()].every(q => !q.pen && !q.mouse)) { // only one finger is really down: the other pointer is a leftover
+    const old = [...ptrs].sort((a, b) => a[1].t - b[1].t)[0][0]; ptrs.delete(old); const q = [...ptrs.values()][0]; g = { type: 'pan', sx: q.x, sy: q.y, vx: view.x, vy: view.y }; vp.classList.add('panning'); return;
+  }
   if (g.type === 'pinch' && ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()], r = vp.getBoundingClientRect(), mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
     const k = clampK(g.k0 * Math.hypot(a.x - b.x, a.y - b.y) / g.d0);
@@ -2822,7 +2836,18 @@ function pEnd(e) {
 document.addEventListener('pointerdown', e => { if (editing && !e.target.closest('.t.editing') && !vp.contains(e.target)) editing.t.blur(); }, true);
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false })); // Safari page pinch-zoom
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
-vp.addEventListener('pointerup', pEnd); vp.addEventListener('pointercancel', pEnd);
+/* a finger lifted outside the map, or an event lost on iPad, must not leave a phantom pointer behind: the next single touch would look like a two-finger pinch and zoom the map */
+const pEndDoc = e => { if (!ptrs.has(e.pointerId)) return; pEnd(e.type === 'pointerup' && !vp.contains(e.target) && !(g && (g.type === 'drag' || g.type === 'relh')) ? { pointerId: e.pointerId, type: 'pointercancel' } : e); };
+document.addEventListener('pointerup', pEndDoc, true); document.addEventListener('pointercancel', pEndDoc, true);
+function purgeStale() { const now = performance.now(); for (const [id, q] of ptrs) if (!q.mouse && now - q.t > 2500 && !(g && (g.type === 'drag' || g.type === 'relh') && g.pid === id)) ptrs.delete(id); }
+function touchSweep(e) { // the touch list is the ground truth for how many fingers are really down
+  const n = e.touches.length; if (!ptrs.size) return;
+  if (n === 0) { const keep = g && (g.type === 'drag' || g.type === 'relh'); if (!keep) { ptrs.clear(); if (g && g.type === 'pinch') g = null; vp.classList.remove('panning'); } return; }
+  const touch = [...ptrs].filter(([, q]) => !q.pen && !q.mouse);
+  if (touch.length > n) { touch.sort((a, b) => b[1].t - a[1].t); touch.slice(n).forEach(([id]) => ptrs.delete(id)); if (ptrs.size === 1 && g && g.type === 'pinch') { const q = [...ptrs.values()][0]; g = { type: 'pan', sx: q.x, sy: q.y, vx: view.x, vy: view.y }; } }
+}
+['touchend', 'touchcancel'].forEach(t => document.addEventListener(t, touchSweep, { passive: true, capture: true }));
+let nTouch = 0; ['touchstart', 'touchmove'].forEach(t => document.addEventListener(t, e => { nTouch = e.touches.length; }, { passive: true, capture: true }));
 vp.addEventListener('contextmenu', e => e.preventDefault());
 let tipShown = false; try { tipShown = !!localStorage.getItem('zakerati.tip'); } catch (_) {}
 function handleTap(t) {
@@ -3437,7 +3462,7 @@ function wire() {
   $('#bFit').onclick = () => { fitView(true); userMoved = false; };
   $('#bFold').onclick = () => { foldAll(!anyCollapsed()); };
   $('#bFull').onclick = toggleFull;
-  $('#bChild').onclick = addAction; $('#bSib').onclick = addSibling; $('#bDel').onclick = delSel;
+  $('#bChild').onclick = addAction; $('#bSib').onclick = addSibling; $('#bDel').onclick = delSel; $('#bColBr').onclick = () => foldBranch(true); $('#bExpBr').onclick = () => foldBranch(false);
   $('#bEdit').onclick = () => state.sel && startEdit(state.sel);
   $('#bDet').onclick = () => state.sel && openDetails(state.sel);
   $('#bColor').onclick = e => { e.stopPropagation(); closeMorePop(); toggleColorPop(); };
