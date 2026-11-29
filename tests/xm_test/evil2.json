@@ -1,0 +1,1 @@
+{"format":"zakerati","version":1,"maps":[{"tree":{"text":"x","children":[{"text":"a","link":"javascript:alert(1)","img":"data:image/svg+xml;base64,PHN2Zz4=","icons":["p1","nope","p1"],"color":"red","note":"<img src=x onerror=alert(1)>"},{"text":"b","color":"#12ab34","link":"http://ok.example/"}]}}]}
