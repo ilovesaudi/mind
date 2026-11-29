@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
   await p.click('#bMenu'); await p.click('#mExp'); await p.waitForTimeout(300); await p.click('[data-exp="json"]'); await p.waitForTimeout(500);
   let sv = await p.evaluate(()=>window.__saves.at(-1)); console.log('file:', sv.name, '| toast:', await toast());
   const j = JSON.parse(sv.data); console.log('format:', j.format, j.version, '| maps:', j.maps.length, '| template:', j.maps[0].template, '| color kept:', j.maps[0].tree.children[0].color);
-  fs.writeFileSync('imp/one.json', sv.data);
+  { const j = JSON.parse(sv.data); j.maps[0].title += ' (نسخة)'; fs.writeFileSync('imp/one.json', JSON.stringify(j)); } // importing an identical map is skipped now, so give the copy its own title
   // 2) import it back
   await p.setInputFiles('#fileIn', 'imp/one.json'); await p.waitForTimeout(700);
   console.log('after import:', (await maps()).join(' | '), '| toast:', await toast());
@@ -23,7 +23,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
   await p.click('#bBrand'); await p.waitForTimeout(400); await p.screenshot({ path:'shots/imp-lib.png' });
   await p.click('#libExpAll'); await p.waitForTimeout(300);
   sv = await p.evaluate(()=>window.__saves.at(-1)); console.log('bundle:', sv.name, JSON.parse(sv.data).maps.length, 'maps | toast:', await toast());
-  fs.writeFileSync('imp/all.json', sv.data);
+  { const j = JSON.parse(sv.data); j.maps.forEach(m => { m.title += ' (ب)'; }); fs.writeFileSync('imp/all.json', JSON.stringify(j)); }
   await p.setInputFiles('#fileIn', 'imp/all.json'); await p.waitForTimeout(700);
   console.log('after bundle import:', (await maps()).length, 'maps | toast:', await toast());
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);

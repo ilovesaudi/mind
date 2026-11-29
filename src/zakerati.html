@@ -2106,7 +2106,7 @@ function initChrome() {
   $('#mSample').innerHTML = ic('spark', 20) + '<span>إضافة خريطة المثال</span>';
   $('#mImport').innerHTML = ic('upload', 20) + '<span>استيراد ملفات (XMind وغيرها)</span>';
   $('#mExp').innerHTML = ic('download', 20) + '<span>تصدير الخريطة…</span>';
-  $('#mBackup').innerHTML = ic('download', 20) + '<span>نسخة احتياطية لكل خرائطي<small id="bkWhen"></small></span>';
+  $('#mBackup').innerHTML = ic('download', 20) + '<span>نسخة احتياطية (zip، ملف لكل خريطة)<small id="bkWhen"></small></span>';
   $hint.textContent = coarse ? 'المس عقدة لتحديدها · اضغط مطولاً لتحريكها' : 'انقر عقدة لتحديدها · اسحبها لتغيير مكانها';
   refreshThemeItem();
 }
@@ -2933,7 +2933,40 @@ const bkGet = k => { try { return +localStorage.getItem(k) || 0; } catch (_) { r
 const bkSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
 function bkMark() { bkSet(BK_KEY, Date.now()); bkLabel(); }
 function bkLabel() { const e = $('#bkWhen'); if (!e) return; const t = bkGet(BK_KEY); e.textContent = t ? 'آخر نسخة: ' + new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'long' }) : 'لم تُؤخذ نسخة بعد'; }
-function backupAll() { closeMenu(); const recs = byRecent(); if (!recs.length) { toast('لا توجد خرائط لحفظها'); return; } exportMaps(recs, false); }
+function backupAll() { closeMenu(); const recs = byRecent(); if (!recs.length) { toast('لا توجد خرائط لحفظها'); return; } exportZip(recs); }
+/* a plain (stored, uncompressed) zip: one «ذاكرتي» json file per map, so each map can be opened or imported on its own */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = ~0; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+function buildZip(files) { // files: [{ name, data: Uint8Array }]
+  const te = new TextEncoder(), d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  const parts = [], cen = []; let off = 0;
+  const u16 = v => [v & 255, (v >> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  files.forEach(f => {
+    const nm = te.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const lh = new Uint8Array([0x50, 0x4B, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(dt), ...u16(dd), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0)]);
+    parts.push(lh, nm, f.data);
+    cen.push(new Uint8Array([0x50, 0x4B, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(dt), ...u16(dd), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nm);
+    off += lh.length + nm.length + sz;
+  });
+  const cs = cen.reduce((a, x) => a + x.length, 0);
+  parts.push(...cen, new Uint8Array([0x50, 0x4B, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), 0, 0]));
+  return new Blob(parts, { type: 'application/zip' });
+}
+async function exportZip(recs) {
+  if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
+  recs = recs.filter(Boolean); if (!recs.length) return;
+  const cur = lib.maps[lib.current], te = new TextEncoder(), used = new Set(), files = [];
+  recs.forEach((m, i) => {
+    const one = { title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree };
+    const payload = { format: FORMAT, version: FORMAT_VERSION, app: 'ذاكرتي', exportedAt: new Date().toISOString(), maps: [one] };
+    let nm = `${String(i + 1).padStart(2, '0')}-${fileSlug(m.title)}.json`; while (used.has(nm)) nm = '_' + nm; used.add(nm);
+    files.push({ name: nm, data: te.encode(JSON.stringify(payload, null, 2)) });
+  });
+  const day = new Date().toISOString().slice(0, 10);
+  try { await dl.save({ filename: `zakerati-backup-${day}.zip`, data: buildZip(files) }); toast(`تم حفظ ${files.length} خرائط، كل خريطة في ملف داخل zip`); bkMark(); return true; }
+  catch (err) { if (!(err && err.code === 'declined')) toast('تعذّر حفظ الملف'); }
+  return false;
+}
 function bkRemind() {
   if (!bkGet('zakerati.firstSeen')) bkSet('zakerati.firstSeen', Date.now());
   const now = Date.now(), last = bkGet(BK_KEY) || 0, first = bkGet('zakerati.firstSeen'), day = 864e5;
@@ -3175,19 +3208,23 @@ function errText(e) {
   return m === 'big' ? 'الملف كبير جداً (أكثر من 100 ميغابايت)' : m === 'enc' ? 'الملف محمي بكلمة مرور وهذا غير مدعوم' : m === 'empty' ? 'لا توجد خريطة داخل الملف'
     : m === 'format' ? 'ليس ملف «ذاكرتي» صالحاً' : m === 'notxmind' ? 'لا يبدو ملف XMind أو FreeMind أو OPML أو «ذاكرتي»' : 'الملف تالف أو غير مقروء';
 }
+const treeFp = n => { let h = 5381; const go = x => { const sS = [x.text, x.time || '', x.desc || '', x.note || '', x.color == null ? '' : x.color, (x.icons || []).join(','), x.emoji || '', x.link || '', x.img ? x.img.length : 0, (x.children || []).length].join('\u0001') + '\u0002'; for (let i = 0; i < sS.length; i++) h = ((h << 5) + h + sS.charCodeAt(i)) | 0; (x.children || []).forEach(go); }; go(n); return h + ':' + countNodes(n); };
+const mapFp = (title, tree) => String(title || '').trim() + '|' + treeFp(tree);
 async function importFiles(files) {
-  const report = [], added = []; let skippedAny = false;
+  const report = [], added = []; let skippedAny = false, dupAll = 0;
+  const have = new Set(Object.values(lib.maps).filter(m => !m.tmp).map(m => mapFp(m.title, m === lib.maps[lib.current] ? state.tree : m.tree)));
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
     if (files.length > 1) { toast(`جارٍ الاستيراد ${i + 1} من ${files.length}…`); await sleep(0); }
     let srcs; try { srcs = await readSource(f, 0); } catch (e) { report.push({ name: f.name, error: errText(e) }); continue; }
     for (const sr of srcs) {
       if (sr.error) { report.push({ name: sr.name, error: sr.error }); continue; }
-      let nodes = 0, cut = false;
+      let nodes = 0, cut = false, dup = 0;
       sr.maps.forEach((m, k) => {
         const raw = m.own ? 0 : 1, tree = cleanTree(m.tree); if (!tree) return;
         if (!sr.own && m.raw && countNodes(tree) < m.raw) cut = true;
         if (!sr.own && GENERIC_ROOT.test(tree.text.trim())) tree.text = baseName(sr.name).slice(0, 80) || tree.text || 'خريطة';
+        const title0 = (sr.own && m.title) ? m.title : tree.text, fp = mapFp(title0, tree); if (have.has(fp)) { dup++; dupAll++; return; } have.add(fp);
         const rec = newRec(tree, m.template, m.palette); rec.updatedAt = Date.now() + added.length; if (m.folder) rec.folder = m.folder; if (m.tags && m.tags.length) rec.tags = m.tags;
         rec.title = (sr.own && m.title) ? m.title : tree.text; if (sr.maps.length > 1 && !sr.own && m.sheet && m.sheet !== tree.text) rec.title = `${tree.text} (${m.sheet})`;
         added.push(rec); nodes += countNodes(tree);
@@ -3197,10 +3234,11 @@ async function importFiles(files) {
       if (c.markers) warn.push(`${c.markers} رمزاً غير مدعوم`); if (c.summaries) warn.push(`${c.summaries} ملخصاً لم يُستورد`); if (imgMiss) warn.push(`${imgMiss} صورة لم تُستورد (تعذّرت أو كثرت)`);
       if (cut) warn.push('اقتُطعت عقد زائدة (الحد 5000 عقدة وعمق 40 مستوى)'); if (sr.newer) warn.push('الملف من إصدار أحدث وقد لا تظهر بعض تفاصيله');
       if (warn.length) skippedAny = true;
-      report.push({ name: sr.name, maps: sr.maps.length, nodes, warn, info });
+      if (dup) info.push(`تخطّي ${dup} خريطة موجودة مسبقاً`);
+      report.push({ name: sr.name, maps: sr.maps.length - dup, nodes, warn, info });
     }
   }
-  if (!added.length) { if (files.length === 1 && report[0]) toast(report[0].error || 'تعذّر الاستيراد'); else showReport(report, 0); return; }
+  if (!added.length) { if (dupAll && !report.some(r => r.error)) toast(dupAll === 1 ? 'هذه الخريطة موجودة عندك مسبقاً، لم يُضف شيء' : `كل الخرائط (${dupAll}) موجودة عندك مسبقاً، لم يُضف شيء`); else if (files.length === 1 && report[0]) toast(report[0].error || 'تعذّر الاستيراد'); else showReport(report, 0); return; }
   if (added.length > 1) { const fn = 'مستورد ' + new Date().toISOString().slice(0, 10); added.forEach(r => { if (!r.folder) r.folder = fn; }); if (!allFolders().includes(fn) || !(lib.folders || []).includes(fn)) setFolderList([...(lib.folders || []), fn, ...allFolders()]); } // a batch lands in its own folder
   persistLib(); schedulePush(300);
   const bad = report.filter(r => r.error).length;
