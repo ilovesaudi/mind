@@ -79,7 +79,8 @@ w('manifest.webmanifest', json.dumps({
 w('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><rect width="30" height="30" rx="9" fill="#0F1115"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="#fff"/><circle cx="8" cy="8.5" r="2" fill="#fff"/><circle cx="22" cy="8.5" r="2" fill="#fff"/><circle cx="15" cy="23" r="2" fill="#fff"/></svg>\n')
 w('robots.txt', f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
 w('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{DOMAIN}/</loc></url><url><loc>{DOMAIN}/privacy.html</loc></url><url><loc>{DOMAIN}/terms.html</loc></url></urlset>\n')
-w('_headers', """/*
+if os.environ.get('CF_HEADERS'):  # only for Cloudflare Pages; nginx sets headers in security.conf
+  w('_headers', """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
