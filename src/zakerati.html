@@ -985,7 +985,31 @@ function deepHtml(n, inv) { // every level below a step, as a nested list
   const head = `<button class="otg" data-toggle="${n.id}" aria-label="${n.collapsed ? 'توسيع' : 'طيّ'}">${n.collapsed ? countAll(n) : '−'}</button>`;
   return `<div class="outl${inv ? ' inv' : ''}">${head}${n.collapsed ? '' : rowsHtml(n.children, 1)}</div>`;
 }
-const FONTS = { plex: ['الافتراضي', ''], tahoma: ['Tahoma', "Tahoma,'Segoe UI',sans-serif"], arial: ['Arial', 'Arial,Helvetica,sans-serif'], naskh: ['نسخ (Naskh)', "'Geeza Pro','Noto Naskh Arabic','Traditional Arabic','Simplified Arabic',serif"], times: ['Times New Roman', "'Times New Roman',Times,serif"], georgia: ['Georgia', 'Georgia,serif'], courier: ['Courier New', "'Courier New',monospace"] };
+const FONTS = { plex: ['الافتراضي', ''], tahoma: ['Tahoma', "Tahoma,'Segoe UI',sans-serif"], arial: ['Arial', 'Arial,Helvetica,sans-serif'], naskh: ['نسخ (Naskh)', "'Geeza Pro','Noto Naskh Arabic','Traditional Arabic','Simplified Arabic',serif"], times: ['Times New Roman', "'Times New Roman',Times,serif"], georgia: ['Georgia', 'Georgia,serif'], courier: ['Courier New', "'Courier New',monospace"],
+  /* Google fonts, self-hosted by the standalone build (/fonts/); without it they fall back to the default font */
+  cairo: ['القاهرة (Cairo)', "'Cairo','IBM Plex Sans Arabic',sans-serif"],
+  tajawal: ['تجوّل (Tajawal)', "'Tajawal','IBM Plex Sans Arabic',sans-serif"],
+  almarai: ['المراعي (Almarai)', "'Almarai','IBM Plex Sans Arabic',sans-serif"],
+  'noto-ar': ['نوتو سانس (Noto Sans Arabic)', "'Noto Sans Arabic','IBM Plex Sans Arabic',sans-serif"],
+  'noto-naskh': ['نوتو نسخ (Noto Naskh)', "'Noto Naskh Arabic','IBM Plex Sans Arabic',serif"],
+  kufi: ['نوتو كوفي (Noto Kufi)', "'Noto Kufi Arabic','IBM Plex Sans Arabic',sans-serif"],
+  readex: ['ريدكس (Readex Pro)', "'Readex Pro','IBM Plex Sans Arabic',sans-serif"],
+  vazir: ['وزير (Vazirmatn)', "'Vazirmatn','IBM Plex Sans Arabic',sans-serif"],
+  mada: ['مدى (Mada)', "'Mada','IBM Plex Sans Arabic',sans-serif"],
+  changa: ['تشانجا (Changa)', "'Changa','IBM Plex Sans Arabic',sans-serif"],
+  messiri: ['المسيري (El Messiri)', "'El Messiri','IBM Plex Sans Arabic',sans-serif"],
+  amiri: ['أميري (Amiri)', "'Amiri','IBM Plex Sans Arabic',serif"],
+  scheherazade: ['شهرزاد (Scheherazade)', "'Scheherazade New','IBM Plex Sans Arabic',serif"],
+  lateef: ['لطيف (Lateef)', "'Lateef','IBM Plex Sans Arabic',serif"],
+  markazi: ['مركزي (Markazi)', "'Markazi Text','IBM Plex Sans Arabic',serif"],
+  reemkufi: ['ريم كوفي (Reem Kufi)', "'Reem Kufi','IBM Plex Sans Arabic',sans-serif"],
+  lalezar: ['لالزار (Lalezar)', "'Lalezar','IBM Plex Sans Arabic',sans-serif"],
+  rakkas: ['رقاص (Rakkas)', "'Rakkas','IBM Plex Sans Arabic',sans-serif"],
+  harmattan: ['هرمتان (Harmattan)', "'Harmattan','IBM Plex Sans Arabic',sans-serif"],
+  aref: ['عارف رقعة (Aref Ruqaa)', "'Aref Ruqaa','IBM Plex Sans Arabic',sans-serif"],
+  baloo: ['بالو بحيجان (Baloo Bhaijaan)', "'Baloo Bhaijaan 2','IBM Plex Sans Arabic',sans-serif"],
+  inter: ['Inter (للأرقام واللاتينية)', "'Inter','IBM Plex Sans Arabic',sans-serif"],
+  manrope: ['Manrope (للأرقام واللاتينية)', "'Manrope','IBM Plex Sans Arabic',sans-serif"] };
 const NOTE_COL = { y: '#FFE98A', p: '#FFC4D4', b: '#BDE3FF', g: '#C6F0BE', o: '#FFD2A0', v: '#DCCBFF' };
 const SHAPES = { pill: 'كبسولة', round: 'مستطيل مدوّر', rect: 'مستطيل', ell: 'بيضاوي', line: 'خط سفلي' };
 function styCss(s) { // text style of one node -> inline css
@@ -3141,7 +3165,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   clone.querySelectorAll('.sel,.lifted,.dropt').forEach(e => e.classList.remove('sel', 'lifted', 'dropt'));
   clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove());
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
-  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
+  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n') + '\n' + await gfEmbedCss();
   const body = new XMLSerializer().serializeToString(clone);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">`
     + `<div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" lang="ar" style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif;font-size:16px;${vars}">`
@@ -3163,6 +3187,24 @@ function rgbaOf(str) { // any CSS colour (rgb, color(srgb ..), color-mix result)
   if (!str || str === 'none' || str === 'transparent') return null; let r = _cc.get(str); if (r !== undefined) return r;
   _cx.clearRect(0, 0, 1, 1); _cx.fillStyle = '#000'; _cx.fillStyle = str; _cx.fillRect(0, 0, 1, 1); const d = _cx.getImageData(0, 0, 1, 1).data;
   r = d[3] ? { c: '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''), a: d[3] / 255 } : null; _cc.set(str, r); return r;
+}
+/* Google fonts used by the map, as inline @font-face rules (so PNG/PDF/SVG exports carry them); '' when the fonts are not hosted (e.g. the file opened directly) */
+const GF_CACHE = {};
+async function gfEmbedCss() {
+  try {
+    const used = new Set(); const add = f => { if (f && FONTS[f] && FONTS[f][1]) used.add(FONTS[f][1].match(/^'([^']+)'/)[1]); };
+    add(state.tree.mst && state.tree.mst.ff); walk(state.tree, n => add(n.sty && n.sty.ff));
+    if (!used.size) return '';
+    if (!GF_CACHE.css) { const r = await fetch('/fonts/fonts.css'); if (!r.ok) return ''; GF_CACHE.css = await r.text(); }
+    const blocks = (GF_CACHE.css.match(/@font-face\s*\{[^}]*\}/g) || []).filter(b => { const m = b.match(/font-family:\s*'([^']+)'/); return m && used.has(m[1]); });
+    const out = [];
+    for (const b of blocks) {
+      const u = (b.match(/url\(([^)]+)\)/) || [])[1]; if (!u) continue;
+      if (!GF_CACHE[u]) { const r = await fetch(u); const buf = new Uint8Array(await r.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192)); GF_CACHE[u] = 'data:font/woff2;base64,' + btoa(bin); }
+      out.push(b.replace(/url\([^)]+\)/, 'url(' + GF_CACHE[u] + ')'));
+    }
+    return out.join('\n');
+  } catch (_) { return ''; }
 }
 async function buildSvg() {
   const b = layout.bb, pad = 56, W = Math.ceil(b.x1 - b.x0 + pad * 2), H = Math.ceil(b.y1 - b.y0 + pad * 2);
@@ -3271,6 +3313,7 @@ async function buildSvg() {
     }
     visit(clone, null);
     const fonts = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n').match(/@font-face\{[^}]*\}/g) || [];
+    { const g = await gfEmbedCss(); if (g) fonts.push(g); }
     return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" direction="rtl"><title>${X(state.tree.text || 'ذاكرتي')}</title>`
       + `<defs><style><![CDATA[${fonts.join('\n')}]]></style>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="#FFFFFF"/>\n${out.join('\n')}\n</svg>\n`;
   } finally { host.remove(); }

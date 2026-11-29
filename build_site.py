@@ -39,6 +39,7 @@ HEAD = f"""<!doctype html>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
 """ + SHIM + "\n" + ('<script src="/fb.js"></script>\n' if FB else "")
 # `head` starts with <title>…<style>…</style><style>…</style>
 TAIL = """
@@ -60,11 +61,16 @@ index = index.replace('@@BUILD@@', BUILD)
 os.makedirs(OUT, exist_ok=True)
 w = lambda n, t: open(os.path.join(OUT, n), 'w', encoding='utf-8').write(t)
 w('index.html', index)
+import shutil  # Google fonts (self-hosted, loaded only when a map uses them) — see tools/fonts/fetch_fonts.py
+FCSS = ''
+if os.path.isdir('src/fonts'):
+    shutil.rmtree(os.path.join(OUT, 'fonts'), ignore_errors=True); shutil.copytree('src/fonts', os.path.join(OUT, 'fonts'))
+    FCSS = open('src/fonts/fonts.css', encoding='utf-8').read()
 
-ver = hashlib.sha256((index + (open('site/fb.js', 'rb').read().hex()[:2000] if FB and os.path.exists('site/fb.js') else '')).encode()).hexdigest()[:10]
+ver = hashlib.sha256((index + FCSS + (open('site/fb.js', 'rb').read().hex()[:2000] if FB and os.path.exists('site/fb.js') else '')).encode()).hexdigest()[:10]
 FB_ASSET = ", '/fb.js'" if FB else ''
 w('sw.js', f"""/* ذاكرتي service worker: offline copy of the app. New versions are picked up when online. */
-const V = 'zakerati-{ver}', ASSETS = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-180.png', '/privacy.html'{FB_ASSET}];
+const V = 'zakerati-{ver}', ASSETS = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-180.png', '/privacy.html', '/fonts/fonts.css'{FB_ASSET}];
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); }});
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 self.addEventListener('fetch', e => {{
