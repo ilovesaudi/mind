@@ -22,6 +22,7 @@ HEAD = f"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
+<meta name="app-build" content="@@BUILD@@">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -51,6 +52,8 @@ OLD = "افتح الصفحة من حسابك في claude.ai لتتزامن خر�
 assert OLD in body
 body = body.replace(OLD, "احتفظ بنسخة احتياطية من قائمة التصدير (ملف «ذاكرتي»)؛ المزامنة بين الأجهزة قادمة لاحقاً.")
 index = HEAD + head + "</head>\n<body>\n" + body.rstrip() + "\n" + TAIL
+BUILD = hashlib.sha256(index.replace('@@BUILD@@', '').encode()).hexdigest()[:8]  # id of this build, visible in the page head
+index = index.replace('@@BUILD@@', BUILD)
 os.makedirs(OUT, exist_ok=True)
 w = lambda n, t: open(os.path.join(OUT, n), 'w', encoding='utf-8').write(t)
 w('index.html', index)
