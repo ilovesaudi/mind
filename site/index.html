@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="00ab1e0a">
+<meta name="app-build" content="958202f8">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -583,6 +583,14 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 }
 .mpop button[hidden]{display:none}
 @media (max-width:520px){.mpop{width:calc(100% - 16px);max-width:none;box-sizing:border-box}.mpop .mg{grid-template-columns:repeat(3,1fr)}.mpop button{padding:12px 4px}}
+.fbar{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:18;display:flex;align-items:center;gap:8px;max-width:calc(100% - 16px);padding:6px 8px 6px 12px;background:var(--ink);color:var(--bg);border-radius:999px;box-shadow:var(--shadow);font-size:14px}
+.fbar[hidden]{display:none}.fbar span{opacity:.7}.fbar b{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbar button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px var(--font);cursor:pointer}
+.app.focus .fbar{top:calc(10px + env(safe-area-inset-top,0px))}
+.resume{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:17;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;padding:5px 8px 5px 10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);font-size:13.5px}
+.resume[hidden]{display:none}.resume::-webkit-scrollbar{display:none}.resume span{color:var(--muted);white-space:nowrap}
+.resume button{flex:none;border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
+.resume button:hover{background:var(--accent-soft)}
 </style>
 
 </head>
@@ -638,6 +646,10 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
     <div class="ncol" id="ncC" role="group" aria-label="لون الملاحظة"></div>
   </div>
 
+  <div class="resume" id="resume" hidden role="navigation" aria-label="متابعة العمل"></div>
+
+  <div class="fbar" id="fbar" hidden role="status"><span>تركيز</span><b id="fbT"></b><button id="fbUp" type="button">الأب</button><button id="fbX" type="button" aria-label="الخروج من التركيز">خروج ✕</button></div>
+
   <div class="rbanner" id="rbanner" hidden><span id="rbT"></span><button class="btn-s" id="rbX" type="button">إلغاء</button></div>
 
   <div class="cpop" id="rpop" hidden role="dialog" aria-label="العلاقة">
@@ -659,7 +671,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
   <div class="mpop" id="mpop" hidden role="menu" aria-label="أدوات الخريطة">
     <div class="mg">
       <button id="aCopy"></button><button id="aCut"></button><button id="aPaste"></button><button id="aDup"></button>
-      <button id="aExpAll" hidden></button><button id="aColAll" hidden></button><button id="aFind"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button><button id="aTask"></button>
+      <button id="aExpAll" hidden></button><button id="aColAll" hidden></button><button id="aFind"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button><button id="aTask"></button><button id="aFocus"></button>
     </div>
   </div>
 
@@ -686,6 +698,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
     <button id="mSample" role="menuitem"></button>
     <button id="mImport" role="menuitem"></button>
     <button id="mExp" role="menuitem" hidden></button>
+    <button id="mStart" role="menuitem"></button>
     <button id="mTheme" role="menuitem"></button>
   </div>
 
@@ -792,6 +805,7 @@ const IC = {
   table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
   list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
   brace:'<path d="M16 3.5c-2.4 0-3.4 1-3.4 3.2v2.6c0 1.6-1 2.7-3 2.7 2 0 3 1.1 3 2.7v2.6c0 2.2 1 3.2 3.4 3.2"/><path d="M4 12h5.6"/>',
+  focus:'<circle cx="12" cy="12" r="3.2"/><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   check:'<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/>',
   tools:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/>',
   brush:'<path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12.4 14.2l-3.6-.2-.2-3.6Z"/><path d="M8.6 14.2C6.6 14.2 5 15.8 5 17.8c0 1.4-.8 2.4-2 3 3.6.5 8.2-.6 8.2-4.4"/>',
@@ -861,14 +875,17 @@ const cleanFolders = a => [...new Set((Array.isArray(a) ? a : []).map(cleanName)
 let lib = { maps: {}, current: null, tomb: [], folders: [], foldersT: 0, metaDirty: false }, LKEY = 'zakerati.v2.local';
 const PREF = 'zakerati.pref', clone = o => JSON.parse(JSON.stringify(o));
 const newId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const byRecent = () => Object.values(lib.maps).sort((x, y) => y.updatedAt - x.updatedAt);
+const byRecent = () => Object.values(lib.maps).filter(m => !m.tmp).sort((x, y) => y.updatedAt - x.updatedAt);
 function newRec(tree, template, palette) {
   const id = newId(); tree.id = 'root';
   return lib.maps[id] = { id, title: (tree.text || '').trim() || 'بدون عنوان', template: TEMPLATES[template] ? template : 'radial', tree, palette: PALETTES[palette] ? palette : 'default', folder: '', tags: [], updatedAt: Date.now(), dirty: true, synced: false };
 }
 const compactReplacer = (k, v) => ((k === 'time' || k === 'desc') && v === '') || ((k === 'children' || k === 'tags' || k === 'rels' || k === 'sums') && Array.isArray(v) && !v.length) || (k === 'folder' && v === '') ? undefined : v;
 let quotaWarned = false;
-function persistLib() { try { localStorage.setItem(LKEY, JSON.stringify(lib, compactReplacer)); } catch (e) { if (!quotaWarned) { quotaWarned = true; setTimeout(() => toast('مساحة التخزين على هذا الجهاز ممتلئة. صدّر نسخة احتياطية واحذف خرائط قديمة'), 300); } } }
+function persistLib() {
+  try {
+    const keep = Object.values(lib.maps).filter(m => !m.tmp), cur = lib.maps[lib.current], snap = Object.assign({}, lib, { maps: Object.fromEntries(keep.map(m => [m.id, m])), current: cur && cur.tmp ? (lib.lastReal && lib.maps[lib.lastReal] ? lib.lastReal : (keep[0] && keep[0].id)) : lib.current }); delete snap.lastReal;
+    localStorage.setItem(LKEY, JSON.stringify(snap, compactReplacer)); } catch (e) { if (!quotaWarned) { quotaWarned = true; setTimeout(() => toast('مساحة التخزين على هذا الجهاز ممتلئة. صدّر نسخة احتياطية واحذف خرائط قديمة'), 300); } } }
 function readLib(key) {
   try {
     const s = JSON.parse(localStorage.getItem(key) || 'null');
@@ -887,21 +904,23 @@ function migrateOld() { // the single map saved by the earlier prototype
     return true;
   } catch (e) { return false; }
 }
-function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; } catch (e) {} }
-function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme })); } catch (e) {} }
+function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; } catch (e) {} }
+function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false })); } catch (e) {} }
 function touchMap(m) { m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; persistLib(); schedulePush(); updateSyncUI(); }
 function setFolderList(list) { lib.folders = cleanFolders(list); lib.foldersT = Date.now(); lib.metaDirty = true; persistLib(); schedulePush(); }
 const allFolders = () => [...new Set([...(lib.folders || []), ...Object.values(lib.maps).map(m => m.folder).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'ar'));
 function allTags() { const c = new Map(); Object.values(lib.maps).forEach(m => (m.tags || []).forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ar')); }
 function save() { // the open map changed
   const m = lib.maps[lib.current]; if (!m) return;
+  delete m.tmp; // the first real change turns the temporary map into a normal one
   pruneRels(); pruneSums(); m.tree = state.tree; m.template = state.template; m.palette = state.palette; m.title = (state.tree.text || '').trim() || 'بدون عنوان';
   m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; m.tooLarge = false; m.auto = false;
   persistLib(); schedulePush(); updateSyncUI();
 }
 function openMap(id, animate) {
   const m = lib.maps[id]; if (!m) return;
-  lib.current = id; state.tree = m.tree; state.template = TEMPLATES[m.template] ? m.template : 'radial'; state.palette = PALETTES[m.palette] ? m.palette : 'default'; applyPalette(); state.sel = null;
+  { const prev = lib.maps[lib.current]; if (prev && prev.tmp && prev.id !== id) delete lib.maps[prev.id]; } // an untouched temporary map just disappears
+  focusId = null; lib.current = id; state.tree = m.tree; state.template = TEMPLATES[m.template] ? m.template : 'radial'; state.palette = PALETTES[m.palette] ? m.palette : 'default'; applyPalette(); state.sel = null;
   hist = []; redoSt = []; persistLib(); render(); fitView(!!animate); userMoved = false;
 }
 function createMap(tree, template) { const r = newRec(tree, template); persistLib(); openMap(r.id, true); schedulePush(300); return r; }
@@ -1105,7 +1124,7 @@ function linkGroup(C, O, from, kids, dir, CI, d, isRoot) {
   else kids.forEach(k => C.lines.push({ d: curve(from.x, from.y, k.x, k.y), w, c: col(k) }));
 }
 function layoutTree(mode) {
-  const O = Object.assign({}, HOPT[mode], ['curve', 'elbow', 'straight'].includes(mst().ls) ? { link: mst().ls } : {}), C = ctxNew(), root = state.tree, all = [], E = new Map(), CI = new Map();
+  const O = Object.assign({}, HOPT[mode], ['curve', 'elbow', 'straight'].includes(mst().ls) ? { link: mst().ls } : {}), C = ctxNew(), root = rootNode(), all = [], E = new Map(), CI = new Map();
   const mk = (n, depth, ci, dir) => { const e = treeNode(n, depth, ci, dir > 0 ? 'r' : 'l'); if (O.dec) e.classList.add(n.children.length ? 'dec' : 'out'); E.set(n.id, e); CI.set(n.id, ci); all.push(e); };
   mk(root, 0, 0, 0);
   const top = kidsOf(root); let right = [], left = [];
@@ -1138,7 +1157,7 @@ function layoutTree(mode) {
 /* ---------- classic: org charts (down, up, both ways) ---------- */
 function orgLink(ax, ay, bx, by) { const ls = mst().ls; if (ls === 'straight') return `M${ax} ${ay}L${bx} ${by}`; if (ls === 'curve') { const my = (ay + by) / 2; return `M${ax} ${ay}C${ax} ${my} ${bx} ${my} ${bx} ${by}`; } return elbow(ax, ay, bx, by); }
 function layoutOrg(mode) {
-  const C = ctxNew(), root = state.tree, all = [], E = new Map(), CI = new Map();
+  const C = ctxNew(), root = rootNode(), all = [], E = new Map(), CI = new Map();
   const rootEl = treeNode(root, 0, 0, 'b'); E.set(root.id, rootEl); all.push(rootEl);
   const top = kidsOf(root); let dn = [], up = [];
   if (mode === 'up') up = top; else if (mode === 'both') { const h = Math.ceil(top.length / 2); dn = top.slice(0, h); up = top.slice(h); } else dn = top;
@@ -1169,7 +1188,7 @@ function layoutOrg(mode) {
 
 /* ---------- classic: tree list (like a folder tree) ---------- */
 function layoutList(mode) {
-  const dir = mode === 'listR' ? -1 : 1, C = ctxNew(), root = state.tree, all = [], E = new Map(), CI = new Map(), DP = new Map();
+  const dir = mode === 'listR' ? -1 : 1, C = ctxNew(), root = rootNode(), all = [], E = new Map(), CI = new Map(), DP = new Map();
   const sub = (n, depth, inh) => { const ci = n.color != null ? n.color : inh; const e = treeNode(n, depth, ci, 'b'); E.set(n.id, e); CI.set(n.id, ci); DP.set(n.id, depth); all.push(e); kidsOf(n).forEach(k => sub(k, depth + 1, ci)); };
   const rootEl = treeNode(root, 0, 0, 'b'); E.set(root.id, rootEl); DP.set(root.id, 0); all.push(rootEl);
   kidsOf(root).forEach((k, i) => sub(k, 1, i % 6));
@@ -1194,7 +1213,7 @@ function layoutList(mode) {
 
 /* ---------- analysis: fishbone (head left or right, two levels) ---------- */
 function layoutFish(mode) {
-  const fx = v => mode === 'fishR' ? -v : v, C = ctxNew(), root = state.tree, all = [], E = new Map();
+  const fx = v => mode === 'fishR' ? -v : v, C = ctxNew(), root = rootNode(), all = [], E = new Map();
   const rootEl = treeNode(root, 0, 0, 'x'); all.push(rootEl);
   const bones = kidsOf(root).map((n, i) => { const ci = n.color != null ? n.color : i % 6; const be = treeNode(n, 1, ci, 'x'); all.push(be);
     const tw = kidsOf(n).map(t => { const te = treeNode(t, 3, t.color != null ? t.color : ci, 'x', true); all.push(te); return { t, te }; }); return { n, ci, be, tw, side: i % 2 === 0 ? -1 : 1, slot: Math.floor(i / 2) }; });
@@ -1223,7 +1242,7 @@ function layoutFish(mode) {
 const INK = 'var(--ink)';
 function layoutArc(variant) {
   const ul = variant === 'under';
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => { const num = numEl(i, n); if (ul) num.classList.add('fill'); return { lbl: lblEl(n, { time: true, cls: ul ? 'ul' : '' }), num }; }); items.forEach(it => all.push(it.lbl, it.num));
   mountAll(all);
@@ -1239,7 +1258,7 @@ function layoutArc(variant) {
   return C;
 }
 function layoutVert() {
-  const C = ctxNew(), root = state.tree, st = root.children, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => ({ lbl: lblEl(n), num: numEl(i, n), time: n.time ? timeEl(n) : null }));
   items.forEach(it => { all.push(it.lbl, it.num); if (it.time) all.push(it.time); });
@@ -1256,7 +1275,7 @@ function layoutVert() {
   return C;
 }
 function layoutHoriz() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => ({ body: lblEl(n, { center: true }), num: numEl(i, n), time: n.time ? timeEl(n) : null }));
   items.forEach(it => { all.push(it.body, it.num); if (it.time) all.push(it.time); });
@@ -1285,7 +1304,7 @@ function snakeD(N, rows, cols, dy, colX, m, t) {
   return { d, endR, endL, rad };
 }
 function layoutSnake() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => ({ num: numEl(i, n), topic: topicEl(n), time: n.time ? timeEl(n) : null, desc: hasMore(n) ? descEl(n) : null }));
   items.forEach(it => { all.push(it.num, it.topic); if (it.time) all.push(it.time); if (it.desc) all.push(it.desc); });
@@ -1307,7 +1326,7 @@ function layoutSnake() {
 const SOFT = 'color-mix(in srgb,var(--ink) 26%,transparent)';
 function layoutVertV(kind) {
   const cards = kind === 'cards';
-  const C = ctxNew(), root = state.tree, st = root.children, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => ({ main: cards ? cardEl(n) : tagEl(n), mark: cards ? numEl(i, n) : diaEl(n), side: subEl(n) }));
   items.forEach(it => { all.push(it.main, it.mark); if (it.side) all.push(it.side); });
@@ -1325,7 +1344,7 @@ function layoutVertV(kind) {
 }
 function layoutHorizV(kind) {
   const cards = kind === 'cards';
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => { const sub = subEl(n, { center: true }); if (sub) sub.style.maxWidth = ((cards ? 240 : 200) - 12) + 'px'; return { top: cards ? cardEl(n) : pinEl(n), num: numEl(i, n), sub }; });
   items.forEach(it => { all.push(it.top, it.num); if (it.sub) all.push(it.sub); });
@@ -1342,7 +1361,7 @@ function layoutHorizV(kind) {
   return C;
 }
 function layoutU() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => ({ num: numEl(i, n), head: lblEl(n, { time: true, center: true, desc: false, deep: false }), desc: hasMore(n) ? descEl(n) : null }));
   items.forEach(it => { all.push(it.num, it.head); if (it.desc) all.push(it.desc); });
@@ -1358,7 +1377,7 @@ function layoutU() {
   return C;
 }
 function layoutZig() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => ({ num: numEl(i, n), lbl: lblEl(n, { time: true, center: true }) })); items.forEach(it => all.push(it.num, it.lbl));
   mountAll(all);
@@ -1374,7 +1393,7 @@ function layoutZig() {
   return C;
 }
 function layoutDiag() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => ({ num: numEl(i, n), bub: bubbleEl(n), sub: subEl(n, { center: true }) }));
   items.forEach(it => { all.push(it.num, it.bub); if (it.sub) all.push(it.sub); });
@@ -1395,7 +1414,7 @@ const bcol = (n, i) => cv(n.color != null ? n.color : i % 6);
 function rrect(x, y, w, h, r) { return `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`; }
 const wrapSub = (C, it, x, y) => { if (it.sub) put(C, it.sub, x, y); };
 function layoutPyramid(inv) {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const GL = 6, BW = 560, TW = 120;
   const title = titleEl(root); all.push(title);
   const items = st.map(n => ({ n, lab: colorize(part('plabel', n.id, tSpan(n)), n), sub: subEl(n) }));
@@ -1416,7 +1435,7 @@ function layoutPyramid(inv) {
   return C;
 }
 function layoutCircles() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const T = 62, R = i => (N - i) * T + 40;
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => { const lab = colorize(part('clabel', n.id, tSpan(n)), n); const yr = i === N - 1 ? 0 : R(i) - T / 2, hc = Math.sqrt(Math.max(0, R(i) ** 2 - yr ** 2)); lab.style.maxWidth = Math.max(80, 2 * hc - 36) + 'px'; return { n, lab, sub: subEl(n) }; });
@@ -1434,7 +1453,7 @@ function layoutCircles() {
   return C;
 }
 function layoutStairs() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => { const lab = colorize(part('slabel', n.id, `<span class="t" data-title="${n.id}">${esc(n.text)}</span>` + (n.time ? `<span class="pill time sm">${esc(n.time)}</span>` : '') + deepHtml(n, true)), n); lab.style.setProperty('--on-c', onc(n.color != null ? n.color : i % 6)); return { n, lab, desc: n.desc ? descEl(n, { deep: false }) : null }; });
   items.forEach(it => { all.push(it.lab); if (it.desc) all.push(it.desc); });
@@ -1452,7 +1471,7 @@ function layoutStairs() {
   return C;
 }
 function layoutMatrix(mode) {
-  const C = ctxNew(), root = state.tree, all = [], cols = kidsOf(root), cell = n => treeNode(n, 2, 0, 'x');
+  const C = ctxNew(), root = rootNode(), all = [], cols = kidsOf(root), cell = n => treeNode(n, 2, 0, 'x');
   const title = titleEl(root); all.push(title);
   const data = cols.map((n, i) => { const ci = n.color != null ? n.color : i % 6, he = treeNode(n, 1, ci, 'x'), cs = kidsOf(n).map(k => { const e = treeNode(k, 2, k.color != null ? k.color : ci, 'x', true); all.push(e); return { k, e }; }); all.push(he); return { n, ci, he, cs }; });
   mountAll(all);
@@ -1489,7 +1508,7 @@ function layoutMatrix(mode) {
 
 /* ---------- more diagrams ---------- */
 function layoutBoards(cols, flavor) {
-  const C = ctxNew(), root = state.tree, all = [], kids = kidsOf(root), tchart = flavor === 'tchart';
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), tchart = flavor === 'tchart';
   const title = titleEl(root); all.push(title);
   const data = kids.map((n, i) => {
     const ci = n.color != null ? n.color : (tchart ? (i === 0 ? '#2F9E44' : '#D6336C') : i % 6), he = treeNode(n, 1, ci, 'x');
@@ -1515,7 +1534,7 @@ function layoutBoards(cols, flavor) {
   return C;
 }
 function layoutCycle() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => { const e = part('tag', n.id, tSpan(n)), c = n.color != null ? n.color : i % 6, sub = subEl(n, { center: true }); e.style.setProperty('--c', cv(c)); e.style.setProperty('--on-c', onc(c)); if (sub) sub.style.maxWidth = '230px'; return { n, e, sub }; });
   items.forEach(it => { all.push(it.e); if (it.sub) all.push(it.sub); });
@@ -1536,7 +1555,7 @@ function layoutCycle() {
   return C;
 }
 function layoutChevrons() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const w = 214, h = 92, d = 34, gap = 8, step = w - d + gap, x0 = Math.max(0, N - 1) / 2 * step;
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => { const lab = colorize(part('plabel', n.id, tSpan(n)), n), sub = subEl(n, { center: true }); lab.style.setProperty('--on-c', onc(n.color != null ? n.color : i % 6)); lab.style.width = (w - 2 * d - 4) + 'px'; lab.style.height = h + 'px'; if (sub) sub.style.maxWidth = (step - 14) + 'px'; return { n, lab, sub }; });
@@ -1551,7 +1570,7 @@ function layoutChevrons() {
   return C;
 }
 function layoutVenn() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const r = N <= 2 ? 150 : N <= 4 ? 135 : 112, rho = N <= 1 ? 0 : N === 2 ? r * .62 : N > 4 ? r * .88 : r * .78;
   const title = titleEl(root); all.push(title);
   const items = st.map(n => { const lab = colorize(part('clabel', n.id, tSpan(n)), n), sub = subEl(n, { center: true }); lab.style.maxWidth = Math.round(r * 1.15) + 'px'; if (sub) sub.style.maxWidth = '250px'; return { n, lab, sub }; });
@@ -1583,7 +1602,7 @@ function hexCells(n) {
   return out.slice(0, n);
 }
 function layoutHoney() {
-  const C = ctxNew(), root = state.tree, all = [];
+  const C = ctxNew(), root = rootNode(), all = [];
   const Rh = 80, Rv = Rh - 5, lw = Math.round(Rv * 1.42), lh = Math.round(Rv * 1.1);
   const list = []; let level = root.children.map((n, i) => ({ n, ci: n.color != null ? n.color : i % 6 })), d = 1;
   while (level.length && list.length < 160) { level.forEach(x => list.push({ ...x, d })); level = level.flatMap(x => kidsOf(x.n).map(k => ({ n: k, ci: k.color != null ? k.color : x.ci }))); d++; }
@@ -1598,7 +1617,7 @@ function layoutHoney() {
 }
 const countBelow = n => n.children.reduce((a, c) => a + 1 + countBelow(c), 0);
 function layoutBubbles() {
-  const C = ctxNew(), root = state.tree, st = root.children, N = st.length, all = [], r0 = 76;
+  const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [], r0 = 76;
   const rootEl = part('plabel', root.id, tSpan(root)); rootEl.style.width = (2 * r0 - 26) + 'px'; rootEl.style.height = (2 * r0 - 26) + 'px'; rootEl.style.setProperty('--on-c', 'var(--bg)'); all.push(rootEl);
   const items = st.map(n => { const cnt = countBelow(n), ri = Math.min(92, 42 + 11 * Math.sqrt(cnt)), e = colorize(part('clabel', n.id, tSpan(n, true)), n), sub = subEl(n, { center: true }); e.style.maxWidth = Math.round(2 * ri - 20) + 'px'; if (sub) sub.style.maxWidth = '230px'; return { n, e, ri, sub }; });
   items.forEach(it => { all.push(it.e); if (it.sub) all.push(it.sub); });
@@ -1617,7 +1636,7 @@ function layoutBubbles() {
   return C;
 }
 function layoutVertAlt() {
-  const C = ctxNew(), root = state.tree, st = root.children, all = [];
+  const C = ctxNew(), root = rootNode(), st = root.children, all = [];
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => ({ n, lbl: lblEl(n, { time: true, center: true }), num: numEl(i, n) })); items.forEach(it => all.push(it.lbl, it.num));
   mountAll(all);
@@ -1642,7 +1661,7 @@ const mixc = (c, p) => `color-mix(in srgb, ${c} ${p}%, var(--bg))`;
 
 /* flowchart: a vertical spine of steps; a step whose text ends with a question mark is a decision and its children branch off to the sides */
 function layoutFlow() {
-  const C = ctxNew(), root = state.tree, all = [], isQ = n => n.children.length > 0 && /[؟?]\s*$/.test(String(n.text).trim());
+  const C = ctxNew(), root = rootNode(), all = [], isQ = n => n.children.length > 0 && /[؟?]\s*$/.test(String(n.text).trim());
   const rootEl = treeNode(root, 0, 0, 'x'); rootEl.classList.add('fterm'); all.push(rootEl);
   const items = kidsOf(root).map((n, i) => {
     const ci = n.color != null ? n.color : i % 6, dec = isQ(n), e = treeNode(n, dec ? 1 : 2, ci, 'x', !dec);
@@ -1671,7 +1690,7 @@ function layoutFlow() {
 
 /* kanban: columns are the first level, cards the second, everything below lives inside the card */
 function layoutKanban() {
-  const C = ctxNew(), root = state.tree, all = [], title = titleEl(root); all.push(title);
+  const C = ctxNew(), root = rootNode(), all = [], title = titleEl(root); all.push(title);
   const cols = kidsOf(root).map((n, i) => {
     const ci = n.color != null ? n.color : i % 6, he = treeNode(n, 1, ci, 'x'); he.classList.add('khead'); he.insertAdjacentHTML('beforeend', `<span class="kcount">${n.children.length}</span>`);
     const cs = kidsOf(n).map(k => { const e = treeNode(k, 2, k.color != null ? k.color : ci, 'x', true); e.classList.add('kcard'); all.push(e); return { k, e }; });
@@ -1694,7 +1713,7 @@ function layoutKanban() {
 /* gantt: every node of every level is a row; bars follow the order of the leaves, or the range typed in the time field (e.g. 2-4) */
 const digitsEn = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 function layoutGantt() {
-  const C = ctxNew(), root = state.tree, all = [], title = titleEl(root); all.push(title);
+  const C = ctxNew(), root = rootNode(), all = [], title = titleEl(root); all.push(title);
   const rows = []; let cursor = 0;
   const calc = (n, d, ci, hid) => {
     const row = { n, d, ci, hid, s: 0, e: 1 }; rows.push(row);
@@ -1734,7 +1753,7 @@ function layoutGantt() {
 
 /* calendar: each first-level node is a calendar page; its children are dated entries (the time field is the day) */
 function layoutCalendar() {
-  const C = ctxNew(), root = state.tree, all = [], title = titleEl(root); all.push(title);
+  const C = ctxNew(), root = rootNode(), all = [], title = titleEl(root); all.push(title);
   const pages = kidsOf(root).map((n, i) => {
     const ci = n.color != null ? n.color : i % 6, he = treeNode(n, 1, ci, 'x'); he.classList.add('chead');
     const es = kidsOf(n).map(k => {
@@ -1767,7 +1786,7 @@ function layoutCalendar() {
 /* customer journey: stages as chevrons, a column of cards under each, and an emotion curve when stages carry an emoji */
 const EMO_POS = /😀|😃|😄|😁|😆|😊|🙂|😍|🥰|🤩|😎|👍|❤|🎉|😂|🤗|😇|🥳|✅|⭐|🔥|💪|👏|🚀|💡/, EMO_NEG = /😞|😢|😠|😡|😤|😩|😫|😖|😟|🙁|☹|😭|👎|💔|😣|😰|😨|😱|⚠|❌|❗|🤬|😒|😔/;
 function layoutJourney() {
-  const C = ctxNew(), root = state.tree, st = kidsOf(root), N = st.length, all = [], title = titleEl(root); all.push(title);
+  const C = ctxNew(), root = rootNode(), st = kidsOf(root), N = st.length, all = [], title = titleEl(root); all.push(title);
   const w = 232, h = 76, d = 28, gap = 8, step = w - d + gap, x0 = Math.max(0, N - 1) / 2 * step, CW = step - 26;
   const items = st.map((n, i) => {
     const ci = n.color != null ? n.color : i % 6, lab = colorize(part('plabel', n.id, tSpan(n)), n); lab.style.setProperty('--on-c', onc(ci)); lab.style.width = (w - 2 * d - 4) + 'px'; lab.style.height = h + 'px'; all.push(lab);
@@ -1811,7 +1830,7 @@ function layoutJourney() {
 /* radial family: sunburst (rings of wedges) and concept map (network with link words typed in the time field) */
 const sector = (r1, r2, a0, a1) => { const f = v => v.toFixed(1), c = (r, a) => `${f(r * Math.cos(a))} ${f(r * Math.sin(a))}`, lg = a1 - a0 > Math.PI ? 1 : 0; return `M${c(r2, a0)}A${r2} ${r2} 0 ${lg} 1 ${c(r2, a1)}L${c(r1, a1)}A${r1} ${r1} 0 ${lg} 0 ${c(r1, a0)}Z`; };
 function layoutRadial(mode) {
-  const sun = mode === 'sun', C = ctxNew(), root = state.tree, all = [], I = [];
+  const sun = mode === 'sun', C = ctxNew(), root = rootNode(), all = [], I = [];
   const rootEl = treeNode(root, 0, 0, 'x'); all.push(rootEl);
   const leaves = n => { const ks = kidsOf(n); return ks.length ? ks.reduce((a, k) => a + leaves(k), 0) : 1; };
   const build = (n, d, ci, a0, a1, parent) => {
@@ -1847,7 +1866,7 @@ function layoutRadial(mode) {
 
 /* golden circle: concentric rings, first child in the centre; each ring's children are listed on the side */
 function layoutGolden() {
-  const C = ctxNew(), root = state.tree, st = kidsOf(root), N = st.length, all = [], T = 78, r0 = 74; let K = 1; const R = i => (r0 + i * T) * K;
+  const C = ctxNew(), root = rootNode(), st = kidsOf(root), N = st.length, all = [], T = 78, r0 = 74; let K = 1; const R = i => (r0 + i * T) * K;
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => {
     const lab = colorize(part('clabel', n.id, tSpan(n, true)), n), cy = i === 0 ? 0 : -(R(i) - T / 2), chord = 2 * Math.sqrt(Math.max(400, R(i) ** 2 - cy ** 2));
@@ -1960,7 +1979,7 @@ function fitView(anim) {
   if (!isFinite(b.x0)) return;
   const padX = 24, topP = 72, botP = 118, bw = Math.max(1, b.x1 - b.x0), bh = Math.max(1, b.y1 - b.y0);
   const aw = Math.max(80, r.width - padX * 2), ah = Math.max(80, r.height - topP - botP);
-  const k = Math.min(1.25, Math.max(.12, Math.min(aw / bw, ah / bh)));
+  const k = Math.min(viewRoot ? 2.2 : 1.25, Math.max(.12, Math.min(aw / bw, ah / bh))); // a focused node may zoom in further
   view.k = k; view.x = r.width / 2 - (b.x0 + bw / 2) * k; view.y = topP + ah / 2 - (b.y0 + bh / 2) * k;
   if (anim) animate(); else worldEl.classList.remove('anim');
   applyView();
@@ -1988,6 +2007,16 @@ function registerNested() {
     layout.bounds[r.dataset.id] = { x0, y0, x1: x0 + rr.width / sx, y1: y0 + rr.height / sy };
   });
 }
+/* focus mode: show one node with its branches only, as a temporary root */
+let focusId = null, viewRoot = null;
+const rootNode = () => viewRoot || state.tree;
+const isRootId = id => id === 'root' || (!!viewRoot && id === viewRoot.id);
+function setFocus(id) {
+  focusId = id && id !== 'root' ? id : null; render(); if (focusId) select(focusId); fitView(true); userMoved = false;
+}
+function syncFocusBar() {
+  const b = $('#fbar'); if (!b) return; b.hidden = !viewRoot; if (viewRoot) $('#fbT').textContent = viewRoot.text || '';
+}
 const mst = () => (state.tree && state.tree.mst) || {};
 function applyMapStyle() { // font family + font scales as css variables on the world
   const m = mst(), w = worldEl.style, fl = m.fl || [100, 100, 100, 100];
@@ -2001,6 +2030,7 @@ function styleLines(lines) { // branch lines: width, dash and neutral colour (th
   lines.forEach(l => { if (l.f) return; if (wm !== 1) l.w = Math.max(1, l.w * wm); if (dash && !l.dash) l.dash = dash; if (neutral && l.c && l.c !== 'transparent') l.c = 'var(--muted)'; });
 }
 function render() {
+  const fr = focusId ? find(focusId) : null; viewRoot = fr && fr.n.id !== 'root' ? fr.n : null; if (focusId && !viewRoot) focusId = null;
   nodesEl.textContent = ''; linksEl.textContent = ''; applyMapStyle(); PROG = computeProg();
   layout = TEMPLATES[state.template].layout(); registerNested(); styleLines(layout.lines);
   linksEl.innerHTML = layout.lines.map(l => `<path d="${l.d}" stroke-width="${l.w}" style="stroke:${l.c};fill:${l.f || 'none'}"${l.dash ? ` stroke-dasharray="${l.dash === 'dot' ? '1 7' : '4 5'}"` : ''}/>`).join('');
@@ -2040,8 +2070,8 @@ function btn(el, icon, label) { el.innerHTML = ic(icon) + `<span>${label}</span>
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyPalette()); } catch (e) {}
 function effectiveDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 function updateUI() {
-  syncFoldBtn();
-  const f = state.sel && find(state.sel), tl = isTL(), isRoot = f && f.n.id === 'root';
+  syncFoldBtn(); syncFocusBar(); syncResume();
+  const f = state.sel && find(state.sel), tl = isTL(), isRoot = f && isRootId(f.n.id);
   $dock.classList.toggle('on', !!f);
   $('#bChild').lastElementChild.textContent = 'فرع فرعي';
   const sib = $('#bSib'); sib.hidden = false; sib.disabled = !!isRoot;
@@ -2062,7 +2092,7 @@ function initChrome() {
   $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#bTools').innerHTML = ic('tools'); $('#xSty').innerHTML = ic('x');
   $('#bZin').innerHTML = ic('plus'); $('#bZout').innerHTML = ic('minus'); $('#bFit').innerHTML = ic('fit'); $('#bFull').innerHTML = ic('fs'); syncFoldBtn();
   btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bBrush'), 'brush', 'نمط'); btn($('#bMore'), 'dots', 'المزيد');
-  btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
+  btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة'); btn($('#aFocus'), 'focus', 'تركيز'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
   $('#ncEdit').innerHTML = ic('edit', 18); $('#ncX').innerHTML = ic('x', 18);
   $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20);
   $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'محتوى'); btn($('#bDel'), 'trash', 'حذف');
@@ -2076,13 +2106,20 @@ function initChrome() {
   $hint.textContent = coarse ? 'المس عقدة لتحديدها · اضغط مطولاً لتحريكها' : 'انقر عقدة لتحديدها · اسحبها لتغيير مكانها';
   refreshThemeItem();
 }
-function refreshThemeItem() { $('#mTheme').innerHTML = ic(effectiveDark() ? 'sun' : 'moon', 20) + `<span>${effectiveDark() ? 'الوضع الفاتح' : 'الوضع الداكن'}</span>`; }
+function refreshStartItem() { $('#mStart').innerHTML = ic('grid', 20) + `<span>عند الفتح: ${state.startNew === false ? 'آخر خريطة' : 'خريطة جديدة'}</span>`; }
+function syncResume() { // while the new map is still untouched, offer the last maps
+  const r = $('#resume'); if (!r) return; const cur = lib.maps[lib.current];
+  if (!cur || !cur.tmp) { r.hidden = true; return; }
+  const recent = byRecent().slice(0, 3); if (!recent.length) { r.hidden = true; return; }
+  r.innerHTML = '<span>متابعة:</span>' + recent.map(m => `<button type="button" data-resume="${esc(m.id)}">${esc((m.title || 'بدون عنوان').slice(0, 26))}</button>`).join(''); r.hidden = false;
+}
+function refreshThemeItem() { refreshStartItem(); $('#mTheme').innerHTML = ic(effectiveDark() ? 'sun' : 'moon', 20) + `<span>${effectiveDark() ? 'الوضع الفاتح' : 'الوضع الداكن'}</span>`; }
 let toastT = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 
 /* ---------- actions ---------- */
 function addChild() {
-  const f = find(state.sel || 'root'); if (!f) return; let nn;
+  const f = find(state.sel || (viewRoot ? viewRoot.id : 'root')); if (!f) return; let nn;
   mutate(() => { nn = mkN(isTL() && f.n.id === 'root' ? 'خطوة جديدة' : 'فرع جديد'); f.n.collapsed = false; f.n.children.push(nn); });
   select(nn.id); reveal(nn.id); startEdit(nn.id, true);
 }
@@ -2326,7 +2363,8 @@ function closeRelPop(keepSel) {
   if (had) updateUI();
 }
 function bindRels() {
-  $('#aRel').onclick = startRel; $('#rbX').onclick = cancelRel; $('#aSum').onclick = () => { closeMorePop(); addSum(); }; $('#aTask').onclick = () => { closeMorePop(); cycleTask(); };
+  $('#aRel').onclick = startRel; $('#rbX').onclick = cancelRel; $('#aSum').onclick = () => { closeMorePop(); addSum(); }; $('#aTask').onclick = () => { closeMorePop(); cycleTask(); }; $('#aFocus').onclick = () => { closeMorePop(); const f = state.sel && find(state.sel); if (f && f.n.children.length) setFocus(f.n.id); };
+  $('#fbX').onclick = () => setFocus(null); $('#fbUp').onclick = () => { const f = focusId && find(focusId); if (f) setFocus(f.p && f.p.id !== 'root' ? f.p.id : null); };
   $('#rLabel').addEventListener('input', e => { const r = relsOf().find(x => x.id === state.selRel); if (!r) return; r.t = e.target.value.slice(0, 60); drawRels(); });
   $('#rLabel').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#rLabel').blur(); closeRelPop(); } });
   $('#rRev').onclick = () => { const r = relsOf().find(x => x.id === state.selRel); if (!r) return; const t = r.a; r.a = r.b; r.b = t; drawRels(); };
@@ -2545,7 +2583,7 @@ function pasteNode() {
   if (!clip) { toast('لا يوجد شيء منسوخ'); return; }
   let raw; try { raw = JSON.parse(clip); } catch (e) { return; }
   const t = cleanNode(raw, 0, { count: 0, ids: new Set() }); if (!t) return; freshIds(t);
-  const f = state.sel ? find(state.sel) : find('root'); if (!f) return;
+  const f = state.sel ? find(state.sel) : find(viewRoot ? viewRoot.id : 'root'); if (!f) return;
   mutate(() => { f.n.collapsed = false; f.n.children.push(t); });
   select(t.id); reveal(t.id);
 }
@@ -2554,7 +2592,7 @@ function dupNode() {
   const t = cleanNode(JSON.parse(JSON.stringify(f.n)), 0, { count: 0, ids: new Set() }); freshIds(t);
   mutate(() => { f.p.children.splice(f.i + 1, 0, t); }); select(t.id); reveal(t.id);
 }
-const anyCollapsed = () => { let c = false; walk(state.tree, (n, p) => { if (p && n.children.length && n.collapsed) c = true; }); return c; };
+const anyCollapsed = () => { let c = false; walk(rootNode(), (n, p) => { if (p && n.children.length && n.collapsed) c = true; }); return c; };
 function syncFoldBtn() { // one button: collapse everything, or expand everything when something is collapsed
   const b = $('#bFold'); if (!b) return; const c = anyCollapsed(); b.innerHTML = ic(c ? 'unfold' : 'fold'); b.setAttribute('aria-label', c ? 'توسيع كل الفروع' : 'طي كل الفروع'); b.title = c ? 'توسيع كل الفروع' : 'طي كل الفروع';
 }
@@ -2568,7 +2606,7 @@ function setFull(on) { // hides the top bar and, where the browser allows it, us
 }
 function toggleFull() { setFull(!fullOn); }
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if (fullOn && !fsEl() && document.documentElement.requestFullscreen) setFull(false); }));
-function foldAll(fold) { mutate(() => walk(state.tree, (n, p) => { if (p && n.children.length) n.collapsed = fold; else if (!fold) delete n.collapsed; })); toast(fold ? 'تم طي كل الفروع' : 'تم توسيع كل الفروع'); }
+function foldAll(fold) { mutate(() => walk(rootNode(), (n, p) => { if (p && n.children.length) n.collapsed = fold; else if (!fold) delete n.collapsed; })); toast(fold ? 'تم طي كل الفروع' : 'تم توسيع كل الفروع'); }
 function numberKids(on) {
   const f = state.sel && find(state.sel); if (!f) return; const kids = f.n.children; if (!kids.length) { toast('لا توجد فروع لترقيمها'); return; }
   mutate(() => kids.forEach((k, i) => { const keep = (k.icons || []).filter(x => !/^p\d+$/.test(x)); if (on && i < 10) keep.unshift('p' + (i + 1)); if (keep.length) k.icons = keep; else delete k.icons; }));
@@ -2578,7 +2616,7 @@ function closeMorePop() { $('#mpop').hidden = true; syncPop(); }
 function toggleMorePop() {
   const p = $('#mpop'); if (!p.hidden) { p.hidden = true; return; }
   const f = state.sel && find(state.sel), root = !f || !f.p;
-  $('#aRel').disabled = !f; $('#aSum').disabled = root; $('#aTask').disabled = !f; $('#aNum').disabled = !f || !f.n.children.length; $('#aNumOff').disabled = $('#aNum').disabled;
+  $('#aRel').disabled = !f; $('#aSum').disabled = root; $('#aTask').disabled = !f; $('#aFocus').disabled = !f || !f.n.children.length || !!(viewRoot && f.n.id === viewRoot.id); $('#aNum').disabled = !f || !f.n.children.length; $('#aNumOff').disabled = $('#aNum').disabled;
   $('#aCopy').disabled = !f; $('#aCut').disabled = root; $('#aDup').disabled = root; $('#aPaste').disabled = !clip;
   closeColorPop(); p.hidden = false; syncPop();
 }
@@ -2599,6 +2637,7 @@ function applyHits() {
 function pathTo(id) { const out = []; (function go(n, path) { if (n.id === id) { out.push(...path); return true; } return n.children.some(c => go(c, path.concat(n))); })(state.tree, []); return out; }
 function gotoHit(k) {
   if (!SR.ids.length) return; SR.i = (k + SR.ids.length) % SR.ids.length; const id = SR.ids[SR.i];
+  if (viewRoot && !(function inside(n) { return n.id === id || n.children.some(inside); })(viewRoot)) { focusId = null; render(); }
   const hidden = pathTo(id).filter(a => a.collapsed);
   if (hidden.length) { mutate(() => hidden.forEach(a => { a.collapsed = false; })); runSearch(SR.q, true); }
   state.sel = id; applySel(); updateUI(); applyHits(); reveal(id); $('#scnt').textContent = `${SR.i + 1} / ${SR.ids.length}`;
@@ -2631,7 +2670,7 @@ function closeMenu() { menu.hidden = true; }
 const appEl = $('#app');
 const ptrs = new Map(); let g = null, lastTap = { id: null, t: 0 }, lpT = 0, ghostW = null, autoRaf = 0;
 const idFrom = t => { const e = t.closest && t.closest('[data-id]'); return e ? e.dataset.id : null; };
-const canDrag = id => !!id && id !== 'root';
+const canDrag = id => !!id && !isRootId(id);
 const subtreeIds = id => { const f = find(id), set = new Set(); if (f) walk(f.n, n => set.add(n.id)); return set; };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
 
@@ -2653,7 +2692,7 @@ function findDrop(id, wx, wy) {
   }
   if (!best) return null;
   if (swap) return bd > 150 / Math.max(view.k, .3) ? null : { id: best, pos: 'swap' };
-  if (best === 'root') return { id: best, pos: 'child' };
+  if (isRootId(best)) return { id: best, pos: 'child' };
   if (tl && dep.get(best) === 1) return { id: best, pos: 'child' }; // dropped inside a whole step
   const b = B[best]; let pos = 'child';
   if (state.template === 'org') { const rx = (wx - b.x0) / (b.x1 - b.x0); pos = rx > .72 ? 'before' : rx < .28 ? 'after' : 'child'; }
@@ -3408,6 +3447,8 @@ function wire() {
     if (imgs.length && (tid || state.sel)) { setNodeImage(tid ? tid.dataset.id : state.sel, imgs[0]); return; }
     importFiles(fl);
   });
+  $('#resume').addEventListener('click', e => { const b = e.target.closest('[data-resume]'); if (b) openMap(b.dataset.resume, true); });
+  $('#mStart').onclick = () => { closeMenu(); state.startNew = state.startNew === false; savePref(); refreshStartItem(); toast(state.startNew === false ? 'سيفتح التطبيق على آخر خريطة' : 'سيفتح التطبيق على خريطة جديدة'); };
   $('#mTheme').onclick = () => { closeMenu(); state.theme = effectiveDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = state.theme; savePref(); refreshThemeItem(); applyPalette(); };
   bindDet();
   document.addEventListener('keydown', e => {
@@ -3693,12 +3734,16 @@ function deleteMap(id) {
     else if (!migrateOld()) { const r = newRec(sampleTree(), 'radial'); r.auto = true; lib.current = r.id; }
   }
   if (!lib.maps[lib.current]) lib.current = (byRecent()[0] || newRec(sampleTree(), 'radial')).id;
+  let startFresh = false;
+  try { const first = !sessionStorage.getItem('zakerati.sess'); sessionStorage.setItem('zakerati.sess', '1'); startFresh = first && state.startNew !== false && Object.values(lib.maps).some(m => !m.auto); } catch (e) {} // only a cold start, never a reload or a return from the background
+  if (startFresh) { lib.lastReal = lib.current; const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; lib.current = r.id; }
   const cur = lib.maps[lib.current]; state.tree = cur.tree; state.template = cur.template; state.palette = PALETTES[cur.palette] ? cur.palette : 'default'; applyPalette(); persistLib();
   const fontsReady = (document.fonts && document.fonts.load)
     ? Promise.race([Promise.all(['400', '600', '700', '800'].map(w => document.fonts.load(`${w} 16px "IBM Plex Sans Arabic"`, 'ذاكرتي'))), sleep(1800)])
     : Promise.resolve();
   await fontsReady.catch(() => {});
   render(); fitView(false); updateSyncUI(); setTimeout(() => showHint(false), 900);
+  if (startFresh) { select('root'); setTimeout(() => startEdit('root', true), 120); } // the cursor waits in the central node
   if (uid) startCloud(); else setStatus('local');
 })();
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (layout && !editing) { render(); if (!userMoved) fitView(false); } });
