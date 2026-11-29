@@ -7,17 +7,15 @@ const { chromium } = require('playwright'); const fs=require('fs');
   await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
   // open details of "البحث"
   await p.locator('.tn.lv1:has-text("البحث")').first().click(); await p.click('#bDet'); await p.waitForTimeout(400);
-  await p.fill('#fNote','ملاحظة طويلة عن البحث\nسطر ثانٍ'); 
-  await p.fill('#fLink','example.com/page'); console.log('link go:', await p.getAttribute('#fLinkGo','href'));
-  await p.fill('#fLink','javascript:alert(1)'); console.log('bad link err:', await p.textContent('#fLinkErr'), '| kept:', await p.getAttribute('#fLinkGo','href'));
-  await p.fill('#fLink','https://example.com/page');
-  await p.click('[data-ico="p1"]'); await p.click('[data-ico="done"]'); await p.click('[data-ico="star"]');
-  await p.setInputFiles('#imgIn','xm_test/photo.png'); await p.waitForTimeout(800);
-  await p.click('.sw[data-c="#F59F00"]'); await p.waitForTimeout(200);
+  await p.fill('[data-pnote]','ملاحظة طويلة عن البحث\nسطر ثانٍ');
+  await p.fill('[data-plink]','example.com/page'); console.log('link kept:', await p.evaluate(()=>{ const l=JSON.parse(localStorage.getItem('zakerati.v2.local')); return Object.values(l.maps)[0].tree.children[0].link; }));
+  await p.fill('[data-plink]','javascript:alert(1)'); console.log('bad link rejected, still:', await p.evaluate(()=>{ const l=JSON.parse(localStorage.getItem('zakerati.v2.local')); return Object.values(l.maps)[0].tree.children[0].link; }));
+  await p.fill('[data-plink]','https://example.com/page');
+  await p.click('[data-imgadd]'); await p.setInputFiles('#imgIn','xm_test/photo.png'); await p.waitForTimeout(1200);
+  await p.click('[data-stab="items"]'); await p.waitForTimeout(200); await p.click('[data-pi="p1"]'); await p.click('[data-task="done"]'); await p.click('[data-pi="star"]');
+  await p.click('[data-stab="text"]'); await p.waitForTimeout(200); await p.click('#stySw .sw[data-c="#F59F00"]'); await p.waitForTimeout(300);
   await p.screenshot({ path:'shots/rich-details.png' });
-  // scroll sheet to the bottom to view icon grid and colours
-  await p.evaluate(()=>{ const sb=document.querySelector('#shDet .sh-b'); sb.scrollTop=sb.scrollHeight; }); await p.waitForTimeout(200); await p.screenshot({ path:'shots/rich-details2.png' });
-  await p.click('#fDone'); await p.waitForTimeout(600);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(600);
   await p.screenshot({ path:'shots/rich-map.png' });
   const node = await p.evaluate(()=>{ const m=JSON.parse(localStorage.getItem('zakerati.v2.local')); const mm=Object.values(m.maps)[0]; const n=mm.tree.children[0]; return {color:n.color,icons:n.icons,link:n.link,note:n.note,img:(n.img||'').length,iw:n.iw,ih:n.ih}; });
   console.log('stored:', JSON.stringify(node));

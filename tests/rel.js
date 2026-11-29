@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright'); const fs=require('fs');
   await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
   const tap = async s => { const r=await p.locator(s).first().boundingBox(); await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2); };
   const rels = () => p.evaluate(()=>{ const m=Object.values(JSON.parse(localStorage.getItem('zakerati.v2.local')).maps)[0]; return JSON.stringify((m.tree.rels||[]).map(r=>[r.a.slice(0,4),r.b.slice(0,4),r.t])); });
-  await tap('.tn.lv2:has-text("الهوية")'); await p.waitForTimeout(300); await p.tap('#bMore'); await p.waitForTimeout(200); await p.tap('#aRel'); await p.waitForTimeout(300);
+  await tap('.tn.lv2:has-text("الهوية")'); await p.waitForTimeout(300); await p.tap('#bTools'); await p.waitForTimeout(200); await p.tap('#aRel'); await p.waitForTimeout(300);
   console.log('banner:', await p.locator('#rbanner').isVisible(), (await p.textContent('#rbT')));
   await tap('.tn.lv2:has-text("الخادم")'); await p.waitForTimeout(500);
   console.log('rel popover visible:', await p.locator('#rpop').isVisible(), '| paths:', await p.locator('#relsvg .relp').count());

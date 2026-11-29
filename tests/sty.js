@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
   console.log(JSON.stringify(cs)); ok(cs.fst === 'italic' && /underline/.test(cs.td) && /line-through/.test(cs.td) && cs.col === 'rgb(224, 49, 49)' && /sh-rect/.test(cs.cls), 'node style applied in the DOM');
   await p.screenshot({ path: 'shots/sty-node.png' });
   // fonts tab: sliders
-  await p.click('[data-stab="fonts"]'); await p.waitForTimeout(200);
+  await p.click('[data-stab="map"]'); await p.waitForTimeout(200);
   const before = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.tn.lv0')).fontSize));
   await p.locator('[data-fz="0"]').evaluate(el => { el.value = 160; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(400);
   const after = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.tn.lv0')).fontSize));

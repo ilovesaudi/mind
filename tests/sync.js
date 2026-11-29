@@ -47,7 +47,7 @@ const { chromium } = require('playwright');
   const fb = await B3.evaluate(()=>{ const l=JSON.parse(localStorage.getItem('zakerati.v2.u_1')); const m=Object.values(l.maps)[0]; return {folder:m.folder,tags:m.tags,folders:l.folders}; });
   console.log('folder/tags synced to B:', JSON.stringify(fb), '| meta doc in cloud:', JSON.stringify(store['data/users/u_1']['_meta']));
   await A3.keyboard.press('Escape'); await A3.waitForTimeout(300);
-  await A3.locator('.tn.lv2:has-text("الهوية")').first().click(); await A3.click('#bMore'); await A3.click('#aRel'); await A3.locator('.tn.lv2:has-text("الخادم")').first().click(); await A3.waitForTimeout(400); await A3.click('#rDone'); await A3.waitForTimeout(2500);
+  await A3.locator('.tn.lv2:has-text("الهوية")').first().click(); await A3.click('#bTools'); await A3.click('#aRel'); await A3.locator('.tn.lv2:has-text("الخادم")').first().click(); await A3.waitForTimeout(400); await A3.click('#rDone'); await A3.waitForTimeout(2500);
   console.log('relation synced to B:', await B3.evaluate(()=>{ const l=JSON.parse(localStorage.getItem('zakerati.v2.u_1')); const m=Object.values(l.maps)[0]; return (m.tree.rels||[]).length; }), '| arrows on B canvas:', await B3.locator('#relsvg .relp').count());
   // ---- conflict test on a fresh pair
   for (const k of Object.keys(store)) delete store[k];

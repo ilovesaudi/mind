@@ -1,0 +1,5 @@
+{"text":"إطلاق المنتج","children":[
+ {"text":"التصميم","children":[{"text":"الشعار","icons":["done"]},{"text":"الواجهة","icons":["todo"]}]},
+ {"text":"التطوير","children":[{"text":"الخادم","icons":["done"]},{"text":"التطبيق","icons":["doing"]},{"text":"الاختبار","children":[{"text":"وحدات","icons":["done"]},{"text":"تكامل","icons":["done"]}]}]},
+ {"text":"التسويق"}
+]}

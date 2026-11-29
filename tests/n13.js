@@ -7,11 +7,10 @@ const { chromium, devices } = require('playwright');
   const bx = async s => p.locator(s).first().boundingBox(); const tap = async s => { const r=await bx(s); await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2); };
   // add note + emoji to "البحث"
   await tap('.tn.lv1:has-text("البحث")'); await p.waitForTimeout(300); await p.tap('#bDet'); await p.waitForTimeout(400);
-  await p.fill('#fNote','هذه ملاحظة طويلة\nللتأكد من أنها تظهر عند اللمس'); await p.fill('#fEmoji','🧪'); await p.tap('.emorow [data-emo="🚀"]');
-  console.log('emoji field now:', await p.inputValue('#fEmoji'));
-  await p.evaluate(()=>{ document.querySelector('#icoGrid').scrollIntoView(); });
-  console.log('number icons in grid:', await p.locator('#icoGrid [data-ico^="p"]').count()); await p.tap('[data-ico="p10"]'); await p.tap('[data-ico="p7"]');
-  await p.tap('#fDone'); await p.waitForTimeout(500);
+  await p.fill('[data-pnote]','هذه ملاحظة طويلة\nللتأكد من أنها تظهر عند اللمس'); await p.tap('[data-stab="items"]'); await p.waitForTimeout(200); await p.fill('[data-pemo]','🧪'); await p.tap('[data-pe="🚀"]');
+  console.log('emoji field now:', await p.inputValue('[data-pemo]'));
+  console.log('number icons in grid:', await p.locator('.icogrid [data-pi^="p"]').count()); await p.tap('[data-pi="p10"]'); await p.tap('[data-pi="p7"]');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(500);
   await p.screenshot({path:'shots/n13-map.png'});
   // deselect, then touch the node -> note card
   await p.touchscreen.tap(200,300); await p.waitForTimeout(300); console.log('card hidden after deselect:', await p.locator('#ncard').isHidden());
@@ -19,10 +18,10 @@ const { chromium, devices } = require('playwright');
   await p.screenshot({path:'shots/n13-card.png'});
   await p.tap('#ncX'); await p.waitForTimeout(200); console.log('closed:', await p.locator('#ncard').isHidden());
   await tap('.tn.lv1:has-text("البحث") .bdg[data-badge="note"]'); await p.waitForTimeout(300); console.log('badge tap reopens:', await p.locator('#ncard').isVisible());
-  await p.tap('#ncEdit'); await p.waitForTimeout(600); console.log('edit opens details, focused:', await p.evaluate(()=>document.activeElement.id));
-  await p.tap('#fDone'); await p.waitForTimeout(400);
+  await p.tap('#ncEdit'); await p.waitForTimeout(600); console.log('edit opens the note field, focused:', await p.evaluate(()=>document.activeElement.hasAttribute('data-pnote')));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   // auto-number children of root
-  await tap('.tn.lv0'); await p.waitForTimeout(300); await p.tap('#bMore'); await p.waitForTimeout(200); await p.tap('#aNum'); await p.waitForTimeout(500);
+  await tap('.tn.lv0'); await p.waitForTimeout(300); await p.tap('#bTools'); await p.waitForTimeout(200); await p.tap('#aNum'); await p.waitForTimeout(500);
   await p.screenshot({path:'shots/n13-numbered.png'});
   console.log('numbered icons on map:', await p.locator('.tn.lv1 .ic').count());
   console.log(errs.join('\n')||'no errors'); await b.close();

@@ -533,6 +533,26 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 .sheet,.cpop,.dock,.ncard,.sbar{touch-action:manipulation}
 .app.focus .top{display:none}
 .zoom .ib:disabled{opacity:.4}
+.tn.kcard.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+/* task progress ring on parents */
+.prog{display:inline-flex;align-items:center;gap:3px;margin-inline-end:6px;font-size:.78em;font-weight:700;line-height:1;vertical-align:middle}
+.prog svg{display:block;flex:none}.prog b{font-weight:700;font-variant-numeric:tabular-nums}
+.prog .pbg{fill:none;stroke:currentColor;stroke-opacity:.28;stroke-width:2}
+.prog .pfg{fill:none;stroke:#2F9E44;stroke-width:2.2;stroke-linecap:round}
+.prog.full .pfg{fill:#2F9E44;stroke:#2F9E44}
+.prog .pck{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tn.lv0 .pfg,.tn.lv1 .pfg{stroke:#8CE99A}.tn.lv0 .prog.full .pfg,.tn.lv1 .prog.full .pfg{fill:#8CE99A;stroke:#8CE99A}.tn.lv0 .pck,.tn.lv1 .pck{stroke:#0F1115}
+/* tools menu hangs under the top bar; the style panel tabs are small */
+.mpop{top:calc(60px + env(safe-area-inset-top,0px));bottom:auto}
+.sty-tabs{margin:2px 0 4px}.sty-tabs button{padding:8px 4px;font-size:13.5px}
+.styimg{max-width:96px;max-height:72px;border-radius:8px;border:1px solid var(--line)}
+@media (max-width:520px){
+  .brand span:last-child{display:none}
+  .tplbtn{padding:0 11px}.tplbtn span{display:none}
+  .top{gap:2px}
+}
+.mpop button[hidden]{display:none}
+@media (max-width:520px){.mpop{width:calc(100% - 16px);max-width:none;box-sizing:border-box}.mpop .mg{grid-template-columns:repeat(3,1fr)}.mpop button{padding:12px 4px}}
 </style>
 
 <div class="app" dir="rtl" lang="ar" id="app">
@@ -544,6 +564,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
     <button class="ib" id="bUndo" aria-label="تراجع"></button>
     <button class="ib" id="bRedo" aria-label="إعادة"></button>
     <button class="ib" id="bSty" aria-label="النمط وتنسيق النص"></button>
+    <button class="ib" id="bTools" aria-label="أدوات الخريطة"></button>
     <button class="tplbtn" id="bTpl" aria-label="اختيار القالب"><span id="tplName"></span></button>
     <button class="ib" id="bMenu" aria-label="المزيد" aria-haspopup="menu"></button>
   </header>
@@ -573,7 +594,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
     <button class="dk" id="bColor"></button>
     <button class="dk" id="bBrush"></button>
     <button class="dk" id="bDet"></button>
-    <button class="dk" id="bMore"></button>
+    <button class="dk" id="bMore" hidden></button>
     <button class="dk danger" id="bDel"></button>
   </div>
 
@@ -603,10 +624,10 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
     <div class="cacts"><button class="cact danger" id="sDel" type="button">حذف الملخّص</button><button class="cact" id="sDone" type="button">تم</button></div>
   </div>
 
-  <div class="mpop" id="mpop" hidden role="menu" aria-label="المزيد">
+  <div class="mpop" id="mpop" hidden role="menu" aria-label="أدوات الخريطة">
     <div class="mg">
       <button id="aCopy"></button><button id="aCut"></button><button id="aPaste"></button><button id="aDup"></button>
-      <button id="aExpAll"></button><button id="aColAll"></button><button id="aFind"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button><button id="aTask"></button>
+      <button id="aExpAll" hidden></button><button id="aColAll" hidden></button><button id="aFind"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button><button id="aTask"></button>
     </div>
   </div>
 
@@ -740,6 +761,7 @@ const IC = {
   list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
   brace:'<path d="M16 3.5c-2.4 0-3.4 1-3.4 3.2v2.6c0 1.6-1 2.7-3 2.7 2 0 3 1.1 3 2.7v2.6c0 2.2 1 3.2 3.4 3.2"/><path d="M4 12h5.6"/>',
   check:'<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/>',
+  tools:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/>',
   brush:'<path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12.4 14.2l-3.6-.2-.2-3.6Z"/><path d="M8.6 14.2C6.6 14.2 5 15.8 5 17.8c0 1.4-.8 2.4-2 3 3.6.5 8.2-.6 8.2-4.4"/>',
   link:'<path d="M5 19c0-8 5-4 7-8s2-6 7-6"/><path d="M16 3l3 2-2 3"/><circle cx="5" cy="19" r="1.6"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
@@ -915,7 +937,15 @@ const ICO = {
 };
 const icoSvg = id => `<svg class="ic" data-ico="${id}" viewBox="0 0 16 16" role="img" aria-label="${ICO[id][0]}">${ICO[id][1]}</svg>`;
 const TASK_RE = /^(todo|doing|done)$/;
-const iconsHtml = n => (n.emoji ? `<span class="emo">${esc(n.emoji)}</span>` : '') + (n.icons && n.icons.length ? '<span class="icons">' + n.icons.filter(i => ICO[i]).map(icoSvg).join('') + '</span>' : '');
+let PROG = new Map();
+function computeProg() { // id -> { p, t }: share of finished leaf tasks below each node (done = 1, in progress = half)
+  const m = new Map();
+  const go = n => { let done = 0, total = 0; n.children.forEach(c => { const own = (c.icons || []).find(x => TASK_RE.test(x)), r = go(c); if (r.total) { done += r.done; total += r.total; } else if (own) { total += 1; done += own === 'done' ? 1 : own === 'doing' ? .5 : 0; } }); if (total) m.set(n.id, { p: Math.round(100 * done / total), t: total }); return { done, total }; };
+  go(state.tree); return m;
+}
+const progHtml = n => { const r = PROG.get(n.id); if (!r) return ''; const p = r.p, C = 2 * Math.PI * 6.5, d = (C * p / 100).toFixed(1);
+  return `<span class="prog${p === 100 ? ' full' : ''}" title="${p}% من المهام"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle class="pbg" cx="8" cy="8" r="6.5"/><circle class="pfg" cx="8" cy="8" r="6.5" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 8 8)"/>${p === 100 ? '<path class="pck" d="M5 8.3l2 2 4-4.4"/>' : ''}</svg><b>${p}%</b></span>`; };
+const iconsHtml = n => { const hp = PROG.has(n.id), ic = (n.icons || []).filter(i => ICO[i] && !(hp && TASK_RE.test(i))); return (n.emoji ? `<span class="emo">${esc(n.emoji)}</span>` : '') + progHtml(n) + (ic.length ? '<span class="icons">' + ic.map(icoSvg).join('') + '</span>' : ''); };
 const BDG = { note: '<path d="M4 3h8a1 1 0 0 1 1 1v6.5L9.5 14H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9.5 14v-3a.5.5 0 0 1 .5-.5h3M5.5 6h5M5.5 8.5h3"/>', link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>', img: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="6" cy="7" r="1.2"/><path d="m3 12 3.4-3.2 2.4 2.2 1.8-1.6L13 12"/>' };
 const bdg = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${BDG[k]}</svg>`;
 const safeUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u);
@@ -1939,7 +1969,7 @@ function styleLines(lines) { // branch lines: width, dash and neutral colour (th
   lines.forEach(l => { if (l.f) return; if (wm !== 1) l.w = Math.max(1, l.w * wm); if (dash && !l.dash) l.dash = dash; if (neutral && l.c && l.c !== 'transparent') l.c = 'var(--muted)'; });
 }
 function render() {
-  nodesEl.textContent = ''; linksEl.textContent = ''; applyMapStyle();
+  nodesEl.textContent = ''; linksEl.textContent = ''; applyMapStyle(); PROG = computeProg();
   layout = TEMPLATES[state.template].layout(); registerNested(); styleLines(layout.lines);
   linksEl.innerHTML = layout.lines.map(l => `<path d="${l.d}" stroke-width="${l.w}" style="stroke:${l.c};fill:${l.f || 'none'}"${l.dash ? ` stroke-dasharray="${l.dash === 'dot' ? '1 7' : '4 5'}"` : ''}/>`).join('');
   if (state.selRel && !relsOf().some(r => r.id === state.selRel)) { state.selRel = null; $('#rpop').hidden = true; syncPop(); }
@@ -1997,13 +2027,13 @@ function showHint(force) {
 }
 function initChrome() {
   $('#bUndo').innerHTML = ic('redo'); $('#bRedo').innerHTML = ic('undo'); $('#bMenu').innerHTML = ic('dots');
-  $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#xSty').innerHTML = ic('x');
+  $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#bTools').innerHTML = ic('tools'); $('#xSty').innerHTML = ic('x');
   $('#bZin').innerHTML = ic('plus'); $('#bZout').innerHTML = ic('minus'); $('#bFit').innerHTML = ic('fit'); $('#bFull').innerHTML = ic('fs'); syncFoldBtn();
   btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bBrush'), 'brush', 'نمط'); btn($('#bMore'), 'dots', 'المزيد');
-  btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة: تم / لم يتم'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
+  btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
   $('#ncEdit').innerHTML = ic('edit', 18); $('#ncX').innerHTML = ic('x', 18);
   $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20);
-  $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'تفاصيل'); btn($('#bDel'), 'trash', 'حذف');
+  $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'محتوى'); btn($('#bDel'), 'trash', 'حذف');
   $('#xOrg').innerHTML = ic('x'); $('#xRep').innerHTML = ic('x'); $('#xExp').innerHTML = ic('x'); $('#xTpl').innerHTML = ic('x'); $('#xDet').innerHTML = ic('x'); $('#xLib').innerHTML = ic('x');
   $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>';
   $('#mHelp').innerHTML = ic('idea', 20) + '<span>تلميحات الاستخدام</span>';
@@ -2111,11 +2141,7 @@ function swatchesHtml(n) {
 }
 const parseColorAttr = c => c === '' ? null : /^\d$/.test(c) ? +c : c.toUpperCase();
 function normLink(v) { v = String(v || '').trim(); if (!v) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; return safeUrl(v) && v.length <= 2000 ? v : null; }
-function openDetails(id) {
-  const f = find(id); if (!f) return; detId = id; detSnap = snapshot(); const n = f.n;
-  $('#fTitle').value = n.text; $('#fTime').value = n.time; $('#fDesc').value = n.desc; $('#fNote').value = n.note || ''; $('#fLink').value = n.link || ''; $('#fEmoji').value = n.emoji || ''; buildEmoRow(n);
-  $('#extra').hidden = id === 'root'; $('#colorBox').hidden = id === 'root'; buildSws(n); buildIcoGrid(n); buildImgBox(n); linkUi(n); openSheet('shDet');
-}
+function openDetails(id) { if (id) select(id); styTab = 'content'; openSty(); } // the old details sheet now lives in the style panel (content tab)
 const EMOJIS = ['✅', '❗', '❓', '💡', '⭐', '🔥', '🎯', '🚀', '📌', '📅', '⏰', '💰', '👤', '👥', '📞', '✉️', '📎', '📝', '📊', '🔒', '🏁', '⚠️', '❤️', '👍', '🎉', '🌱', '🔧', '🏠'];
 function buildEmoRow(n) { $('#emoRow').innerHTML = EMOJIS.map(e => `<button type="button" data-emo="${e}" class="${n.emoji === e ? 'on' : ''}" aria-label="${e}">${e}</button>`).join(''); }
 function buildSws(n) { $('#sws').innerHTML = swatchesHtml(n); }
@@ -2170,7 +2196,7 @@ function bindDet() {
     if (cur.size) f.n.icons = [...cur]; else delete f.n.icons; buildIcoGrid(f.n); render();
   });
   $('#imgAdd').addEventListener('click', () => $('#imgIn').click());
-  $('#imgIn').addEventListener('change', async e => { const file = e.target.files[0]; e.target.value = ''; if (file && detId) await setNodeImage(detId, file); });
+  $('#imgIn').addEventListener('change', async e => { const file = e.target.files[0]; e.target.value = ''; const tg = detId || styImgId; if (file && tg) await setNodeImage(tg, file); styImgId = null; if (!$('#shSty').inert) buildSty(); });
   $('#imgDel').addEventListener('click', () => { const f = find(detId); if (!f) return; delete f.n.img; delete f.n.iw; delete f.n.ih; buildImgBox(f.n); render(); });
   $('#fDone').addEventListener('click', closeSheets);
 }
@@ -2280,58 +2306,65 @@ function bindRels() {
   $('#rArr').onclick = () => { const r = cur(); if (!r) return; const nx = { e: 'b', b: 'n', n: 'e' }[r.h || 'e']; if (nx === 'e') delete r.h; else r.h = nx; updateRelPop(); drawRels(); };
 }
 
-/* ---------- style panel: text, level scales, branch lines (like the style inspector of mind-map apps) ---------- */
-let styTab = 'node', stySnap = null;
+/* ---------- style panel: four small tabs (text / items / content / map), also the home of what the old details sheet held ---------- */
+let styTab = 'text', stySnap = null, styImgId = null;
 const STY_TC = ['#0F1115', '#FFFFFF', '#E03131', '#F76707', '#F59F00', '#2F9E44', '#1C7ED6', '#7048E8', '#D6336C', '#495057'];
+const STY_TABS = [['text', 'النص'], ['items', 'عناصر'], ['content', 'محتوى'], ['map', 'الخريطة']];
 const seg = (items, cur, attr) => `<div class="segr">${items.map(([k, t]) => `<button type="button" class="seg${cur === k ? ' on' : ''}" ${attr}="${k}">${t}</button>`).join('')}</div>`;
 const fontSel = (cur, attr, first) => `<select class="fsel" ${attr} aria-label="الخط"><option value=""${!cur || cur === 'plex' ? ' selected' : ''}>${first}</option>${Object.keys(FONTS).filter(k => k !== 'plex').map(k => `<option value="${k}"${cur === k ? ' selected' : ''}>${FONTS[k][0]}</option>`).join('')}</select>`;
+function styText(n) {
+  const s = n.sty || {}, te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cs = te && getComputedStyle(te), size = s.fs || (cs ? Math.round(parseFloat(cs.fontSize)) : 16), bold = s.b === 1 || (s.b == null && cs && parseInt(cs.fontWeight, 10) >= 600);
+  return `<div class="srow"><label>الخط</label>${fontSel(s.ff, 'data-nff', 'كما الخريطة')}</div>
+  <div class="srow"><label>التنسيق</label><div class="segr"><button type="button" class="seg${bold ? ' on' : ''}" data-tg="b" aria-label="غامق"><b>B</b></button><button type="button" class="seg${s.i ? ' on' : ''}" data-tg="i" aria-label="مائل"><i>I</i></button><button type="button" class="seg${s.u ? ' on' : ''}" data-tg="u" aria-label="تسطير"><u>U</u></button><button type="button" class="seg${s.s ? ' on' : ''}" data-tg="s" aria-label="يتوسطه خط"><s>S</s></button></div></div>
+  <div class="srow"><label>الحجم</label><div class="stepper"><button type="button" class="seg" data-fs="-2" aria-label="أصغر">−</button><span class="sval">${size}px</span><button type="button" class="seg" data-fs="2" aria-label="أكبر">+</button><button type="button" class="seg" data-fs="0">تلقائي</button></div></div>
+  <div class="srow"><label>لون النص</label><div class="sws">${STY_TC.map(c => `<button type="button" class="sw${(s.tc || '').toUpperCase() === c ? ' on' : ''}" data-tc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<button type="button" class="sw auto${!s.tc ? ' on' : ''}" data-tc="">تلقائي</button></div></div>
+  <div class="srow"><label>المحاذاة</label>${seg([['r', 'يمين'], ['c', 'وسط'], ['l', 'يسار']], s.al || 'c', 'data-al')}</div>
+  <div class="srow"><label>الشكل</label>${seg(Object.entries(SHAPES), s.sh || '', 'data-sh')}</div>
+  <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>
+  <div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>`;
+}
+function styItems(n) {
+  return `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
+  <div class="sgrp">الرموز</div><div class="icogrid">${Object.keys(ICO).filter(k => !TASK_RE.test(k)).map(k => `<button type="button" class="icb${(n.icons || []).includes(k) ? ' on' : ''}" data-pi="${k}" title="${ICO[k][0]}" aria-label="${ICO[k][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICO[k][1]}</svg></button>`).join('')}</div>
+  <div class="sgrp">إيموجي</div><div class="emorow">${EMOJIS.map(em => `<button type="button" data-pe="${em}" class="${n.emoji === em ? 'on' : ''}" aria-label="${em}">${em}</button>`).join('')}</div>
+  <div class="srow"><label>إيموجي حر</label><input class="fsel" data-pemo type="text" maxlength="14" value="${esc(n.emoji || '')}" placeholder="😀" autocomplete="off"></div>`;
+}
+function styContent(n, isRoot) {
+  const has = isImg(n.img);
+  return `<div class="srow"><label>العنوان</label><input class="fsel" data-ptitle type="text" value="${esc(n.text)}" autocomplete="off"></div>`
+  + (isRoot ? '' : `<div class="srow"><label>الزمن</label><input class="fsel" data-ptime type="text" value="${esc(n.time || '')}" placeholder="مثال: الأسبوع 1، أو 2-4 في الجانت" autocomplete="off"></div><div class="srow"><label>الوصف</label><textarea class="fsel" data-pdesc rows="2" placeholder="سطر قصير يظهر في القوالب الزمنية">${esc(n.desc || '')}</textarea></div>`)
+  + `<div class="sgrp">الملاحظة</div><div class="srow"><textarea class="fsel" data-pnote rows="3" placeholder="اكتب ملاحظة تظهر عند لمس العقدة" style="min-height:72px">${esc(n.note || '')}</textarea></div>
+  <div class="srow"><label>لون الورقة</label><div class="sws">${Object.entries(NOTE_COL).map(([k, c]) => `<button type="button" class="sw${(n.nc || 'y') === k ? ' on' : ''}" data-nc="${k}" style="--c:${c}" aria-label="لون الملاحظة"></button>`).join('')}</div></div>
+  <div class="sgrp">الرابط</div><div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${safeUrl(n.link) ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>
+  <div class="sgrp">الصورة</div><div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
+}
+function styMap(m) {
+  const fl = m.fl || [100, 100, 100, 100], sl = (k, v, t) => `<div class="srow"><label>${t}</label><input type="range" min="50" max="${k === 'g' ? 200 : 250}" step="5" value="${v}" data-fz="${k}" aria-label="${t}"><span class="sval">${v}%</span></div>`;
+  return `<div class="srow"><label>خط الخريطة</label>${fontSel(m.ff, 'data-mff', 'الافتراضي')}</div>
+  <div class="sgrp">الخطوط بين الفروع</div>
+  <div class="srow"><label>الشكل</label>${seg([['', 'كما القالب'], ['curve', 'منحنٍ'], ['elbow', 'زاوية'], ['straight', 'مستقيم']], m.ls || '', 'data-ls')}</div>
+  <div class="srow"><label>النمط</label>${seg([['', 'متصل'], ['dash', 'متقطع'], ['dot', 'منقط']], m.ld || '', 'data-ld')}</div>
+  <div class="srow"><label>السماكة</label>${seg([['a', 'نحيف'], ['', 'متوسط'], ['c', 'سميك']], m.lw || '', 'data-lw')}</div>
+  <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>
+  <div class="sgrp">مقياس الخطوط</div>` + sl('g', m.fg || 100, 'كل النصوص') + sl('0', fl[0], 'المركز') + sl('1', fl[1], 'المستوى 1') + sl('2', fl[2], 'المستوى 2') + sl('3', fl[3], 'المستوى 3+') + `<div class="srow"><button type="button" class="cact" data-mreset>إعادة ضبط نمط الخريطة</button></div>`;
+}
 function buildSty() {
-  const tabs = `<div class="tabs" role="tablist"><button role="tab" data-stab="node" class="${styTab === 'node' ? 'on' : ''}">النمط</button><button role="tab" data-stab="fonts" class="${styTab === 'fonts' ? 'on' : ''}">مقياس الخطوط</button><button role="tab" data-stab="map" class="${styTab === 'map' ? 'on' : ''}">الخريطة</button></div>`;
-  const f = state.sel && find(state.sel), m = mst(); let b = '';
-  if (styTab === 'node') {
-    if (!f) b = '<p class="note">اختر عقدة ثم افتح هذه اللوحة لتنسيق نصها وشكلها.</p>';
-    else {
-      const n = f.n, s = n.sty || {}, te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cs = te && getComputedStyle(te), size = s.fs || (cs ? Math.round(parseFloat(cs.fontSize)) : 16), bold = s.b === 1 || (s.b == null && cs && parseInt(cs.fontWeight, 10) >= 600);
-      b = `<div class="sgrp">النص</div><div class="srow"><label>الخط</label>${fontSel(s.ff, 'data-nff', 'كما الخريطة')}</div>
-      <div class="srow"><label>التنسيق</label><div class="segr"><button type="button" class="seg${bold ? ' on' : ''}" data-tg="b" aria-label="غامق"><b>B</b></button><button type="button" class="seg${s.i ? ' on' : ''}" data-tg="i" aria-label="مائل"><i>I</i></button><button type="button" class="seg${s.u ? ' on' : ''}" data-tg="u" aria-label="تسطير"><u>U</u></button><button type="button" class="seg${s.s ? ' on' : ''}" data-tg="s" aria-label="يتوسطه خط"><s>S</s></button></div></div>
-      <div class="srow"><label>الحجم</label><div class="stepper"><button type="button" class="seg" data-fs="-2" aria-label="أصغر">−</button><span class="sval">${size}px</span><button type="button" class="seg" data-fs="2" aria-label="أكبر">+</button><button type="button" class="seg" data-fs="0">تلقائي</button></div></div>
-      <div class="srow"><label>لون النص</label><div class="sws">${STY_TC.map(c => `<button type="button" class="sw${(s.tc || '').toUpperCase() === c ? ' on' : ''}" data-tc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<button type="button" class="sw auto${!s.tc ? ' on' : ''}" data-tc="">تلقائي</button></div></div>
-      <div class="srow"><label>المحاذاة</label>${seg([['r', 'يمين'], ['c', 'وسط'], ['l', 'يسار']], s.al || 'c', 'data-al')}</div>
-      <div class="sgrp">العقدة</div><div class="srow"><label>الشكل</label>${seg(Object.entries(SHAPES), s.sh || '', 'data-sh')}</div>
-      <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>
-      <div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>
-      <div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
-      <div class="sgrp">الرموز</div><div class="icogrid">${Object.keys(ICO).filter(k => !TASK_RE.test(k)).map(k => `<button type="button" class="icb${(n.icons || []).includes(k) ? ' on' : ''}" data-pi="${k}" title="${ICO[k][0]}" aria-label="${ICO[k][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICO[k][1]}</svg></button>`).join('')}</div>
-      <div class="sgrp">إيموجي</div><div class="emorow">${EMOJIS.map(em => `<button type="button" data-pe="${em}" class="${n.emoji === em ? 'on' : ''}" aria-label="${em}">${em}</button>`).join('')}</div>
-      <div class="srow"><label>إيموجي حر</label><input class="fsel" data-pemo type="text" maxlength="14" value="${esc(n.emoji || '')}" placeholder="😀" autocomplete="off"></div>
-      <div class="sgrp">الملاحظة</div><div class="srow"><textarea class="fsel" data-pnote rows="3" placeholder="اكتب ملاحظة تظهر عند لمس العقدة" style="min-height:72px">${esc(n.note || '')}</textarea></div>
-      <div class="srow"><label>لون الملاحظة</label><div class="sws">${Object.entries(NOTE_COL).map(([k, c]) => `<button type="button" class="sw${(n.nc || 'y') === k ? ' on' : ''}" data-nc="${k}" style="--c:${c}" aria-label="لون الملاحظة"></button>`).join('')}</div></div>
-      <div class="sgrp">الرابط</div><div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off"></div>`;
-    }
-  } else if (styTab === 'fonts') {
-    const fl = m.fl || [100, 100, 100, 100], sl = (k, v, t) => `<div class="srow"><label>${t}</label><input type="range" min="50" max="${k === 'g' ? 200 : 250}" step="5" value="${v}" data-fz="${k}" aria-label="${t}"><span class="sval">${v}%</span></div>`;
-    b = `<p class="note">حجم الخط في كل مستوى من الخريطة. «كل النصوص» يكبّر الخريطة كلها.</p>` + sl('g', m.fg || 100, 'كل النصوص') + sl('0', fl[0], 'المركز') + sl('1', fl[1], 'المستوى 1') + sl('2', fl[2], 'المستوى 2') + sl('3', fl[3], 'المستوى 3 فما بعد') + '<div class="srow"><button type="button" class="cact" data-freset>إعادة الضبط</button></div>';
-  } else {
-    b = `<div class="sgrp">النص</div><div class="srow"><label>خط الخريطة</label>${fontSel(m.ff, 'data-mff', 'الافتراضي')}</div>
-    <div class="sgrp">الخطوط بين الفروع</div>
-    <div class="srow"><label>الشكل</label>${seg([['', 'كما القالب'], ['curve', 'منحنٍ'], ['elbow', 'زاوية'], ['straight', 'مستقيم']], m.ls || '', 'data-ls')}</div>
-    <div class="srow"><label>النمط</label>${seg([['', 'متصل'], ['dash', 'متقطع'], ['dot', 'منقط']], m.ld || '', 'data-ld')}</div>
-    <div class="srow"><label>السماكة</label>${seg([['a', 'نحيف'], ['', 'متوسط'], ['c', 'سميك']], m.lw || '', 'data-lw')}</div>
-    <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>
-    <div class="srow"><button type="button" class="cact" data-mreset>إعادة ضبط نمط الخريطة</button></div>
-    <p class="note">شكل الخطوط يسري على الخرائط الشجرية والهيكل التنظيمي، وبقية القوالب تتأثر بالسماكة والنمط واللون.</p>`;
-  }
+  const tabs = `<div class="tabs sty-tabs" role="tablist">${STY_TABS.map(([k, t]) => `<button role="tab" data-stab="${k}" class="${styTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const f = state.sel && find(state.sel); let b;
+  if (styTab === 'map') b = styMap(mst());
+  else if (!f) b = '<p class="note">اختر عقدة أولاً لتعديل هذا القسم.</p>';
+  else b = styTab === 'text' ? styText(f.n) : styTab === 'items' ? styItems(f.n) : styContent(f.n, !f.p);
   $('#styBody').innerHTML = tabs + b;
 }
 function openSty() { buildSty(); openSheet('shSty'); }
 function bindSty() {
-  $('#bSty').onclick = openSty; $('#bBrush').onclick = () => { closeMorePop(); closeColorPop(); styTab = 'node'; openSty(); };
+  $('#bSty').onclick = () => { styTab = 'text'; openSty(); }; $('#bBrush').onclick = () => { closeMorePop(); closeColorPop(); styTab = 'text'; openSty(); };
   const body = $('#styBody'), node = () => { const f = state.sel && find(state.sel); return f && f.n; };
-  const upd = (fn, keep) => mutate(() => { const n = node(); if (n) { fn(n); if (!n.sty) return; if (!Object.keys(n.sty).length) delete n.sty; } }), refresh = () => { render(); buildSty(); };
+  const upd = fn => mutate(() => { const n = node(); if (n) { fn(n); if (n.sty && !Object.keys(n.sty).length) delete n.sty; } });
   const setM = fn => mutate(() => { const t = state.tree; t.mst = t.mst || {}; fn(t.mst); if (!Object.keys(t.mst).length) delete t.mst; });
+  const LIVE = '[data-pnote],[data-pemo],[data-plink],[data-ptitle],[data-ptime],[data-pdesc]';
   body.addEventListener('click', e => {
-    const q = a => e.target.closest(a);
-    let b;
+    const q = a => e.target.closest(a); let b;
     if ((b = q('[data-stab]'))) { styTab = b.dataset.stab; buildSty(); return; }
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
@@ -2340,16 +2373,17 @@ function bindSty() {
     if ((b = q('[data-al]'))) { upd(n => { n.sty = n.sty || {}; if (n.sty.al === b.dataset.al) delete n.sty.al; else n.sty.al = b.dataset.al; }); buildSty(); return; }
     if ((b = q('[data-sh]'))) { upd(n => { n.sty = n.sty || {}; if (!b.dataset.sh || n.sty.sh === b.dataset.sh) delete n.sty.sh; else n.sty.sh = b.dataset.sh; }); buildSty(); return; }
     if ((b = q('[data-task]'))) { if (node()) { setTask(node().id, b.dataset.task); buildSty(); } return; }
-    if ((b = q('[data-pi]'))) { upd(n => { const ic = (n.icons || []).slice(), k = b.dataset.pi, i = ic.indexOf(k); if (i >= 0) ic.splice(i, 1); else if (ic.length < 6) ic.push(k); else { toast('الحد الأقصى 6 رموز لكل عقدة'); return; } if (ic.length) n.icons = ic; else delete n.icons; n.sty = n.sty; if (!n.sty) delete n.sty; }); buildSty(); return; }
+    if ((b = q('[data-pi]'))) { upd(n => { const ic = (n.icons || []).slice(), k = b.dataset.pi, i = ic.indexOf(k); if (i >= 0) ic.splice(i, 1); else if (ic.length < 6) ic.push(k); else { toast('الحد الأقصى 6 رموز لكل عقدة'); return; } if (ic.length) n.icons = ic; else delete n.icons; }); buildSty(); return; }
     if ((b = q('[data-pe]'))) { upd(n => { if (n.emoji === b.dataset.pe) delete n.emoji; else n.emoji = b.dataset.pe; }); buildSty(); return; }
     if ((b = q('[data-nc]'))) { upd(n => { if (b.dataset.nc === 'y') delete n.nc; else n.nc = b.dataset.nc; }); buildSty(); refreshNoteCard(true); return; }
+    if (q('[data-imgadd]')) { if (node()) { styImgId = node().id; $('#imgIn').click(); } return; }
+    if (q('[data-imgdel]')) { upd(n => { delete n.img; delete n.iw; delete n.ih; }); buildSty(); return; }
     if (q('[data-nreset]')) { upd(n => { delete n.sty; }); buildSty(); return; }
     if ((b = q('[data-ls]'))) { setM(m => { if (b.dataset.ls) m.ls = b.dataset.ls; else delete m.ls; }); buildSty(); return; }
     if ((b = q('[data-ld]'))) { setM(m => { if (b.dataset.ld) m.ld = b.dataset.ld; else delete m.ld; }); buildSty(); return; }
     if ((b = q('[data-lw]'))) { setM(m => { if (b.dataset.lw) m.lw = b.dataset.lw; else delete m.lw; }); buildSty(); return; }
     if (q('[data-cb]')) { setM(m => { if (m.cb === 0) delete m.cb; else m.cb = 0; }); buildSty(); return; }
     if (q('[data-mreset]')) { mutate(() => { delete state.tree.mst; }); buildSty(); return; }
-    if (q('[data-freset]')) { setM(m => { delete m.fg; delete m.fl; }); buildSty(); return; }
   });
   body.addEventListener('change', e => {
     const t = e.target;
@@ -2358,10 +2392,17 @@ function bindSty() {
     if (t.matches('#stySw input[type=color]')) { if (node()) { setColor(t.value.toUpperCase()); buildSty(); } return; }
     if (t.matches('[data-fz]')) { if (stySnap) { if (snapshot() !== stySnap) { pushHist(stySnap); save(); } stySnap = null; } return; } // slider released
   });
-  body.addEventListener('focusin', e => { if (e.target.matches('[data-pnote],[data-pemo],[data-plink]')) stySnap = stySnap || snapshot(); });
-  body.addEventListener('focusout', e => { if (e.target.matches('[data-pnote],[data-pemo],[data-plink]') && stySnap) { if (snapshot() !== stySnap) { pushHist(stySnap); save(); } stySnap = null; } });
+  body.addEventListener('focusin', e => { if (e.target.matches(LIVE)) stySnap = stySnap || snapshot(); });
+  body.addEventListener('focusout', e => {
+    if (!e.target.matches(LIVE)) return; const n = node();
+    if (e.target.matches('[data-ptitle]') && n && !n.text.trim()) { n.text = 'بدون عنوان'; e.target.value = n.text; save(); render(); }
+    if (stySnap) { if (snapshot() !== stySnap) { pushHist(stySnap); save(); } stySnap = null; }
+  });
   body.addEventListener('input', e => { // text fields: live save; sliders: live preview, one undo step per gesture
     const t = e.target, n = node();
+    if (t.matches('[data-ptitle]') && n) { n.text = oneLine(t.value).slice(0, 500); save(); render(); return; }
+    if (t.matches('[data-ptime]') && n) { n.time = t.value.slice(0, 80); save(); render(); return; }
+    if (t.matches('[data-pdesc]') && n) { n.desc = t.value.slice(0, 2000); save(); render(); return; }
     if (t.matches('[data-pnote]') && n) { const v = t.value.slice(0, 5000); if (v.trim()) n.note = v; else delete n.note; save(); render(); return; }
     if (t.matches('[data-pemo]') && n) { const v = Array.from(t.value.trim()).slice(0, 6).join(''); if (v) n.emoji = v; else delete n.emoji; save(); render(); return; }
     if (t.matches('[data-plink]') && n) { const v = normLink(t.value); if (v) n.link = v; else if (!t.value.trim()) delete n.link; save(); render(); return; }
@@ -3287,7 +3328,7 @@ function wire() {
   $('#bTpl').onclick = () => { const g = TEMPLATES[state.template].group; tplTab = Object.keys(TPL_GROUPS).find(k => TPL_GROUPS[k].some(x => x[0] === g)) || 'maps'; buildTpl(); openSheet('shTpl'); };
   $('#tplBody').addEventListener('click', e => { const pb = e.target.closest('[data-pal]'); if (pb) { setPalette(pb.dataset.pal); return; } const t = e.target.closest('[data-tab]'); if (t) { tplTab = t.dataset.tab; buildTpl(); return; } const c = e.target.closest('[data-tpl]'); if (c) setTemplate(c.dataset.tpl); });
   $('#bMenu').onclick = e => { e.stopPropagation(); refreshThemeItem(); menu.hidden = !menu.hidden; };
-  document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu,#bMenu')) closeMenu(); if (!$('#cpop').hidden && !e.target.closest('#cpop,#bColor')) closeColorPop(); if (!$('#mpop').hidden && !e.target.closest('#mpop,#bMore')) closeMorePop(); });
+  document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu,#bMenu')) closeMenu(); if (!$('#cpop').hidden && !e.target.closest('#cpop,#bColor')) closeColorPop(); if (!$('#mpop').hidden && !e.target.closest('#mpop,#bMore,#bTools')) closeMorePop(); });
   $('#bZin').onclick = () => { const r = vp.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.25); animate(); };
   $('#bZout').onclick = () => { const r = vp.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, .8); animate(); };
   $('#bFit').onclick = () => { fitView(true); userMoved = false; };
@@ -3301,8 +3342,8 @@ function wire() {
   $('#ncC').addEventListener('click', e => { const b = e.target.closest('[data-ncol]'), f = state.sel && find(state.sel); if (!b || !f) return; mutate(() => { if (b.dataset.ncol === 'y') delete f.n.nc; else f.n.nc = b.dataset.ncol; }); refreshNoteCard(true); });
   $('#ncB').addEventListener('click', () => beginNoteEdit());
   $('#ncT').addEventListener('blur', () => endNoteEdit());
-  $('#ncEdit').onclick = () => { if (state.sel) { openDetails(state.sel); setTimeout(() => { const t = $('#fNote'); t.focus(); }, 380); } };
-  $('#bMore').onclick = e => { e.stopPropagation(); toggleMorePop(); };
+  $('#ncEdit').onclick = () => { if (state.sel) { openDetails(state.sel); setTimeout(() => { const t = document.querySelector('[data-pnote]'); if (t) t.focus(); }, 380); } };
+  $('#bMore').onclick = e => { e.stopPropagation(); toggleMorePop(); }; $('#bTools').onclick = e => { e.stopPropagation(); closeColorPop(); toggleMorePop(); };
   $('#aCopy').onclick = () => { closeMorePop(); copyNode(false); }; $('#aCut').onclick = () => { closeMorePop(); copyNode(true); };
   $('#aPaste').onclick = () => { closeMorePop(); pasteNode(); }; $('#aDup').onclick = () => { closeMorePop(); dupNode(); };
   $('#aExpAll').onclick = () => { closeMorePop(); foldAll(false); }; $('#aColAll').onclick = () => { closeMorePop(); foldAll(true); };
@@ -3339,7 +3380,7 @@ function wire() {
   bindDet();
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (relMode) cancelRel(); closeSheets(); closeMenu(); return; }
-    if (editing || e.target.closest('button,input,textarea,[contenteditable]') || document.querySelector('.sheet.on')) return;
+    if (editing || e.target.closest('input,textarea,select,[contenteditable]') || (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) || document.querySelector('.sheet.on:not(#shSty)')) return; // shortcuts keep working after tapping a toolbar button
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }

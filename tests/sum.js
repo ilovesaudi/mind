@@ -8,14 +8,14 @@ const { chromium } = require('playwright');
   const tree = () => p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('zakerati.v2.local')); return l.maps[l.current].tree;});
   const pick = async txt => { await p.locator('[data-title]').filter({hasText:new RegExp('^'+txt+'$')}).first().click({force:true}); await p.waitForTimeout(200); };
   // create summary on 'فيديو' (child of الدروس)
-  await pick('فيديو'); await p.click('#bMore'); await p.waitForTimeout(200); await p.click('#aSum'); await p.waitForTimeout(400);
+  await pick('فيديو'); await p.click('#bTools'); await p.waitForTimeout(200); await p.click('#aSum'); await p.waitForTimeout(400);
   await p.keyboard.type('وسائط'); await p.waitForTimeout(200);
   await p.click('#smNext'); await p.waitForTimeout(300);
   await p.screenshot({ path:'shots/sum1.png' });
   await p.click('#sDone'); await p.waitForTimeout(300);
   const t1 = await tree(); const dr = t1.children[0].children[0]; console.log('sums:', JSON.stringify(dr.sums), 'kids:', dr.children.map(c=>c.id).join(','));
   // second summary on a level-1 node range
-  await pick('التقنية'); await p.click('#bMore'); await p.click('#aSum'); await p.waitForTimeout(300); await p.keyboard.type('منتج'); await p.click('#smNext'); await p.click('#sDone'); await p.waitForTimeout(300);
+  await pick('التقنية'); await p.click('#bTools'); await p.click('#aSum'); await p.waitForTimeout(300); await p.keyboard.type('منتج'); await p.click('#smNext'); await p.click('#sDone'); await p.waitForTimeout(300);
   await p.screenshot({ path:'shots/sum2.png' });
   // undo twice removes
   await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); await p.waitForTimeout(300);

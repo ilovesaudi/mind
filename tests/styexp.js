@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   const sizes = async () => { await p.click('#bMenu'); await p.click('#mExp'); await p.waitForTimeout(300); await p.click('[data-exp="svg"]'); await p.waitForFunction(() => window.__saves.length >= 1, null, { timeout: 30000 }); await p.waitForTimeout(300);
     const d = await p.evaluate(() => { const s = window.__saves.pop(); return s.data; }); return [...d.matchAll(/font-size="([\d.]+)"/g)].map(m => +m[1]).reduce((a, b) => Math.max(a, b), 0); };
   const a = await sizes();
-  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="fonts"]'); await p.locator('[data-fz="g"]').evaluate(el => { el.value = 160; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(500);
+  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="map"]'); await p.locator('[data-fz="g"]').evaluate(el => { el.value = 160; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(500);
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   const c = await sizes(); console.log('max svg font-size before/after:', a, c, c > a * 1.4 ? 'PASS' : 'FAIL');
   console.log(errs.join('\n') || 'no errors'); await b.close();

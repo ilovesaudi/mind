@@ -21,7 +21,7 @@ const { chromium, devices } = require('playwright');
   // --- task icons: tap to tick
   await p.locator('.tn [data-title]').filter({ hasText: /^الميزانية$/ }).first().tap(); await p.waitForTimeout(300);
   await p.click('#bBrush'); await p.waitForTimeout(500);
-  await p.click('[data-task="todo"]'); await p.waitForTimeout(300);
+  await p.click('[data-stab="items"]'); await p.waitForTimeout(200); await p.click('[data-task="todo"]'); await p.waitForTimeout(300);
   t = await tree(); let bud = t.children.find(c => c.text === 'الميزانية'); ok((bud.icons || []).includes('todo'), 'task state set from the style panel: ' + JSON.stringify(bud.icons));
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   await p.locator('.tn[data-id] svg.ic[data-ico="todo"]').first().tap(); await p.waitForTimeout(400);

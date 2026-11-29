@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const count = () => p.locator('.tn').count();
   const n0 = await count(); console.log('nodes:', n0);
   // duplicate a subtree via the more menu
-  await p.locator('.tn.lv1:has-text("البناء")').first().click(); await p.click('#bMore'); await p.waitForTimeout(200); await p.screenshot({path:'shots/pro-more.png'});
+  await p.locator('.tn.lv1:has-text("البناء")').first().click(); await p.click('#bTools'); await p.waitForTimeout(200); await p.screenshot({path:'shots/pro-more.png'});
   await p.click('#aDup'); await p.waitForTimeout(400); console.log('after duplicate:', await count());
   // copy + paste into another branch (keyboard)
   await p.locator('.tn.lv1:has-text("البحث")').first().click(); await p.keyboard.press('Control+c'); 
@@ -15,8 +15,8 @@ const { chromium } = require('playwright');
   // undo twice
   await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); await p.waitForTimeout(300); console.log('after 2 undo:', await count());
   // fold all / expand all
-  await p.locator('.tn.lv0').first().click(); await p.click('#bMore'); await p.click('#aColAll'); await p.waitForTimeout(500); console.log('after fold all:', await count());
-  await p.locator('.tn.lv0').first().click(); await p.click('#bMore'); await p.click('#aExpAll'); await p.waitForTimeout(500); console.log('after expand all:', await count());
+  await p.locator('.tn.lv0').first().click(); await p.click('#bFold'); await p.waitForTimeout(500); console.log('after fold all:', await count());
+  await p.locator('.tn.lv0').first().click(); await p.click('#bFold'); await p.waitForTimeout(500); console.log('after expand all:', await count());
   // map search incl. collapsed branch
   await p.locator('.tn.lv1:has-text("البحث") .tg').first().click({force:true}).catch(()=>{}); await p.waitForTimeout(300);
   await p.keyboard.press('Control+f'); await p.waitForTimeout(200); await p.fill('#sq','النموذج'); await p.waitForTimeout(500);
@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   await p.fill('#sq','اختبار الاستخدام'); await p.keyboard.press('Enter'); await p.waitForTimeout(300); console.log('enter next:', await p.textContent('#scnt'));
   await p.click('#sClose'); await p.waitForTimeout(200);
   // library: add notes then search/sort
-  await p.locator('.tn.lv1:has-text("التصميم")').first().click(); await p.click('#bDet'); await p.fill('#fNote','تذكير بمراجعة الشعار مع العميل'); await p.click('#fDone'); await p.waitForTimeout(300);
+  await p.locator('.tn.lv1:has-text("التصميم")').first().click(); await p.click('#bDet'); await p.fill('[data-pnote]','تذكير بمراجعة الشعار مع العميل'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.click('#bMenu'); await p.click('#mSample'); await p.waitForTimeout(500);
   await p.click('#bBrand'); await p.waitForTimeout(400);
   console.log('library rows:', await p.locator('.mrow').count());
