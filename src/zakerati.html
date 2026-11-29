@@ -2006,15 +2006,15 @@ function buildIcoGrid(n) { $('#icoGrid').innerHTML = Object.keys(ICO).map(k => `
 function buildImgBox(n) { const has = isImg(n.img); $('#imgBox').innerHTML = has ? `<img src="${n.img}" alt="">` : 'لا توجد صورة'; $('#imgAdd').textContent = has ? 'استبدال الصورة' : 'إضافة صورة'; $('#imgDel').hidden = !has; }
 function linkUi(n) { const go = $('#fLinkGo'); go.hidden = !n.link; if (n.link) go.href = n.link; }
 /* pick, shrink and store a picture inside the node */
-async function shrinkImage(file) {
+async function shrinkImage(file, o = {}) {
   if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(file.name)) throw new Error('type');
   let bmp; try { bmp = await createImageBitmap(file); } catch (e) { bmp = await new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { res(im); }; im.onerror = () => rej(new Error('bad')); im.src = u; }); }
   const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight; if (!w0 || !h0) throw new Error('bad');
-  let scale = Math.min(1, 360 / Math.max(w0, h0)), q = .82, url = '', cw = 0, ch = 0;
+  let scale = Math.min(1, (o.maxSide || 360) / Math.max(w0, h0)), q = .82, url = '', cw = 0, ch = 0;
   for (let i = 0; i < 6; i++) {
     cw = Math.max(1, Math.round(w0 * scale)); ch = Math.max(1, Math.round(h0 * scale));
     const cv2 = document.createElement('canvas'); cv2.width = cw; cv2.height = ch; const x = cv2.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); x.drawImage(bmp, 0, 0, cw, ch);
-    url = cv2.toDataURL('image/jpeg', q); if (url.length <= 90000) break; q = Math.max(.5, q - .1); scale *= .85;
+    url = cv2.toDataURL('image/jpeg', q); if (url.length <= (o.maxChars || 90000)) break; q = Math.max(.5, q - .1); scale *= .85;
   }
   const k = Math.min(1, 220 / cw, 160 / ch); // size on the map, the stored bitmap is sharper for retina screens
   return { src: url, w: Math.max(24, Math.round(cw * k * (cw > 220 ? 1 : 1))), h: Math.max(24, Math.round(ch * k)) };
@@ -2482,7 +2482,7 @@ function cleanNode(n, d, ctx) {
   }
   return o;
 }
-function cleanTree(raw) { const t = cleanNode(raw, 0, { count: 0, ids: new Set() }); if (t) t.id = 'root'; return t; }
+function cleanTree(raw) { const t = cleanNode(raw, 0, { count: 0, ids: new Set() }); if (t) { const orig = t.id; t.id = 'root'; if (t.rels) t.rels.forEach(r => { if (r.a === orig) r.a = 'root'; if (r.b === orig) r.b = 'root'; }); } return t; }
 function fileSlug(t) { const x = String(t || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40); return x || 'map'; }
 async function exportMaps(recs, single) {
   if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
@@ -2550,29 +2550,78 @@ function xmindTemplate(sc) {
   for (const [k, v] of map) if (sc.includes(k)) return v;
   return 'radial';
 }
-const newCtx = () => ({ markers: 0, summaries: 0, rels: 0, images: 0, nodes: 0 });
+const newCtx = () => ({ markers: 0, summaries: 0, rels: 0, images: 0, nodes: 0, ok: { markers: 0, colors: 0, sums: 0, rels: 0 }, imgs: [] }); // markers/summaries/rels/images count what could NOT be imported
+/* ---- XMind helpers: markers -> icons/emoji, colours, summaries ---- */
+const XM_ICON = { 'task-done': 'done', 'task-start': 'todo', 'symbol-right': 'done', 'symbol-wrong': 'blocked', 'symbol-question': 'question', 'symbol-exclam': 'important', 'symbol-attention': 'warn', 'flag-red': 'flag', 'flag-green': 'flagg', 'flag-blue': 'flagb',
+  'other-calendar': 'cal', 'other-lightbulb': 'idea', 'other-bulb': 'idea', 'other-clock': 'clock', 'other-lock': 'lock', 'other-heart': 'heart', 'other-bell': 'bell', 'other-pin': 'pin', 'other-rocket': 'rocket', 'other-money': 'money', 'other-chat': 'chat', 'other-target': 'target' };
+const XM_EMOJI = { 'smiley-smile': '🙂', 'smiley-laugh': '😄', 'smiley-angry': '😠', 'smiley-cry': '😢', 'smiley-surprise': '😮', 'smiley-boring': '😐', 'smiley-embarrass': '😳', 'smiley-sweat': '😅', 'smiley-shock': '😱', 'smiley-blush': '😊', 'smiley-sad': '🙁',
+  'arrow-up': '⬆️', 'arrow-down': '⬇️', 'arrow-left': '⬅️', 'arrow-right': '➡️', 'arrow-up-right': '↗️', 'arrow-up-left': '↖️', 'arrow-down-right': '↘️', 'arrow-down-left': '↙️', 'arrow-refresh': '🔄',
+  'symbol-plus': '➕', 'symbol-minus': '➖', 'symbol-info': 'ℹ️', 'symbol-pause': '⏸️', 'symbol-forbidden': '🚫', 'symbol-stop': '⛔' };
+function xmMarker(id) {
+  id = String(id || ''); if (XM_ICON[id]) return { i: XM_ICON[id] }; if (XM_EMOJI[id]) return { e: XM_EMOJI[id] };
+  let m = /^priority-(\d+)$/.exec(id); if (m) return +m[1] >= 1 && +m[1] <= 10 ? { i: 'p' + m[1] } : null;
+  if (/^task-/.test(id)) return { i: 'doing' }; if (/^flag-/.test(id)) return { i: 'flag' }; if (/^star-/.test(id)) return { i: 'star' }; if (/^people-/.test(id)) return { i: 'person' };
+  if (/^(month|week|day)-/.test(id)) return { i: 'cal' }; if (/^smiley-/.test(id)) return { e: '🙂' }; if (/^arrow-/.test(id)) return { e: '➡️' };
+  return null;
+}
+function applyMarkers(n, ids, ctx) {
+  const icons = []; ids.forEach(id => { const m = xmMarker(id); if (!m) { ctx.markers++; return; } if (m.i) { if (!icons.includes(m.i) && icons.length < 5) icons.push(m.i); } else if (!n.emoji) n.emoji = m.e; ctx.ok.markers++; });
+  if (icons.length) n.icons = icons;
+}
+const xmHex = v => { const m = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(String(v || '').trim()); if (!m) return null; let h = m[1]; if (h.length === 3) h = h.split('').map(c => c + c).join(''); h = h.slice(0, 6).toUpperCase(); return h === 'FFFFFF' ? null : '#' + h; };
+const xmColor = get => { for (const k of ['svg:fill', 'border-line-color', 'line-color']) { const h = xmHex(get(k)); if (h) return h; } return null; };
+const xmRange = r => { const m = /^\((\d+)\s*,\s*(\d+)\)$/.exec(String(r || '').trim()); return m ? [+m[1], +m[2]] : null; };
+function xmLink(n, href, extra) { href = String(href || '').trim(); if (!href) return; if (safeUrl(href) && href.length <= 2000) n.link = href; else if (!/^(xmind|xap|#)/i.test(href)) extra.push('الرابط: ' + href); }
+function xmSum(n, att, range, text, ctx, out) { // a brace over a run of the first-level children
+  const r = xmRange(range); if (!r || r[0] > r[1] || r[1] >= att || !n.children[r[0]] || !n.children[r[1]] || !n.children[r[0]].id || !n.children[r[1]].id) { ctx.summaries++; return; }
+  out.push({ id: uid(), a: n.children[r[0]].id, b: n.children[r[1]].id, t: oneLine(text) }); ctx.ok.sums++;
+}
+const xmId = v => v == null || v === '' ? '' : String(v).slice(0, 40);
 /* XMind Zen / 2020+ (content.json) */
-function zenTopic(t, ctx) {
+
+function zenTopic(t, ctx, isRoot) {
   ctx.nodes++;
   const n = { text: oneLine(t && t.title), time: '', desc: '', children: [] }, extra = [];
+  if (t && t.id) n.id = xmId(t.id);
   const nt = t.notes && ((t.notes.plain && t.notes.plain.content) || (t.notes.html && String(t.notes.html.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')));
-  if (nt && String(nt).trim()) extra.push(String(nt).trim());
+  if (nt && String(nt).trim()) n.note = String(nt).trim();
   if (Array.isArray(t.labels) && t.labels.length) extra.push('الوسوم: ' + t.labels.map(String).join('، '));
-  if (t.href) extra.push('الرابط: ' + t.href);
+  xmLink(n, t.href, extra);
+  const ch = t.children || {};
+  if (Array.isArray(ch.callout) && ch.callout.length) extra.push('تعليق: ' + ch.callout.map(c => oneLine(c && c.title)).filter(Boolean).join('، '));
   n.desc = extra.join('\n');
   if (t.branch === 'folded') n.collapsed = true;
-  ctx.markers += Array.isArray(t.markers) ? t.markers.length : 0; if (t.image) ctx.images++;
-  const ch = t.children || {};
-  (Array.isArray(ch.attached) ? ch.attached : []).forEach(c => n.children.push(zenTopic(c, ctx)));
+  const props = t.style && t.style.properties; if (!isRoot && props) { const c = xmColor(k => props[k]); if (c) { n.color = c; ctx.ok.colors++; } }
+  if (Array.isArray(t.markers)) applyMarkers(n, t.markers.map(m => m && m.markerId), ctx);
+  if (t.image && t.image.src) ctx.imgs.push({ n, src: String(t.image.src) });
+  const att = Array.isArray(ch.attached) ? ch.attached : [];
+  att.forEach(c => n.children.push(zenTopic(c, ctx)));
   (Array.isArray(ch.detached) ? ch.detached : []).forEach(c => n.children.push(zenTopic(c, ctx)));
-  ctx.summaries += Array.isArray(ch.summary) ? ch.summary.length : 0;
+  const sumTopics = new Map((Array.isArray(ch.summary) ? ch.summary : []).map(x => [x && x.id, x])), sums = [];
+  (Array.isArray(t.summaries) ? t.summaries : []).forEach(sm => { const st = sumTopics.get(sm.topicId); xmSum(n, att.length, sm.range, st && st.title, ctx, sums); });
+  (Array.isArray(t.boundaries) ? t.boundaries : []).forEach(b => xmSum(n, att.length, b.range, b.title, ctx, sums));
+  if (sums.length) n.sums = sums;
   return n;
 }
 function fromZen(json, name) {
   const sheets = (Array.isArray(json) ? json : [json]).filter(x => x && x.rootTopic), ctx = newCtx();
   if (!sheets.length) throw new Error('empty');
-  const maps = sheets.map(sh => { ctx.rels += Array.isArray(sh.relationships) ? sh.relationships.length : 0; const tree = zenTopic(sh.rootTopic, ctx); return { tree, raw: countNodes(tree), title: oneLine(sh.title), template: xmindTemplate(sh.rootTopic.structureClass), sheet: oneLine(sh.title) }; });
+  const maps = sheets.map(sh => {
+    const tree = zenTopic(sh.rootTopic, ctx, true), rels = (Array.isArray(sh.relationships) ? sh.relationships : []).filter(r => r && r.end1Id && r.end2Id).map(r => ({ id: uid(), a: xmId(r.end1Id), b: xmId(r.end2Id), t: oneLine(r.title) }));
+    if (rels.length) { tree.rels = rels; ctx.ok.rels += rels.length; }
+    return { tree, raw: countNodes(tree), title: oneLine(sh.title), template: xmindTemplate(sh.rootTopic.structureClass), sheet: oneLine(sh.title) };
+  });
   return { maps, ctx };
+}
+/* pictures live inside the zip: shrink each and keep the map small enough to sync */
+async function attachImages(z, ctx) {
+  let bytes = 0, count = 0; const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml' };
+  for (const it of ctx.imgs) {
+    const name = it.src.replace(/^xap:/i, '').replace(/^\/+/, '').toLowerCase(), en = z.entries.find(e => e.name.toLowerCase() === name);
+    if (!en || count >= 40 || bytes > 800000) continue;
+    try { const data = await zipRead(z, en), ext = name.split('.').pop(), r = await shrinkImage(new File([data], 'x.' + ext, { type: MIME[ext] || 'image/png' }), { maxSide: 300, maxChars: 45000 }); it.n.img = r.src; it.n.iw = r.w; it.n.ih = r.h; bytes += r.src.length; count++; } catch (e) {}
+    await sleep(0);
+  }
 }
 /* XML families */
 const kidsNamed = (el, name) => [...el.children].filter(k => k.localName === name), firstNamed = (el, name) => kidsNamed(el, name)[0] || null;
@@ -2582,18 +2631,34 @@ function parseXml(text) {
   const d = tryParse(text) || tryParse(text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;'));
   if (!d) throw new Error('bad'); return d;
 }
-function xmlTopic(el, ctx) { // XMind 8 content.xml
+function xmlTopic(el, ctx, styles, isRoot) { // XMind 8 content.xml
   ctx.nodes++;
   const n = { text: oneLine(firstNamed(el, 'title') && firstNamed(el, 'title').textContent), time: '', desc: '', children: [] }, extra = [];
-  const notes = firstNamed(el, 'notes'); if (notes) { const pl = firstNamed(notes, 'plain'), t = (pl || notes).textContent.trim(); if (t) extra.push(t); }
+  if (el.getAttribute('id')) n.id = xmId(el.getAttribute('id'));
+  const notes = firstNamed(el, 'notes'); if (notes) { const pl = firstNamed(notes, 'plain'), t = (pl || notes).textContent.trim(); if (t) n.note = t; }
   const labs = firstNamed(el, 'labels'); if (labs) { const L = kidsNamed(labs, 'label').map(x => x.textContent.trim()).filter(Boolean); if (L.length) extra.push('الوسوم: ' + L.join('، ')); }
-  const href = el.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || el.getAttribute('xlink:href'); if (href) extra.push('الرابط: ' + href);
+  xmLink(n, el.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || el.getAttribute('xlink:href'), extra);
   n.desc = extra.join('\n');
   if (el.getAttribute('branch') === 'folded') n.collapsed = true;
-  const mr = firstNamed(el, 'marker-refs'); if (mr) ctx.markers += mr.children.length;
-  const ch = firstNamed(el, 'children');
-  if (ch) kidsNamed(ch, 'topics').forEach(g => { if ((g.getAttribute('type') || 'attached') === 'summary') { ctx.summaries += kidsNamed(g, 'topic').length; return; } kidsNamed(g, 'topic').forEach(c => n.children.push(xmlTopic(c, ctx))); });
+  const sid = el.getAttribute('style-id'), sp = sid && styles && styles.get(sid); if (!isRoot && sp) { const c = xmColor(k => sp[k]); if (c) { n.color = c; ctx.ok.colors++; } }
+  const mr = firstNamed(el, 'marker-refs'); if (mr) applyMarkers(n, kidsNamed(mr, 'marker-ref').map(m => m.getAttribute('marker-id')), ctx);
+  const img = kidsNamed(el, 'img')[0]; if (img) { const src = img.getAttributeNS('http://www.w3.org/1999/xhtml', 'src') || img.getAttribute('xhtml:src'); if (src) ctx.imgs.push({ n, src }); }
+  const ch = firstNamed(el, 'children'), sumTopics = new Map(); let att = 0;
+  if (ch) kidsNamed(ch, 'topics').forEach(g => {
+    const type = g.getAttribute('type') || 'attached';
+    if (type === 'summary') { kidsNamed(g, 'topic').forEach(t => sumTopics.set(t.getAttribute('id'), t)); return; }
+    kidsNamed(g, 'topic').forEach(c => { n.children.push(xmlTopic(c, ctx, styles)); if (type === 'attached') att++; });
+  });
+  const sums = [], sm = firstNamed(el, 'summaries'), bd = firstNamed(el, 'boundaries');
+  if (sm) kidsNamed(sm, 'summary').forEach(x => { const st = sumTopics.get(x.getAttribute('topic-id')), tt = st && firstNamed(st, 'title'); xmSum(n, att, x.getAttribute('range'), tt && tt.textContent, ctx, sums); });
+  if (bd) kidsNamed(bd, 'boundary').forEach(x => { const tt = firstNamed(x, 'title'); xmSum(n, att, x.getAttribute('range'), (tt && tt.textContent) || x.getAttribute('title'), ctx, sums); });
+  if (sums.length) n.sums = sums;
   return n;
+}
+function parseStyles(text) { // styles.xml of XMind 8: style id -> topic properties
+  const doc = parseXml(text), out = new Map();
+  doc.querySelectorAll('style').forEach(st => { const tp = [...st.children].find(k => k.localName === 'topic-properties'); if (!tp) return; const o = {}; for (const a of tp.attributes) o[a.name] = a.value; out.set(st.getAttribute('id'), o); });
+  return out;
 }
 function fmNode(el, ctx) { // FreeMind .mm
   ctx.nodes++;
@@ -2609,10 +2674,15 @@ function opmlNode(el, ctx) {
   ctx.nodes++;
   return { text: oneLine(el.getAttribute('text') || el.getAttribute('title')), time: '', desc: String(el.getAttribute('_note') || '').trim(), children: kidsNamed(el, 'outline').map(c => opmlNode(c, ctx)) };
 }
-function fromXml(text) {
+function fromXml(text, styles) {
   const doc = parseXml(text), root = doc.documentElement, ctx = newCtx(), ln = root.localName;
   if (ln === 'xmap-content') {
-    const maps = kidsNamed(root, 'sheet').map(sh => { const rt = firstNamed(sh, 'topic'); if (!rt) return null; ctx.rels += kidsNamed(sh, 'relationships').reduce((a, r) => a + r.children.length, 0); const sheet = oneLine(firstNamed(sh, 'title') && firstNamed(sh, 'title').textContent); const tree = xmlTopic(rt, ctx); return { tree, raw: countNodes(tree), title: sheet, template: xmindTemplate(rt.getAttribute('structure-class')), sheet }; }).filter(Boolean);
+    const maps = kidsNamed(root, 'sheet').map(sh => {
+      const rt = firstNamed(sh, 'topic'); if (!rt) return null; const sheet = oneLine(firstNamed(sh, 'title') && firstNamed(sh, 'title').textContent), tree = xmlTopic(rt, ctx, styles, true);
+      const rels = []; kidsNamed(sh, 'relationships').forEach(rs => kidsNamed(rs, 'relationship').forEach(r => { const a1 = r.getAttribute('end1'), b1 = r.getAttribute('end2'), tt = firstNamed(r, 'title'); if (a1 && b1) rels.push({ id: uid(), a: xmId(a1), b: xmId(b1), t: oneLine((tt && tt.textContent) || r.getAttribute('title')) }); }));
+      if (rels.length) { tree.rels = rels; ctx.ok.rels += rels.length; }
+      return { tree, raw: countNodes(tree), title: sheet, template: xmindTemplate(rt.getAttribute('structure-class')), sheet };
+    }).filter(Boolean);
     if (!maps.length) throw new Error('empty'); return { maps, ctx };
   }
   if (ln === 'map') { const rn = firstNamed(root, 'node'); if (!rn) throw new Error('empty'); const tree = fmNode(rn, ctx); return { maps: [{ tree, raw: countNodes(tree), title: '', template: 'radial' }], ctx }; }
@@ -2633,8 +2703,8 @@ async function readSource(file, depth) {
   if (head[0] === 0x50 && head[1] === 0x4B) { // a zip: .xmind, or a zip holding several maps
     const z = await openZip(file), by = n => z.entries.find(e => e.name.toLowerCase() === n);
     const cj = by('content.json'), cx = by('content.xml');
-    if (cj) { const r = fromZen(JSON.parse(decodeText(await zipRead(z, cj))), file.name); return [{ name: file.name, ...r }]; }
-    if (cx) return [{ name: file.name, ...fromXml(decodeText(await zipRead(z, cx))) }];
+    if (cj) { const r = fromZen(JSON.parse(decodeText(await zipRead(z, cj))), file.name); await attachImages(z, r.ctx); return [{ name: file.name, ...r }]; }
+    if (cx) { const sx = by('styles.xml'); let styles = new Map(); if (sx) { try { styles = parseStyles(decodeText(await zipRead(z, sx))); } catch (e) {} } const r = fromXml(decodeText(await zipRead(z, cx)), styles); await attachImages(z, r.ctx); return [{ name: file.name, ...r }]; }
     if (z.entries.some(e => e.flag & 1) && !z.entries.some(e => /\.(xmind|mm|opml|json)$/i.test(e.name))) throw new Error('enc');
     const inner = z.entries.filter(e => /\.(xmind|mm|opml|json)$/i.test(e.name) && !/^__MACOSX|\/\./.test(e.name) && e.usize > 0);
     if (!inner.length || depth > 0) throw new Error('notxmind');
@@ -2674,11 +2744,12 @@ async function importFiles(files) {
         rec.title = (sr.own && m.title) ? m.title : tree.text; if (sr.maps.length > 1 && !sr.own && m.sheet && m.sheet !== tree.text) rec.title = `${tree.text} (${m.sheet})`;
         added.push(rec); nodes += countNodes(tree);
       });
-      const c = sr.ctx || newCtx(), warn = [];
-      if (c.markers) warn.push(`${c.markers} رمزاً لم يُستورد`); if (c.summaries) warn.push(`${c.summaries} ملخصاً لم يُستورد`); if (c.rels) warn.push(`${c.rels} علاقة لم تُستورد`); if (c.images) warn.push(`${c.images} صورة لم تُستورد`);
+      const c = sr.ctx || newCtx(), warn = [], info = [], ok = c.ok || {}, imgs = c.imgs || [], imgOk = imgs.filter(i => i.n.img).length, imgMiss = imgs.length - imgOk;
+      if (ok.colors) info.push(`${ok.colors} لون`); if (ok.markers) info.push(`${ok.markers} رمز`); if (imgOk) info.push(`${imgOk} صورة`); if (ok.rels) info.push(`${ok.rels} علاقة`); if (ok.sums) info.push(`${ok.sums} ملخص`);
+      if (c.markers) warn.push(`${c.markers} رمزاً غير مدعوم`); if (c.summaries) warn.push(`${c.summaries} ملخصاً لم يُستورد`); if (imgMiss) warn.push(`${imgMiss} صورة لم تُستورد (تعذّرت أو كثرت)`);
       if (cut) warn.push('اقتُطعت عقد زائدة (الحد 5000 عقدة وعمق 40 مستوى)'); if (sr.newer) warn.push('الملف من إصدار أحدث وقد لا تظهر بعض تفاصيله');
       if (warn.length) skippedAny = true;
-      report.push({ name: sr.name, maps: sr.maps.length, nodes, warn });
+      report.push({ name: sr.name, maps: sr.maps.length, nodes, warn, info });
     }
   }
   if (!added.length) { if (files.length === 1 && report[0]) toast(report[0].error || 'تعذّر الاستيراد'); else showReport(report, 0); return; }
@@ -2692,7 +2763,7 @@ function showReport(rep, count) {
   const ok = rep.filter(r => !r.error), bad = rep.filter(r => r.error);
   $('#repBody').innerHTML = `<div class="rsum">${count ? `تم استيراد ${count} خريطة من ${ok.length} ملف` : 'لم يُستورد أي ملف'}${bad.length ? `، وتعذّر ${bad.length}` : ''}.</div>`
     + rep.map(r => r.error ? `<div class="rrow bad"><span class="ri">!</span><div><b>${esc(r.name)}</b><small>${esc(r.error)}</small></div></div>`
-      : `<div class="rrow"><span class="ri">✓</span><div><b>${esc(r.name)}</b><small>${r.maps} خريطة · ${r.nodes} عقدة${r.warn.length ? ' · ' + esc(r.warn.join(' · ')) : ''}</small></div></div>`).join('')
+      : `<div class="rrow"><span class="ri">✓</span><div><b>${esc(r.name)}</b><small>${r.maps} خريطة · ${r.nodes} عقدة${r.info && r.info.length ? ' · استُوردت: ' + esc(r.info.join('، ')) : ''}${r.warn.length ? ' · ' + esc(r.warn.join(' · ')) : ''}</small></div></div>`).join('')
     + (count ? '<button class="btn" id="repLib" style="margin-top:6px">عرض خرائطي</button>' : '');
   $('#toast').classList.remove('on'); openSheet('shRep');
 }
