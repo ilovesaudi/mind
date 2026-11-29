@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Builds the standalone (own-domain) version of the app from zakerati.html into site_build/."""
 import hashlib, json, os, re, sys
-SRC = 'src/zakerati.html'; OUT = 'site'
+SRC = 'src/zakerati.html'; OUT = os.environ.get('SITE_OUT', 'site')
 DOMAIN = os.environ.get('SITE_URL', 'https://mind.qatif.link')
+try: CFG = json.load(open(os.environ.get('FB_CONFIG', 'src/firebase-config.json'), encoding='utf-8'))
+except Exception: CFG = {}
+FB = bool(CFG.get('apiKey') and CFG.get('projectId'))  # Google sign-in + cloud sync switched on
 s = open(SRC, encoding='utf-8').read()
 i = s.index('<div class="app"')
 head, body = s[:i], s[i:]
@@ -36,7 +39,7 @@ HEAD = f"""<!doctype html>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
-""" + SHIM + "\n"
+""" + SHIM + "\n" + ('<script src="/fb.js"></script>\n' if FB else "")
 # `head` starts with <title>…<style>…</style><style>…</style>
 TAIL = """
 <script>
@@ -48,9 +51,9 @@ TAIL = """
 </body>
 </html>
 """
-OLD = "افتح الصفحة من حسابك في claude.ai لتتزامن خرائطك بين أجهزتك."
+OLD = "محفوظة على هذا الجهاز فقط. افتح الصفحة من حسابك في claude.ai لتتزامن خرائطك بين أجهزتك."
 assert OLD in body
-body = body.replace(OLD, "احتفظ بنسخة احتياطية من قائمة التصدير (ملف «ذاكرتي»)؛ المزامنة بين الأجهزة قادمة لاحقاً.")
+body = body.replace(OLD, "محفوظة على هذا الجهاز فقط. سجّل الدخول بحساب Google لتتزامن خرائطك بين أجهزتك." if FB else "محفوظة على هذا الجهاز فقط. احتفظ بنسخة احتياطية من قائمة التصدير (ملف «ذاكرتي»).")
 index = HEAD + head + "</head>\n<body>\n" + body.rstrip() + "\n" + TAIL
 BUILD = hashlib.sha256(index.replace('@@BUILD@@', '').encode()).hexdigest()[:8]  # id of this build, visible in the page head
 index = index.replace('@@BUILD@@', BUILD)
@@ -58,9 +61,10 @@ os.makedirs(OUT, exist_ok=True)
 w = lambda n, t: open(os.path.join(OUT, n), 'w', encoding='utf-8').write(t)
 w('index.html', index)
 
-ver = hashlib.sha256(index.encode()).hexdigest()[:10]
+ver = hashlib.sha256((index + (open('site/fb.js', 'rb').read().hex()[:2000] if FB and os.path.exists('site/fb.js') else '')).encode()).hexdigest()[:10]
+FB_ASSET = ", '/fb.js'" if FB else ''
 w('sw.js', f"""/* ذاكرتي service worker: offline copy of the app. New versions are picked up when online. */
-const V = 'zakerati-{ver}', ASSETS = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-180.png', '/privacy.html'];
+const V = 'zakerati-{ver}', ASSETS = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-180.png', '/privacy.html'{FB_ASSET}];
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); }});
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 self.addEventListener('fetch', e => {{
@@ -103,17 +107,26 @@ PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><
 </main></body></html>
 """
 DATE = '2026-11-29'
-w('privacy.html', PAGE.format(t='سياسة الخصوصية', d=DATE, b="""
+PRIV_LOCAL = """
 <h2>ما الذي نجمعه؟</h2><p>لا نجمع أي بيانات شخصية. لا حسابات حالياً، ولا تتبّع، ولا ملفات تعريف ارتباط للتحليلات أو الإعلانات.</p>
 <h2>أين تُحفظ خرائطك؟</h2><p>تُحفظ على جهازك فقط داخل مساحة التخزين المحلية للمتصفح (localStorage). لا تُرسل خرائطك ولا ملفاتك إلى أي خادم. لذلك: إن مسحتَ بيانات المتصفح أو غيّرتَ الجهاز فلن تجد خرائطك، فاحتفظ بنسخة احتياطية من قائمة التصدير (ملف «ذاكرتي»).</p>
 <h2>الاستيراد والتصدير</h2><p>تُعالَج الملفات التي تستوردها (XMind وFreeMind وOPML وملف «ذاكرتي») وتصدّرها (PNG وSVG وPDF وMarkdown وCSV) داخل متصفحك دون رفعها إلى أي مكان.</p>
 <h2>جهات خارجية</h2><p>لا نستخدم خدمات خارجية، عدا حالة نادرة: في متصفح قديم لا يدعم فك الضغط المدمج قد يُحمَّل ملف مساعد صغير من cdnjs.cloudflare.com عند استيراد ملف .xmind فقط.</p>
 <h2>الاستضافة</h2><p>تُقدَّم الصفحات من خادم خاص بمالك الموقع، وتُدار سجلات الدومين (DNS) عبر Cloudflare. قد يسجّل الخادم بيانات تقنية عامة عن الزيارة (مثل عنوان IP) لأغراض الأمان وتشغيل الخدمة.</p>
 <h2>التغييرات</h2><p>إذا أضفنا حسابات أو مزامنة سحابية لاحقاً فسنحدّث هذه الصفحة قبل تفعيلها.</p>
-"""))
+"""
+PRIV_FB = """
+<h2>ما الذي نجمعه؟</h2><p>الدخول اختياري. إن سجّلت الدخول بحساب Google نحفظ معرّف حسابك واسمك وصورتك كما يرسلها Google، لعرضها لك وربط خرائطك بحسابك. لا نستخدم أدوات تحليل أو إعلانات.</p>
+<h2>أين تُحفظ خرائطك؟</h2><p>تُحفظ دائماً على جهازك (التخزين المحلي للمتصفح). وإن سجّلت الدخول فتُنسخ أيضاً إلى قاعدة بيانات Google Firebase (Cloud Firestore) الخاصة بمشروع الموقع، لتتزامن بين أجهزتك ولتكون لك نسخة احتياطية. لا يستطيع مستخدم آخر قراءة خرائطك، فقواعد الأمان تسمح لكل حساب بخرائطه وحدها. مالك الموقع بصفته مدير المشروع قد يستطيع تقنياً الوصول إلى البيانات المخزنة، ولا نقرؤها إلا لصيانة الخدمة عند الضرورة.</p>
+<h2>الحذف والخروج</h2><p>تسجيل الخروج يُبقي خرائطك في حسابك. وإن أردت حذف حسابك وبياناتك فتواصل مع مالك الموقع.</p>
+<h2>الاستيراد والتصدير</h2><p>تُعالَج الملفات التي تستوردها وتصدّرها داخل متصفحك دون رفعها، والتصدير لا يرسل شيئاً إلى أي خادم.</p>
+<h2>جهات خارجية</h2><p>نستخدم Google (تسجيل الدخول وFirebase) لتشغيل الحسابات والمزامنة، وتخضع بياناتك عندها لسياسة خصوصية Google. وفي حالة نادرة قد يُحمَّل ملف مساعد صغير من cdnjs.cloudflare.com عند استيراد ملف .xmind في متصفح قديم.</p>
+<h2>الاستضافة</h2><p>تُقدَّم الصفحات من خادم خاص بمالك الموقع، وتُدار سجلات الدومين (DNS) عبر Cloudflare. قد يسجّل الخادم بيانات تقنية عامة عن الزيارة (مثل عنوان IP) لأغراض الأمان وتشغيل الخدمة.</p>
+"""
+w('privacy.html', PAGE.format(t='سياسة الخصوصية', d=DATE, b=PRIV_FB if FB else PRIV_LOCAL))
 w('terms.html', PAGE.format(t='شروط الاستخدام', d=DATE, b="""
 <h2>الخدمة</h2><p>ذاكرتي أداة مجانية لإنشاء الخرائط الذهنية وتُقدَّم «كما هي» دون ضمانات من أي نوع.</p>
-<h2>محتواك</h2><p>ما تكتبه وتستورده يبقى ملكك، ويُحفظ على جهازك فقط. أنت المسؤول عن نسخه احتياطياً، ولا نتحمل فقدان البيانات الناتج عن مسح بيانات المتصفح أو تعطل الجهاز.</p>
+<h2>محتواك</h2><p>ما تكتبه وتستورده يبقى ملكك. """ + ("ويُحفظ على جهازك، وإن سجّلت الدخول يُنسخ أيضاً إلى حسابك السحابي للمزامنة. " if FB else "ويُحفظ على جهازك فقط. ") + """أنت المسؤول عن نسخه احتياطياً (من قائمة التصدير)، ولا نتحمل فقدان البيانات الناتج عن مسح بيانات المتصفح أو تعطل الجهاز أو انقطاع الخدمة.</p>
 <h2>الاستخدام المقبول</h2><p>لا تستخدم الخدمة لأي غرض غير قانوني أو للإضرار بغيرك أو بالخدمة.</p>
 <h2>التعديل</h2><p>قد نطوّر الخدمة أو نغيّر ميزاتها أو نوقفها في أي وقت، وقد نحدّث هذه الشروط وتسري من تاريخ نشرها.</p>
 """))
