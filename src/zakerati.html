@@ -474,6 +474,44 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .cpop .sws .sw{width:30px;height:30px}
 .signbtn{width:100%;margin:0 0 12px;display:flex;align-items:center;justify-content:center;gap:10px}
 .signbtn:disabled{opacity:.6}
+
+/* ---- style panel ---- */
+#nodes{font-family:var(--mapfont,var(--font))}
+.tn.lv0{font-size:calc(22px*var(--fz,1)*var(--fz0,1))}
+.tn{font-size:calc(16px*var(--fz,1)*var(--fz2,1))}
+.tn.lv1,.tn.lv1.rad{font-size:calc(17px*var(--fz,1)*var(--fz1,1))}
+.tn.lv3,.tn.lv3.dec,.tn.lv3.out{font-size:calc(15px*var(--fz,1)*var(--fz3,1))}
+.tn.rad,.tn.kcard{font-size:calc(15px*var(--fz,1)*var(--fz2,1))}
+.tn.lv1.rad{font-size:calc(15px*var(--fz,1)*var(--fz1,1))}
+.tn.fdec,.tn.chead{font-size:calc(17px*var(--fz,1)*var(--fz1,1))}
+.lbl .ttl{font-size:calc(19px*var(--fz,1))}.lbl .dsc,.desc{font-size:calc(15px*var(--fz,1))}.bigtitle{font-size:calc(34px*var(--fz,1))}
+.card,.plabel,.slabel,.pill.topic{font-size:calc(18px*var(--fz,1))}.tag,.clabel{font-size:calc(17px*var(--fz,1))}
+.outl{font-size:calc(14px*var(--fz,1))}.glab,.cev,.sumn{font-size:calc(15px*var(--fz,1))}.glab.g1{font-size:calc(16px*var(--fz,1))}
+.tn.sh-pill{border-radius:999px}.tn.sh-round{border-radius:12px}.tn.sh-rect{border-radius:3px}.tn.sh-ell{border-radius:50%;padding:12px 26px}
+.tn.sh-line{background:transparent!important;color:var(--ink)!important;border:0;border-bottom:3px solid var(--c);border-radius:0;padding:5px 10px}
+.sgrp{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 6px}
+.srow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.srow>label{flex:0 0 96px;font-size:14.5px;font-weight:600}
+.srow .sws{margin:0;gap:8px;flex:1}
+.srow input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+.sval{min-width:48px;text-align:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.segr{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.seg{flex:1;min-width:44px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 10px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+.seg.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.stepper{display:flex;gap:6px;align-items:center;flex:1}.stepper .seg{flex:0 0 auto}
+.fsel{flex:1;min-width:150px;padding:10px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font:inherit}
+.tgl{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:var(--line);cursor:pointer;padding:0}
+.tgl i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.tgl.on{background:var(--accent)}.tgl.on i{transform:translateX(-22px)}
+.rh{fill:var(--accent);stroke:#fff;stroke-width:2.5;pointer-events:none}
+.rh.rhm{fill:#fff;stroke:var(--accent)}
+.rhhit{fill:transparent;pointer-events:all;cursor:grab;touch-action:none}
+@media (min-width:760px){
+  #shSty{left:auto;right:12px;top:64px;bottom:12px;width:380px;max-height:none;border:1px solid var(--line);border-radius:20px;transform:translateX(110%);padding-bottom:0}
+  #shSty.on{transform:none}
+  #shSty .grab{display:none}
+}
+.rlabel.rsel{pointer-events:none}
 </style>
 
 <div class="app" dir="rtl" lang="ar" id="app">
@@ -484,6 +522,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
     </button>
     <button class="ib" id="bUndo" aria-label="تراجع"></button>
     <button class="ib" id="bRedo" aria-label="إعادة"></button>
+    <button class="ib" id="bSty" aria-label="النمط وتنسيق النص"></button>
     <button class="tplbtn" id="bTpl" aria-label="اختيار القالب"><span id="tplName"></span></button>
     <button class="ib" id="bMenu" aria-label="المزيد" aria-haspopup="menu"></button>
   </header>
@@ -581,6 +620,12 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
     <div class="sh-b" id="tplBody"></div>
   </section>
 
+  <section class="sheet" id="shSty" role="dialog" aria-label="النمط" inert>
+    <div class="grab"></div>
+    <div class="sh-h"><h2>النمط</h2><button class="ib" data-close aria-label="إغلاق" id="xSty"></button></div>
+    <div class="sh-b" id="styBody"></div>
+  </section>
+
   <section class="sheet" id="shExp" role="dialog" aria-label="تصدير الخريطة" inert>
     <div class="grab"></div>
     <div class="sh-h"><h2>تصدير الخريطة</h2><button class="ib" data-close aria-label="إغلاق" id="xExp"></button></div>
@@ -668,6 +713,7 @@ const IC = {
   table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
   list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
   brace:'<path d="M16 3.5c-2.4 0-3.4 1-3.4 3.2v2.6c0 1.6-1 2.7-3 2.7 2 0 3 1.1 3 2.7v2.6c0 2.2 1 3.2 3.4 3.2"/><path d="M4 12h5.6"/>',
+  brush:'<path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12.4 14.2l-3.6-.2-.2-3.6Z"/><path d="M8.6 14.2C6.6 14.2 5 15.8 5 17.8c0 1.4-.8 2.4-2 3 3.6.5 8.2-.6 8.2-4.4"/>',
   link:'<path d="M5 19c0-8 5-4 7-8s2-6 7-6"/><path d="M16 3l3 2-2 3"/><circle cx="5" cy="19" r="1.6"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   up:'<path d="m6 15 6-6 6 6"/>',
@@ -850,7 +896,7 @@ function rowsHtml(list, d) {
   return list.map(k => {
     const kids = kidsOf(k), st = k.color != null ? ` style="--c:${cv(k.color)}"` : '';
     const tg = k.children.length ? `<button class="otg" data-toggle="${k.id}" aria-label="${k.collapsed ? 'توسيع' : 'طيّ'}">${k.collapsed ? countAll(k) : '−'}</button>` : '';
-    return `<div class="orow"${st} data-id="${k.id}" data-d="${d}">${iconsHtml(k)}<span class="t" data-title="${k.id}">${esc(k.text)}</span>${badgesHtml(k, false)}${tg}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
+    return `<div class="orow"${st} data-id="${k.id}" data-d="${d}">${iconsHtml(k)}<span class="t" data-title="${k.id}"${stAttr(k)}>${esc(k.text)}</span>${badgesHtml(k, false)}${tg}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
   }).join('');
 }
 function deepHtml(n, inv) { // every level below a step, as a nested list
@@ -858,10 +904,21 @@ function deepHtml(n, inv) { // every level below a step, as a nested list
   const head = `<button class="otg" data-toggle="${n.id}" aria-label="${n.collapsed ? 'توسيع' : 'طيّ'}">${n.collapsed ? countAll(n) : '−'}</button>`;
   return `<div class="outl${inv ? ' inv' : ''}">${head}${n.collapsed ? '' : rowsHtml(n.children, 1)}</div>`;
 }
-const tSpan = (n, noImg) => iconsHtml(n) + `<span class="t" data-title="${n.id}">${esc(n.text)}</span>` + badgesHtml(n, noImg);
+const FONTS = { plex: ['الافتراضي', ''], tahoma: ['Tahoma', "Tahoma,'Segoe UI',sans-serif"], arial: ['Arial', 'Arial,Helvetica,sans-serif'], naskh: ['نسخ (Naskh)', "'Geeza Pro','Noto Naskh Arabic','Traditional Arabic','Simplified Arabic',serif"], times: ['Times New Roman', "'Times New Roman',Times,serif"], georgia: ['Georgia', 'Georgia,serif'], courier: ['Courier New', "'Courier New',monospace"] };
+const SHAPES = { pill: 'كبسولة', round: 'مستطيل مدوّر', rect: 'مستطيل', ell: 'بيضاوي', line: 'خط سفلي' };
+function styCss(s) { // text style of one node -> inline css
+  if (!s) return ''; let o = '';
+  if (s.b === 1) o += 'font-weight:800;'; else if (s.b === 0) o += 'font-weight:400;';
+  if (s.i) o += 'font-style:italic;'; if (s.u || s.s) o += `text-decoration:${s.u ? 'underline' : ''}${s.u && s.s ? ' ' : ''}${s.s ? 'line-through' : ''};`;
+  if (s.fs) o += `font-size:${s.fs}px;`; if (isHex(s.tc)) o += `color:${s.tc};`; if (s.al) o += `text-align:${{ r: 'right', c: 'center', l: 'left' }[s.al] || 'center'};`;
+  if (s.ff && FONTS[s.ff] && FONTS[s.ff][1]) o += `font-family:${FONTS[s.ff][1]};`;
+  return o;
+}
+const stAttr = n => { const c = styCss(n.sty); return c ? ` style="${esc(c)}"` : ''; };
+const tSpan = (n, noImg) => iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${esc(n.text)}</span>` + badgesHtml(n, noImg);
 
 function treeNode(n, depth, ci, side, deep) {
-  const hi = isImg(n.img), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (dh ? ' has-outl' : ''), n.id, (hi ? imgTag(n) + `<span class="trow">${tSpan(n, true)}</span>` : dh ? `<span class="trow">${tSpan(n)}</span>` : tSpan(n)) + dh);
+  const hi = isImg(n.img), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (dh ? ' has-outl' : ''), n.id, (hi ? imgTag(n) + `<span class="trow">${tSpan(n, true)}</span>` : dh ? `<span class="trow">${tSpan(n)}</span>` : tSpan(n)) + dh);
   e.style.setProperty('--c', depth === 0 ? 'var(--ink)' : cv(ci)); if (depth > 0) e.style.setProperty('--on-c', onc(ci));
   e.dataset.side = side;
   if (depth > 0 && n.children.length) {
@@ -949,10 +1006,11 @@ function linkGroup(C, O, from, kids, dir, CI, d, isRoot) {
     C.lines.push({ d: `M${from.x} ${from.y}L${s - dir * a} ${ym}`, w: 2, c });
     kids.forEach((k, i) => C.lines.push({ d: `M${i === 0 || i === kids.length - 1 ? s + dir * a : s} ${k.y}H${k.x}`, w: 2, c }));
   } else if (O.link === 'elbow') kids.forEach(k => { C.lines.push({ d: elbowH(from.x, from.y, k.x, k.y), w: 2, c: col(k) }); if (O.dec) arrowLn(C, k.x, k.y, dir, 0, col(k)); });
+  else if (O.link === 'straight') kids.forEach(k => { C.lines.push({ d: `M${from.x} ${from.y}L${k.x} ${k.y}`, w, c: col(k) }); if (O.dec) arrowLn(C, k.x, k.y, dir, 0, col(k)); });
   else kids.forEach(k => C.lines.push({ d: curve(from.x, from.y, k.x, k.y), w, c: col(k) }));
 }
 function layoutTree(mode) {
-  const O = HOPT[mode], C = ctxNew(), root = state.tree, all = [], E = new Map(), CI = new Map();
+  const O = Object.assign({}, HOPT[mode], ['curve', 'elbow', 'straight'].includes(mst().ls) ? { link: mst().ls } : {}), C = ctxNew(), root = state.tree, all = [], E = new Map(), CI = new Map();
   const mk = (n, depth, ci, dir) => { const e = treeNode(n, depth, ci, dir > 0 ? 'r' : 'l'); if (O.dec) e.classList.add(n.children.length ? 'dec' : 'out'); E.set(n.id, e); CI.set(n.id, ci); all.push(e); };
   mk(root, 0, 0, 0);
   const top = kidsOf(root); let right = [], left = [];
@@ -983,6 +1041,7 @@ function layoutTree(mode) {
 }
 
 /* ---------- classic: org charts (down, up, both ways) ---------- */
+function orgLink(ax, ay, bx, by) { const ls = mst().ls; if (ls === 'straight') return `M${ax} ${ay}L${bx} ${by}`; if (ls === 'curve') { const my = (ay + by) / 2; return `M${ax} ${ay}C${ax} ${my} ${bx} ${my} ${bx} ${by}`; } return elbow(ax, ay, bx, by); }
 function layoutOrg(mode) {
   const C = ctxNew(), root = state.tree, all = [], E = new Map(), CI = new Map();
   const rootEl = treeNode(root, 0, 0, 'b'); E.set(root.id, rootEl); all.push(rootEl);
@@ -1003,7 +1062,7 @@ function layoutOrg(mode) {
       let tot = -GX; kids.forEach(k => { tot += W.get(k.id) + GX; }); let x = cx - tot / 2;
       kids.slice().reverse().forEach(k => {
         const kw = W.get(k.id), ke = E.get(k.id), kcx = x + kw / 2; put(C, ke, kcx, rowY[d]);
-        C.lines.push({ d: elbow(cx, pY, kcx, rowY[d] - sg * ke._h / 2), w: d === 1 ? 3 : 2, c: cv(CI.get(k.id)) });
+        C.lines.push({ d: orgLink(cx, pY, kcx, rowY[d] - sg * ke._h / 2), w: d === 1 ? 3 : 2, c: cv(CI.get(k.id)) });
         const kk = kidsOf(k); if (kk.length) placeKids(kk, d + 1, kcx, rowY[d] + sg * ke._h / 2);
         x += kw + GX;
       });
@@ -1834,10 +1893,22 @@ function registerNested() {
     layout.bounds[r.dataset.id] = { x0, y0, x1: x0 + rr.width / sx, y1: y0 + rr.height / sy };
   });
 }
+const mst = () => (state.tree && state.tree.mst) || {};
+function applyMapStyle() { // font family + font scales as css variables on the world
+  const m = mst(), w = worldEl.style, fl = m.fl || [100, 100, 100, 100];
+  w.setProperty('--fz', ((m.fg || 100) / 100).toString()); fl.forEach((v, i) => w.setProperty('--fz' + i, (v / 100).toString()));
+  if (m.ff && FONTS[m.ff] && FONTS[m.ff][1]) w.setProperty('--mapfont', FONTS[m.ff][1]); else w.removeProperty('--mapfont');
+}
+const mapStyleVars = () => ['--fz', '--fz0', '--fz1', '--fz2', '--fz3', '--mapfont'].map(k => [k, worldEl.style.getPropertyValue(k)]).filter(x => x[1]);
+function styleLines(lines) { // branch lines: width, dash and neutral colour (the "coloured branches" switch)
+  const m = mst(), wm = { a: .55, c: 1.8 }[m.lw] || 1, dash = m.ld === 'dash' ? 1 : m.ld === 'dot' ? 'dot' : 0, neutral = m.cb === 0;
+  if (wm === 1 && !dash && !neutral) return;
+  lines.forEach(l => { if (l.f) return; if (wm !== 1) l.w = Math.max(1, l.w * wm); if (dash && !l.dash) l.dash = dash; if (neutral && l.c && l.c !== 'transparent') l.c = 'var(--muted)'; });
+}
 function render() {
-  nodesEl.textContent = ''; linksEl.textContent = '';
-  layout = TEMPLATES[state.template].layout(); registerNested();
-  linksEl.innerHTML = layout.lines.map(l => `<path d="${l.d}" stroke-width="${l.w}" style="stroke:${l.c};fill:${l.f || 'none'}"${l.dash ? ' stroke-dasharray="4 5"' : ''}/>`).join('');
+  nodesEl.textContent = ''; linksEl.textContent = ''; applyMapStyle();
+  layout = TEMPLATES[state.template].layout(); registerNested(); styleLines(layout.lines);
+  linksEl.innerHTML = layout.lines.map(l => `<path d="${l.d}" stroke-width="${l.w}" style="stroke:${l.c};fill:${l.f || 'none'}"${l.dash ? ` stroke-dasharray="${l.dash === 'dot' ? '1 7' : '4 5'}"` : ''}/>`).join('');
   if (state.selRel && !relsOf().some(r => r.id === state.selRel)) { state.selRel = null; $('#rpop').hidden = true; syncPop(); }
   if (state.selSum && !findSum(state.selSum)) { state.selSum = null; $('#spop').hidden = true; syncPop(); }
   drawRels(); applySel(); updateUI(); refreshNoteCard(); if (!$('#sbar').hidden) runSearch(SR.q, true);
@@ -1854,7 +1925,7 @@ function refreshNoteCard(force) {
   $('#ncB').textContent = f.n.note; const l = $('#ncL'); if (safeUrl(f.n.link)) { l.hidden = false; l.href = f.n.link; l.textContent = f.n.link; } else l.hidden = true;
   c.hidden = false; c.scrollTop = 0;
 }
-function select(id) { if (state.selRel) closeRelPop(); if (state.selSum) closeSumPop(); if (id !== state.sel) noteHide = null; state.sel = id; applySel(); updateUI(); refreshNoteCard(); }
+function select(id) { if (state.selRel) closeRelPop(); if (state.selSum) closeSumPop(); if (id !== state.sel) noteHide = null; state.sel = id; applySel(); updateUI(); refreshNoteCard(); if (!$('#shSty').inert) buildSty(); }
 
 /* ---------- UI chrome ---------- */
 const $dock = $('#dock'), $hint = $('#hint');
@@ -1880,7 +1951,7 @@ function showHint(force) {
 }
 function initChrome() {
   $('#bUndo').innerHTML = ic('redo'); $('#bRedo').innerHTML = ic('undo'); $('#bMenu').innerHTML = ic('dots');
-  $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18));
+  $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#xSty').innerHTML = ic('x');
   $('#bZin').innerHTML = ic('plus'); $('#bZout').innerHTML = ic('minus'); $('#bFit').innerHTML = ic('fit');
   btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bMore'), 'dots', 'المزيد');
   btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
@@ -1959,9 +2030,9 @@ function endSheetsForEdit() { if (document.querySelector('.sheet.on')) closeShee
 
 /* ---------- sheets ---------- */
 const scrim = $('#scrim'); let detId = null, detSnap = null;
-function openSheet(id) { $('#ncard').hidden = true; closeMenu(); const s = $('#' + id); s.inert = false; s.classList.add('on'); scrim.classList.add('on'); }
+function openSheet(id) { $('#ncard').hidden = true; closeMenu(); const s = $('#' + id); s.inert = false; s.classList.add('on'); if (!(id === 'shSty' && matchMedia('(min-width:760px)').matches)) scrim.classList.add('on'); } // on wide screens the style panel is a side panel and leaves the map usable
 function closeSheets() {
-  ['shTpl', 'shDet', 'shLib', 'shExp', 'shRep', 'shOrg'].forEach(id => { const s = $('#' + id); s.classList.remove('on'); s.inert = true; });
+  ['shTpl', 'shDet', 'shLib', 'shExp', 'shRep', 'shOrg', 'shSty'].forEach(id => { const s = $('#' + id); s.classList.remove('on'); s.inert = true; });
   scrim.classList.remove('on');
   if (detId) { const s = detSnap; detId = null; const f = find(state.sel); if (f && !f.n.text.trim()) f.n.text = 'بدون عنوان'; if (snapshot() !== s) { pushHist(s); save(); } render(); }
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -2063,14 +2134,14 @@ let relMode = null, relSnap = null;
 const relsOf = () => state.tree.rels || [];
 function pruneRels() { const r = state.tree.rels; if (!r) return; const ids = new Set(); walk(state.tree, n => ids.add(n.id)); const k = r.filter(x => ids.has(x.a) && ids.has(x.b) && x.a !== x.b); if (!k.length) delete state.tree.rels; else if (k.length !== r.length) state.tree.rels = k; }
 function visBounds(id) { const B = layout.bounds; if (B[id]) return B[id]; const path = pathTo(id); for (let i = path.length - 1; i >= 0; i--) if (B[path[i].id]) return B[path[i].id]; return null; }
-function relGeom(A, B, i) {
+function relGeom(A, B, i, m) {
   const ca = { x: (A.x0 + A.x1) / 2, y: (A.y0 + A.y1) / 2 }, cb = { x: (B.x0 + B.x1) / 2, y: (B.y0 + B.y1) / 2 };
   const clip = (R, c, o) => { const dx = o.x - c.x, dy = o.y - c.y, hw = (R.x1 - R.x0) / 2 + 8, hh = (R.y1 - R.y0) / 2 + 8, k = Math.min(Math.abs(dx) > 1e-6 ? hw / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-6 ? hh / Math.abs(dy) : 1e9, 1); return { x: c.x + dx * k, y: c.y + dy * k }; };
   const p1 = clip(A, ca, cb), p2 = clip(B, cb, ca), dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
-  const bulge = Math.min(150, len * .3) * (i % 2 ? -1 : 1), c = { x: (p1.x + p2.x) / 2 - dy / len * bulge * 2, y: (p1.y + p2.y) / 2 + dx / len * bulge * 2 };
+  const bulge = Math.min(150, len * .3) * (i % 2 ? -1 : 1), c = m ? { x: (p1.x + p2.x) / 2 + 2 * m.x, y: (p1.y + p2.y) / 2 + 2 * m.y } : { x: (p1.x + p2.x) / 2 - dy / len * bulge * 2, y: (p1.y + p2.y) / 2 + dx / len * bulge * 2 };
   const f = v => v.toFixed(1), tx = p2.x - c.x, ty = p2.y - c.y, tl = Math.hypot(tx, ty) || 1, ux = tx / tl, uy = ty / tl, ax = p2.x - ux * 15, ay = p2.y - uy * 15;
   const sx0 = p1.x - c.x, sy0 = p1.y - c.y, sl0 = Math.hypot(sx0, sy0) || 1, vx = sx0 / sl0, vy = sy0 / sl0, bx0 = p1.x - vx * 15, by0 = p1.y - vy * 15;
-  return { head0: `M${f(p1.x)} ${f(p1.y)}L${f(bx0 - vy * 6.5)} ${f(by0 + vx * 6.5)}L${f(bx0 + vy * 6.5)} ${f(by0 - vx * 6.5)}Z`, d: `M${f(p1.x)} ${f(p1.y)}Q${f(c.x)} ${f(c.y)} ${f(p2.x)} ${f(p2.y)}`, head: `M${f(p2.x)} ${f(p2.y)}L${f(ax - uy * 6.5)} ${f(ay + ux * 6.5)}L${f(ax + uy * 6.5)} ${f(ay - ux * 6.5)}Z`, mx: .25 * p1.x + .5 * c.x + .25 * p2.x, my: .25 * p1.y + .5 * c.y + .25 * p2.y, pts: [p1, p2, c] };
+  return { sm: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 }, p1, p2, head0: `M${f(p1.x)} ${f(p1.y)}L${f(bx0 - vy * 6.5)} ${f(by0 + vx * 6.5)}L${f(bx0 + vy * 6.5)} ${f(by0 - vx * 6.5)}Z`, d: `M${f(p1.x)} ${f(p1.y)}Q${f(c.x)} ${f(c.y)} ${f(p2.x)} ${f(p2.y)}`, head: `M${f(p2.x)} ${f(p2.y)}L${f(ax - uy * 6.5)} ${f(ay + ux * 6.5)}L${f(ax + uy * 6.5)} ${f(ay - ux * 6.5)}Z`, mx: .25 * p1.x + .5 * c.x + .25 * p2.x, my: .25 * p1.y + .5 * c.y + .25 * p2.y, pts: [p1, p2, c] };
 }
 function drawRels() {
   const svg = $('#relsvg'); svg.innerHTML = ''; nodesEl.querySelectorAll('.rlabel,.sumn').forEach(e => e.remove());
@@ -2079,14 +2150,32 @@ function drawRels() {
   const labels = [], bb = layout.bb; let h = '';
   list.forEach((r, i) => {
     const A = visBounds(r.a), B = visBounds(r.b); if (!A || !B || A === B) return;
-    const g = relGeom(A, B, i), sel = state.selRel === r.id;
+    const g = relGeom(A, B, i, r.m), sel = state.selRel === r.id;
     const rc = r.c != null ? cv(r.c) : '', hs = r.h || 'e';
     h += `<g class="rel${sel ? ' sel' : ''}${r.s === 's' ? ' rsolid' : ''}" data-rel="${esc(r.id)}"${rc ? ` style="--rc:${rc}"` : ''}><path class="relhit" d="${g.d}"/><path class="relp" d="${g.d}"/>${hs !== 'n' ? `<path class="relhead" d="${g.head}"/>` : ''}${hs === 'b' ? `<path class="relhead" d="${g.head0}"/>` : ''}</g>`;
+    if (sel) h += `<g class="rhs">${[['a', g.p1], ['b', g.p2], ['m', { x: g.mx, y: g.my }]].map(([w, pt]) => `<circle class="rhhit" data-rh="${w}" data-rel="${esc(r.id)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="22"/><circle class="rh${w === 'm' ? ' rhm' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 8 : 6.5}"/>`).join('')}</g>`;
     g.pts.forEach(pt => { bb.x0 = Math.min(bb.x0, pt.x); bb.y0 = Math.min(bb.y0, pt.y); bb.x1 = Math.max(bb.x1, pt.x); bb.y1 = Math.max(bb.y1, pt.y); });
     if (r.t) labels.push({ r, g, sel });
   });
   svg.innerHTML = sh + h;
-  labels.forEach(({ r, g, sel }) => { const e = document.createElement('div'); e.className = 'part rlabel' + (sel ? ' sel' : ''); e.dataset.rel = r.id; e.textContent = r.t; if (r.c != null) e.style.setProperty('--rc', cv(r.c)); nodesEl.append(e); e.style.left = (g.mx - e.offsetWidth / 2) + 'px'; e.style.top = (g.my - e.offsetHeight / 2) + 'px'; });
+  labels.forEach(({ r, g, sel }) => { const e = document.createElement('div'); e.className = 'part rlabel' + (sel ? ' sel rsel' : ''); e.dataset.rel = r.id; e.textContent = r.t; if (r.c != null) e.style.setProperty('--rc', cv(r.c)); nodesEl.append(e); e.style.left = (g.mx - e.offsetWidth / 2) + 'px'; e.style.top = (g.my - e.offsetHeight / 2) + 'px'; });
+}
+function relNodeAt(wx, wy, skip) { // smallest node whose box contains the point
+  let best = null, ba = 1e18; for (const id in layout.bounds) { if (id === skip) continue; const b = layout.bounds[id]; if (wx >= b.x0 && wx <= b.x1 && wy >= b.y0 && wy <= b.y1) { const a = (b.x1 - b.x0) * (b.y1 - b.y0); if (a < ba) { ba = a; best = id; } } } return best;
+}
+function relDrag(e) { // move the curve by its middle handle, or re-attach an end to another node
+  const list = relsOf(), r = list.find(x => x.id === g.rel); if (!r) return; const vr = vp.getBoundingClientRect(), wx = (e.clientX - vr.left - view.x) / view.k, wy = (e.clientY - vr.top - view.y) / view.k;
+  if (g.which === 'm') { const A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return; const mid = relGeom(A, B, list.indexOf(r), null).sm; r.m = { x: Math.round(wx - mid.x), y: Math.round(wy - mid.y) }; drawRels(); return; }
+  nodesEl.querySelectorAll('.dropt').forEach(x => x.classList.remove('dropt'));
+  const t = relNodeAt(wx, wy, g.which === 'a' ? r.b : r.a); g.target = t; g.pt = { x: wx, y: wy };
+  if (t) nodesEl.querySelectorAll(`[data-id="${CSS.escape(t)}"]`).forEach(x => x.classList.add('dropt'));
+  let gh = $('#relghost'); if (!gh) { gh = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); gh.id = 'relghost'; gh.setAttribute('class', 'rh'); gh.setAttribute('r', '8'); $('#relsvg').append(gh); }
+  gh.setAttribute('cx', wx.toFixed(1)); gh.setAttribute('cy', wy.toFixed(1));
+}
+function relDrop() {
+  const r = relsOf().find(x => x.id === g.rel); nodesEl.querySelectorAll('.dropt').forEach(x => x.classList.remove('dropt')); const gh = $('#relghost'); if (gh) gh.remove();
+  if (r && g.which !== 'm' && g.target && g.target !== (g.which === 'a' ? r.b : r.a)) { if (g.which === 'a') r.a = g.target; else r.b = g.target; delete r.m; }
+  if (r) { save(); drawRels(); }
 }
 function startRel() {
   const f = state.sel && find(state.sel); if (!f) return; relMode = { from: f.n.id };
@@ -2129,6 +2218,82 @@ function bindRels() {
   $('#rCol').addEventListener('click', e => { const b = e.target.closest('.sw'), r = cur(); if (!b || !r) return; if (b.dataset.c === '') delete r.c; else r.c = +b.dataset.c; updateRelPop(); drawRels(); });
   $('#rSty').onclick = () => { const r = cur(); if (!r) return; if (r.s === 's') delete r.s; else r.s = 's'; updateRelPop(); drawRels(); };
   $('#rArr').onclick = () => { const r = cur(); if (!r) return; const nx = { e: 'b', b: 'n', n: 'e' }[r.h || 'e']; if (nx === 'e') delete r.h; else r.h = nx; updateRelPop(); drawRels(); };
+}
+
+/* ---------- style panel: text, level scales, branch lines (like the style inspector of mind-map apps) ---------- */
+let styTab = 'node', stySnap = null;
+const STY_TC = ['#0F1115', '#FFFFFF', '#E03131', '#F76707', '#F59F00', '#2F9E44', '#1C7ED6', '#7048E8', '#D6336C', '#495057'];
+const seg = (items, cur, attr) => `<div class="segr">${items.map(([k, t]) => `<button type="button" class="seg${cur === k ? ' on' : ''}" ${attr}="${k}">${t}</button>`).join('')}</div>`;
+const fontSel = (cur, attr, first) => `<select class="fsel" ${attr} aria-label="الخط"><option value=""${!cur || cur === 'plex' ? ' selected' : ''}>${first}</option>${Object.keys(FONTS).filter(k => k !== 'plex').map(k => `<option value="${k}"${cur === k ? ' selected' : ''}>${FONTS[k][0]}</option>`).join('')}</select>`;
+function buildSty() {
+  const tabs = `<div class="tabs" role="tablist"><button role="tab" data-stab="node" class="${styTab === 'node' ? 'on' : ''}">النمط</button><button role="tab" data-stab="fonts" class="${styTab === 'fonts' ? 'on' : ''}">مقياس الخطوط</button><button role="tab" data-stab="map" class="${styTab === 'map' ? 'on' : ''}">الخريطة</button></div>`;
+  const f = state.sel && find(state.sel), m = mst(); let b = '';
+  if (styTab === 'node') {
+    if (!f) b = '<p class="note">اختر عقدة ثم افتح هذه اللوحة لتنسيق نصها وشكلها.</p>';
+    else {
+      const n = f.n, s = n.sty || {}, te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cs = te && getComputedStyle(te), size = s.fs || (cs ? Math.round(parseFloat(cs.fontSize)) : 16), bold = s.b === 1 || (s.b == null && cs && parseInt(cs.fontWeight, 10) >= 600);
+      b = `<div class="sgrp">النص</div><div class="srow"><label>الخط</label>${fontSel(s.ff, 'data-nff', 'كما الخريطة')}</div>
+      <div class="srow"><label>التنسيق</label><div class="segr"><button type="button" class="seg${bold ? ' on' : ''}" data-tg="b" aria-label="غامق"><b>B</b></button><button type="button" class="seg${s.i ? ' on' : ''}" data-tg="i" aria-label="مائل"><i>I</i></button><button type="button" class="seg${s.u ? ' on' : ''}" data-tg="u" aria-label="تسطير"><u>U</u></button><button type="button" class="seg${s.s ? ' on' : ''}" data-tg="s" aria-label="يتوسطه خط"><s>S</s></button></div></div>
+      <div class="srow"><label>الحجم</label><div class="stepper"><button type="button" class="seg" data-fs="-2" aria-label="أصغر">−</button><span class="sval">${size}px</span><button type="button" class="seg" data-fs="2" aria-label="أكبر">+</button><button type="button" class="seg" data-fs="0">تلقائي</button></div></div>
+      <div class="srow"><label>لون النص</label><div class="sws">${STY_TC.map(c => `<button type="button" class="sw${(s.tc || '').toUpperCase() === c ? ' on' : ''}" data-tc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<button type="button" class="sw auto${!s.tc ? ' on' : ''}" data-tc="">تلقائي</button></div></div>
+      <div class="srow"><label>المحاذاة</label>${seg([['r', 'يمين'], ['c', 'وسط'], ['l', 'يسار']], s.al || 'c', 'data-al')}</div>
+      <div class="sgrp">العقدة</div><div class="srow"><label>الشكل</label>${seg(Object.entries(SHAPES), s.sh || '', 'data-sh')}</div>
+      <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>
+      <div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>`;
+    }
+  } else if (styTab === 'fonts') {
+    const fl = m.fl || [100, 100, 100, 100], sl = (k, v, t) => `<div class="srow"><label>${t}</label><input type="range" min="50" max="${k === 'g' ? 200 : 250}" step="5" value="${v}" data-fz="${k}" aria-label="${t}"><span class="sval">${v}%</span></div>`;
+    b = `<p class="note">حجم الخط في كل مستوى من الخريطة. «كل النصوص» يكبّر الخريطة كلها.</p>` + sl('g', m.fg || 100, 'كل النصوص') + sl('0', fl[0], 'المركز') + sl('1', fl[1], 'المستوى 1') + sl('2', fl[2], 'المستوى 2') + sl('3', fl[3], 'المستوى 3 فما بعد') + '<div class="srow"><button type="button" class="cact" data-freset>إعادة الضبط</button></div>';
+  } else {
+    b = `<div class="sgrp">النص</div><div class="srow"><label>خط الخريطة</label>${fontSel(m.ff, 'data-mff', 'الافتراضي')}</div>
+    <div class="sgrp">الخطوط بين الفروع</div>
+    <div class="srow"><label>الشكل</label>${seg([['', 'كما القالب'], ['curve', 'منحنٍ'], ['elbow', 'زاوية'], ['straight', 'مستقيم']], m.ls || '', 'data-ls')}</div>
+    <div class="srow"><label>النمط</label>${seg([['', 'متصل'], ['dash', 'متقطع'], ['dot', 'منقط']], m.ld || '', 'data-ld')}</div>
+    <div class="srow"><label>السماكة</label>${seg([['a', 'نحيف'], ['', 'متوسط'], ['c', 'سميك']], m.lw || '', 'data-lw')}</div>
+    <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>
+    <div class="srow"><button type="button" class="cact" data-mreset>إعادة ضبط نمط الخريطة</button></div>
+    <p class="note">شكل الخطوط يسري على الخرائط الشجرية والهيكل التنظيمي، وبقية القوالب تتأثر بالسماكة والنمط واللون.</p>`;
+  }
+  $('#styBody').innerHTML = tabs + b;
+}
+function openSty() { buildSty(); openSheet('shSty'); }
+function bindSty() {
+  $('#bSty').onclick = openSty;
+  const body = $('#styBody'), node = () => { const f = state.sel && find(state.sel); return f && f.n; };
+  const upd = (fn, keep) => mutate(() => { const n = node(); if (n) { fn(n); if (!n.sty) return; if (!Object.keys(n.sty).length) delete n.sty; } }), refresh = () => { render(); buildSty(); };
+  const setM = fn => mutate(() => { const t = state.tree; t.mst = t.mst || {}; fn(t.mst); if (!Object.keys(t.mst).length) delete t.mst; });
+  body.addEventListener('click', e => {
+    const q = a => e.target.closest(a);
+    let b;
+    if ((b = q('[data-stab]'))) { styTab = b.dataset.stab; buildSty(); return; }
+    if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
+    if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
+    if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
+    if ((b = q('[data-tc]'))) { upd(n => { n.sty = n.sty || {}; if (b.dataset.tc) n.sty.tc = b.dataset.tc; else delete n.sty.tc; }); buildSty(); return; }
+    if ((b = q('[data-al]'))) { upd(n => { n.sty = n.sty || {}; if (n.sty.al === b.dataset.al) delete n.sty.al; else n.sty.al = b.dataset.al; }); buildSty(); return; }
+    if ((b = q('[data-sh]'))) { upd(n => { n.sty = n.sty || {}; if (!b.dataset.sh || n.sty.sh === b.dataset.sh) delete n.sty.sh; else n.sty.sh = b.dataset.sh; }); buildSty(); return; }
+    if (q('[data-nreset]')) { upd(n => { delete n.sty; }); buildSty(); return; }
+    if ((b = q('[data-ls]'))) { setM(m => { if (b.dataset.ls) m.ls = b.dataset.ls; else delete m.ls; }); buildSty(); return; }
+    if ((b = q('[data-ld]'))) { setM(m => { if (b.dataset.ld) m.ld = b.dataset.ld; else delete m.ld; }); buildSty(); return; }
+    if ((b = q('[data-lw]'))) { setM(m => { if (b.dataset.lw) m.lw = b.dataset.lw; else delete m.lw; }); buildSty(); return; }
+    if (q('[data-cb]')) { setM(m => { if (m.cb === 0) delete m.cb; else m.cb = 0; }); buildSty(); return; }
+    if (q('[data-mreset]')) { mutate(() => { delete state.tree.mst; }); buildSty(); return; }
+    if (q('[data-freset]')) { setM(m => { delete m.fg; delete m.fl; }); buildSty(); return; }
+  });
+  body.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-nff]')) { upd(n => { n.sty = n.sty || {}; if (t.value) n.sty.ff = t.value; else delete n.sty.ff; }); buildSty(); return; }
+    if (t.matches('[data-mff]')) { setM(m => { if (t.value) m.ff = t.value; else delete m.ff; }); buildSty(); return; }
+    if (t.matches('#stySw input[type=color]')) { if (node()) { setColor(t.value.toUpperCase()); buildSty(); } return; }
+    if (t.matches('[data-fz]')) { if (stySnap) { if (snapshot() !== stySnap) { pushHist(stySnap); save(); } stySnap = null; } return; } // slider released
+  });
+  body.addEventListener('input', e => { // sliders: live preview, one undo step per gesture
+    const t = e.target; if (!t.matches('[data-fz]')) return;
+    if (!stySnap) stySnap = snapshot(); const v = +t.value, k = t.dataset.fz, m = state.tree.mst = state.tree.mst || {};
+    if (k === 'g') { if (v === 100) delete m.fg; else m.fg = v; } else { m.fl = (m.fl || [100, 100, 100, 100]).slice(); m.fl[+k] = v; if (m.fl.every(x => x === 100)) delete m.fl; }
+    if (!Object.keys(m).length) delete state.tree.mst;
+    t.nextElementSibling.textContent = v + '%'; render();
+  });
 }
 
 /* ---------- summaries: a brace around a run of sibling branches, with its own text ---------- */
@@ -2404,12 +2569,14 @@ vp.addEventListener('pointerdown', e => {
     let el = e.target.closest('[data-id]'); const tg = e.target.closest('[data-toggle]');
     if (el && !el.isConnected) el = nodesEl.querySelector(`[data-id="${CSS.escape(el.dataset.id)}"]`); // the map was redrawn by the commit
     const bd = e.target.closest('[data-badge]'), rl = e.target.closest('[data-rel]'), sm = e.target.closest('[data-sum]');
+    const rhh = e.target.closest('[data-rh]'); if (rhh) { g = { type: 'relh', rel: rhh.dataset.rel, which: rhh.dataset.rh, pid: e.pointerId, sx: e.clientX, sy: e.clientY }; try { vp.setPointerCapture(e.pointerId); } catch (_) {} return; }
     g = { type: 'tap', id: el ? el.dataset.id : null, rel: rl ? rl.dataset.rel : null, sum: sm ? sm.dataset.sum : null, el, badge: bd ? bd.dataset.badge : null, tg: tg ? tg.dataset.toggle : null, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, pid: e.pointerId, mouse: e.pointerType === 'mouse' };
     if (canDrag(g.id) && !g.tg && !g.mouse) lpT = setTimeout(() => { if (g && g.type === 'tap') beginDrag(); }, 380); // long-press to pick up
   } else { if (g && g.type === 'drag') endDrag(false); startPinch(); }
 });
 vp.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (!g) return;
+  if (g.type === 'relh') { relDrag(e); return; }
   if (g.type === 'drag') { if (e.pointerId === g.pid) { g.cx = e.clientX; g.cy = e.clientY; updateDrag(); } return; }
   if (g.type === 'pinch' && ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()], r = vp.getBoundingClientRect(), mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
@@ -2427,6 +2594,7 @@ vp.addEventListener('pointermove', e => {
 function pEnd(e) {
   if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); clearTimeout(lpT);
   if (g && g.type === 'drag') { if (e.pointerId === g.pid) { endDrag(e.type === 'pointerup'); g = null; } return; }
+  if (g && g.type === 'relh') { relDrop(e); g = null; vp.classList.remove('panning'); return; }
   if (g && g.type === 'tap' && e.type === 'pointerup' && ptrs.size === 0) handleTap(g);
   if (ptrs.size === 0) { g = null; vp.classList.remove('panning'); }
   else if (ptrs.size === 1 && g && g.type === 'pinch') { const p = [...ptrs.values()][0]; g = { type: 'pan', sx: p.x, sy: p.y, vx: view.x, vy: view.y }; }
@@ -2472,12 +2640,23 @@ function cleanNode(n, d, ctx) {
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
   if (n.collapsed === true) o.collapsed = true;
+  if (n.sty && typeof n.sty === 'object') { // text style of the node
+    const t = n.sty, q = {}; if (t.b === 1 || t.b === 0) q.b = t.b; if (t.i) q.i = 1; if (t.u) q.u = 1; if (t.s) q.s = 1;
+    if (+t.fs >= 8 && +t.fs <= 120) q.fs = Math.round(+t.fs); if (isHex(t.tc)) q.tc = t.tc.toUpperCase(); if (['r', 'c', 'l'].includes(t.al)) q.al = t.al; if (FONTS[t.ff] && t.ff !== 'plex') q.ff = t.ff; if (SHAPES[t.sh]) q.sh = t.sh;
+    if (Object.keys(q).length) o.sty = q;
+  }
+  if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
+    const m = n.mst, q = {}; if (FONTS[m.ff] && m.ff !== 'plex') q.ff = m.ff; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
+    if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
+    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0;
+    if (Object.keys(q).length) o.mst = q;
+  }
   const idmap = {};
   if (Array.isArray(n.children)) for (const c of n.children) { const k = cleanNode(c, d + 1, ctx); if (k) { o.children.push(k); if (c && c.id != null) idmap[String(c.id)] = k.id; } }
   if (Array.isArray(n.sums)) { const ids = new Set(o.children.map(c => c.id)), ok = []; n.sums.slice(0, 50).forEach(q => { if (!q || typeof q !== 'object') return; const a = idmap[String(q.a)] || String(q.a), b = idmap[String(q.b)] || String(q.b); if (!ids.has(a) || !ids.has(b)) return; const x = { id: String(q.id || uid()).slice(0, 40), a, b, t: String(q.t || '').slice(0, 80) }; if (Number.isInteger(q.c) && q.c >= 0 && q.c <= 5) x.c = q.c; else if (isHex(q.c)) x.c = q.c.toUpperCase(); ok.push(x); }); if (ok.length) o.sums = ok; }
   if (d === 0 && Array.isArray(n.rels)) { // arrows between nodes
     const ok = n.rels.filter(r => r && typeof r === 'object' && ctx.ids.has(String(r.a)) && ctx.ids.has(String(r.b)) && String(r.a) !== String(r.b)).slice(0, 300).map(r => ({ id: String(r.id || uid()).slice(0, 40), a: String(r.a), b: String(r.b), t: String(r.t || '').slice(0, 60) })); // style fields below
-    ok.forEach((x, i) => { const r = n.rels.filter(q => q && typeof q === 'object' && ctx.ids.has(String(q.a)) && ctx.ids.has(String(q.b)) && String(q.a) !== String(q.b))[i]; if (Number.isInteger(r.c) && r.c >= 0 && r.c <= 5) x.c = r.c; else if (isHex(r.c)) x.c = r.c.toUpperCase(); if (r.s === 's') x.s = 's'; if (r.h === 'b' || r.h === 'n') x.h = r.h; });
+    ok.forEach((x, i) => { const r = n.rels.filter(q => q && typeof q === 'object' && ctx.ids.has(String(q.a)) && ctx.ids.has(String(q.b)) && String(q.a) !== String(q.b))[i]; if (Number.isInteger(r.c) && r.c >= 0 && r.c <= 5) x.c = r.c; else if (isHex(r.c)) x.c = r.c.toUpperCase(); if (r.s === 's') x.s = 's'; if (r.h === 'b' || r.h === 'n') x.h = r.h; if (r.m && isFinite(+r.m.x) && isFinite(+r.m.y)) x.m = { x: Math.round(+r.m.x), y: Math.round(+r.m.y) }; });
     if (ok.length) o.rels = ok;
   }
   return o;
@@ -2778,6 +2957,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   const clone = worldEl.cloneNode(true);
   clone.classList.remove('anim');
   clone.style.cssText = `position:absolute;left:${pad - b.x0}px;top:${pad - b.y0}px;width:0;height:0`;
+  mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt').forEach(e => e.classList.remove('sel', 'lifted', 'dropt'));
   clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove());
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
@@ -2811,6 +2991,7 @@ async function buildSvg() {
   const host = document.createElement('div'); host.setAttribute('dir', 'rtl'); host.setAttribute('lang', 'ar'); host.setAttribute('aria-hidden', 'true');
   host.style.cssText = `position:fixed;left:-30000px;top:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff;color:#0F1115;font-family:${FONT};font-size:16px;${vars}`;
   const clone = worldEl.cloneNode(true); clone.classList.remove('anim'); clone.style.cssText = `position:absolute;left:${pad - b.x0}px;top:${pad - b.y0}px;width:0;height:0`;
+  mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt,.hit,.hitc').forEach(e => e.classList.remove('sel', 'lifted', 'dropt', 'hit', 'hitc'));
   clone.querySelectorAll('.tg,.otg,.dropline').forEach(e => e.remove());
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
@@ -3322,7 +3503,7 @@ function deleteMap(id) {
 (async () => {
   loadPref();
   if (state.theme) document.documentElement.dataset.theme = state.theme;
-  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); applyView();
+  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); applyView();
   const uid = await Promise.race([bootAccount(), sleep(3500).then(() => null)]);
   LKEY = 'zakerati.v2.' + (uid || 'local');
   let L = readLib(LKEY);
