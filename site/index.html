@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="86b3c936">
+<meta name="app-build" content="729a3248">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -542,6 +542,20 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
   #shSty .grab{display:none}
 }
 .rlabel.rsel{pointer-events:none}
+#rpop,#spop{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.ic{padding:5px;margin:-5px;box-sizing:content-box}
+/* sticky note */
+.ncard{background:var(--nc,#FFE98A);color:#3b3300;border:0;border-radius:3px 3px 16px 3px;box-shadow:0 14px 26px rgba(0,0,0,.28),0 2px 0 rgba(0,0,0,.06);transform:translateX(-50%) rotate(-.9deg);padding:10px 16px 12px;font-family:var(--mapfont,var(--font))}
+.ncard::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:20px;margin-left:-37px;background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.15);transform:rotate(1.5deg);border-radius:2px}
+.ncard .nh b,.ncard .nl{color:rgba(59,51,0,.65)}
+.ncard .ib{color:#3b3300}
+.ncard .nb{font-size:17px;line-height:1.8;cursor:text;min-height:30px}
+.ncard .nt{width:100%;box-sizing:border-box;border:0;background:rgba(255,255,255,.35);border-radius:8px;padding:6px 8px;font:inherit;font-size:17px;line-height:1.8;color:inherit;resize:none;outline:2px solid rgba(59,51,0,.25)}
+.ncard .ncol{display:flex;gap:10px;margin-top:10px;justify-content:center}
+.ncard .ncd{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:var(--c);box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer;padding:0}
+.ncard .ncd.on{box-shadow:0 0 0 2px #3b3300}
+.ncard{overflow:visible;max-height:none}
+.ncard .nb{max-height:34vh;overflow:auto}
 </style>
 
 </head>
@@ -580,6 +594,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
     <button class="dk" id="bSib"></button>
     <button class="dk" id="bEdit"></button>
     <button class="dk" id="bColor"></button>
+    <button class="dk" id="bBrush"></button>
     <button class="dk" id="bDet"></button>
     <button class="dk" id="bMore"></button>
     <button class="dk danger" id="bDel"></button>
@@ -587,8 +602,10 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 
   <div class="ncard" id="ncard" hidden role="note" aria-label="الملاحظة">
     <div class="nh"><b>ملاحظة</b><button class="ib" id="ncEdit" aria-label="تعديل الملاحظة"></button><button class="ib" id="ncX" aria-label="إغلاق"></button></div>
-    <div class="nb" id="ncB"></div>
+    <div class="nb" id="ncB" tabindex="0"></div>
+    <textarea class="nt" id="ncT" hidden aria-label="نص الملاحظة"></textarea>
     <a class="nl" id="ncL" target="_blank" rel="noopener noreferrer" hidden></a>
+    <div class="ncol" id="ncC" role="group" aria-label="لون الملاحظة"></div>
   </div>
 
   <div class="rbanner" id="rbanner" hidden><span id="rbT"></span><button class="btn-s" id="rbX" type="button">إلغاء</button></div>
@@ -612,7 +629,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
   <div class="mpop" id="mpop" hidden role="menu" aria-label="المزيد">
     <div class="mg">
       <button id="aCopy"></button><button id="aCut"></button><button id="aPaste"></button><button id="aDup"></button>
-      <button id="aExpAll"></button><button id="aColAll"></button><button id="aFind"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button>
+      <button id="aExpAll"></button><button id="aColAll"></button><button id="aFind"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button><button id="aTask"></button>
     </div>
   </div>
 
@@ -745,6 +762,7 @@ const IC = {
   table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
   list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
   brace:'<path d="M16 3.5c-2.4 0-3.4 1-3.4 3.2v2.6c0 1.6-1 2.7-3 2.7 2 0 3 1.1 3 2.7v2.6c0 2.2 1 3.2 3.4 3.2"/><path d="M4 12h5.6"/>',
+  check:'<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/>',
   brush:'<path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12.4 14.2l-3.6-.2-.2-3.6Z"/><path d="M8.6 14.2C6.6 14.2 5 15.8 5 17.8c0 1.4-.8 2.4-2 3 3.6.5 8.2-.6 8.2-4.4"/>',
   link:'<path d="M5 19c0-8 5-4 7-8s2-6 7-6"/><path d="M16 3l3 2-2 3"/><circle cx="5" cy="19" r="1.6"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
@@ -914,7 +932,8 @@ const ICO = {
   bell: ['تذكير', '<path d="M3.4 11.4c1.2-1 1.5-2 1.5-4A3.1 3.1 0 0 1 8 4.4a3.1 3.1 0 0 1 3.1 3c0 2 .3 3 1.5 4Z" fill="#F5B301"/><path d="M6.6 13.2a1.5 1.5 0 0 0 2.8 0" fill="none" stroke="#F5B301" stroke-width="1.3" stroke-linecap="round"/><path d="M8 2.4v1.4" stroke="#F5B301" stroke-width="1.3" stroke-linecap="round"/>'],
   rocket: ['إطلاق', '<path d="M8 1.6c2.4 1.6 3.4 4 3.2 7L8 11.8 4.8 8.6c-.2-3 .8-5.4 3.2-7Z" fill="#7048E8"/><circle cx="8" cy="6.2" r="1.2" fill="#fff"/><path d="M4.8 9.2L2.6 11l2.2.2M11.2 9.2L13.4 11l-2.2.2M8 11.8v2.6" fill="none" stroke="#E8590C" stroke-width="1.3" stroke-linecap="round"/>']
 };
-const icoSvg = id => `<svg class="ic" viewBox="0 0 16 16" role="img" aria-label="${ICO[id][0]}">${ICO[id][1]}</svg>`;
+const icoSvg = id => `<svg class="ic" data-ico="${id}" viewBox="0 0 16 16" role="img" aria-label="${ICO[id][0]}">${ICO[id][1]}</svg>`;
+const TASK_RE = /^(todo|doing|done)$/;
 const iconsHtml = n => (n.emoji ? `<span class="emo">${esc(n.emoji)}</span>` : '') + (n.icons && n.icons.length ? '<span class="icons">' + n.icons.filter(i => ICO[i]).map(icoSvg).join('') + '</span>' : '');
 const BDG = { note: '<path d="M4 3h8a1 1 0 0 1 1 1v6.5L9.5 14H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9.5 14v-3a.5.5 0 0 1 .5-.5h3M5.5 6h5M5.5 8.5h3"/>', link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>', img: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="6" cy="7" r="1.2"/><path d="m3 12 3.4-3.2 2.4 2.2 1.8-1.6L13 12"/>' };
 const bdg = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${BDG[k]}</svg>`;
@@ -937,6 +956,7 @@ function deepHtml(n, inv) { // every level below a step, as a nested list
   return `<div class="outl${inv ? ' inv' : ''}">${head}${n.collapsed ? '' : rowsHtml(n.children, 1)}</div>`;
 }
 const FONTS = { plex: ['الافتراضي', ''], tahoma: ['Tahoma', "Tahoma,'Segoe UI',sans-serif"], arial: ['Arial', 'Arial,Helvetica,sans-serif'], naskh: ['نسخ (Naskh)', "'Geeza Pro','Noto Naskh Arabic','Traditional Arabic','Simplified Arabic',serif"], times: ['Times New Roman', "'Times New Roman',Times,serif"], georgia: ['Georgia', 'Georgia,serif'], courier: ['Courier New', "'Courier New',monospace"] };
+const NOTE_COL = { y: '#FFE98A', p: '#FFC4D4', b: '#BDE3FF', g: '#C6F0BE', o: '#FFD2A0', v: '#DCCBFF' };
 const SHAPES = { pill: 'كبسولة', round: 'مستطيل مدوّر', rect: 'مستطيل', ell: 'بيضاوي', line: 'خط سفلي' };
 function styCss(s) { // text style of one node -> inline css
   if (!s) return ''; let o = '';
@@ -1950,14 +1970,26 @@ function applySel() {
   if (state.sel) nodesEl.querySelectorAll(`[data-id="${CSS.escape(state.sel)}"]`).forEach(e => e.classList.add('sel'));
 }
 let noteHide = null;
+let noteSnap = null;
+function beginNoteEdit() { // tap the sticky note to type in it
+  const f = state.sel && find(state.sel); if (!f || !f.n.note) return; const t = $('#ncT'); noteSnap = snapshot(); t.value = f.n.note; t.hidden = false; $('#ncB').hidden = true; t.style.height = 'auto'; t.style.height = Math.min(260, t.scrollHeight + 4) + 'px'; t.focus();
+  t.oninput = () => { t.style.height = 'auto'; t.style.height = Math.min(260, t.scrollHeight + 4) + 'px'; };
+}
+function endNoteEdit() {
+  const t = $('#ncT'); if (t.hidden) return; const f = state.sel && find(state.sel); const v = t.value.slice(0, 5000); t.hidden = true; $('#ncB').hidden = false;
+  if (f) { if (v.trim()) f.n.note = v; else delete f.n.note; if (noteSnap && snapshot() !== noteSnap) { pushHist(noteSnap); save(); } render(); }
+  noteSnap = null; refreshNoteCard(true);
+}
 function refreshNoteCard(force) {
   const c = $('#ncard'), f = state.sel && find(state.sel);
   if (!f || !f.n.note || (!force && noteHide === state.sel) || document.querySelector('.sheet.on')) { c.hidden = true; return; }
   if (force) noteHide = null;
-  $('#ncB').textContent = f.n.note; const l = $('#ncL'); if (safeUrl(f.n.link)) { l.hidden = false; l.href = f.n.link; l.textContent = f.n.link; } else l.hidden = true;
+  const nc = NOTE_COL[f.n.nc] ? f.n.nc : 'y'; c.style.setProperty('--nc', NOTE_COL[nc]);
+  $('#ncC').innerHTML = Object.entries(NOTE_COL).map(([k, col]) => `<button type="button" class="ncd${k === nc ? ' on' : ''}" data-ncol="${k}" style="--c:${col}" aria-label="لون"></button>`).join('');
+  if ($('#ncT').hidden) $('#ncB').textContent = f.n.note; const l = $('#ncL'); if (safeUrl(f.n.link)) { l.hidden = false; l.href = f.n.link; l.textContent = f.n.link; } else l.hidden = true;
   c.hidden = false; c.scrollTop = 0;
 }
-function select(id) { if (state.selRel) closeRelPop(); if (state.selSum) closeSumPop(); if (id !== state.sel) noteHide = null; state.sel = id; applySel(); updateUI(); refreshNoteCard(); if (!$('#shSty').inert) buildSty(); }
+function select(id) { if (!$('#ncT').hidden) endNoteEdit(); if (state.selRel) closeRelPop(); if (state.selSum) closeSumPop(); if (id !== state.sel) noteHide = null; state.sel = id; applySel(); updateUI(); refreshNoteCard(); if (!$('#shSty').inert) buildSty(); }
 
 /* ---------- UI chrome ---------- */
 const $dock = $('#dock'), $hint = $('#hint');
@@ -1985,8 +2017,8 @@ function initChrome() {
   $('#bUndo').innerHTML = ic('redo'); $('#bRedo').innerHTML = ic('undo'); $('#bMenu').innerHTML = ic('dots');
   $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#xSty').innerHTML = ic('x');
   $('#bZin').innerHTML = ic('plus'); $('#bZout').innerHTML = ic('minus'); $('#bFit').innerHTML = ic('fit');
-  btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bMore'), 'dots', 'المزيد');
-  btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
+  btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bBrush'), 'brush', 'نمط'); btn($('#bMore'), 'dots', 'المزيد');
+  btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة: تم / لم يتم'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
   $('#ncEdit').innerHTML = ic('edit', 18); $('#ncX').innerHTML = ic('x', 18);
   $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20);
   $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'تفاصيل'); btn($('#bDel'), 'trash', 'حذف');
@@ -2185,7 +2217,7 @@ function drawRels() {
     const g = relGeom(A, B, i, r.m), sel = state.selRel === r.id;
     const rc = r.c != null ? cv(r.c) : '', hs = r.h || 'e';
     h += `<g class="rel${sel ? ' sel' : ''}${r.s === 's' ? ' rsolid' : ''}" data-rel="${esc(r.id)}"${rc ? ` style="--rc:${rc}"` : ''}><path class="relhit" d="${g.d}"/><path class="relp" d="${g.d}"/>${hs !== 'n' ? `<path class="relhead" d="${g.head}"/>` : ''}${hs === 'b' ? `<path class="relhead" d="${g.head0}"/>` : ''}</g>`;
-    if (sel) h += `<g class="rhs">${[['a', g.p1], ['b', g.p2], ['m', { x: g.mx, y: g.my }]].map(([w, pt]) => `<circle class="rhhit" data-rh="${w}" data-rel="${esc(r.id)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="22"/><circle class="rh${w === 'm' ? ' rhm' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 8 : 6.5}"/>`).join('')}</g>`;
+    if (sel) h += `<g class="rhs">${[['a', g.p1], ['b', g.p2], ['m', { x: g.mx, y: g.my }]].map(([w, pt]) => `<circle class="rhhit" data-rh="${w}" data-rel="${esc(r.id)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="30"/><circle class="rh${w === 'm' ? ' rhm' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 11 : 9}"/>`).join('')}</g>`;
     g.pts.forEach(pt => { bb.x0 = Math.min(bb.x0, pt.x); bb.y0 = Math.min(bb.y0, pt.y); bb.x1 = Math.max(bb.x1, pt.x); bb.y1 = Math.max(bb.y1, pt.y); });
     if (r.t) labels.push({ r, g, sel });
   });
@@ -2209,6 +2241,14 @@ function relDrop() {
   if (r && g.which !== 'm' && g.target && g.target !== (g.which === 'a' ? r.b : r.a)) { if (g.which === 'a') r.a = g.target; else r.b = g.target; delete r.m; }
   if (r) { save(); drawRels(); }
 }
+function toggleTask(id) { // tap the task icon on the map: not done <-> done
+  const f = find(id); if (!f) return; const ic = (f.n.icons || []).slice(), i = ic.findIndex(x => TASK_RE.test(x)); if (i < 0) return;
+  ic[i] = ic[i] === 'done' ? 'todo' : 'done'; mutate(() => { f.n.icons = ic; }); buzz(ic[i] === 'done' ? [8, 30, 8] : 8);
+}
+function setTask(id, st) { // st: '', 'todo', 'doing', 'done' -> replaces any task icon of the node
+  mutate(() => { const f = find(id); if (!f) return; const ic = (f.n.icons || []).filter(x => !TASK_RE.test(x)); if (st) ic.unshift(st); if (ic.length) f.n.icons = ic.slice(0, 6); else delete f.n.icons; });
+}
+function cycleTask() { const f = state.sel && find(state.sel); if (!f) return; const cur = (f.n.icons || []).find(x => TASK_RE.test(x)) || ''; setTask(f.n.id, { '': 'todo', todo: 'done', doing: 'done', done: '' }[cur]); }
 function startRel() {
   const f = state.sel && find(state.sel); if (!f) return; relMode = { from: f.n.id };
   $('#rbT').textContent = `اضغط العقدة التي تريد ربط «${(f.n.text || '').slice(0, 24)}» بها`; $('#rbanner').hidden = false; closeMorePop();
@@ -2227,6 +2267,12 @@ function selectRel(id) {
   applySel(); updateUI(); refreshNoteCard(); drawRels();
   const r = relsOf().find(x => x.id === id); if (!r) return;
   $('#rLabel').value = r.t || ''; $('#rpop').hidden = false; syncPop(); updateRelPop();
+  const A = visBounds(r.a), B = visBounds(r.b); if (A && B) { const gm = relGeom(A, B, relsOf().indexOf(r), r.m); panAwayFromPop('#rpop', [gm.p1, gm.p2, { x: gm.mx, y: gm.my }]); }
+}
+function panAwayFromPop(sel, pts) { // the popup floats at the bottom: slide the map up so the points it concerns stay visible above it
+  const pop = $(sel); if (!pop || pop.hidden || !pts.length) return; const pr = pop.getBoundingClientRect(), vr = vp.getBoundingClientRect(); let low = -1e9;
+  pts.forEach(p => { low = Math.max(low, vr.top + view.y + p.y * view.k); });
+  const lim = pr.top - 36; if (low > lim) { view.y -= low - lim; userMoved = true; animate(); applyView(); }
 }
 function updateRelPop() {
   const r = relsOf().find(x => x.id === state.selRel); if (!r) return;
@@ -2240,7 +2286,7 @@ function closeRelPop(keepSel) {
   if (had) updateUI();
 }
 function bindRels() {
-  $('#aRel').onclick = startRel; $('#rbX').onclick = cancelRel; $('#aSum').onclick = () => { closeMorePop(); addSum(); };
+  $('#aRel').onclick = startRel; $('#rbX').onclick = cancelRel; $('#aSum').onclick = () => { closeMorePop(); addSum(); }; $('#aTask').onclick = () => { closeMorePop(); cycleTask(); };
   $('#rLabel').addEventListener('input', e => { const r = relsOf().find(x => x.id === state.selRel); if (!r) return; r.t = e.target.value.slice(0, 60); drawRels(); });
   $('#rLabel').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#rLabel').blur(); closeRelPop(); } });
   $('#rRev').onclick = () => { const r = relsOf().find(x => x.id === state.selRel); if (!r) return; const t = r.a; r.a = r.b; r.b = t; drawRels(); };
@@ -2271,7 +2317,14 @@ function buildSty() {
       <div class="srow"><label>المحاذاة</label>${seg([['r', 'يمين'], ['c', 'وسط'], ['l', 'يسار']], s.al || 'c', 'data-al')}</div>
       <div class="sgrp">العقدة</div><div class="srow"><label>الشكل</label>${seg(Object.entries(SHAPES), s.sh || '', 'data-sh')}</div>
       <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>
-      <div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>`;
+      <div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>
+      <div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
+      <div class="sgrp">الرموز</div><div class="icogrid">${Object.keys(ICO).filter(k => !TASK_RE.test(k)).map(k => `<button type="button" class="icb${(n.icons || []).includes(k) ? ' on' : ''}" data-pi="${k}" title="${ICO[k][0]}" aria-label="${ICO[k][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICO[k][1]}</svg></button>`).join('')}</div>
+      <div class="sgrp">إيموجي</div><div class="emorow">${EMOJIS.map(em => `<button type="button" data-pe="${em}" class="${n.emoji === em ? 'on' : ''}" aria-label="${em}">${em}</button>`).join('')}</div>
+      <div class="srow"><label>إيموجي حر</label><input class="fsel" data-pemo type="text" maxlength="14" value="${esc(n.emoji || '')}" placeholder="😀" autocomplete="off"></div>
+      <div class="sgrp">الملاحظة</div><div class="srow"><textarea class="fsel" data-pnote rows="3" placeholder="اكتب ملاحظة تظهر عند لمس العقدة" style="min-height:72px">${esc(n.note || '')}</textarea></div>
+      <div class="srow"><label>لون الملاحظة</label><div class="sws">${Object.entries(NOTE_COL).map(([k, c]) => `<button type="button" class="sw${(n.nc || 'y') === k ? ' on' : ''}" data-nc="${k}" style="--c:${c}" aria-label="لون الملاحظة"></button>`).join('')}</div></div>
+      <div class="sgrp">الرابط</div><div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off"></div>`;
     }
   } else if (styTab === 'fonts') {
     const fl = m.fl || [100, 100, 100, 100], sl = (k, v, t) => `<div class="srow"><label>${t}</label><input type="range" min="50" max="${k === 'g' ? 200 : 250}" step="5" value="${v}" data-fz="${k}" aria-label="${t}"><span class="sval">${v}%</span></div>`;
@@ -2290,7 +2343,7 @@ function buildSty() {
 }
 function openSty() { buildSty(); openSheet('shSty'); }
 function bindSty() {
-  $('#bSty').onclick = openSty;
+  $('#bSty').onclick = openSty; $('#bBrush').onclick = () => { closeMorePop(); closeColorPop(); styTab = 'node'; openSty(); };
   const body = $('#styBody'), node = () => { const f = state.sel && find(state.sel); return f && f.n; };
   const upd = (fn, keep) => mutate(() => { const n = node(); if (n) { fn(n); if (!n.sty) return; if (!Object.keys(n.sty).length) delete n.sty; } }), refresh = () => { render(); buildSty(); };
   const setM = fn => mutate(() => { const t = state.tree; t.mst = t.mst || {}; fn(t.mst); if (!Object.keys(t.mst).length) delete t.mst; });
@@ -2304,6 +2357,10 @@ function bindSty() {
     if ((b = q('[data-tc]'))) { upd(n => { n.sty = n.sty || {}; if (b.dataset.tc) n.sty.tc = b.dataset.tc; else delete n.sty.tc; }); buildSty(); return; }
     if ((b = q('[data-al]'))) { upd(n => { n.sty = n.sty || {}; if (n.sty.al === b.dataset.al) delete n.sty.al; else n.sty.al = b.dataset.al; }); buildSty(); return; }
     if ((b = q('[data-sh]'))) { upd(n => { n.sty = n.sty || {}; if (!b.dataset.sh || n.sty.sh === b.dataset.sh) delete n.sty.sh; else n.sty.sh = b.dataset.sh; }); buildSty(); return; }
+    if ((b = q('[data-task]'))) { if (node()) { setTask(node().id, b.dataset.task); buildSty(); } return; }
+    if ((b = q('[data-pi]'))) { upd(n => { const ic = (n.icons || []).slice(), k = b.dataset.pi, i = ic.indexOf(k); if (i >= 0) ic.splice(i, 1); else if (ic.length < 6) ic.push(k); else { toast('الحد الأقصى 6 رموز لكل عقدة'); return; } if (ic.length) n.icons = ic; else delete n.icons; n.sty = n.sty; if (!n.sty) delete n.sty; }); buildSty(); return; }
+    if ((b = q('[data-pe]'))) { upd(n => { if (n.emoji === b.dataset.pe) delete n.emoji; else n.emoji = b.dataset.pe; }); buildSty(); return; }
+    if ((b = q('[data-nc]'))) { upd(n => { if (b.dataset.nc === 'y') delete n.nc; else n.nc = b.dataset.nc; }); buildSty(); refreshNoteCard(true); return; }
     if (q('[data-nreset]')) { upd(n => { delete n.sty; }); buildSty(); return; }
     if ((b = q('[data-ls]'))) { setM(m => { if (b.dataset.ls) m.ls = b.dataset.ls; else delete m.ls; }); buildSty(); return; }
     if ((b = q('[data-ld]'))) { setM(m => { if (b.dataset.ld) m.ld = b.dataset.ld; else delete m.ld; }); buildSty(); return; }
@@ -2319,8 +2376,14 @@ function bindSty() {
     if (t.matches('#stySw input[type=color]')) { if (node()) { setColor(t.value.toUpperCase()); buildSty(); } return; }
     if (t.matches('[data-fz]')) { if (stySnap) { if (snapshot() !== stySnap) { pushHist(stySnap); save(); } stySnap = null; } return; } // slider released
   });
-  body.addEventListener('input', e => { // sliders: live preview, one undo step per gesture
-    const t = e.target; if (!t.matches('[data-fz]')) return;
+  body.addEventListener('focusin', e => { if (e.target.matches('[data-pnote],[data-pemo],[data-plink]')) stySnap = stySnap || snapshot(); });
+  body.addEventListener('focusout', e => { if (e.target.matches('[data-pnote],[data-pemo],[data-plink]') && stySnap) { if (snapshot() !== stySnap) { pushHist(stySnap); save(); } stySnap = null; } });
+  body.addEventListener('input', e => { // text fields: live save; sliders: live preview, one undo step per gesture
+    const t = e.target, n = node();
+    if (t.matches('[data-pnote]') && n) { const v = t.value.slice(0, 5000); if (v.trim()) n.note = v; else delete n.note; save(); render(); return; }
+    if (t.matches('[data-pemo]') && n) { const v = Array.from(t.value.trim()).slice(0, 6).join(''); if (v) n.emoji = v; else delete n.emoji; save(); render(); return; }
+    if (t.matches('[data-plink]') && n) { const v = normLink(t.value); if (v) n.link = v; else if (!t.value.trim()) delete n.link; save(); render(); return; }
+    if (!t.matches('[data-fz]')) return;
     if (!stySnap) stySnap = snapshot(); const v = +t.value, k = t.dataset.fz, m = state.tree.mst = state.tree.mst || {};
     if (k === 'g') { if (v === 100) delete m.fg; else m.fg = v; } else { m.fl = (m.fl || [100, 100, 100, 100]).slice(); m.fl[+k] = v; if (m.fl.every(x => x === 100)) delete m.fl; }
     if (!Object.keys(m).length) delete state.tree.mst;
@@ -2392,6 +2455,7 @@ function selectSum(id) {
   const lab = nodesEl.querySelector(`.sumn[data-sum="${CSS.escape(id)}"]`); // bring the label into view
   if (lab) { const a = lab.getBoundingClientRect(), v = vp.getBoundingClientRect(), pd = 36; let dx = 0, dy = 0; if (a.left < v.left + pd) dx = v.left + pd - a.left; else if (a.right > v.right - pd) dx = v.right - pd - a.right; if (a.top < v.top + 70) dy = v.top + 70 - a.top; else if (a.bottom > v.bottom - 300) dy = v.bottom - 300 - a.bottom; if (dx || dy) { view.x += dx; view.y += dy; userMoved = true; animate(); applyView(); } }
   $('#sText').value = r.s.t || ''; $('#spop').hidden = false; syncPop(); updateSumPop();
+  { const lb = nodesEl.querySelector(`.sumn[data-sum="${CSS.escape(id)}"]`); if (lb) { const x = parseFloat(lb.style.left) || 0, y = parseFloat(lb.style.top) || 0; panAwayFromPop('#spop', [{ x, y: y + lb.offsetHeight }]); } }
   if (!r.s.t) setTimeout(() => { try { $('#sText').focus(); } catch (_) {} }, 60);
 }
 function closeSumPop(keepSel) {
@@ -2445,7 +2509,7 @@ function closeMorePop() { $('#mpop').hidden = true; syncPop(); }
 function toggleMorePop() {
   const p = $('#mpop'); if (!p.hidden) { p.hidden = true; return; }
   const f = state.sel && find(state.sel), root = !f || !f.p;
-  $('#aRel').disabled = !f; $('#aSum').disabled = root; $('#aNum').disabled = !f || !f.n.children.length; $('#aNumOff').disabled = $('#aNum').disabled;
+  $('#aRel').disabled = !f; $('#aSum').disabled = root; $('#aTask').disabled = !f; $('#aNum').disabled = !f || !f.n.children.length; $('#aNumOff').disabled = $('#aNum').disabled;
   $('#aCopy').disabled = !f; $('#aCut').disabled = root; $('#aDup').disabled = root; $('#aPaste').disabled = !clip;
   closeColorPop(); p.hidden = false; syncPop();
 }
@@ -2602,7 +2666,7 @@ vp.addEventListener('pointerdown', e => {
     if (el && !el.isConnected) el = nodesEl.querySelector(`[data-id="${CSS.escape(el.dataset.id)}"]`); // the map was redrawn by the commit
     const bd = e.target.closest('[data-badge]'), rl = e.target.closest('[data-rel]'), sm = e.target.closest('[data-sum]');
     const rhh = e.target.closest('[data-rh]'); if (rhh) { g = { type: 'relh', rel: rhh.dataset.rel, which: rhh.dataset.rh, pid: e.pointerId, sx: e.clientX, sy: e.clientY }; try { vp.setPointerCapture(e.pointerId); } catch (_) {} return; }
-    g = { type: 'tap', id: el ? el.dataset.id : null, rel: rl ? rl.dataset.rel : null, sum: sm ? sm.dataset.sum : null, el, badge: bd ? bd.dataset.badge : null, tg: tg ? tg.dataset.toggle : null, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, pid: e.pointerId, mouse: e.pointerType === 'mouse' };
+    g = { type: 'tap', id: el ? el.dataset.id : null, rel: rl ? rl.dataset.rel : null, sum: sm ? sm.dataset.sum : null, ico: (e.target.closest('[data-ico]') || {}).dataset ? e.target.closest('[data-ico]').dataset.ico : null, el, badge: bd ? bd.dataset.badge : null, tg: tg ? tg.dataset.toggle : null, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, pid: e.pointerId, mouse: e.pointerType === 'mouse' };
     if (canDrag(g.id) && !g.tg && !g.mouse) lpT = setTimeout(() => { if (g && g.type === 'tap') beginDrag(); }, 380); // long-press to pick up
   } else { if (g && g.type === 'drag') endDrag(false); startPinch(); }
 });
@@ -2618,6 +2682,10 @@ vp.addEventListener('pointermove', e => {
   const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
   if (g.type === 'tap' && Math.hypot(dx, dy) > 6) {
     clearTimeout(lpT);
+    if (g.rel && !g.tg) { // dragging a relation curve bends it (select it first when needed)
+      const id = g.rel, pid = g.pid; if (state.selRel !== id) selectRel(id);
+      g = { type: 'relh', rel: id, which: 'm', pid, sx: e.clientX, sy: e.clientY }; try { vp.setPointerCapture(e.pointerId); } catch (_) {} relDrag(e); return;
+    }
     if (g.mouse && canDrag(g.id) && !g.tg) { beginDrag(); return; } // mouse: drag a node straight away
     g.type = 'pan'; vp.classList.add('panning'); worldEl.classList.remove('anim'); try { vp.setPointerCapture(e.pointerId); } catch (_) {}
   }
@@ -2639,6 +2707,7 @@ function handleTap(t) {
   if (relMode) { if (t.id && t.id !== relMode.from) { const a = relMode.from; cancelRel(); addRel(a, t.id); } else cancelRel(); return; }
   if (t.rel) { selectRel(t.rel); return; }
   if (t.sum) { selectSum(t.sum); return; }
+  if (t.ico && TASK_RE.test(t.ico) && t.id) { select(t.id); toggleTask(t.id); return; }
   if (t.tg) { toggleCollapse(t.tg); return; }
   if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); return; }
   if (t.badge === 'img') { select(t.id); openDetails(t.id); return; }
@@ -2677,6 +2746,7 @@ function cleanNode(n, d, ctx) {
     if (+t.fs >= 8 && +t.fs <= 120) q.fs = Math.round(+t.fs); if (isHex(t.tc)) q.tc = t.tc.toUpperCase(); if (['r', 'c', 'l'].includes(t.al)) q.al = t.al; if (FONTS[t.ff] && t.ff !== 'plex') q.ff = t.ff; if (SHAPES[t.sh]) q.sh = t.sh;
     if (Object.keys(q).length) o.sty = q;
   }
+  if (NOTE_COL[n.nc] && n.nc !== 'y' && o.note !== undefined) o.nc = n.nc;
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if (FONTS[m.ff] && m.ff !== 'plex') q.ff = m.ff; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
@@ -3106,7 +3176,7 @@ async function buildSvg() {
     };
     const svgKids = n => [...n.children].map(c => { const t = c.tagName.toLowerCase(); if (t === 'g') { const tr = c.getAttribute('transform'); return `<g${tr ? ` transform="${X(tr)}"` : ''}>${svgKids(c)}</g>`; } return /^(path|circle|rect|line|polyline|polygon|ellipse)$/.test(t) ? shape(c) : ''; }).join('');
     function svgRoot(el) {
-      const cs = getComputedStyle(el); if (cs.display === 'none') return; const r = rel(el.getBoundingClientRect()), vb = el.viewBox && el.viewBox.baseVal, sx = vb && vb.width ? r.w / vb.width : 1, sy = vb && vb.height ? r.h / vb.height : 1;
+      const cs = getComputedStyle(el); if (cs.display === 'none') return; const r = rel(el.getBoundingClientRect()), pdg = parseFloat(cs.paddingLeft) || 0; r.x += pdg; r.y += pdg; r.w -= 2 * pdg; r.h -= 2 * pdg; const vb = el.viewBox && el.viewBox.baseVal, sx = vb && vb.width ? r.w / vb.width : 1, sy = vb && vb.height ? r.h / vb.height : 1;
       const body = svgKids(el); if (body) out.push(`<g transform="translate(${f(r.x)} ${f(r.y)})${sx !== 1 || sy !== 1 ? ` scale(${f(sx)} ${f(sy)})` : ''}">${body}</g>`);
     }
     const isect = (a, b2) => { if (!a) return b2; const x0 = Math.max(a.x, b2.x), y0 = Math.max(a.y, b2.y), x1 = Math.min(a.x + a.w, b2.x + b2.w), y1 = Math.min(a.y + a.h, b2.y + b2.h); return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) }; };
@@ -3227,7 +3297,10 @@ function wire() {
   $('#bEdit').onclick = () => state.sel && startEdit(state.sel);
   $('#bDet').onclick = () => state.sel && openDetails(state.sel);
   $('#bColor').onclick = e => { e.stopPropagation(); closeMorePop(); toggleColorPop(); };
-  $('#ncX').onclick = () => { noteHide = state.sel; $('#ncard').hidden = true; };
+  $('#ncX').onclick = () => { endNoteEdit(); noteHide = state.sel; $('#ncard').hidden = true; };
+  $('#ncC').addEventListener('click', e => { const b = e.target.closest('[data-ncol]'), f = state.sel && find(state.sel); if (!b || !f) return; mutate(() => { if (b.dataset.ncol === 'y') delete f.n.nc; else f.n.nc = b.dataset.ncol; }); refreshNoteCard(true); });
+  $('#ncB').addEventListener('click', () => beginNoteEdit());
+  $('#ncT').addEventListener('blur', () => endNoteEdit());
   $('#ncEdit').onclick = () => { if (state.sel) { openDetails(state.sel); setTimeout(() => { const t = $('#fNote'); t.focus(); }, 380); } };
   $('#bMore').onclick = e => { e.stopPropagation(); toggleMorePop(); };
   $('#aCopy').onclick = () => { closeMorePop(); copyNode(false); }; $('#aCut').onclick = () => { closeMorePop(); copyNode(true); };
