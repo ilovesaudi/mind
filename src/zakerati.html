@@ -4087,12 +4087,13 @@ function renderHome() {
   </div>`;
 }
 function scheduleHome() { scheduleTasks(); if (!homeOn || homeRaf) return; homeRaf = requestAnimationFrame(() => { homeRaf = 0; if (homeOn) { const y = $('#home').scrollTop; renderHome(); $('#home').scrollTop = y; } }); }
+const homeFlag = v => { try { if (v) sessionStorage.setItem('zakerati.view', 'home'); else sessionStorage.removeItem('zakerati.view'); } catch (_) {} }; // a reload on the home screen comes back to it
 function showHome() {
   closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
   const c = lib.maps[lib.current]; if (c && c.tmp) { const other = byRecent()[0]; if (other) openMap(other.id, false, true, true); } // an untouched new map is simply dropped (openMap removes it)
-  homeOn = true; homeFolder = null; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = 0; persistLib();
+  homeOn = true; homeFlag(true); homeFolder = null; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = 0; persistLib();
 }
-function hideHome() { if (!homeOn) return; homeOn = false; $('#home').hidden = true; $('#app').classList.remove('homeon'); }
+function hideHome() { if (!homeOn) return; homeOn = false; homeFlag(false); $('#home').hidden = true; $('#app').classList.remove('homeon'); }
 function newBlankMap(folder) { // the new map is temporary: it is kept only once something is written in it
   const c = lib.maps[lib.current]; if (c && !c.tmp) lib.lastReal = c.id;
   const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; if (folder) r.folder = folder; openMap(r.id, true); select('root'); setTimeout(() => startEdit('root', true), 120);
@@ -4203,7 +4204,8 @@ function bindTasks() {
     : Promise.resolve();
   await fontsReady.catch(() => {});
   render(); fitView(false); updateSyncUI(); setTimeout(() => showHint(false), 900);
-  if (startFresh) showHome(); // the app opens on the home screen
+  let wasHome = false; try { wasHome = sessionStorage.getItem('zakerati.view') === 'home'; } catch (_) {}
+  if (startFresh || wasHome) showHome(); // the app opens on the home screen, and a reload there stays there
   if (uid) startCloud(); else setStatus('local');
   setTimeout(bkRemind, 2500);
 })();
