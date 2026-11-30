@@ -709,6 +709,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .gcell{box-sizing:border-box;border:2.5px solid var(--gc,var(--ink));background:var(--gbg,var(--surface));border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 7px;text-align:center}
 .gcell .t{font-size:17px;line-height:1.6;font-weight:700}.gcell .orow{font-size:14px;font-weight:500}
 .gcell.gempty{border-style:dashed;border-color:var(--muted);background:transparent}.gcell.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.gslot.gx,.gcell.gempty.gx{border:2.5px solid #1b1b1b!important;border-radius:4px;background:transparent!important}
 .gslot{box-sizing:border-box;border:2px dashed var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:300;color:var(--muted);cursor:pointer}.gslot:hover{border-color:var(--accent);color:var(--accent)}
 .lvseg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-inline-start:auto}.lvseg button{border:0;background:var(--surface);color:inherit;padding:6px 12px;font:600 12.5px var(--font);cursor:pointer}.lvseg button.on{background:var(--ink);color:var(--bg)}
 .mlist.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
@@ -2013,7 +2014,7 @@ function layoutGrid() {
   const at = (i, e, h) => { const r = Math.floor(i / cols), j = i % cols; e.style.width = CW + 'px'; e.style.height = rhs[r] + 'px'; e._w = CW; e._h = rhs[r]; putp(C, e, xo(j), ys[r] + rhs[r] / 2); };
   cells.forEach((e, i) => { e.style.minHeight = rhs[Math.floor(i / cols)] + 'px'; e._h = rhs[Math.floor(i / cols)]; put(C, e, xo(i % cols), ys[Math.floor(i / cols)] + rhs[Math.floor(i / cols)] / 2); });
   slots.forEach((e, k) => at(N + k, e));
-  if (R) { C.lines.push({ d: rrect(-bw / 2, -head - PAD / 2, bw, head + PAD / 2 + totalH + PAD, 10), w: 1.4, c: 'var(--line)', f: 'var(--surface)' }); C.ext(-bw / 2, -head - PAD / 2); C.ext(bw / 2, totalH + PAD); }
+  if (R) { C.lines.push({ d: rrect(-bw / 2, -head - PAD, bw, head + PAD + totalH + PAD, 2), w: 1, c: 'var(--line)', f: 'var(--surface)' }); C.ext(-bw / 2, -head - PAD); C.ext(bw / 2, totalH + PAD); C.page = true; }
   put(C, title, 0, -head / 2 - 4);
   return C;
 }
@@ -3816,7 +3817,7 @@ function showReport(rep, count) {
 let dl = null;
 const LIGHT = { '--bg': '#FFFFFF', '--surface': '#FFFFFF', '--ink': '#0F1115', '--muted': '#656A76', '--line': '#DADDE4', '--accent': '#2F6BFF', '--accent-soft': 'rgba(47,107,255,.18)', '--rel': '#7048E8', '--b0': '#0F8B8D', '--b1': '#D9480F', '--b2': '#C2255C', '--b3': '#5F3DC4', '--b4': '#2B8A3E', '--b5': '#946200' };
 async function renderCanvas(o) { // o.light: white print palette, o.longest: target size of the longest side in pixels
-  const b = layout.bb, pad = 56, W = Math.ceil(b.x1 - b.x0 + pad * 2), H = Math.ceil(b.y1 - b.y0 + pad * 2);
+  const b = layout.bb, pad = layout.page ? 0 : 56, W = Math.ceil(b.x1 - b.x0 + pad * 2), H = Math.ceil(b.y1 - b.y0 + pad * 2);
   const cs = getComputedStyle(document.documentElement), lp = palCols(state.palette, false), V = n => o.light ? (/^--b\d$/.test(n) ? lp[+n[3]] : LIGHT[n]) : cs.getPropertyValue(n).trim();
   const vars = Object.keys(LIGHT).map(v => `${v}:${V(v)}`).join(';');
   const clone = worldEl.cloneNode(true);
@@ -3824,6 +3825,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   clone.style.cssText = `position:absolute;left:${pad - b.x0}px;top:${pad - b.y0}px;width:0;height:0`;
   mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt').forEach(e => e.classList.remove('sel', 'lifted', 'dropt'));
+  clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
   clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
   // blurred shadows turn into hard grey blocks in some browsers' picture export (Safari), so the picture gets crisp, zero-blur shadows instead
@@ -3873,7 +3875,7 @@ async function gfEmbedCss() {
   } catch (_) { return userCss; }
 }
 async function buildSvg() {
-  const b = layout.bb, pad = 56, W = Math.ceil(b.x1 - b.x0 + pad * 2), H = Math.ceil(b.y1 - b.y0 + pad * 2);
+  const b = layout.bb, pad = layout.page ? 0 : 56, W = Math.ceil(b.x1 - b.x0 + pad * 2), H = Math.ceil(b.y1 - b.y0 + pad * 2);
   const lp = palCols(state.palette, false), vars = Object.keys(LIGHT).map(v => `${v}:${/^--b\d$/.test(v) ? lp[+v[3]] : LIGHT[v]}`).join(';');
   const FONT = "'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,Arial,sans-serif";
   const host = document.createElement('div'); host.setAttribute('dir', 'rtl'); host.setAttribute('lang', 'ar'); host.setAttribute('aria-hidden', 'true');
@@ -3881,6 +3883,7 @@ async function buildSvg() {
   const clone = worldEl.cloneNode(true); clone.classList.remove('anim'); clone.style.cssText = `position:absolute;left:${pad - b.x0}px;top:${pad - b.y0}px;width:0;height:0`;
   mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt,.hit,.hitc').forEach(e => e.classList.remove('sel', 'lifted', 'dropt', 'hit', 'hitc'));
+  clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
   clone.querySelectorAll('.tg,.otg,.dropline').forEach(e => e.remove());
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
   host.append(clone); document.body.append(host);
