@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="4c27bfb3">
+<meta name="app-build" content="d84685b5">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -198,7 +198,7 @@ button.brand:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .acct .st-synced{color:#1F9D61}
 .acct .st-error,.acct .st-readonly{color:var(--danger)}
 .mlist{display:flex;flex-direction:column;gap:8px;margin-top:4px}
-.mrow{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:18px;padding:6px;background:var(--surface)}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border:1px solid var(--line);border-radius:18px;padding:6px;background:var(--surface)}
 .mrow.cur{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .mopen{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;text-align:start;cursor:pointer;padding:4px;border-radius:14px}
 .mth{flex:none;width:72px;border:1px solid var(--line);border-radius:11px;background:var(--bg);padding:3px 5px;color:var(--ink)}
@@ -309,6 +309,9 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .libsearch{display:flex;gap:8px;margin:10px 0 2px}
 .libsearch input{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .libsearch select{padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.mhits{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 6px}
+.hitchip{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:999px;padding:5px 11px;font:600 12.5px var(--font);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hitchip:hover{border-color:var(--accent)}.hitmore{align-self:center;color:var(--muted);font-size:12.5px}
 .snip{color:var(--accent);font-size:12.5px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .emptylib{text-align:center;color:var(--muted);padding:26px 0;font-size:14px}
 
@@ -698,6 +701,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
     <span class="cnt" id="scnt"></span>
     <button class="ib" id="sPrev" aria-label="السابق"></button>
     <button class="ib" id="sNext" aria-label="التالي"></button>
+    <button class="ib" id="sAll" aria-label="ابحث في كل الخرائط" title="ابحث في كل الخرائط" type="button"></button>
     <button class="ib" id="sClose" aria-label="إغلاق البحث"></button>
   </div>
 
@@ -2181,7 +2185,7 @@ function initChrome() {
   btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bColBr'), 'fold', 'طيّ الفرع'); btn($('#bExpBr'), 'unfold', 'فتح الفرع'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bBrush'), 'brush', 'نمط'); btn($('#bMore'), 'dots', 'المزيد');
   btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة'); btn($('#aFocus'), 'focus', 'تركيز'); btn($('#aMaps'), 'link', 'ربط بخريطة'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
   $('#ncEdit').innerHTML = ic('edit', 18); $('#ncX').innerHTML = ic('x', 18);
-  $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20);
+  $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20); $('#sAll').innerHTML = ic('grid', 20);
   $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'محتوى'); btn($('#bDel'), 'trash', 'حذف');
   $('#xOrg').innerHTML = ic('x'); $('#xRep').innerHTML = ic('x'); $('#xExp').innerHTML = ic('x'); $('#xTpl').innerHTML = ic('x'); $('#xDet').innerHTML = ic('x'); $('#xLib').innerHTML = ic('x');
   $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>';
@@ -2756,6 +2760,12 @@ function applyHits() {
   SR.ids.forEach(id => nodesEl.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(e => e.classList.add(id === cur ? 'hitc' : 'hit')));
 }
 function pathTo(id) { const out = []; (function go(n, path) { if (n.id === id) { out.push(...path); return true; } return n.children.some(c => go(c, path.concat(n))); })(state.tree, []); return out; }
+function showNode(id) { // reveal a node wherever it is hidden (collapsed parents, focus mode) and select it
+  if (!find(id)) return;
+  if (viewRoot && !(function inside(n) { return n.id === id || n.children.some(inside); })(viewRoot)) { focusId = null; render(); }
+  const hidden = pathTo(id).filter(a => a.collapsed); if (hidden.length) mutate(() => hidden.forEach(a => { a.collapsed = false; }));
+  select(id); setTimeout(() => reveal(id), 60);
+}
 function gotoHit(k) {
   if (!SR.ids.length) return; SR.i = (k + SR.ids.length) % SR.ids.length; const id = SR.ids[SR.i];
   if (viewRoot && !(function inside(n) { return n.id === id || n.children.some(inside); })(viewRoot)) { focusId = null; render(); }
@@ -3636,7 +3646,7 @@ function wire() {
   $('#aFind').onclick = openSearch; $('#mFind').onclick = openSearch;
   $('#sq').addEventListener('input', e => { runSearch(e.target.value, false); if (SR.ids.length) gotoHit(0); });
   $('#sq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); gotoHit(SR.i + (e.shiftKey ? -1 : 1)); } else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); } });
-  $('#sNext').onclick = () => gotoHit(SR.i + 1); $('#sPrev').onclick = () => gotoHit(SR.i - 1); $('#sClose').onclick = closeSearch;
+  $('#sNext').onclick = () => gotoHit(SR.i + 1); $('#sPrev').onclick = () => gotoHit(SR.i - 1); $('#sClose').onclick = closeSearch; $('#sAll').onclick = () => { libQ = $('#sq').value.trim(); closeSearch(); openLib(); };
   $('#palRow').addEventListener('click', e => { const b = e.target.closest('[data-pal]'); if (b) setPalette(b.dataset.pal); });
   $('#cswsPop').addEventListener('click', e => { if (e.target.matches('input[type=color]')) return; const b = e.target.closest('.sw'); if (b && !b.classList.contains('custom')) setColor(parseColorAttr(b.dataset.c)); });
   $('#cswsPop').addEventListener('change', e => { if (e.target.matches('input[type=color]')) setColor(e.target.value.toUpperCase()); });
@@ -3809,16 +3819,20 @@ function libFilter(all) {
   if (libSort === 'name') list = list.slice().sort((a, b) => a.title.localeCompare(b.title, 'ar')); else if (libSort === 'size') list = list.slice().sort((a, b) => countAll(b.tree) - countAll(a.tree));
   return list;
 }
+function libHits(m) { // nodes of map m that match the library search words (every word in the same node), up to 5 shown
+  const q = norm(libQ).trim(); if (!q) return { list: [], total: 0 }; const ws = q.split(/\s+/), list = []; let total = 0;
+  walk(m.tree, (n, p, i, d) => { const t = norm(n.text), x = norm((n.desc || '') + ' ' + (n.note || '') + ' ' + (n.time || '')); if (ws.every(w => t.includes(w) || x.includes(w)) && (ws.some(w => t.includes(w)) || ws.some(w => x.includes(w)))) { total++; if (list.length < 5) list.push({ id: n.id, text: n.text, inNote: !ws.some(w => t.includes(w)) }); } });
+  return { list, total };
+}
 function libSnippet(m) {
-  const q = norm(libQ).trim(); if (!q) return ''; const w = q.split(/\s+/)[0]; if (mapIndex(m).t.includes(w)) return '';
-  let hit = ''; walk(m.tree, n => { if (!hit && norm(n.text + ' ' + (n.note || '') + ' ' + (n.desc || '')).includes(w)) hit = n.text; });
-  return hit ? `<span class="snip">في: ${esc(hit)}</span>` : '';
+  const h = libHits(m); if (!h.list.length) return '';
+  return `<div class="mhits">` + h.list.map(x => `<button type="button" class="hitchip" data-hitmap="${esc(m.id)}" data-hitnode="${esc(x.id)}">${x.inNote ? '📝 ' : ''}${esc(String(x.text || '…').slice(0, 30))}</button>`).join('') + (h.total > h.list.length ? `<span class="hitmore">+${h.total - h.list.length}</span>` : '') + `</div>`;
 }
 function libRowsHtml(recs) {
   const rows = recs.map(m => {
     const n = 1 + countAll(m.tree), t = TEMPLATES[m.template] || TEMPLATES.radial, wait = cloud.col && !cloud.readonly && m.dirty && !m.tooLarge;
     const del = libConfirm === m.id ? `<button class="mact confirm" data-del="${m.id}">تأكيد الحذف</button>` : `<button class="mact" data-del="${m.id}" aria-label="حذف">${ic('trash', 20)}</button>`;
-    return `<div class="mrow${m.id === lib.current ? ' cur' : ''}"><button class="mopen" data-open="${m.id}"><span class="mth"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg></span><span class="mmeta"><b>${esc(m.title)}</b>${libSnippet(m)}${m.folder || (m.tags || []).length ? `<span class="org">${m.folder ? '📁 ' + esc(m.folder) : ''}${m.folder && (m.tags || []).length ? ' · ' : ''}${(m.tags || []).map(t => '#' + esc(t)).join(' ')}</span>` : ''}<small>${esc(t.name)} · ${n} عقدة · ${esc(ago(m.updatedAt))}${wait ? ' · <em>بانتظار المزامنة</em>' : ''}</small></span></button><button class="mact" data-org="${m.id}" aria-label="تنظيم وخيارات">${ic('dots', 20)}</button>${del}</div>`;
+    return `<div class="mrow${m.id === lib.current ? ' cur' : ''}"><button class="mopen" data-open="${m.id}"><span class="mth"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg></span><span class="mmeta"><b>${esc(m.title)}</b>${m.folder || (m.tags || []).length ? `<span class="org">${m.folder ? '📁 ' + esc(m.folder) : ''}${m.folder && (m.tags || []).length ? ' · ' : ''}${(m.tags || []).map(t => '#' + esc(t)).join(' ')}</span>` : ''}<small>${esc(t.name)} · ${n} عقدة · ${esc(ago(m.updatedAt))}${wait ? ' · <em>بانتظار المزامنة</em>' : ''}</small></span></button><button class="mact" data-org="${m.id}" aria-label="تنظيم وخيارات">${ic('dots', 20)}</button>${del}${libSnippet(m)}</div>`;
   }).join('');
   return rows || '<div class="emptylib">لا توجد خرائط مطابقة</div>';
 }
@@ -3876,6 +3890,7 @@ function bindLib() {
     if (q('#libFNok')) { commitFolderName(); return; }
     if (q('#libFDel')) { if (!libFDel) { libFDel = true; renderLib(); return; } deleteFolder(libFolder); return; }
     const og = q('[data-org]'); if (og) { openOrg(og.dataset.org); return; }
+    const hc = q('[data-hitnode]'); if (hc) { const mid = hc.dataset.hitmap, nid = hc.dataset.hitnode; closeSheets(); goMap(mid, null, () => showNode(nid)); return; }
     const o = q('[data-open]'); if (o) { closeSheets(); if (o.dataset.open !== lib.current) openMap(o.dataset.open, true); return; }
     const x = q('[data-del]');
     if (x) {
