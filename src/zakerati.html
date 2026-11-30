@@ -639,6 +639,30 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 .closeb{background:var(--ink)!important;color:var(--bg)!important;width:auto;padding:0 14px;gap:8px;font:700 14.5px var(--font);border-radius:13px}
 .closeb:hover{opacity:.9}
 @media (max-width:520px){.closeb{width:40px;padding:0}}
+/* tasks view */
+.tasksv{z-index:46}
+.tk-top{display:flex;align-items:center;gap:12px}
+.tk-top h1{margin:0;font-size:26px;font-weight:700;flex:1}
+.tk-back{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:14px;padding:10px 16px;font:600 14.5px var(--font);cursor:pointer;min-height:44px}
+.tk-sum{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tk-chips{display:flex;gap:8px;flex-wrap:wrap}
+.tk-chip{border:1.5px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:8px 16px;font:600 14px var(--font);cursor:pointer;min-height:40px}
+.tk-chip i{font-style:normal;color:var(--muted);margin-inline-start:6px;font-weight:500}
+.tk-chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tk-chip.on i{color:inherit;opacity:.7}
+.tk-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tk-seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.tk-seg button{border:0;background:var(--surface);color:inherit;padding:8px 14px;font:600 13.5px var(--font);cursor:pointer;min-height:40px}.tk-seg button.on{background:var(--accent);color:#fff}
+.tk-grp{display:flex;flex-direction:column;gap:8px}
+.tk-gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:15.5px;font-weight:700;padding:6px 4px 0}.tk-gh span{font-size:13px;color:var(--muted);font-weight:500}
+.tk-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 14px;min-width:0}
+.tk-st{width:40px;height:40px;border-radius:50%;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;color:var(--muted)}
+.tk-st.doing{color:#E8590C}.tk-st.done{color:#2B8A3E}
+.tk-go{flex:1;min-width:0;background:none;border:0;padding:4px 0;text-align:start;color:inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.tk-go b{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk-row.done .tk-go b{text-decoration:line-through;color:var(--muted)}
+.tk-go small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-due{flex:none;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
+.tk-due.late{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}.tk-due.soon{background:color-mix(in srgb,#E8590C 16%,transparent);color:#E8590C}
+button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .fbar[hidden]{display:none}.fbar span{opacity:.7}.fbar b{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px var(--font);cursor:pointer}
 .app.focus .fbar{top:calc(10px + env(safe-area-inset-top,0px))}
@@ -650,6 +674,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 
 <div class="app" dir="rtl" lang="ar" id="app">
   <section class="home" id="home" hidden aria-label="الصفحة الرئيسية"></section>
+
+  <section class="home tasksv" id="tasksv" hidden aria-label="المهام"></section>
 
   <header class="top">
     <button class="ib closeb" id="bClose" aria-label="إغلاق الخريطة والعودة للرئيسية" title="إغلاق الخريطة والعودة للرئيسية"></button>
@@ -753,6 +779,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 
   <div class="menu" id="menu" role="menu" hidden>
     <button id="mLib" role="menuitem"></button>
+    <button id="mTasks" role="menuitem"></button>
     <button id="mHelp" role="menuitem"></button>
     <button id="mFind" role="menuitem"></button>
     <button id="mNew" role="menuitem"></button>
@@ -2228,7 +2255,7 @@ function initChrome() {
   $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20); $('#sAll').innerHTML = ic('grid', 20);
   $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'محتوى'); btn($('#bDel'), 'trash', 'حذف');
   $('#xOrg').innerHTML = ic('x'); $('#xRep').innerHTML = ic('x'); $('#xExp').innerHTML = ic('x'); $('#xTpl').innerHTML = ic('x'); $('#xDet').innerHTML = ic('x'); $('#xLib').innerHTML = ic('x');
-  $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>';
+  $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>'; $('#mTasks').innerHTML = ic('check', 20) + '<span>المهام</span>';
   $('#mHelp').innerHTML = ic('idea', 20) + '<span>تلميحات الاستخدام</span>';
   $('#mNew').innerHTML = ic('filePlus', 20) + '<span>خريطة جديدة</span>';
   $('#mSample').innerHTML = ic('spark', 20) + '<span>إضافة خريطة المثال</span>';
@@ -2530,6 +2557,7 @@ function styText(n) {
 function styItems(n) {
   return `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
   <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
+  <div class="srow"><label>الاستحقاق</label><input class="fsel" data-due type="date" value="${esc(n.due || '')}" aria-label="تاريخ استحقاق المهمة">${n.due ? '<button type="button" class="cact" data-duex>مسح</button>' : ''}</div>
   <div class="sgrp">الرموز</div><div class="icogrid">${Object.keys(ICO).filter(k => !TASK_RE.test(k)).map(k => `<button type="button" class="icb${(n.icons || []).includes(k) ? ' on' : ''}" data-pi="${k}" title="${ICO[k][0]}" aria-label="${ICO[k][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICO[k][1]}</svg></button>`).join('')}</div>
   <div class="sgrp">إيموجي</div><div class="emorow">${EMOJIS.map(em => `<button type="button" data-pe="${em}" class="${n.emoji === em ? 'on' : ''}" aria-label="${em}">${em}</button>`).join('')}</div>
   <div class="srow"><label>إيموجي حر</label><input class="fsel" data-pemo type="text" maxlength="14" value="${esc(n.emoji || '')}" placeholder="😀" autocomplete="off"></div>`;
@@ -2589,6 +2617,7 @@ function bindSty() {
     if (q('[data-mlnew]')) { newLinkedMap(false); return; }
     if (q('[data-mlmove]')) { newLinkedMap(true); return; }
     if ((b = q('[data-mlfrom]'))) { const [mid, nid] = b.dataset.mlfrom.split('|'); goMap(mid, null, () => { if (find(nid)) { select(nid); reveal(nid); } }); return; }
+    if (q('[data-duex]')) { upd(n => { delete n.due; }); buildSty(); return; }
     if ((b = q('[data-nr]'))) { upd(n => { if (b.dataset.nr) n.nr = 1; else delete n.nr; }); buildSty(); return; }
     if ((b = q('[data-pl]'))) { setM(m => { if (+b.dataset.pl) m.pl = +b.dataset.pl; else delete m.pl; }); buildSty(); return; }
     if ((b = q('[data-pi]'))) { upd(n => { const ic = (n.icons || []).slice(), k = b.dataset.pi, i = ic.indexOf(k); if (i >= 0) ic.splice(i, 1); else if (ic.length < 6) ic.push(k); else { toast('الحد الأقصى 6 رموز لكل عقدة'); return; } if (ic.length) n.icons = ic; else delete n.icons; }); buildSty(); return; }
@@ -2605,6 +2634,7 @@ function bindSty() {
   });
   body.addEventListener('change', e => {
     const t = e.target;
+    if (t.matches('[data-due]')) { const v = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ''; upd(n => { if (v) n.due = v; else delete n.due; }); buildSty(); return; }
     if (t.matches('[data-mladd]')) { const id = t.value; if (id && lib.maps[id]) upd(n => { const ml = n.ml || []; if (!ml.some(l => l.id === id) && ml.length < 8) { ml.push({ id, t: lib.maps[id].title || '' }); n.ml = ml; } }); buildSty(); return; }
     if (t.matches('[data-nff]')) { upd(n => { n.sty = n.sty || {}; if (t.value) n.sty.ff = t.value; else delete n.sty.ff; }); buildSty(); return; }
     if (t.matches('[data-mff]')) { setM(m => { if (t.value) m.ff = t.value; else delete m.ff; }); buildSty(); return; }
@@ -3045,6 +3075,7 @@ function cleanNode(n, d, ctx) {
   }
   if (NOTE_COL[n.nc] && n.nc !== 'y' && o.note !== undefined) o.nc = n.nc;
   if (n.nr === 1 && d > 0) o.nr = 1;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(n.due || ''))) o.due = n.due;
   if (Array.isArray(n.ml)) { const ml = n.ml.slice(0, 8).filter(l => l && typeof l.id === 'string').map(l => ({ id: l.id.slice(0, 60), t: String(l.t || '').slice(0, 200) })); if (ml.length) o.ml = ml; }
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if (FONTS[m.ff] && m.ff !== 'plex') q.ff = m.ff; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
@@ -3716,7 +3747,7 @@ function wire() {
   $('#mTheme').onclick = () => { closeMenu(); state.theme = effectiveDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = state.theme; savePref(); refreshThemeItem(); applyPalette(); };
   bindDet();
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { if (relMode) cancelRel(); closeSheets(); closeMenu(); return; }
+    if (e.key === 'Escape') { if (tasksOn) { hideTasks(); return; } if (relMode) cancelRel(); closeSheets(); closeMenu(); return; }
     if (editing || e.target.closest('input,textarea,select,[contenteditable]') || (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) || document.querySelector('.sheet.on:not(#shSty)') || homeOn) return; // shortcuts keep working after tapping a toolbar button
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
@@ -4045,8 +4076,8 @@ function renderHome() {
       <div class="hm-card hm-tile"><div class="t"><span class="hm-lbl">عقد</span><span style="color:var(--b0)">${hsv('<circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6" r="1.8"/><circle cx="12" cy="20" r="1.8"/><path d="M10 10.5 6.2 7.2M14 10.5l3.8-3.3M12 14.6v3.6"/>', 22, 2)}</span></div><b>${D.nodes.toLocaleString('en')}</b><span class="s">${maps.length ? 'بمعدل ' + Math.round(D.nodes / maps.length) + ' عقدة للخريطة' : '—'}</span></div>
       <div class="hm-card hm-tile"><div class="t"><span class="hm-lbl">مجلدات</span><span style="color:var(--b1)">${hsv(H_FOLDER, 22, 2)}</span></div><b>${fol.length}</b><span class="s">${none} خريطة بلا مجلد</span></div>
       <div class="hm-card hm-tile"><div class="t"><span class="hm-lbl">روابط بين الخرائط</span><span style="color:var(--b3)">${hsv('<rect x="3" y="4" width="10" height="8" rx="2"/><rect x="11" y="12" width="10" height="8" rx="2"/>', 22, 2)}</span></div><b>${D.links}</b><span class="s">${D.linked.size ? 'بين ' + D.linked.size + ' خريطة' : 'لا روابط بعد'}</span></div>
-      <div class="hm-card hm-tile"><div class="hm-ring"><div style="display:flex;flex-direction:column;gap:9px"><span class="hm-lbl">إنجاز المهام</span><span class="s">${tt ? `${tk.done} تمّت<br>${tk.doing} قيد التنفيذ<br>${tk.todo} لم تبدأ` : 'لا مهام بعد'}</span></div>
-        <svg width="96" height="96" viewBox="0 0 80 80" role="img" aria-label="${pct}% من المهام منجزة"><circle cx="40" cy="40" r="32" fill="none" stroke="color-mix(in srgb,var(--ink) 12%,transparent)" stroke-width="9"/>${tt ? `<circle cx="40" cy="40" r="32" fill="none" stroke="#2B8A3E" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(RC * pct / 100).toFixed(1)} ${RC.toFixed(1)}" transform="rotate(-90 40 40)"/>` : ''}<text x="40" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)" font-family="inherit">${tt ? pct + '%' : '—'}</text></svg></div></div>
+      <button type="button" class="hm-tile-btn" data-htasks aria-label="فتح المهام"><div class="hm-card hm-tile"><div class="hm-ring"><div style="display:flex;flex-direction:column;gap:9px"><span class="hm-lbl">إنجاز المهام</span><span class="s">${tt ? `${tk.done} تمّت<br>${tk.doing} قيد التنفيذ<br>${tk.todo} لم تبدأ` : 'لا مهام بعد'}</span></div>
+        <svg width="96" height="96" viewBox="0 0 80 80" role="img" aria-label="${pct}% من المهام منجزة"><circle cx="40" cy="40" r="32" fill="none" stroke="color-mix(in srgb,var(--ink) 12%,transparent)" stroke-width="9"/>${tt ? `<circle cx="40" cy="40" r="32" fill="none" stroke="#2B8A3E" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(RC * pct / 100).toFixed(1)} ${RC.toFixed(1)}" transform="rotate(-90 40 40)"/>` : ''}<text x="40" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)" font-family="inherit">${tt ? pct + '%' : '—'}</text></svg></div></div></button>
     </div>
     <div class="hm-row"><section class="hm-card" style="flex:1.7 1 0"><div class="hm-h"><h2>نشاطك هذا الأسبوع</h2><span>خرائط عدّلتَها كل يوم</span></div><div class="hm-bars">${D.days.map(d => `<div class="${d.today ? 'today' : ''}"><i style="height:${Math.max(4, Math.round(100 * d.c / dmax))}%;opacity:${d.today ? 1 : .55}"></i><span>${d.c ? d.c + ' · ' : ''}${esc(d.name)}</span></div>`).join('')}</div></section>
       <section class="hm-card" style="flex:1 1 0"><div class="hm-h"><h2>قوالبك المفضلة</h2></div><div class="hm-donut" style="margin-top:14px"><svg width="118" height="118" viewBox="0 0 100 100" role="img" aria-label="القوالب الأكثر استخداماً" style="flex:none"><g fill="none" stroke-width="15" transform="rotate(-90 50 50)">${donut}</g></svg><div class="hm-leg">${D.tpl.map((x, i) => `<div><i style="background:var(--b${i})"></i><span>${esc(x.name)}</span><b>${Math.round(100 * x.c / tsum)}%</b></div>`).join('')}</div></div></section></div>
@@ -4055,7 +4086,7 @@ function renderHome() {
     <div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button><button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>
   </div>`;
 }
-function scheduleHome() { if (!homeOn || homeRaf) return; homeRaf = requestAnimationFrame(() => { homeRaf = 0; if (homeOn) { const y = $('#home').scrollTop; renderHome(); $('#home').scrollTop = y; } }); }
+function scheduleHome() { scheduleTasks(); if (!homeOn || homeRaf) return; homeRaf = requestAnimationFrame(() => { homeRaf = 0; if (homeOn) { const y = $('#home').scrollTop; renderHome(); $('#home').scrollTop = y; } }); }
 function showHome() {
   closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
   const c = lib.maps[lib.current]; if (c && c.tmp) { const other = byRecent()[0]; if (other) openMap(other.id, false, true, true); } // an untouched new map is simply dropped (openMap removes it)
@@ -4079,6 +4110,7 @@ function bindHome() {
     if (q('[data-hopen]')) { openLib(); return; }
     if ((b = q('[data-hmap]'))) { openMap(b.dataset.hmap, true); return; }
     if ((b = q('[data-hfolder]'))) { homeFolder = homeFolder === b.dataset.hfolder ? null : b.dataset.hfolder; renderHome(); return; }
+    if (q('[data-htasks]')) { showTasks(); return; }
     if (q('#hmMenu')) { const m = $('#menu'); m.hidden = !m.hidden; return; }
     if (q('[data-hbackup]')) { backupAll(); return; }
     if (q('[data-himport]')) { $('#fileIn').click(); return; }
@@ -4086,11 +4118,72 @@ function bindHome() {
   });
 }
 
+/* ---------- tasks view: every task of every map in one list ---------- */
+let tasksOn = false, tasksFilter = 'open', tasksGroup = 'map', tasksRaf = 0;
+const TK_ICON = { todo: '<circle cx="12" cy="12" r="8.5"/>', doing: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/>', done: '<circle cx="12" cy="12" r="8.5" fill="currentColor" stroke="none"/><path d="M8 12.3l2.8 2.8L16.2 9.5" stroke="#fff" stroke-width="2.2"/>' };
+const TK_NAME = { todo: 'لم تبدأ', doing: 'قيد التنفيذ', done: 'تمت' };
+const dayStr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function allTasks() {
+  const out = [], cur = lib.current;
+  byRecent().forEach(m => { const t = m.id === cur ? state.tree : m.tree; let k = 0;
+    (function go(n, path) { (n.children || []).forEach(c => { const st = (c.icons || []).find(x => TASK_RE.test(x)); if (st) out.push({ mapId: m.id, map: m.title || 'بدون عنوان', id: c.id, text: c.text || 'بدون عنوان', st, due: c.due || '', path: path.join(' › '), k: k++ }); go(c, path.concat(c.text || '')); }); })(t, []);
+  });
+  return out;
+}
+function dueInfo(due, st) { // { text, cls } for a due date (yyyy-mm-dd), none for finished tasks
+  if (!due) return null; const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(due + 'T00:00:00'), n = Math.round((d - t0) / 864e5);
+  if (st === 'done') return { text: d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }), cls: '' };
+  if (n < 0) return { text: n === -1 ? 'متأخرة منذ أمس' : `متأخرة ${-n} يوم`, cls: 'late' };
+  if (n === 0) return { text: 'اليوم', cls: 'soon' }; if (n === 1) return { text: 'غداً', cls: 'soon' }; if (n <= 3) return { text: `بعد ${n} أيام`, cls: 'soon' };
+  return { text: d.toLocaleDateString('ar', { day: 'numeric', month: 'long' }), cls: '' };
+}
+const tkSort = (a, b) => (a.st === 'done') - (b.st === 'done') || (a.due ? 0 : 1) - (b.due ? 0 : 1) || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0) || a.k - b.k;
+function renderTasks() {
+  const el = $('#tasksv'); if (!el) return; const all = allTasks(), c = { todo: 0, doing: 0, done: 0 }; all.forEach(t => c[t.st]++);
+  const open = c.todo + c.doing, tot = all.length, pct = tot ? Math.round(100 * (c.done + c.doing / 2) / tot) : 0;
+  const keep = t => tasksFilter === 'all' || (tasksFilter === 'open' ? t.st !== 'done' : t.st === tasksFilter);
+  const list = all.filter(keep).sort(tkSort), today = dayStr(new Date());
+  const lateN = all.filter(t => t.st !== 'done' && t.due && t.due < today).length;
+  const row = (t, showMap) => { const di = dueInfo(t.due, t.st);
+    return `<div class="tk-row ${t.st}"><button type="button" class="tk-st ${t.st}" data-tkst="${esc(t.mapId)}|${esc(t.id)}" aria-label="${TK_NAME[t.st]}، المس لتغيير الحالة">${hsv(TK_ICON[t.st], 30, 1.9)}</button>`
+      + `<button type="button" class="tk-go" data-tkgo="${esc(t.mapId)}|${esc(t.id)}"><b>${esc(t.text)}</b><small>${showMap ? esc(t.map) + (t.path ? ' › ' + esc(t.path) : '') : esc(t.path || TK_NAME[t.st])}</small></button>${di ? `<span class="tk-due ${di.cls}">${esc(di.text)}</span>` : ''}</div>`; };
+  let body = '';
+  if (!list.length) body = `<div class="hm-empty">${tot ? 'لا مهام بهذه الحالة.' : 'لا مهام بعد. أضف مهمة لأي عقدة من «النمط ← عناصر ← المهمة» أو من قائمة الأدوات.'}</div>`;
+  else if (tasksGroup === 'flat') body = `<div class="tk-grp">${list.map(t => row(t, true)).join('')}</div>`;
+  else { const g = new Map(); list.forEach(t => { if (!g.has(t.mapId)) g.set(t.mapId, []); g.get(t.mapId).push(t); });
+    body = [...g.values()].map(ts => `<div class="tk-grp"><div class="tk-gh"><span style="font-size:15.5px;color:var(--ink);font-weight:700">${esc(ts[0].map)}</span><span>${ts.length} مهمة</span></div>${ts.map(t => row(t, false)).join('')}</div>`).join(''); }
+  const chip = (k, t, n) => `<button type="button" class="tk-chip${tasksFilter === k ? ' on' : ''}" data-tkf="${k}">${t}<i>${n}</i></button>`;
+  el.innerHTML = `<div class="hm"><div class="tk-top"><button type="button" class="tk-back" data-tkback>${hsv('<path d="M9 6l6 6-6 6"/>', 18, 2.2)}رجوع</button><h1>المهام</h1>${homeRing({ todo: c.todo, doing: c.doing, done: c.done }, 40)}</div>
+    <div class="tk-sum"><span class="hm-lbl">${tot ? `${pct}% منجزة · ${open} مفتوحة` : 'لا مهام'}</span>${lateN ? `<span class="tk-due late">${lateN} متأخرة</span>` : ''}</div>
+    <div class="tk-tools"><div class="tk-chips">${chip('open', 'المفتوحة', open)}${chip('todo', 'لم تبدأ', c.todo)}${chip('doing', 'قيد التنفيذ', c.doing)}${chip('done', 'تمت', c.done)}${chip('all', 'الكل', tot)}</div>
+      <div class="tk-seg" role="group" aria-label="طريقة العرض"><button type="button" class="${tasksGroup === 'map' ? 'on' : ''}" data-tkg="map">حسب الخريطة</button><button type="button" class="${tasksGroup === 'flat' ? 'on' : ''}" data-tkg="flat">قائمة واحدة</button></div></div>
+    ${body}</div>`;
+}
+function scheduleTasks() { if (!tasksOn || tasksRaf) return; tasksRaf = requestAnimationFrame(() => { tasksRaf = 0; if (tasksOn) { const y = $('#tasksv').scrollTop; renderTasks(); $('#tasksv').scrollTop = y; } }); }
+function showTasks() { closeMenu(); closePops(); closeSheets(); tasksOn = true; $('#tasksv').hidden = false; renderTasks(); $('#tasksv').scrollTop = 0; }
+function hideTasks() { if (!tasksOn) return; tasksOn = false; $('#tasksv').hidden = true; }
+function setTaskIn(mapId, nodeId, st) { // change a task's state in any map (the open one goes through the normal edit path)
+  if (mapId === lib.current) { setTask(nodeId, st); return; }
+  const m = lib.maps[mapId]; if (!m) return; let hit = null; walk(m.tree, n => { if (n.id === nodeId) hit = n; }); if (!hit) return;
+  const ic = (hit.icons || []).filter(x => !TASK_RE.test(x)); if (st) ic.unshift(st); if (ic.length) hit.icons = ic.slice(0, 6); else delete hit.icons; touchMap(m);
+}
+function bindTasks() {
+  $('#mTasks').onclick = showTasks;
+  $('#tasksv').addEventListener('click', e => {
+    const q = a => e.target.closest(a); let b;
+    if (q('[data-tkback]')) { hideTasks(); return; }
+    if ((b = q('[data-tkf]'))) { tasksFilter = b.dataset.tkf; renderTasks(); return; }
+    if ((b = q('[data-tkg]'))) { tasksGroup = b.dataset.tkg; renderTasks(); return; }
+    if ((b = q('[data-tkst]'))) { const [mid, nid] = b.dataset.tkst.split('|'), t = allTasks().find(x => x.mapId === mid && x.id === nid); if (!t) return; setTaskIn(mid, nid, { todo: 'doing', doing: 'done', done: 'todo' }[t.st]); const y = $('#tasksv').scrollTop; renderTasks(); $('#tasksv').scrollTop = y; return; }
+    if ((b = q('[data-tkgo]'))) { const [mid, nid] = b.dataset.tkgo.split('|'); hideTasks(); const go = () => showNode(nid); if (homeOn) { if (mid !== lib.current) openMap(mid, true); else hideHome(); go(); } else goMap(mid, null, go); return; }
+  });
+}
+
 /* ---------- boot ---------- */
 (async () => {
   loadPref();
   if (state.theme) document.documentElement.dataset.theme = state.theme;
-  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); bindHome(); applyView();
+  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); bindHome(); bindTasks(); applyView();
   const uid = await Promise.race([bootAccount(), sleep(3500).then(() => null)]);
   LKEY = 'zakerati.v2.' + (uid || 'local');
   let L = readLib(LKEY);
