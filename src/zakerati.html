@@ -663,6 +663,11 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 .tk-due{flex:none;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
 .tk-due.late{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}.tk-due.soon{background:color-mix(in srgb,#E8590C 16%,transparent);color:#E8590C}
 button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
+.txtb{display:flex;flex-direction:column;gap:10px}
+.txth{margin:0;font-size:13.5px;line-height:1.75;color:var(--muted)}.txth code{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:6px;padding:1px 6px;font-size:12.5px;direction:ltr;display:inline-block}
+.txtbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.txtn{margin-inline-start:auto;font-size:13px;color:var(--muted)}
+#txtArea{width:100%;box-sizing:border-box;min-height:min(46vh,420px);resize:vertical;font:500 16px/1.9 var(--font);padding:12px 14px;border-radius:14px;white-space:pre;overflow:auto;tab-size:2}
+.txtact{display:flex;gap:10px;flex-wrap:wrap}.txtact .btn{flex:1 1 180px;width:auto}
 .fbar[hidden]{display:none}.fbar span{opacity:.7}.fbar b{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px var(--font);cursor:pointer}
 .app.focus .fbar{top:calc(10px + env(safe-area-inset-top,0px))}
@@ -757,7 +762,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
   <div class="mpop" id="mpop" hidden role="menu" aria-label="أدوات الخريطة">
     <div class="mg">
       <button id="aCopy"></button><button id="aCut"></button><button id="aPaste"></button><button id="aDup"></button>
-      <button id="aExpAll" hidden></button><button id="aColAll" hidden></button><button id="aFind"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button><button id="aTask"></button><button id="aFocus"></button><button id="aMaps"></button>
+      <button id="aExpAll" hidden></button><button id="aColAll" hidden></button><button id="aFind"></button><button id="aText"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button><button id="aTask"></button><button id="aFocus"></button><button id="aMaps"></button>
     </div>
   </div>
 
@@ -780,6 +785,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
   <div class="menu" id="menu" role="menu" hidden>
     <button id="mLib" role="menuitem"></button>
     <button id="mTasks" role="menuitem"></button>
+    <button id="mText" role="menuitem"></button>
     <button id="mHelp" role="menuitem"></button>
     <button id="mFind" role="menuitem"></button>
     <button id="mNew" role="menuitem"></button>
@@ -833,6 +839,17 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <div class="grab"></div>
     <div class="sh-h"><h2>نتيجة الاستيراد</h2><button class="ib" data-close aria-label="إغلاق" id="xRep"></button></div>
     <div class="sh-b" id="repBody"></div>
+  </section>
+
+  <section class="sheet" id="shTxt" role="dialog" aria-label="تحرير كنص" inert>
+    <div class="grab"></div>
+    <div class="sh-h"><h2>تحرير الخريطة كنص</h2><button class="ib" data-close aria-label="إغلاق" id="xTxt"></button></div>
+    <div class="sh-b txtb">
+      <p class="txth">اكتب كل عقدة في سطر، وأزح السطر ليصير فرعاً. العقدة الأولى هي الجذر. للمهام: <code>[ ]</code> لم تبدأ · <code>[~]</code> قيد التنفيذ · <code>[x]</code> تمت. العقد التي بقي نصها كما هو تحتفظ بملاحظاتها وألوانها.</p>
+      <div class="txtbar"><button type="button" class="cact" id="txtOut">⇤ إلغاء الإزاحة</button><button type="button" class="cact" id="txtIn">إزاحة ⇥</button><button type="button" class="cact" id="txtCopy">نسخ</button><span class="txtn" id="txtN"></span></div>
+      <textarea id="txtArea" class="fsel" dir="ltr" spellcheck="false" autocomplete="off" aria-label="نص الخريطة"></textarea>
+      <div class="txtact"><button type="button" class="btn" id="txtApply">تطبيق على الخريطة</button><button type="button" class="btn outline" id="txtNew">خريطة جديدة منه</button></div>
+    </div>
   </section>
 
   <section class="sheet" id="shLib" role="dialog" aria-label="خرائطي" inert>
@@ -2255,7 +2272,7 @@ function initChrome() {
   $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20); $('#sAll').innerHTML = ic('grid', 20);
   $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'محتوى'); btn($('#bDel'), 'trash', 'حذف');
   $('#xOrg').innerHTML = ic('x'); $('#xRep').innerHTML = ic('x'); $('#xExp').innerHTML = ic('x'); $('#xTpl').innerHTML = ic('x'); $('#xDet').innerHTML = ic('x'); $('#xLib').innerHTML = ic('x');
-  $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>'; $('#mTasks').innerHTML = ic('check', 20) + '<span>المهام</span>';
+  $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>'; $('#mTasks').innerHTML = ic('check', 20) + '<span>المهام</span>'; $('#mText').innerHTML = ic('list', 20) + '<span>تحرير كنص</span>'; $('#xTxt').innerHTML = ic('x'); btn($('#aText'), 'list', 'تحرير كنص');
   $('#mHelp').innerHTML = ic('idea', 20) + '<span>تلميحات الاستخدام</span>';
   $('#mNew').innerHTML = ic('filePlus', 20) + '<span>خريطة جديدة</span>';
   $('#mSample').innerHTML = ic('spark', 20) + '<span>إضافة خريطة المثال</span>';
@@ -2336,7 +2353,7 @@ function endSheetsForEdit() { if (document.querySelector('.sheet.on')) closeShee
 const scrim = $('#scrim'); let detId = null, detSnap = null;
 function openSheet(id) { $('#ncard').hidden = true; closeMenu(); const s = $('#' + id); s.inert = false; s.classList.add('on'); if (!(id === 'shSty' && matchMedia('(min-width:760px)').matches)) scrim.classList.add('on'); } // on wide screens the style panel is a side panel and leaves the map usable
 function closeSheets() {
-  ['shTpl', 'shDet', 'shLib', 'shExp', 'shRep', 'shOrg', 'shSty'].forEach(id => { const s = $('#' + id); s.classList.remove('on'); s.inert = true; });
+  ['shTpl', 'shDet', 'shLib', 'shExp', 'shRep', 'shOrg', 'shSty', 'shTxt'].forEach(id => { const s = $('#' + id); s.classList.remove('on'); s.inert = true; });
   scrim.classList.remove('on');
   if (detId) { const s = detSnap; detId = null; const f = find(state.sel); if (f && !f.n.text.trim()) f.n.text = 'بدون عنوان'; if (snapshot() !== s) { pushHist(s); save(); } render(); }
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -4180,11 +4197,76 @@ function bindTasks() {
   });
 }
 
+/* ---------- outline as text: edit the whole map as an indented list, or turn pasted text into a map ---------- */
+const TXT_TASK = { todo: '[ ] ', doing: '[~] ', done: '[x] ' };
+function treeToText(root) {
+  const out = []; (function go(n, d) { const st = (n.icons || []).find(x => TASK_RE.test(x)); out.push('    '.repeat(d) + (st ? TXT_TASK[st] : '') + String(n.text || '').replace(/\s*\n\s*/g, ' ')); n.children.forEach(c => go(c, d + 1)); })(root, 0);
+  return out.join('\n');
+}
+function parseOutline(text) { // -> [{ text, depth, st }] with depth from the indentation (any consistent width, tabs count as 2)
+  const items = [], stack = [];
+  String(text).replace(/\r/g, '').split('\n').forEach(raw => {
+    if (!raw.trim()) return; const m = raw.match(/^[ \t]*/)[0], w = m.replace(/\t/g, '  ').length;
+    let t = raw.slice(m.length), bullet = /^[-*+•·–]\s+/.test(t), st = ''; t = t.replace(/^[-*+•·–]\s+/, '');
+    const tk = t.match(/^\[( |x|X|~|-)?\]\s*/); if (tk) { st = tk[1] === 'x' || tk[1] === 'X' ? 'done' : tk[1] === '~' || tk[1] === '-' ? 'doing' : 'todo'; t = t.slice(tk[0].length); }
+    t = t.trim().slice(0, 500); if (!t) return;
+    while (stack.length && stack[stack.length - 1] >= w) stack.pop(); const depth = stack.length; stack.push(w); items.push({ text: t, depth, st, bullet });
+  });
+  return items;
+}
+function outlineToNested(items, fallbackRoot) { // -> { text, st, kids:[{text,st,kids}], tasks }
+  if (!items.length) return null; const roots = items.filter(i => i.depth === 0); let base, list;
+  if (items[0].depth === 0 && !items[0].bullet && roots.length > 1 && roots.slice(1).every(i => i.bullet)) { base = { text: items[0].text, st: items[0].st }; list = items.slice(1); } // a title line followed by a bulleted list (markdown style)
+  else if (roots.length === 1 && items[0].depth === 0) { base = { text: items[0].text, st: items[0].st }; list = items.slice(1).map(i => ({ ...i, depth: i.depth - 1 })); }
+  else { base = { text: fallbackRoot, st: '' }; list = items; }
+  const root = { ...base, kids: [] }, st = [root]; let count = 1;
+  for (const i of list) { if (count >= 5000) break; const p = st[Math.min(i.depth, st.length) - 1] || root; const n = { text: i.text, st: i.st, kids: [] }; p.kids.push(n); st.length = Math.min(i.depth, st.length); st.push(n); count++; }
+  root.tasks = items.some(i => i.st); return root;
+}
+function reconcileNode(old, spec, taskAuth) { // keep every property (notes, colours, icons…) of nodes whose text still exists
+  const used = new Set(), match = new Array(spec.kids.length).fill(null);
+  spec.kids.forEach((k, i) => { const j = old.children.findIndex((o, x) => !used.has(x) && o.text === k.text); if (j >= 0) { used.add(j); match[i] = old.children[j]; } });
+  const free = old.children.filter((o, x) => !used.has(x)); let fi = 0; // renamed nodes: pair what is left in order, so notes survive a rename
+  spec.kids.forEach((k, i) => { if (!match[i] && fi < free.length) match[i] = free[fi++]; });
+  old.children = spec.kids.map((k, i) => { const o = match[i] || mkN(k.text); o.text = k.text; setTaskIcon(o, k.st, taskAuth); reconcileNode(o, k, taskAuth); return o; });
+}
+function setTaskIcon(n, st, auth) { if (!auth) return; const ic = (n.icons || []).filter(x => !TASK_RE.test(x)); if (st) ic.unshift(st); if (ic.length) n.icons = ic.slice(0, 6); else delete n.icons; }
+let txtApplyTo = null;
+function openTxt() {
+  const root = rootNode(); closeMenu(); closeMorePop(); $('#txtArea').value = treeToText(root); txtCount(); openSheet('shTxt'); setTimeout(() => { try { const t = $('#txtArea'); t.focus(); t.setSelectionRange(0, 0); t.scrollTop = 0; } catch (_) {} }, 350);
+}
+function txtCount() { const n = parseOutline($('#txtArea').value).length; $('#txtN').textContent = n ? `${n} عقدة` : ''; }
+function txtApply() {
+  const spec = outlineToNested(parseOutline($('#txtArea').value), rootNode().text); if (!spec) { toast('اكتب عقدة واحدة على الأقل'); return; }
+  const root = rootNode(), isRoot = root === state.tree;
+  mutate(() => { root.text = spec.text; setTaskIcon(root, spec.st, spec.tasks); reconcileNode(root, spec, spec.tasks); });
+  closeSheets(); toast('طُبّق النص على الخريطة'); fitView(true); userMoved = false;
+}
+function txtNewMap() {
+  const spec = outlineToNested(parseOutline($('#txtArea').value), 'خريطة جديدة'); if (!spec) { toast('اكتب عقدة واحدة على الأقل'); return; }
+  const mk = s => { const n = mkN(s.text); if (s.st && spec.tasks) n.icons = [s.st]; n.children = s.kids.map(mk); return n; };
+  const tree = mk(spec); closeSheets(); const r = createMap(tree, 'radial'); r.title = spec.text; persistLib(); schedulePush(300); toast(`أُنشئت خريطة من النص (${parseOutline($('#txtArea').value).length} عقدة)`);
+}
+function txtLines(fn) { // indent / outdent the selected lines
+  const t = $('#txtArea'), v = t.value, s = t.selectionStart, e = t.selectionEnd, a = v.lastIndexOf('\n', s - 1) + 1; let b = v.indexOf('\n', e); if (b < 0) b = v.length;
+  const seg = v.slice(a, b).split('\n').map(fn).join('\n'); t.value = v.slice(0, a) + seg + v.slice(b); t.selectionStart = a; t.selectionEnd = a + seg.length; txtCount();
+}
+function bindTxt() {
+  $('#mText').onclick = openTxt; $('#aText').onclick = openTxt; $('#txtApply').onclick = txtApply; $('#txtNew').onclick = txtNewMap;
+  $('#txtIn').onclick = () => txtLines(l => '    ' + l); $('#txtOut').onclick = () => txtLines(l => l.replace(/^( {1,4}|\t)/, ''));
+  $('#txtCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#txtArea').value); toast('نُسخ النص'); } catch (_) { $('#txtArea').select(); toast('حدّد النص وانسخه'); } };
+  const t = $('#txtArea'); t.addEventListener('input', txtCount);
+  t.addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); txtLines(l => e.shiftKey ? l.replace(/^( {1,4}|\t)/, '') : '    ' + l); }
+    else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) { const v = t.value, s = t.selectionStart, ls = v.lastIndexOf('\n', s - 1) + 1, ind = (v.slice(ls, s).match(/^[ \t]*/) || [''])[0]; e.preventDefault(); const ins = '\n' + ind; t.setRangeText(ins, s, t.selectionEnd, 'end'); txtCount(); }
+  });
+}
+
 /* ---------- boot ---------- */
 (async () => {
   loadPref();
   if (state.theme) document.documentElement.dataset.theme = state.theme;
-  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); bindHome(); bindTasks(); applyView();
+  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); bindHome(); bindTasks(); bindTxt(); applyView();
   const uid = await Promise.race([bootAccount(), sleep(3500).then(() => null)]);
   LKEY = 'zakerati.v2.' + (uid || 'local');
   let L = readLib(LKEY);
