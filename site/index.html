@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="71512a7e">
+<meta name="app-build" content="d5d886d2">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -732,8 +732,8 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .corkbd.k{border-color:#6B6F76;background-color:#26292D;background-image:radial-gradient(ellipse at 20% 24%,rgba(255,255,255,.10),transparent 55%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:auto,9px 9px;box-shadow:inset 0 0 46px rgba(0,0,0,.6),0 14px 30px rgba(0,0,0,.28)}
 .corkbd.w{border-color:#B9BEC6;background-color:#F8F9FB;background-image:linear-gradient(135deg,rgba(255,255,255,.9),rgba(225,230,238,.5));box-shadow:inset 0 0 24px rgba(0,0,0,.08),0 14px 30px rgba(0,0,0,.2)}
 .ufbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1}.ufchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600}.ufchip button{border:0;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:0 4px}
-.lbl.stk{min-width:190px;max-width:300px;background:var(--sbg,#FFE98A);color:#241f0b;border-radius:2px 2px 14px 2px;padding:26px 16px 16px;box-sizing:border-box;box-shadow:0 10px 18px rgba(40,20,5,.32),0 1px 0 rgba(0,0,0,.08);text-align:start;transform-origin:50% 8px}
-.lbl.stk::before{content:"";position:absolute;top:-7px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--pin,#D32F2F) 55%,#fff),var(--pin,#D32F2F) 62%);box-shadow:0 5px 6px rgba(0,0,0,.4);z-index:3}
+.lbl.stk{min-width:190px;max-width:300px;background:var(--sbg,#FFE98A);color:#241f0b;border-radius:2px 2px 14px 2px;padding:26px 16px 16px;box-sizing:border-box;box-shadow:0 5px 10px rgba(40,20,5,.22),0 1px 0 rgba(0,0,0,.08);text-align:start;transform-origin:50% 8px}
+.lbl.stk::before{content:"";position:absolute;top:-7px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--pin,#D32F2F) 55%,#fff),var(--pin,#D32F2F) 62%);box-shadow:0 3px 4px rgba(0,0,0,.35);z-index:3}
 .lbl.stk .ttl{font-size:18px;font-weight:700}.lbl.stk .dsc{color:#4a4021;font-size:14px}.lbl.stk .pill.time{background:rgba(0,0,0,.12);color:#241f0b}
 .lbl.stk .orow::before{background:#241f0b}.lbl.stk .okids{border-color:rgba(0,0,0,.25)}
 .hlm{background:linear-gradient(transparent 24%,var(--hl) 24% 90%,transparent 90%);color:#1b1608;padding:0 6px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -3856,9 +3856,11 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   clone.style.cssText = `position:absolute;left:${pad - b.x0}px;top:${pad - b.y0}px;width:0;height:0`;
   mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt').forEach(e => e.classList.remove('sel', 'lifted', 'dropt'));
-  clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove());
+  clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
-  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n') + '\n' + await gfEmbedCss();
+  // blurred shadows turn into hard grey blocks in some browsers' picture export (Safari), so the picture gets crisp, zero-blur shadows instead
+  const EXP_CSS = '.stk{box-shadow:0 2px 0 rgba(0,0,0,.16),1px 4px 0 rgba(0,0,0,.07)!important}.stk::before{box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.corkbd{box-shadow:none!important}.part,.tn,.gcell{text-shadow:none}';
+  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n') + '\n' + EXP_CSS + '\n' + await gfEmbedCss();
   const body = new XMLSerializer().serializeToString(clone);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">`
     + `<div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" lang="ar" style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif;font-size:16px;${vars}">`
