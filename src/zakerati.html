@@ -705,6 +705,17 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .lbl.stk::before{content:"";position:absolute;top:-7px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--pin,#D32F2F) 55%,#fff),var(--pin,#D32F2F) 62%);box-shadow:0 5px 6px rgba(0,0,0,.4);z-index:3}
 .lbl.stk .ttl{font-size:18px;font-weight:700}.lbl.stk .dsc{color:#4a4021;font-size:14px}.lbl.stk .pill.time{background:rgba(0,0,0,.12);color:#241f0b}
 .lbl.stk .orow::before{background:#241f0b}.lbl.stk .okids{border-color:rgba(0,0,0,.25)}
+.hlm{background:linear-gradient(transparent 24%,var(--hl) 24% 90%,transparent 90%);color:#1b1608;padding:0 6px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.gcell{box-sizing:border-box;border:2.5px solid var(--gc,var(--ink));background:var(--gbg,var(--surface));border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 7px;text-align:center}
+.gcell .t{font-size:17px;line-height:1.6;font-weight:700}.gcell .orow{font-size:14px;font-weight:500}
+.gcell.gempty{border-style:dashed;border-color:var(--muted);background:transparent}.gcell.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.gslot{box-sizing:border-box;border:2px dashed var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:300;color:var(--muted);cursor:pointer}.gslot:hover{border-color:var(--accent);color:var(--accent)}
+.lvseg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-inline-start:auto}.lvseg button{border:0;background:var(--surface);color:inherit;padding:6px 12px;font:600 12.5px var(--font);cursor:pointer}.lvseg button.on{background:var(--ink);color:var(--bg)}
+.mlist.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.nbk{position:relative;box-sizing:border-box;min-height:112px;border-radius:12px;padding:12px 12px 10px;background:var(--nb,#eee);color:#1d1a10;border:1.5px solid rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:space-between;gap:8px;cursor:pointer;text-align:start;font-family:inherit}
+.nbk b{font-size:15.5px;line-height:1.5;font-weight:700;padding-inline-end:26px;overflow-wrap:anywhere}.nbk .nbm{font-size:11.5px;color:#3a3a3a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nbk:hover{box-shadow:0 0 0 2px var(--accent)}.nbo{position:absolute;top:6px;inset-inline-end:6px;width:30px;height:30px;border:0;border-radius:9px;background:rgba(255,255,255,.55);color:#1d1a10;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nbk.nbe{background:transparent;border:2px dashed var(--line);color:var(--muted);font-size:26px;font-weight:300;align-items:center;justify-content:center}.nbk.nbe:hover{border-color:var(--accent);color:var(--accent)}
 .fbar[hidden]{display:none}.fbar span{opacity:.7}.fbar b{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px var(--font);cursor:pointer}
 .app.focus .fbar{top:calc(10px + env(safe-area-inset-top,0px))}
@@ -1214,7 +1225,7 @@ function rowsHtml(list, d) {
   return list.map(k => {
     const kids = kidsOf(k), st = k.color != null ? ` style="--c:${cv(k.color)}"` : '';
     const tg = k.children.length ? `<button class="otg" data-toggle="${k.id}" aria-label="${k.collapsed ? 'توسيع' : 'طيّ'}">${k.collapsed ? countAll(k) : '−'}</button>` : '';
-    return `<div class="orow"${st} data-id="${k.id}" data-d="${d}">${miniImg(k, 22)}${iconsHtml(k)}<span class="t" data-title="${k.id}"${stAttr(k)}>${esc(k.text)}</span>${badgesHtml(k, false)}${tg}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
+    return `<div class="orow"${st} data-id="${k.id}" data-d="${d}">${miniImg(k, 22)}${iconsHtml(k)}<span class="t" data-title="${k.id}"${stAttr(k)}>${txtHtml(k)}</span>${badgesHtml(k, false)}${tg}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
   }).join('');
 }
 function deepHtml(n, inv) { // every level below a step, as a nested list
@@ -1269,7 +1280,8 @@ function styCss(s) { // text style of one node -> inline css
   return o;
 }
 const stAttr = n => { const c = styCss(n.sty); return c ? ` style="${esc(c)}"` : ''; };
-const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${esc(n.text)}</span>` + badgesHtml(n, noImg);
+const txtHtml = n => n.sty && isHex(n.sty.hl) ? `<mark class="hlm" style="--hl:${n.sty.hl}">${esc(n.text)}</mark>` : esc(n.text); // marker-pen highlight behind the words
+const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${txtHtml(n)}</span>` + badgesHtml(n, noImg);
 
 function treeNode(n, depth, ci, side, deep) {
   const hi = isImg(n.img), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (dh ? ' has-outl' : ''), n.id, (hi ? imgTag(n) + `<span class="trow">${tSpan(n, true)}</span>` : dh ? `<span class="trow">${tSpan(n)}</span>` : tSpan(n)) + dh);
@@ -1982,6 +1994,29 @@ function layoutCork() {
   put(C, title, 0, -36 - title._h / 2);
   return C;
 }
+/* box grid: flat boxes in rows and columns like a notebook page; empty slots wait to be filled */
+function layoutGrid() {
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, title = titleEl(root), M = mst();
+  const cols = Math.max(2, Math.min(8, +M.gc || 5)), CW = 150, G = 18, MINH = 118, PAD = 34, R = M.po === 'l' ? Math.SQRT2 : M.po === 'p' ? 1 / Math.SQRT2 : 0;
+  all.push(title);
+  const cells = kids.map(n => { const e = part('gcell' + (n.text ? '' : ' gempty'), n.id, tSpan(n) + deepHtml(n)); const col = n.color != null ? cv(n.color) : null; if (col) { e.style.setProperty('--gc', col); e.style.setProperty('--gbg', `color-mix(in srgb, ${col} 12%, var(--surface))`); } if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none')) e.style.setProperty('--gbg', n.sty.bg === 'none' ? 'transparent' : n.sty.bg); all.push(e); return e; });
+  mountAll(all); cells.forEach(e => setW(e, CW));
+  const bw = cols * CW + (cols - 1) * G + 2 * PAD, head = title._h + 46;
+  let rows = Math.max(Math.ceil(N / cols), +M.gr || 0, 1), rh0 = MINH;
+  if (R) { const avail = bw / R - head - 2 * PAD; rows = Math.max(Math.ceil(N / cols), Math.round((avail + G) / (MINH + G)), 1); rh0 = Math.max(MINH, (avail - (rows - 1) * G) / rows); }
+  const rhs = []; for (let r = 0; r < rows; r++) rhs.push(Math.max(rh0, ...cells.slice(r * cols, r * cols + cols).map(e => e._h)));
+  const slots = []; for (let i = N; i < rows * cols; i++) { const e = part('gslot', '', '＋'); e.dataset.slot = '1'; slots.push(e); all.push(e); }
+  if (slots.length) { const f = document.createDocumentFragment(); slots.forEach(e => f.append(e)); nodesEl.append(f); }
+  let y = 0; const ys = rhs.map(h => { const v = y; y += h + G; return v; }), totalH = y - G;
+  const xo = j => bw / 2 - PAD - CW / 2 - j * (CW + G);
+  const at = (i, e, h) => { const r = Math.floor(i / cols), j = i % cols; e.style.width = CW + 'px'; e.style.height = rhs[r] + 'px'; e._w = CW; e._h = rhs[r]; putp(C, e, xo(j), ys[r] + rhs[r] / 2); };
+  cells.forEach((e, i) => { e.style.minHeight = rhs[Math.floor(i / cols)] + 'px'; e._h = rhs[Math.floor(i / cols)]; put(C, e, xo(i % cols), ys[Math.floor(i / cols)] + rhs[Math.floor(i / cols)] / 2); });
+  slots.forEach((e, k) => at(N + k, e));
+  if (R) { C.lines.push({ d: rrect(-bw / 2, -head - PAD / 2, bw, head + PAD / 2 + totalH + PAD, 10), w: 1.4, c: 'var(--line)', f: 'var(--surface)' }); C.ext(-bw / 2, -head - PAD / 2); C.ext(bw / 2, totalH + PAD); }
+  put(C, title, 0, -head / 2 - 4);
+  return C;
+}
+function addGridCell() { const root = rootNode(), nn = mkN(''); mutate(() => { root.children.push(nn); }); select(nn.id); setTimeout(() => startEdit(nn.id, true), 80); }
 function layoutCycle() {
   const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
@@ -2399,6 +2434,7 @@ const TEMPLATES = {
   tlscale: { group: 'horizontal', name: 'خط زمني بمقياس زمني', tl: true, layout: layoutTlScale, thumb: `<path d="M6 40H114" stroke-width="2.6"/><path d="M104 36v8M74 36v8M44 36v8M20 36v8"/><path d="M98 40V22M62 40V58M30 40V16"/><rect x="82" y="10" width="30" height="12" rx="4"/><rect x="46" y="58" width="30" height="12" rx="4"/><rect x="14" y="4" width="30" height="12" rx="4"/>` },
   stepper: { group: 'horizontal', name: 'مسار التقدّم', tl: true, layout: layoutStepper, thumb: `<path d="M20 34H100" stroke-width="4" opacity=".35"/><path d="M60 34H100" stroke-width="4"/><circle cx="100" cy="34" r="9" fill="currentColor" fill-opacity=".3"/><path d="M96 34l3 3 5-6"/><circle cx="60" cy="34" r="9"/><path d="M60 25a9 9 0 0 1 0 18Z" fill="currentColor" fill-opacity=".5"/><circle cx="20" cy="34" r="9"/><path d="M84 52H116M44 52H76M6 52H34" stroke-width="3"/>` },
   cork: { group: 'plan', name: 'لوح الملاحظات اللاصقة', layout: layoutCork, thumb: `<rect x="5" y="5" width="110" height="70" rx="6" stroke-width="3"/><rect x="14" y="14" width="26" height="24" rx="2" fill="currentColor" fill-opacity=".25" transform="rotate(-4 27 26)"/><rect x="48" y="12" width="26" height="22" rx="2" fill="currentColor" fill-opacity=".15" transform="rotate(3 61 23)"/><rect x="82" y="16" width="26" height="26" rx="2" fill="currentColor" fill-opacity=".25" transform="rotate(-2 95 29)"/><rect x="18" y="44" width="28" height="24" rx="2" fill="currentColor" fill-opacity=".15" transform="rotate(3 32 56)"/><rect x="56" y="46" width="26" height="22" rx="2" fill="currentColor" fill-opacity=".25" transform="rotate(-3 69 57)"/><circle cx="27" cy="16" r="2.4" fill="currentColor"/><circle cx="61" cy="14" r="2.4" fill="currentColor"/><circle cx="95" cy="18" r="2.4" fill="currentColor"/>` },
+  grid: { group: 'plan', name: 'شبكة الصناديق (دفتر مربّع)', layout: layoutGrid, thumb: `<rect x="86" y="6" width="26" height="18" rx="2"/><rect x="57" y="6" width="26" height="18" rx="2" fill="currentColor" fill-opacity=".25"/><rect x="28" y="6" width="26" height="18" rx="2"/><rect x="86" y="28" width="26" height="18" rx="2"/><rect x="57" y="28" width="26" height="18" rx="2"/><rect x="28" y="28" width="26" height="18" rx="2" fill="currentColor" fill-opacity=".25"/><rect x="86" y="50" width="26" height="18" rx="2" stroke-dasharray="3 3"/><rect x="57" y="50" width="26" height="18" rx="2" stroke-dasharray="3 3"/><rect x="28" y="50" width="26" height="18" rx="2" stroke-dasharray="3 3"/><rect x="8" y="6" width="17" height="18" rx="2" stroke-dasharray="3 3"/><rect x="8" y="28" width="17" height="18" rx="2"/><rect x="8" y="50" width="17" height="18" rx="2" stroke-dasharray="3 3"/>` },
   quad: { group: 'diagram', name: 'أربعة أرباع (SWOT)', levels: 2, layout: () => layoutBoards(2, 'plain'), thumb: `<rect x="62" y="6" width="50" height="32" rx="5"/><rect x="8" y="6" width="50" height="32" rx="5"/><rect x="62" y="42" width="50" height="32" rx="5"/><rect x="8" y="42" width="50" height="32" rx="5"/><path d="M68 14h28M14 14h28M68 50h28M14 50h28" stroke-width="3"/><path d="M68 22h38M68 28h30M14 22h38M14 28h30M68 58h38M14 58h38M68 64h30M14 64h30"/>` },
   cards3: { group: 'diagram', name: 'شبكة لوحات', levels: 2, layout: () => layoutBoards(3, 'plain'), thumb: `<rect x="82" y="6" width="30" height="32" rx="4"/><rect x="45" y="6" width="30" height="32" rx="4"/><rect x="8" y="6" width="30" height="32" rx="4"/><rect x="82" y="42" width="30" height="32" rx="4"/><rect x="45" y="42" width="30" height="32" rx="4"/><rect x="8" y="42" width="30" height="32" rx="4"/><path d="M86 14h22M49 14h22M12 14h22M86 50h22M49 50h22M12 50h22" stroke-width="3"/>` },
   tchart: { group: 'diagram', name: 'إيجابيات وسلبيات', levels: 2, layout: () => layoutBoards(2, 'tchart'), thumb: `<rect x="62" y="6" width="50" height="68" rx="6"/><rect x="8" y="6" width="50" height="68" rx="6"/><path d="M68 18h38M14 18h38" stroke-width="3.4"/><path d="M69 31l3 3 5-6M69 45l3 3 5-6M69 59l3 3 5-6" /><path d="M16 29l6 6M22 29l-6 6M16 43l6 6M22 43l-6 6M16 57l6 6M22 57l-6 6"/><path d="M82 32h22M82 46h22M82 60h22M30 32h22M30 46h22M30 60h22"/>` },
@@ -2844,6 +2880,7 @@ function bindRels() {
 /* ---------- style panel: four small tabs (text / items / content / map), also the home of what the old details sheet held ---------- */
 let styTab = 'text', stySnap = null, styImgId = null;
 const STY_BG = ['#FFF3BF', '#D3F9D8', '#D0EBFF', '#E5DBFF', '#FFD8E8', '#FFE8CC', '#E9ECEF', '#FFD43B', '#69DB7C', '#74C0FC', '#B197FC', '#F783AC', '#FFA94D', '#343A40'];
+const STY_HL = ['#FFE27A', '#FFB950', '#FF9CB8', '#7FE6B8', '#DDF27A', '#9FD8FF', '#D6C6FF'];
 const STY_TC = ['#0F1115', '#FFFFFF', '#E03131', '#F76707', '#F59F00', '#2F9E44', '#1C7ED6', '#7048E8', '#D6336C', '#495057'];
 const STY_TABS = [['text', 'النص'], ['items', 'عناصر'], ['content', 'محتوى'], ['map', 'الخريطة']];
 const seg = (items, cur, attr) => `<div class="segr">${items.map(([k, t]) => `<button type="button" class="seg${cur === k ? ' on' : ''}" ${attr}="${k}">${t}</button>`).join('')}</div>`;
@@ -2868,6 +2905,7 @@ function styText(n) {
   <div class="srow"><label>التنسيق</label><div class="segr"><button type="button" class="seg${bold ? ' on' : ''}" data-tg="b" aria-label="غامق"><b>B</b></button><button type="button" class="seg${s.i ? ' on' : ''}" data-tg="i" aria-label="مائل"><i>I</i></button><button type="button" class="seg${s.u ? ' on' : ''}" data-tg="u" aria-label="تسطير"><u>U</u></button><button type="button" class="seg${s.s ? ' on' : ''}" data-tg="s" aria-label="يتوسطه خط"><s>S</s></button></div></div>
   <div class="srow"><label>الحجم</label><div class="stepper"><button type="button" class="seg" data-fs="-2" aria-label="أصغر">−</button><span class="sval">${size}px</span><button type="button" class="seg" data-fs="2" aria-label="أكبر">+</button><button type="button" class="seg" data-fs="0">تلقائي</button></div></div>
   <div class="srow"><label>لون النص</label><div class="sws">${STY_TC.map(c => `<button type="button" class="sw${(s.tc || '').toUpperCase() === c ? ' on' : ''}" data-tc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<button type="button" class="sw auto${!s.tc ? ' on' : ''}" data-tc="">تلقائي</button></div></div>
+  <div class="srow"><label>تظليل النص</label><div class="sws"><button type="button" class="sw auto${!s.hl ? ' on' : ''}" data-hl="">بلا</button>${STY_HL.map(c => `<button type="button" class="sw${(s.hl || '').toUpperCase() === c ? ' on' : ''}" data-hl="${c}" style="--c:${c}" aria-label="تظليل ${c}"></button>`).join('')}<label class="sw custom" aria-label="لون تظليل مخصص"><input type="color" data-hlc value="${isHex(s.hl) ? s.hl : '#FFE27A'}"></label></div></div>
   <div class="srow"><label>خلفية العقدة</label><div class="sws">${STY_BG.map(c => `<button type="button" class="sw${(s.bg || '').toUpperCase() === c ? ' on' : ''}" data-bg="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<label class="sw custom" aria-label="لون مخصص"><input type="color" data-bgc value="${isHex(s.bg) ? s.bg : '#FFF3BF'}"></label><button type="button" class="sw auto${s.bg === 'none' ? ' on' : ''}" data-bg="none">شفافة</button><button type="button" class="sw auto${!s.bg ? ' on' : ''}" data-bg="">تلقائية</button></div></div>
   <div class="srow"><label>المحاذاة</label>${seg([['r', 'يمين'], ['c', 'وسط'], ['l', 'يسار']], s.al || 'c', 'data-al')}</div>
   <div class="srow"><label>الشكل</label>${seg(Object.entries(SHAPES), s.sh || '', 'data-sh')}</div>
@@ -2905,6 +2943,7 @@ function styMap(m) {
   <div class="srow"><label>النمط</label>${seg([['', 'متصل'], ['dash', 'متقطع'], ['dot', 'منقط']], m.ld || '', 'data-ld')}</div>
   <div class="srow"><label>السماكة</label>${seg([['a', 'نحيف'], ['', 'متوسط'], ['c', 'سميك']], m.lw || '', 'data-lw')}</div>
   <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>
+  ${state.template === 'grid' ? `<div class="sgrp">شبكة الصناديق</div><div class="srow"><label>عدد الأعمدة</label>${seg([['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7']], String(m.gc || 5), 'data-gc')}</div><div class="srow"><label>أقل عدد صفوف</label>${seg([['', 'تلقائي'], ['4', '4'], ['6', '6'], ['8', '8'], ['10', '10']], String(m.gr || ''), 'data-gr')}</div><div class="srow"><label>صفحة A4</label>${seg([['', 'بلا'], ['l', 'عرضية'], ['p', 'طولية']], m.po || '', 'data-po')}</div>` : ''}
   ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
   <div class="sgrp">المهام</div>
   <div class="srow"><label>تصل النسبة إلى</label>${seg([['', 'المركز'], ['1', 'الفروع الرئيسية'], ['2', 'المستوى 2'], ['3', 'المستوى 3']], String(m.pl || ''), 'data-pl')}</div>
@@ -2932,6 +2971,7 @@ function bindSty() {
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
     if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
+    if ((b = q('[data-hl]'))) { upd(n => { n.sty = n.sty || {}; if (b.dataset.hl) n.sty.hl = b.dataset.hl; else delete n.sty.hl; }); buildSty(); return; }
     if ((b = q('[data-bg]'))) { upd(n => { n.sty = n.sty || {}; if (b.dataset.bg) n.sty.bg = b.dataset.bg; else delete n.sty.bg; }); buildSty(); return; }
     if ((b = q('[data-tc]'))) { upd(n => { n.sty = n.sty || {}; if (b.dataset.tc) n.sty.tc = b.dataset.tc; else delete n.sty.tc; }); buildSty(); return; }
     if ((b = q('[data-al]'))) { upd(n => { n.sty = n.sty || {}; if (n.sty.al === b.dataset.al) delete n.sty.al; else n.sty.al = b.dataset.al; }); buildSty(); return; }
@@ -2944,6 +2984,8 @@ function bindSty() {
     if ((b = q('[data-mlfrom]'))) { const [mid, nid] = b.dataset.mlfrom.split('|'); goMap(mid, null, () => { if (find(nid)) { select(nid); reveal(nid); } }); return; }
     if (q('[data-duex]')) { upd(n => { delete n.due; }); buildSty(); return; }
     if ((b = q('[data-nr]'))) { upd(n => { if (b.dataset.nr) n.nr = 1; else delete n.nr; }); buildSty(); return; }
+    if ((b = q('[data-gc]'))) { setM(m => { if (+b.dataset.gc === 5) delete m.gc; else m.gc = +b.dataset.gc; }); buildSty(); return; }
+    if ((b = q('[data-gr]'))) { setM(m => { if (+b.dataset.gr) m.gr = +b.dataset.gr; else delete m.gr; }); buildSty(); return; }
     if ((b = q('[data-pb]'))) { setM(m => { if (b.dataset.pb) m.pb = b.dataset.pb; else delete m.pb; }); buildSty(); return; }
     if (q('[data-ufadd]')) { $('#ufIn').click(); return; }
     if ((b = q('[data-ufdel]'))) { const k = b.dataset.ufdel; ufDel(k).then(() => { const t = state.tree; if (t.mst && (t.mst.ff === k || t.mst.nf === k)) { setM(m => { if (m.ff === k) delete m.ff; if (m.nf === k) delete m.nf; }); } buildSty(); render(); }); return; }
@@ -2963,6 +3005,7 @@ function bindSty() {
   });
   body.addEventListener('change', e => {
     const t = e.target;
+    if (t.matches('[data-hlc]')) { upd(n => { n.sty = n.sty || {}; n.sty.hl = t.value.toUpperCase(); }); buildSty(); return; }
     if (t.matches('[data-bgc]')) { upd(n => { n.sty = n.sty || {}; n.sty.bg = t.value.toUpperCase(); }); buildSty(); return; }
     if (t.matches('[data-due]')) { const v = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ''; upd(n => { if (v) n.due = v; else delete n.due; }); buildSty(); return; }
     if (t.matches('[data-mladd]')) { const id = t.value; if (id && lib.maps[id]) upd(n => { const ml = n.ml || []; if (!ml.some(l => l.id === id) && ml.length < 8) { ml.push({ id, t: lib.maps[id].title || '' }); n.ml = ml; } }); buildSty(); return; }
@@ -3307,7 +3350,8 @@ vp.addEventListener('pointerdown', e => {
     if (el && !el.isConnected) el = nodesEl.querySelector(`[data-id="${CSS.escape(el.dataset.id)}"]`); // the map was redrawn by the commit
     const bd = e.target.closest('[data-badge]'), rl = e.target.closest('[data-rel]'), sm = e.target.closest('[data-sum]');
     const rhh = e.target.closest('[data-rh]'); if (rhh) { g = { type: 'relh', rel: rhh.dataset.rel, which: rhh.dataset.rh, pid: e.pointerId, sx: e.clientX, sy: e.clientY }; try { vp.setPointerCapture(e.pointerId); } catch (_) {} return; }
-    g = { type: 'tap', id: el ? el.dataset.id : null, rel: rl ? rl.dataset.rel : null, sum: sm ? sm.dataset.sum : null, ico: (e.target.closest('[data-ico]') || {}).dataset ? e.target.closest('[data-ico]').dataset.ico : null, el, badge: bd ? bd.dataset.badge : null, tg: tg ? tg.dataset.toggle : null, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, pid: e.pointerId, mouse: e.pointerType === 'mouse' };
+    const slotEl = e.target.closest('[data-slot]');
+    g = { type: 'tap', slot: !!slotEl, id: el ? el.dataset.id : null, rel: rl ? rl.dataset.rel : null, sum: sm ? sm.dataset.sum : null, ico: (e.target.closest('[data-ico]') || {}).dataset ? e.target.closest('[data-ico]').dataset.ico : null, el, badge: bd ? bd.dataset.badge : null, tg: tg ? tg.dataset.toggle : null, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, pid: e.pointerId, mouse: e.pointerType === 'mouse' };
     if (canDrag(g.id) && !g.tg && !g.mouse) lpT = setTimeout(() => { if (g && g.type === 'tap') beginDrag(); }, 380); // long-press to pick up
   } else { if (g && g.type === 'drag') endDrag(false); if (g && g.type === 'relh') return; if ([...ptrs.values()].some(q => q.mouse)) return; startPinch(); }
 });
@@ -3362,6 +3406,7 @@ vp.addEventListener('contextmenu', e => e.preventDefault());
 let tipShown = false; try { tipShown = !!localStorage.getItem('zakerati.tip'); } catch (_) {}
 function handleTap(t) {
   if (relMode) { if (t.id && t.id !== relMode.from) { const a = relMode.from; cancelRel(); addRel(a, t.id); } else cancelRel(); return; }
+  if (t.slot) { addGridCell(); return; }
   if (t.rel) { selectRel(t.rel); return; }
   if (t.sum) { selectSum(t.sum); return; }
   if (t.ico && TASK_RE.test(t.ico) && t.id) { select(t.id); toggleTask(t.id); return; }
@@ -3402,7 +3447,7 @@ function cleanNode(n, d, ctx) {
   if (n.collapsed === true) o.collapsed = true;
   if (n.sty && typeof n.sty === 'object') { // text style of the node
     const t = n.sty, q = {}; if (t.b === 1 || t.b === 0) q.b = t.b; if (t.i) q.i = 1; if (t.u) q.u = 1; if (t.s) q.s = 1;
-    if (+t.fs >= 8 && +t.fs <= 120) q.fs = Math.round(+t.fs); if (isHex(t.tc)) q.tc = t.tc.toUpperCase(); if (isHex(t.bg)) q.bg = t.bg.toUpperCase(); else if (t.bg === 'none') q.bg = 'none'; if (['r', 'c', 'l'].includes(t.al)) q.al = t.al; if ((FONTS[t.ff] || /^u_[a-z0-9]{1,24}$/.test(t.ff)) && t.ff !== 'plex') q.ff = t.ff; if (SHAPES[t.sh]) q.sh = t.sh;
+    if (+t.fs >= 8 && +t.fs <= 120) q.fs = Math.round(+t.fs); if (isHex(t.tc)) q.tc = t.tc.toUpperCase(); if (isHex(t.bg)) q.bg = t.bg.toUpperCase(); else if (t.bg === 'none') q.bg = 'none'; if (isHex(t.hl)) q.hl = t.hl.toUpperCase(); if (['r', 'c', 'l'].includes(t.al)) q.al = t.al; if ((FONTS[t.ff] || /^u_[a-z0-9]{1,24}$/.test(t.ff)) && t.ff !== 'plex') q.ff = t.ff; if (SHAPES[t.sh]) q.sh = t.sh;
     if (Object.keys(q).length) o.sty = q;
   }
   if (NOTE_COL[n.nc] && n.nc !== 'y' && o.note !== undefined) o.nc = n.nc;
@@ -3413,7 +3458,7 @@ function cleanNode(n, d, ctx) {
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if ((FONTS[m.ff] || /^u_[a-z0-9]{1,24}$/.test(m.ff)) && m.ff !== 'plex') q.ff = m.ff; if (['g', 'k', 'w'].includes(m.pb)) q.pb = m.pb; if ((FONTS[m.nf] || /^u_[a-z0-9]{1,24}$/.test(m.nf)) && m.nf !== 'plex') q.nf = m.nf; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
-    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po;
+    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr);
     if (Object.keys(q).length) o.mst = q;
   }
   const idmap = {};
@@ -3923,6 +3968,7 @@ async function buildSvg() {
       const cs = getComputedStyle(el), tag = el.tagName.toLowerCase(); if (cs.display === 'none' || cs.visibility === 'hidden' || /^(button|input|textarea|script|style)$/.test(tag)) return;
       const r = rel(el.getBoundingClientRect()), o = parseFloat(cs.opacity); if (o === 0) return;
       if (o < 1) out.push(`<g opacity="${f(o)}">`);
+      if (el.classList && el.classList.contains('hlm')) { const hc = el.style.getPropertyValue('--hl'); [...el.getClientRects()].forEach(q0 => { const rr = rel(q0); out.push(`<rect x="${f(rr.x)}" y="${f(rr.y + rr.h * .24)}" width="${f(rr.w)}" height="${f(rr.h * .66)}" rx="2" fill="${X(hc)}"/>`); }); }
       if (tag === 'img') { const src = el.getAttribute('src'); if (src) out.push(`<image href="${X(src)}" x="${f(r.x)}" y="${f(r.y)}" width="${f(r.w)}" height="${f(r.h)}" preserveAspectRatio="none"/>`); }
       else { if (r.w > 0 && r.h > 0) { box(el, cs, r); pseudo(el, cs, r); } }
       const c2 = cs.overflowX !== 'visible' || cs.overflowY !== 'visible' ? isect(clip, r) : clip;
@@ -4236,7 +4282,17 @@ function libSnippet(m) {
   const h = libHits(m); if (!h.list.length) return '';
   return `<div class="mhits">` + h.list.map(x => `<button type="button" class="hitchip" data-hitmap="${esc(m.id)}" data-hitnode="${esc(x.id)}">${x.inNote ? '📝 ' : ''}${esc(String(x.text || '…').slice(0, 30))}</button>`).join('') + (h.total > h.list.length ? `<span class="hitmore">+${h.total - h.list.length}</span>` : '') + `</div>`;
 }
+let libView = 'list'; try { libView = localStorage.getItem('zakerati.libview') === 'grid' ? 'grid' : 'list'; } catch (_) {}
+const NBK = ['#FFC9C9', '#BFF2FF', '#F7FF9C', '#D9D3FF', '#B9F0CE', '#FFD6A8', '#FFC9E6', '#D2F5A8'];
+function libGridHtml(recs) { // the notebook index: a card per map, empty slots to start a new one
+  const hash = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h; }, fol = allFolders();
+  const cards = recs.map(m => { const nodes = 1 + countAll(m.id === lib.current ? state.tree : m.tree), ci = m.folder && fol.includes(m.folder) ? fol.indexOf(m.folder) : hash(m.id);
+    return `<div class="nbk" role="button" tabindex="0" data-open="${esc(m.id)}" style="--nb:${NBK[ci % NBK.length]}"><b>${esc(m.title || 'بدون عنوان')}</b><span class="nbm"><span>${nodes} عقدة${m.folder ? ' · ' + esc(m.folder) : ''}</span></span><button type="button" class="nbo" data-org="${esc(m.id)}" aria-label="تنظيم وخيارات">${ic('dots', 16)}</button></div>`; });
+  const empties = 4 + (4 - recs.length % 4) % 4; for (let i = 0; i < empties; i++) cards.push('<button type="button" class="nbk nbe" data-newslot aria-label="خريطة جديدة">＋</button>');
+  return cards.join('');
+}
 function libRowsHtml(recs) {
+  if (libView === 'grid') return libGridHtml(recs);
   const rows = recs.map(m => {
     const n = 1 + countAll(m.tree), t = TEMPLATES[m.template] || TEMPLATES.radial, wait = cloud.col && !cloud.readonly && m.dirty && !m.tooLarge;
     const del = libConfirm === m.id ? `<button class="mact confirm" data-del="${m.id}">تأكيد الحذف</button>` : `<button class="mact" data-del="${m.id}" aria-label="حذف">${ic('trash', 20)}</button>`;
@@ -4244,7 +4300,7 @@ function libRowsHtml(recs) {
   }).join('');
   return rows || '<div class="emptylib">لا توجد خرائط مطابقة</div>';
 }
-function refreshLibList() { const recs = libFilter(byRecent()); const l = $('#libList'); if (l) l.innerHTML = libRowsHtml(recs); const c = $('#libCount'); if (c) c.textContent = `خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})`; }
+function refreshLibList() { const recs = libFilter(byRecent()); const l = $('#libList'); if (l) { l.innerHTML = libRowsHtml(recs); l.classList.toggle('nbgrid', libView === 'grid'); } const c = $('#libCount'); if (c) c.textContent = `خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})`; }
 function libOrgHtml() {
   const folders = allFolders(), maps = Object.values(lib.maps), none = maps.filter(m => !m.folder).length;
   const cnt = f => maps.filter(m => m.folder === f).length;
@@ -4266,7 +4322,7 @@ function renderLib() {
     ? `<div class="acct">${av}<div><b>${esc(name || 'حسابك')}</b><span class="st-${cloud.status}">${esc(statusText())}</span></div></div>` + (fbOn ? '<button class="btn outline signbtn" id="libSignOut" type="button">تسجيل الخروج</button>' : '')
     : `<div class="acct"><span class="ph">${ic('dots', 20)}</span><div><b>بلا حساب</b><span>${esc(STATUS_TEXT.local)}</span></div></div>` + (fbOn ? `<button class="btn signbtn" id="libSignIn" type="button">${G}<span>الدخول بحساب Google</span></button>` : '');
 
-  $('#libBody').innerHTML = head + `<div class="libbar"><button class="btn libnew" id="libNew">خريطة جديدة</button><button class="btn outline" id="libImp">${ic('upload', 18)}استيراد</button></div><div class="libsearch"><input id="libQ" type="search" placeholder="ابحث في عناوين الخرائط ومحتواها" autocomplete="off" value="${esc(libQ)}"><select id="libSort" aria-label="الترتيب"><option value="recent"${libSort === 'recent' ? ' selected' : ''}>الأحدث</option><option value="name"${libSort === 'name' ? ' selected' : ''}>الاسم</option><option value="size"${libSort === 'size' ? ' selected' : ''}>الأكبر</option></select></div>${libOrgHtml()}<div class="grprow"><div class="grp" id="libCount">خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})</div>${dl ? '<button class="cact" id="libExpAll">تصدير الكل</button>' : ''}</div><div class="mlist" id="libList">${libRowsHtml(recs)}</div>`;
+  $('#libBody').innerHTML = head + `<div class="libbar"><button class="btn libnew" id="libNew">خريطة جديدة</button><button class="btn outline" id="libImp">${ic('upload', 18)}استيراد</button></div><div class="libsearch"><input id="libQ" type="search" placeholder="ابحث في عناوين الخرائط ومحتواها" autocomplete="off" value="${esc(libQ)}"><select id="libSort" aria-label="الترتيب"><option value="recent"${libSort === 'recent' ? ' selected' : ''}>الأحدث</option><option value="name"${libSort === 'name' ? ' selected' : ''}>الاسم</option><option value="size"${libSort === 'size' ? ' selected' : ''}>الأكبر</option></select></div>${libOrgHtml()}<div class="grprow"><div class="grp" id="libCount">خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})</div><div class="lvseg" role="group" aria-label="طريقة العرض"><button type="button" data-lv="grid" class="${libView === 'grid' ? 'on' : ''}">شبكة الدفتر</button><button type="button" data-lv="list" class="${libView === 'list' ? 'on' : ''}">قائمة</button></div>${dl ? '<button class="cact" id="libExpAll">تصدير الكل</button>' : ''}</div><div class="mlist${libView === 'grid' ? ' nbgrid' : ''}" id="libList">${libRowsHtml(recs)}</div>`;
 }
 function openLib() { renderLib(); openSheet('shLib'); }
 async function doSignIn() { // Google sign-in (standalone site only); the page reloads so the account library loads and local maps join it
@@ -4280,6 +4336,7 @@ async function doSignOut() {
   try { await window.__fb.signOut(); } catch (e) {} location.reload();
 }
 function bindLib() {
+  $('#libBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.nbk[data-open]')) { e.preventDefault(); closeSheets(); openMap(e.target.dataset.open, true); return; } },true);
   $('#libBody').addEventListener('keydown', e => { if (e.target.id === 'libFN' && e.key === 'Enter') { e.preventDefault(); commitFolderName(); } });
   $('#libBody').addEventListener('input', e => { if (e.target.id === 'libQ') { libQ = e.target.value; refreshLibList(); } });
   $('#libBody').addEventListener('change', e => { if (e.target.id === 'libSort') { libSort = e.target.value; refreshLibList(); } });
@@ -4287,7 +4344,8 @@ function bindLib() {
     const q = a => e.target.closest(a);
     if (q('#libSignIn')) { doSignIn(); return; }
     if (q('#libSignOut')) { doSignOut(); return; }
-    if (q('#libNew')) { closeSheets(); newBlank(); return; }
+    if (q('#libNew') || q('[data-newslot]')) { closeSheets(); newBlank(); return; }
+    { const lv = q('[data-lv]'); if (lv) { libView = lv.dataset.lv; try { localStorage.setItem('zakerati.libview', libView); } catch (_) {} renderLib(); return; } }
     if (q('#libImp')) { $('#fileIn').click(); return; }
     if (q('#libExpAll')) { exportMaps(byRecent(), false); return; }
     const fo = q('[data-fold]'); if (fo) { libFolder = fo.dataset.fold; libAdding = libRenaming = libFDel = false; renderLib(); return; }
@@ -4299,6 +4357,7 @@ function bindLib() {
     if (q('#libFDel')) { if (!libFDel) { libFDel = true; renderLib(); return; } deleteFolder(libFolder); return; }
     const og = q('[data-org]'); if (og) { openOrg(og.dataset.org); return; }
     const hc = q('[data-hitnode]'); if (hc) { const mid = hc.dataset.hitmap, nid = hc.dataset.hitnode; closeSheets(); goMap(mid, null, () => showNode(nid)); return; }
+    { const og0 = q('[data-org]'); if (og0) { openOrg(og0.dataset.org); return; } }
     const o = q('[data-open]'); if (o) { closeSheets(); if (o.dataset.open !== lib.current || homeOn) openMap(o.dataset.open, true); return; }
     const x = q('[data-del]');
     if (x) {
