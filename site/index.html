@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="82b9a472">
+<meta name="app-build" content="059737da">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -531,6 +531,13 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .card,.plabel,.slabel,.pill.topic{font-size:calc(18px*var(--fz,1))}.tag,.clabel{font-size:calc(17px*var(--fz,1))}
 .outl{font-size:calc(14px*var(--fz,1))}.glab,.cev,.sumn{font-size:calc(15px*var(--fz,1))}.glab.g1{font-size:calc(16px*var(--fz,1))}
 .tn.sh-pill{border-radius:999px}.tn.sh-round{border-radius:12px}.tn.sh-rect{border-radius:3px}.tn.sh-ell{border-radius:50%;padding:12px 26px}
+.tn.lv0{--fill:var(--ink)}.tn.lv1{--fill:var(--c)}.tn.lv2{--fill:color-mix(in srgb,var(--c) 14%,var(--bg))}.tn.lv3{--fill:transparent}
+.tn[data-bg]{background:var(--fill)!important}
+.tn.sh-dia,.tn.sh-hex,.tn.sh-oct,.tn.sh-para,.tn.sh-doc,.tn.sh-tag,.tn.sh-chev,.tn.sh-cloud{background:transparent!important;border:0!important;isolation:isolate;border-radius:0}
+.tn .shp{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible}
+.tn .shp path{fill:var(--fill);stroke:var(--c);stroke-width:2.2;stroke-linejoin:round}
+.tn.lv3 .shp path{fill:transparent}
+.tn.sh-dia{padding:16px 40px}.tn.sh-hex{padding:10px 30px}.tn.sh-oct{padding:11px 28px}.tn.sh-para{padding:8px 34px}.tn.sh-doc{padding:10px 24px 10px 30px}.tn.sh-tag{padding:8px 24px 8px 34px}.tn.sh-chev{padding:8px 34px}.tn.sh-cloud{padding:18px 36px}
 .tn.sh-line{background:transparent!important;color:var(--ink)!important;border:0;border-bottom:3px solid var(--c);border-radius:0;padding:5px 10px}
 .sgrp{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 6px}
 .srow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -1264,7 +1271,12 @@ const FONTS = { plex: ['الافتراضي', ''], tahoma: ['Tahoma', "Tahoma,'Se
   inter: ['Inter (للأرقام واللاتينية)', "'Inter','IBM Plex Sans Arabic',sans-serif"],
   manrope: ['Manrope (للأرقام واللاتينية)', "'Manrope','IBM Plex Sans Arabic',sans-serif"] };
 const NOTE_COL = { y: '#FFE98A', p: '#FFC4D4', b: '#BDE3FF', g: '#C6F0BE', o: '#FFD2A0', v: '#DCCBFF' };
-const SHAPES = { pill: 'كبسولة', round: 'مستطيل مدوّر', rect: 'مستطيل', ell: 'بيضاوي', line: 'خط سفلي' };
+const SHAPES = { pill: 'كبسولة', round: 'مستطيل مدوّر', rect: 'مستطيل', ell: 'بيضاوي', line: 'خط سفلي', dia: 'معيّن', hex: 'سداسي', oct: 'مثمّن', para: 'متوازي أضلاع', doc: 'مستند', tag: 'وسم', chev: 'سهم', cloud: 'سحابة' };
+const SHAPE_SVG = { // outline of the shapes the CSS box cannot draw (a stretched 100x100 box, so they fit any text)
+  dia: 'M50 1 99 50 50 99 1 50Z', hex: 'M14 1H86L99 50 86 99H14L1 50Z', oct: 'M24 1H76L99 24V76L76 99H24L1 76V24Z', para: 'M16 1H99L84 99H1Z',
+  doc: 'M1 1H76L99 24V99H1Z M76 1V24H99', tag: 'M18 1H99V99H18L1 50Z', chev: 'M99 1H22L1 50 22 99H99L78 50Z',
+  cloud: 'M24 82C8 82 2 62 14 52 4 36 22 18 38 26 46 6 76 6 82 28 100 28 104 54 90 62 98 80 78 90 66 82 56 94 36 94 24 82Z' };
+const shapeSvg = sh => SHAPE_SVG[sh] ? `<svg class="shp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${SHAPE_SVG[sh]}" vector-effect="non-scaling-stroke"/></svg>` : '';
 function styCss(s) { // text style of one node -> inline css
   if (!s) return ''; let o = '';
   if (s.b === 1) o += 'font-weight:800;'; else if (s.b === 0) o += 'font-weight:400;';
@@ -1279,6 +1291,8 @@ const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<spa
 function treeNode(n, depth, ci, side, deep) {
   const hi = isImg(n.img), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (dh ? ' has-outl' : ''), n.id, (hi ? imgTag(n) + `<span class="trow">${tSpan(n, true)}</span>` : dh ? `<span class="trow">${tSpan(n)}</span>` : tSpan(n)) + dh);
   e.style.setProperty('--c', depth === 0 ? 'var(--ink)' : cv(ci)); if (depth > 0) e.style.setProperty('--on-c', onc(ci));
+  if (n.sty && SHAPE_SVG[n.sty.sh]) e.insertAdjacentHTML('afterbegin', shapeSvg(n.sty.sh));
+  if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none')) { e.dataset.bg = '1'; e.style.setProperty('--fill', n.sty.bg === 'none' ? 'transparent' : n.sty.bg); e.style.color = n.sty.bg === 'none' ? 'var(--ink)' : onc(n.sty.bg); }
   e.dataset.side = side;
   if (depth > 0 && n.children.length) {
     const b = document.createElement('button');
@@ -2827,6 +2841,7 @@ function bindRels() {
 
 /* ---------- style panel: four small tabs (text / items / content / map), also the home of what the old details sheet held ---------- */
 let styTab = 'text', stySnap = null, styImgId = null;
+const STY_BG = ['#FFF3BF', '#D3F9D8', '#D0EBFF', '#E5DBFF', '#FFD8E8', '#FFE8CC', '#E9ECEF', '#FFD43B', '#69DB7C', '#74C0FC', '#B197FC', '#F783AC', '#FFA94D', '#343A40'];
 const STY_TC = ['#0F1115', '#FFFFFF', '#E03131', '#F76707', '#F59F00', '#2F9E44', '#1C7ED6', '#7048E8', '#D6336C', '#495057'];
 const STY_TABS = [['text', 'النص'], ['items', 'عناصر'], ['content', 'محتوى'], ['map', 'الخريطة']];
 const seg = (items, cur, attr) => `<div class="segr">${items.map(([k, t]) => `<button type="button" class="seg${cur === k ? ' on' : ''}" ${attr}="${k}">${t}</button>`).join('')}</div>`;
@@ -2837,6 +2852,7 @@ function styText(n) {
   <div class="srow"><label>التنسيق</label><div class="segr"><button type="button" class="seg${bold ? ' on' : ''}" data-tg="b" aria-label="غامق"><b>B</b></button><button type="button" class="seg${s.i ? ' on' : ''}" data-tg="i" aria-label="مائل"><i>I</i></button><button type="button" class="seg${s.u ? ' on' : ''}" data-tg="u" aria-label="تسطير"><u>U</u></button><button type="button" class="seg${s.s ? ' on' : ''}" data-tg="s" aria-label="يتوسطه خط"><s>S</s></button></div></div>
   <div class="srow"><label>الحجم</label><div class="stepper"><button type="button" class="seg" data-fs="-2" aria-label="أصغر">−</button><span class="sval">${size}px</span><button type="button" class="seg" data-fs="2" aria-label="أكبر">+</button><button type="button" class="seg" data-fs="0">تلقائي</button></div></div>
   <div class="srow"><label>لون النص</label><div class="sws">${STY_TC.map(c => `<button type="button" class="sw${(s.tc || '').toUpperCase() === c ? ' on' : ''}" data-tc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<button type="button" class="sw auto${!s.tc ? ' on' : ''}" data-tc="">تلقائي</button></div></div>
+  <div class="srow"><label>خلفية العقدة</label><div class="sws">${STY_BG.map(c => `<button type="button" class="sw${(s.bg || '').toUpperCase() === c ? ' on' : ''}" data-bg="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<label class="sw custom" aria-label="لون مخصص"><input type="color" data-bgc value="${isHex(s.bg) ? s.bg : '#FFF3BF'}"></label><button type="button" class="sw auto${s.bg === 'none' ? ' on' : ''}" data-bg="none">شفافة</button><button type="button" class="sw auto${!s.bg ? ' on' : ''}" data-bg="">تلقائية</button></div></div>
   <div class="srow"><label>المحاذاة</label>${seg([['r', 'يمين'], ['c', 'وسط'], ['l', 'يسار']], s.al || 'c', 'data-al')}</div>
   <div class="srow"><label>الشكل</label>${seg(Object.entries(SHAPES), s.sh || '', 'data-sh')}</div>
   <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>
@@ -2896,6 +2912,7 @@ function bindSty() {
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
     if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
+    if ((b = q('[data-bg]'))) { upd(n => { n.sty = n.sty || {}; if (b.dataset.bg) n.sty.bg = b.dataset.bg; else delete n.sty.bg; }); buildSty(); return; }
     if ((b = q('[data-tc]'))) { upd(n => { n.sty = n.sty || {}; if (b.dataset.tc) n.sty.tc = b.dataset.tc; else delete n.sty.tc; }); buildSty(); return; }
     if ((b = q('[data-al]'))) { upd(n => { n.sty = n.sty || {}; if (n.sty.al === b.dataset.al) delete n.sty.al; else n.sty.al = b.dataset.al; }); buildSty(); return; }
     if ((b = q('[data-sh]'))) { upd(n => { n.sty = n.sty || {}; if (!b.dataset.sh || n.sty.sh === b.dataset.sh) delete n.sty.sh; else n.sty.sh = b.dataset.sh; }); buildSty(); return; }
@@ -2922,6 +2939,7 @@ function bindSty() {
   });
   body.addEventListener('change', e => {
     const t = e.target;
+    if (t.matches('[data-bgc]')) { upd(n => { n.sty = n.sty || {}; n.sty.bg = t.value.toUpperCase(); }); buildSty(); return; }
     if (t.matches('[data-due]')) { const v = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ''; upd(n => { if (v) n.due = v; else delete n.due; }); buildSty(); return; }
     if (t.matches('[data-mladd]')) { const id = t.value; if (id && lib.maps[id]) upd(n => { const ml = n.ml || []; if (!ml.some(l => l.id === id) && ml.length < 8) { ml.push({ id, t: lib.maps[id].title || '' }); n.ml = ml; } }); buildSty(); return; }
     if (t.matches('[data-nff]')) { upd(n => { n.sty = n.sty || {}; if (t.value) n.sty.ff = t.value; else delete n.sty.ff; }); buildSty(); return; }
@@ -3359,7 +3377,7 @@ function cleanNode(n, d, ctx) {
   if (n.collapsed === true) o.collapsed = true;
   if (n.sty && typeof n.sty === 'object') { // text style of the node
     const t = n.sty, q = {}; if (t.b === 1 || t.b === 0) q.b = t.b; if (t.i) q.i = 1; if (t.u) q.u = 1; if (t.s) q.s = 1;
-    if (+t.fs >= 8 && +t.fs <= 120) q.fs = Math.round(+t.fs); if (isHex(t.tc)) q.tc = t.tc.toUpperCase(); if (['r', 'c', 'l'].includes(t.al)) q.al = t.al; if (FONTS[t.ff] && t.ff !== 'plex') q.ff = t.ff; if (SHAPES[t.sh]) q.sh = t.sh;
+    if (+t.fs >= 8 && +t.fs <= 120) q.fs = Math.round(+t.fs); if (isHex(t.tc)) q.tc = t.tc.toUpperCase(); if (isHex(t.bg)) q.bg = t.bg.toUpperCase(); else if (t.bg === 'none') q.bg = 'none'; if (['r', 'c', 'l'].includes(t.al)) q.al = t.al; if (FONTS[t.ff] && t.ff !== 'plex') q.ff = t.ff; if (SHAPES[t.sh]) q.sh = t.sh;
     if (Object.keys(q).length) o.sty = q;
   }
   if (NOTE_COL[n.nc] && n.nc !== 'y' && o.note !== undefined) o.nc = n.nc;
