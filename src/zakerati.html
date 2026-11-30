@@ -697,7 +697,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .stp.doing i{display:block;width:18px;height:18px;border-radius:50%;border:2px solid #E8590C;background:linear-gradient(90deg,#E8590C 50%,transparent 50%)}
 .stp svg{width:26px;height:26px}.stp.sel{box-shadow:0 0 0 4px var(--accent-soft),0 0 0 2px var(--accent)}
 .corkbd{box-sizing:border-box;border:16px solid #7A4E2B;border-radius:14px;background-color:#C99A68;background-image:radial-gradient(rgba(90,55,25,.30) 1.2px,transparent 1.6px),radial-gradient(rgba(255,235,200,.28) 1px,transparent 1.5px),radial-gradient(rgba(60,35,15,.18) 2px,transparent 2.6px);background-size:11px 11px,17px 17px,29px 29px;background-position:0 0,5px 7px,9px 3px;box-shadow:inset 0 0 40px rgba(60,30,10,.45),0 14px 30px rgba(0,0,0,.28);pointer-events:none}
-.lbl.stk{background:var(--sbg,#FFE98A);color:#241f0b;border-radius:2px 2px 14px 2px;padding:26px 16px 16px;box-sizing:border-box;box-shadow:0 10px 18px rgba(40,20,5,.32),0 1px 0 rgba(0,0,0,.08);text-align:start;transform-origin:50% 8px}
+.lbl.stk{min-width:190px;max-width:300px;background:var(--sbg,#FFE98A);color:#241f0b;border-radius:2px 2px 14px 2px;padding:26px 16px 16px;box-sizing:border-box;box-shadow:0 10px 18px rgba(40,20,5,.32),0 1px 0 rgba(0,0,0,.08);text-align:start;transform-origin:50% 8px}
 .lbl.stk::before{content:"";position:absolute;top:-7px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--pin,#D32F2F) 55%,#fff),var(--pin,#D32F2F) 62%);box-shadow:0 5px 6px rgba(0,0,0,.4);z-index:3}
 .lbl.stk .ttl{font-size:18px;font-weight:700}.lbl.stk .dsc{color:#4a4021;font-size:14px}.lbl.stk .pill.time{background:rgba(0,0,0,.12);color:#241f0b}
 .lbl.stk .orow::before{background:#241f0b}.lbl.stk .okids{border-color:rgba(0,0,0,.25)}
@@ -1956,15 +1956,18 @@ function layoutStepper() {
 /* sticky notes pinned on a cork board */
 const PASTEL = ['#FFE98A', '#FFC9DE', '#BFE3FF', '#C9F2C7', '#FFD6A5', '#E3D4FF'], PINS = ['#D32F2F', '#1976D2', '#2E7D32', '#F57C00', '#7B1FA2', '#C2185B'], TILT = [-2.2, 1.6, -.8, 2.4, -1.4, .9, -2.6, 1.2, -.3, 2];
 function layoutCork() {
-  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, title = titleEl(root);
-  const W = 232, G = 34, cols = Math.max(2, Math.min(5, Math.ceil(Math.sqrt(Math.max(N, 1) * 1.35))));
-  const board = part('corkbd', '', ''); all.push(board);
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, title = titleEl(root), po = mst().po; // po: 'l' landscape, 'p' portrait (A4 proportions), none = fit the content
+  const G = 34, board = part('corkbd', '', ''); all.push(board);
   const notes = kids.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; all.push(e); return e; });
-  all.push(title); mountAll(all); notes.forEach(e => setW(e, W));
-  const colH = new Array(cols).fill(0), pos = notes.map(e => { let c = 0; for (let k = 1; k < cols; k++) if (colH[k] < colH[c] - 1) c = k; const h = Math.max(150, e._h); const y = colH[c]; colH[c] += h + G; return { e, c, y, h }; });
-  const bw = cols * (W + G) + G + 60, bh = Math.max(...colH, 160) + 70, x0 = -bw / 2, y0 = 0;
+  all.push(title); mountAll(all);
+  const Wc = Math.max(190, ...notes.map(e => e._w)), PADX = 48, PADT = 50, PADB = 36, R = po === 'l' ? Math.SQRT2 : po === 'p' ? 1 / Math.SQRT2 : 0;
+  const flow = cols => { const colH = new Array(cols).fill(0), pos = notes.map(e => { let c = 0; for (let k = 1; k < cols; k++) if (colH[k] < colH[c] - 1) c = k; const h = Math.max(120, e._h), y = colH[c]; colH[c] += h + G; return { e, c, y, h }; }); const w = cols * Wc + (cols - 1) * G + 2 * PADX, h = Math.max(...colH.map(v => v - G), 120) + PADT + PADB; return { cols, pos, w, h }; };
+  let best = null; const tries = []; for (let c = 1; c <= Math.max(1, Math.min(8, N)); c++) tries.push(flow(c));
+  const target = R || 1.5; tries.forEach(t => { t.err = Math.abs(Math.log(t.w / t.h / target)); if (!best || t.err < best.err) best = t; }); if (!best) best = flow(1);
+  let bw = best.w, bh = best.h; if (R) { if (bw / bh < R) bw = bh * R; else bh = bw / R; } // pad out to the chosen paper shape
   board.style.width = bw + 'px'; board.style.height = bh + 'px'; board._w = bw; board._h = bh; put(C, board, 0, bh / 2);
-  pos.forEach(p => { const cx = bw / 2 - 30 - G - W / 2 - p.c * (W + G) + G / 2 + (W + G) / 2 - (W + G) / 2; put(C, p.e, cx, 44 + p.y + p.h / 2); p.e.style.minHeight = p.h + 'px'; });
+  const dy = (bh - best.h) / 2, cw = best.cols * Wc + (best.cols - 1) * G;
+  best.pos.forEach(p => { const cx = cw / 2 - Wc / 2 - p.c * (Wc + G); put(C, p.e, cx, PADT + dy + p.y + p.h / 2); });
   put(C, title, 0, -36 - title._h / 2);
   return C;
 }
@@ -2875,6 +2878,7 @@ function styMap(m) {
   <div class="srow"><label>النمط</label>${seg([['', 'متصل'], ['dash', 'متقطع'], ['dot', 'منقط']], m.ld || '', 'data-ld')}</div>
   <div class="srow"><label>السماكة</label>${seg([['a', 'نحيف'], ['', 'متوسط'], ['c', 'سميك']], m.lw || '', 'data-lw')}</div>
   <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>
+  ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
   <div class="sgrp">المهام</div>
   <div class="srow"><label>تصل النسبة إلى</label>${seg([['', 'المركز'], ['1', 'الفروع الرئيسية'], ['2', 'المستوى 2'], ['3', 'المستوى 3']], String(m.pl || ''), 'data-pl')}</div>
   <div class="sgrp">مقياس الخطوط</div>` + sl('g', m.fg || 100, 'كل النصوص') + sl('0', fl[0], 'المركز') + sl('1', fl[1], 'المستوى 1') + sl('2', fl[2], 'المستوى 2') + sl('3', fl[3], 'المستوى 3+') + `<div class="srow"><button type="button" class="cact" data-mreset>إعادة ضبط نمط الخريطة</button></div>`;
@@ -2912,6 +2916,7 @@ function bindSty() {
     if ((b = q('[data-mlfrom]'))) { const [mid, nid] = b.dataset.mlfrom.split('|'); goMap(mid, null, () => { if (find(nid)) { select(nid); reveal(nid); } }); return; }
     if (q('[data-duex]')) { upd(n => { delete n.due; }); buildSty(); return; }
     if ((b = q('[data-nr]'))) { upd(n => { if (b.dataset.nr) n.nr = 1; else delete n.nr; }); buildSty(); return; }
+    if ((b = q('[data-po]'))) { setM(m => { if (b.dataset.po) m.po = b.dataset.po; else delete m.po; }); buildSty(); return; }
     if ((b = q('[data-pl]'))) { setM(m => { if (+b.dataset.pl) m.pl = +b.dataset.pl; else delete m.pl; }); buildSty(); return; }
     if ((b = q('[data-pi]'))) { upd(n => { const ic = (n.icons || []).slice(), k = b.dataset.pi, i = ic.indexOf(k); if (i >= 0) ic.splice(i, 1); else if (ic.length < 6) ic.push(k); else { toast('الحد الأقصى 6 رموز لكل عقدة'); return; } if (ic.length) n.icons = ic; else delete n.icons; }); buildSty(); return; }
     if ((b = q('[data-pe]'))) { upd(n => { if (n.emoji === b.dataset.pe) delete n.emoji; else n.emoji = b.dataset.pe; }); buildSty(); return; }
@@ -3376,7 +3381,7 @@ function cleanNode(n, d, ctx) {
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if (FONTS[m.ff] && m.ff !== 'plex') q.ff = m.ff; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
-    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl;
+    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po;
     if (Object.keys(q).length) o.mst = q;
   }
   const idmap = {};
