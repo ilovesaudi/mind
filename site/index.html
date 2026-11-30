@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="a03e2283">
+<meta name="app-build" content="d8cfd648">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -273,6 +273,8 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .nimg{display:block;border-radius:9px;object-fit:cover;max-width:100%;pointer-events:none;-webkit-user-drag:none}
 .lbl .nimg{margin-bottom:8px;margin-inline-end:auto}
 .lbl.c .nimg{margin-inline:auto}
+.nimg.mini,.lbl .nimg.mini,.lbl.c .nimg.mini{display:inline-block;vertical-align:middle;flex:none;border-radius:6px;margin:0;margin-inline-end:7px;max-width:none;box-shadow:0 0 0 1px rgba(15,17,21,.12)}
+.plabel .nimg.mini,.clabel .nimg.mini{height:22px!important;width:auto!important;max-width:34px;margin-inline-end:5px}
 .imgbox{border:1.5px dashed var(--line);border-radius:14px;min-height:64px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;margin-bottom:8px;overflow:hidden;background:var(--bg)}
 .imgbox img{display:block;max-width:100%;max-height:170px}
 .btnrow{display:flex;gap:8px}
@@ -1013,14 +1015,16 @@ const bdg = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${BDG[k]}</svg>`;
 const safeUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u);
 const badgesHtml = (n, noImg) => (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
   + (safeUrl(n.link) ? `<a class="bdg" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}" aria-label="فتح الرابط">${bdg('link')}</a>` : '')
-  + (!noImg && n.img ? `<span class="bdg" data-badge="img" title="صورة">${bdg('img')}</span>` : '');
+  + (!noImg && n.img && !isImg(n.img) ? `<span class="bdg" data-badge="img" title="صورة">${bdg('img')}</span>` : '');
 const isImg = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+/* compact thumbnail beside the title, for labels that cannot hold a full picture (pills, tags, cards, diagram shapes, outline rows) */
+const miniImg = (n, h) => { if (!isImg(n.img)) return ''; const r = (n.iw || 4) / (n.ih || 3), w = Math.max(h * .8, Math.min(h * 2, Math.round(h * r))); return `<img class="nimg mini" src="${n.img}" style="width:${w}px;height:${h}px" alt="" draggable="false">`; };
 const imgTag = n => isImg(n.img) ? `<img class="nimg" src="${n.img}" width="${n.iw || 160}" height="${n.ih || 120}" alt="" draggable="false">` : '';
 function rowsHtml(list, d) {
   return list.map(k => {
     const kids = kidsOf(k), st = k.color != null ? ` style="--c:${cv(k.color)}"` : '';
     const tg = k.children.length ? `<button class="otg" data-toggle="${k.id}" aria-label="${k.collapsed ? 'توسيع' : 'طيّ'}">${k.collapsed ? countAll(k) : '−'}</button>` : '';
-    return `<div class="orow"${st} data-id="${k.id}" data-d="${d}">${iconsHtml(k)}<span class="t" data-title="${k.id}"${stAttr(k)}>${esc(k.text)}</span>${badgesHtml(k, false)}${tg}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
+    return `<div class="orow"${st} data-id="${k.id}" data-d="${d}">${miniImg(k, 22)}${iconsHtml(k)}<span class="t" data-title="${k.id}"${stAttr(k)}>${esc(k.text)}</span>${badgesHtml(k, false)}${tg}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
   }).join('');
 }
 function deepHtml(n, inv) { // every level below a step, as a nested list
@@ -1064,7 +1068,7 @@ function styCss(s) { // text style of one node -> inline css
   return o;
 }
 const stAttr = n => { const c = styCss(n.sty); return c ? ` style="${esc(c)}"` : ''; };
-const tSpan = (n, noImg) => iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${esc(n.text)}</span>` + badgesHtml(n, noImg);
+const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${esc(n.text)}</span>` + badgesHtml(n, noImg);
 
 function treeNode(n, depth, ci, side, deep) {
   const hi = isImg(n.img), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (dh ? ' has-outl' : ''), n.id, (hi ? imgTag(n) + `<span class="trow">${tSpan(n, true)}</span>` : dh ? `<span class="trow">${tSpan(n)}</span>` : tSpan(n)) + dh);
