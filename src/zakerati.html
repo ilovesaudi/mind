@@ -676,8 +676,19 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 #txtArea{width:100%;box-sizing:border-box;min-height:min(46vh,420px);resize:vertical;font:500 16px/1.9 var(--font);padding:12px 14px;border-radius:14px;white-space:pre;overflow:auto;tab-size:2}
 .txtact{display:flex;gap:10px;flex-wrap:wrap}.txtact .btn{flex:1 1 180px;width:auto}
 .dcl{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:700;font-size:14px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 16px}
+.dcl.tkl{border:0;background:transparent;font-size:13px;color:var(--muted);font-weight:600;padding:2px 4px}
 .dcl.qh{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:12.5px;padding:0}
 .bmcph{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-weight:600;font-size:15px;box-sizing:border-box;padding:8px}
+.tmc{display:flex;flex-direction:column;gap:9px;box-sizing:border-box;padding:12px;border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--c) 14%,var(--bg));border:2px solid var(--c)}
+.tmh{font-size:16px;font-weight:700}.tmk-l{display:flex;flex-wrap:wrap;gap:6px}.tmk{display:block;background:var(--surface);border:1px solid var(--c);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:500;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmk.sel{outline:2px solid var(--accent);outline-offset:1px}.tmm{align-self:center;font-size:12.5px;color:var(--muted);font-weight:600}
+.lbl.sbf{background:var(--surface);border:2px solid var(--c,var(--line));border-radius:16px;padding:12px;box-sizing:border-box}
+.sbf .nimg{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;margin:0 0 10px}
+.sbf:not(:has(.nimg))::before{content:"";display:block;width:100%;aspect-ratio:16/10;border:2px dashed var(--line);border-radius:10px;margin-bottom:10px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.stp{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;box-sizing:border-box;background:var(--surface);border:3px solid var(--line);color:var(--muted);z-index:2}
+.stp.done{background:#2B8A3E;border-color:#2B8A3E;color:#fff}.stp.doing{border-color:#E8590C;color:#E8590C}
+.stp.doing i{display:block;width:18px;height:18px;border-radius:50%;border:2px solid #E8590C;background:linear-gradient(90deg,#E8590C 50%,transparent 50%)}
+.stp svg{width:26px;height:26px}.stp.sel{box-shadow:0 0 0 4px var(--accent-soft),0 0 0 2px var(--accent)}
 .fbar[hidden]{display:none}.fbar span{opacity:.7}.fbar b{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px var(--font);cursor:pointer}
 .app.focus .fbar{top:calc(10px + env(safe-area-inset-top,0px))}
@@ -1797,6 +1808,132 @@ function layoutBMC() {
   put(C, title, totalW / 2 - title._w / 2, -44 - title._h / 2);
   return C;
 }
+/* ---- more frameworks: swimlane, 5 whys, treemap, iceberg, storyboard, weekly planner; timelines: to scale, progress path ---- */
+function layoutSwim() {
+  const C = ctxNew(), root = rootNode(), all = [], lanes = kidsOf(root), title = titleEl(root); all.push(title);
+  const L = lanes.map((n, i) => { const ci = n.color != null ? n.color : i % 6, he = treeNode(n, 1, ci, 'x'); const steps = kidsOf(n).map(k => { const e = treeNode(k, 2, k.color != null ? k.color : ci, 'x', true); all.push(e); return { k, e }; }); all.push(he); return { n, ci, he, steps }; });
+  mountAll(all);
+  const HW = Math.max(130, ...L.map(l => l.he._w)) + 3, SW = Math.max(150, ...L.flatMap(l => l.steps.map(s => s.e._w))) + 3, G = 38, P = 16;
+  L.forEach(l => { l.he.style.width = HW + 'px'; l.he._w = HW; l.he._h = l.he.offsetHeight; l.steps.forEach(s => setW(s.e, SW)); l.h = Math.max(l.he._h, 56, ...l.steps.map(s => s.e._h)) + 2 * P; });
+  const maxS = Math.max(1, ...L.map(l => l.steps.length)), totalW = HW + 2 * P + maxS * (SW + G), xr = totalW / 2; let y = 0;
+  L.forEach(l => {
+    const col = cv(l.ci), cy = y + l.h / 2; C.lines.push({ d: rrect(-xr, y, totalW, l.h, 16), w: 1.8, c: col, f: `color-mix(in srgb, ${col} 7%, var(--bg))` }); C.ext(-xr, y); C.ext(xr, y + l.h);
+    put(C, l.he, xr - P - HW / 2, cy); C.lines.push({ d: `M${xr - P - HW - G / 2 + 6} ${y + 10}V${y + l.h - 10}`, w: 1.4, c: col });
+    l.steps.forEach((s, i) => { const x = xr - P - HW - G - SW / 2 - i * (SW + G); put(C, s.e, x, cy); if (i < l.steps.length - 1) { const a = x - SW / 2, b = x - SW / 2 - G + 4; C.lines.push({ d: `M${a} ${cy}H${b}`, w: 2, c: col }); arrowLn(C, b - 1, cy, -1, 0, col); } });
+    y += l.h + 12;
+  });
+  put(C, title, 0, -40 - title._h / 2);
+  return C;
+}
+function layoutWhys() {
+  const C = ctxNew(), root = rootNode(), all = [];
+  const build = (n, d) => { const e = treeNode(n, Math.min(d, 2), n.color != null ? n.color : (d === 0 ? 0 : d % 6), 'x'); all.push(e); const w = decorEl('لماذا؟', 'ax'); if (kidsOf(n).length) all.push(w); return { n, d, e, w, kids: kidsOf(n).map(k => build(k, d + 1)) }; };
+  const T = build(root, 0); mountAll(all);
+  const GX = 26; let cur = 0, maxH = 0, maxD = 0;
+  (function pos(t) { maxH = Math.max(maxH, t.e._h); maxD = Math.max(maxD, t.d); if (!t.kids.length) { t.x = cur + t.e._w / 2; cur += t.e._w + GX; } else { t.kids.forEach(pos); t.x = (t.kids[0].x + t.kids[t.kids.length - 1].x) / 2; } })(T);
+  const RY = maxH + 84, sh = cur / 2;
+  (function draw(t) {
+    const x = -(t.x - sh), y = t.d * RY; put(C, t.e, x, y);
+    if (t.kids.length) { const bot = y + t.e._h / 2, mid = bot + 38, col = ccol(t.n); const xs = t.kids.map(k => -(k.x - sh));
+      C.lines.push({ d: `M${x} ${bot}V${mid}`, w: 2, c: col }); C.lines.push({ d: `M${Math.min(...xs, x)} ${mid}H${Math.max(...xs, x)}`, w: 2, c: col });
+      t.kids.forEach((k, i) => { const top = (t.d + 1) * RY - k.e._h / 2; C.lines.push({ d: `M${xs[i]} ${mid}V${top - 6}`, w: 2, c: col }); arrowLn(C, xs[i], top - 1, 0, 1, col); });
+      putp(C, t.w, x, bot + 18); t.kids.forEach(draw); }
+  })(T);
+  return C;
+}
+function layoutTreemap() {
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); all.push(title);
+  const W0 = 1000, H0 = 640, items = kids.map((n, i) => ({ n, w: 1 + countAll(n), ci: n.color != null ? n.color : i % 6, i })).sort((a, b) => b.w - a.w), R = [];
+  (function split(list, x, y, w, h) {
+    if (!list.length) return; if (list.length === 1) { R.push({ it: list[0], x, y, w, h }); return; }
+    const tot = list.reduce((a, b) => a + b.w, 0); let acc = 0, k = 0; while (k < list.length - 1 && acc + list[k].w <= tot / 2) { acc += list[k].w; k++; } if (k === 0) { acc = list[0].w; k = 1; }
+    const a = list.slice(0, k), b = list.slice(k), f = acc / tot;
+    if (w >= h) { split(a, x, y, w * f, h); split(b, x + w * f, y, w * (1 - f), h); } else { split(a, x, y, w, h * f); split(b, x, y + h * f, w, h * (1 - f)); }
+  })(items, -W0 / 2, 0, W0, H0);
+  const cells = R.map(r => { const n = r.it.n, w = r.w - 8, h = r.h - 8, lim = Math.max(0, Math.floor((h - 62) / 30)), ks = kidsOf(n);
+    const e = part('tmc', n.id, `<div class="tmh">${tSpan(n)}</div><div class="tmk-l">${ks.slice(0, lim).map(k => `<span class="tmk" data-id="${esc(k.id)}">${esc(k.text)}</span>`).join('')}${ks.length > lim ? `<span class="tmm">+${ks.length - lim}</span>` : ''}</div>`);
+    e.style.width = w + 'px'; e.style.height = h + 'px'; colorize(e, n); if (n.color == null) { e.style.setProperty('--c', cv(r.it.ci)); e.style.setProperty('--on-c', onc(r.it.ci)); } all.push(e); return { e, r, w, h }; });
+  mountAll(all);
+  cells.forEach(c => { put(C, c.e, c.r.x + c.r.w / 2, c.r.y + c.r.h / 2); });
+  put(C, title, 0, -44 - title._h / 2);
+  return C;
+}
+function layoutIceberg() {
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); all.push(title);
+  const D = kids.map((n, i) => makeBoard(n, n.color != null ? n.color : (i === 0 ? 0 : [3, 2, 5, 4, 1][(i - 1) % 5]), all));
+  mountAll(all);
+  const W = Math.max(220, ...D.map(boardW)) + 3, bw = W + 2 * BD.PAD, G = 14; D.forEach(d => fitBoard(d, W));
+  const tip = D[0], below = D.slice(1), h0 = tip ? tip.h : 90, hb = below.reduce((a, d) => a + d.h + G, 0), hw = bw / 2 + 70;
+  // above the water: the tip
+  C.lines.push({ d: `M${-hw} 0L${-hw + 26} ${-h0 * .55}L${-bw * .26} ${-h0 - 46}L${-bw * .02} ${-h0 - 96}L${bw * .24} ${-h0 - 54}L${hw - 30} ${-h0 * .5}L${hw} 0Z`, w: 2, c: 'var(--b0)', f: 'color-mix(in srgb, var(--b0) 8%, var(--bg))' });
+  // under the water
+  const dw = hw + 40, tot = hb + 30;
+  C.lines.push({ d: `M${-hw} 0L${hw} 0L${dw} ${tot * .35}L${hw - 10} ${tot * .72}L${bw * .22} ${tot + 40}L${-bw * .2} ${tot + 20}L${-hw + 12} ${tot * .7}L${-dw} ${tot * .33}Z`, w: 2, c: 'var(--b3)', f: 'color-mix(in srgb, var(--b3) 12%, var(--bg))' });
+  let wave = `M${-hw - 170} 0`; for (let x = -hw - 170, i = 0; x < hw + 170; x += 34, i++) wave += `q17 ${i % 2 ? 7 : -7} 34 0`; C.lines.push({ d: wave, w: 3, c: 'var(--b0)' }); C.ext(-dw - 150, 0); C.ext(dw + 150, tot + 50); C.ext(0, -h0 - 100);
+  if (tip) drawBoard(C, tip, -bw / 2, -h0 - 14, bw, h0);
+  let y = 18; below.forEach(d => { drawBoard(C, d, -bw / 2, y, bw, d.h); y += d.h + G; });
+  put(C, title, 0, -h0 - 140 - title._h / 2);
+  return C;
+}
+function layoutStory() {
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, title = titleEl(root); all.push(title);
+  const F = kids.map((n, i) => { const e = lblEl(n, { time: true, center: true }); e.classList.add('sbf'); const num = numEl(i, n); all.push(e, num); return { n, e, num }; });
+  mountAll(all); const cols = N <= 4 ? Math.max(1, N) : 3, FW = 300, G = 24; F.forEach(f => setW(f.e, FW));
+  const rows = Math.ceil(N / cols), totalW = cols * FW + (cols - 1) * G; let y = 0;
+  for (let r = 0; r < rows; r++) { const row = F.slice(r * cols, r * cols + cols), rh = Math.max(...row.map(f => f.e._h)); row.forEach((f, j) => { f.e.style.minHeight = rh + 'px'; f.e._h = rh; const x = totalW / 2 - FW / 2 - j * (FW + G); put(C, f.e, x, y + rh / 2); put(C, f.num, x + FW / 2 - 6, y + 4); }); y += rh + G; }
+  put(C, title, 0, -50 - title._h / 2);
+  return C;
+}
+const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+function layoutWeek() {
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); all.push(title);
+  const D = DAYS.map((t, i) => { const n = kids[i]; if (!n) { const ph = part('bmcph', '', esc(t)); all.push(ph); return { ph }; } const d = makeBoard(n, n.color != null ? n.color : (i >= 5 ? 5 : i % 5), all); return d; });
+  const extra = kids.slice(7).map((n, i) => makeBoard(n, n.color != null ? n.color : i % 6, all));
+  mountAll(all);
+  const real = D.filter(d => !d.ph).concat(extra), W = Math.max(150, ...real.map(boardW)) + 3, bw = W + 2 * BD.PAD, G = 12, totalW = 7 * bw + 6 * G; real.forEach(d => fitBoard(d, W));
+  const rh = Math.max(240, ...D.filter(d => !d.ph).map(d => d.h));
+  D.forEach((d, i) => { const x0 = totalW / 2 - i * (bw + G) - bw; if (d.ph) { C.lines.push({ d: rrect(x0, 0, bw, rh, 16), w: 1.6, c: 'var(--muted)', dash: 1 }); C.ext(x0, 0); C.ext(x0 + bw, rh); d.ph.style.width = (bw - 20) + 'px'; d.ph._w = bw - 20; d.ph._h = d.ph.offsetHeight; putp(C, d.ph, x0 + bw / 2, 34); } else drawBoard(C, d, x0, 0, bw, rh); });
+  let y = rh + G; for (let r = 0; r * 7 < extra.length; r++) { const row = extra.slice(r * 7, r * 7 + 7), h = Math.max(...row.map(d => d.h)); row.forEach((d, j) => drawBoard(C, d, totalW / 2 - j * (bw + G) - bw, y, bw, h)); y += h + G; }
+  put(C, title, 0, -44 - title._h / 2);
+  return C;
+}
+function parseWhen(t) { // a year (optionally with month and day) found in the node's time text
+  const s = String(t || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)), m = s.match(/(\d{3,4})(?:\s*[-\/.]\s*(\d{1,2}))?(?:\s*[-\/.]\s*(\d{1,2}))?/); if (!m) return null;
+  return +m[1] + ((m[2] ? Math.min(12, +m[2]) : 1) - 1) / 12 + ((m[3] ? Math.min(31, +m[3]) : 1) - 1) / 365;
+}
+function layoutTlScale() {
+  const C = ctxNew(), root = rootNode(), st = kidsOf(root), N = st.length, all = [], title = titleEl(root); all.push(title);
+  const items = st.map((n, i) => ({ n, i, v: parseWhen(n.time), body: lblEl(n, { time: true, center: true }) })); items.forEach(it => all.push(it.body));
+  const ticks = []; const known = items.filter(it => it.v != null).map(it => it.v), dated = known.length >= 2, v0 = dated ? Math.min(...known) : 0, v1 = dated ? Math.max(...known) : N - 1, span = Math.max(1e-6, v1 - v0);
+  if (dated) { const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500][[1, 2, 5, 10, 20, 25, 50, 100, 200, 500].findIndex(s => span / s <= 12)] || 500; if (span >= 2) for (let y = Math.ceil(v0 / step) * step; y <= v1 + 1e-9; y += step) { const t = decorEl(String(y), 'tkl'); ticks.push({ y, t }); all.push(t); } }
+  mountAll(all);
+  let prev = v0; items.forEach(it => { if (!dated) it.v = it.i; else if (it.v == null) it.v = prev + span * .04; prev = it.v; });
+  const X = Math.max(900, N * 170), xf = v => X / 2 - (v - v0) / span * X;
+  const lanes = [{ s: -1, last: 1e9, w: 0, h: 0 }, { s: 1, last: 1e9, w: 0, h: 0 }, { s: -1, last: 1e9, w: 0, h: 0 }, { s: 1, last: 1e9, w: 0, h: 0 }, { s: -1, last: 1e9, w: 0, h: 0 }, { s: 1, last: 1e9, w: 0, h: 0 }];
+  items.slice().sort((a, b) => a.v - b.v).forEach(it => { const x = xf(it.v), w = it.body._w; it.x = x; let k = lanes.findIndex(l => Math.abs(l.last - x) >= (l.w + w) / 2 + 14); if (k < 0) { k = 0; let best = -1; lanes.forEach((l, j) => { const d = Math.abs(l.last - x); if (d > best) { best = d; k = j; } }); } const l = lanes[k]; l.last = x; l.w = w; l.h = Math.max(l.h, it.body._h); it.lane = k; });
+  const off = []; [[0, 2, 4], [1, 3, 5]].forEach(g => { let acc = 52; g.forEach(k => { const l = lanes[k]; off[k] = acc + l.h / 2; acc += l.h + 34; }); });
+  C.lines.push({ d: `M${X / 2 + 40} 0H${-X / 2 - 40}`, w: 3.4, c: INK }); arrowLn(C, -X / 2 - 44, 0, -1, 0, INK); C.ext(X / 2 + 40, 0); C.ext(-X / 2 - 44, 0);
+  ticks.forEach(t => { const x = xf(t.y); C.lines.push({ d: `M${x} -6V6`, w: 1.6, c: INK }); putp(C, t.t, x, 26); });
+  items.forEach((it, i) => { const l = lanes[it.lane], y = l.s * off[it.lane], col = ccol(it.n.color != null ? it.n : { color: i % 6 }); C.lines.push({ d: `M${it.x} 0V${y - l.s * it.body._h / 2}`, w: 1.8, c: col }); C.lines.push({ d: `M${it.x - 6} 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z`, w: 2.4, c: col, f: 'var(--bg)' }); put(C, it.body, it.x, y); });
+  const top = Math.max(60, ...[0, 2, 4].filter(k => lanes[k].h).map(k => off[k] + lanes[k].h / 2)); put(C, title, 0, -top - 70 - title._h / 2);
+  return C;
+}
+function layoutStepper() {
+  const C = ctxNew(), root = rootNode(), st = kidsOf(root), N = st.length, all = [], title = titleEl(root); all.push(title);
+  const stOf = n => (n.icons || []).find(x => TASK_RE.test(x)) || '', done = st.filter(n => stOf(n) === 'done').length, pct = N ? Math.round(100 * (done + st.filter(n => stOf(n) === 'doing').length / 2) / N) : 0;
+  const pctEl = decorEl(`${pct}% منجزة · ${done} من ${N}`, 'ax'); all.push(pctEl);
+  const items = st.map((n, i) => { const s = stOf(n), plain = Object.assign({}, n, { icons: (n.icons || []).filter(x => !TASK_RE.test(x)) }), body = lblEl(plain, { time: true, center: true }); const mk = part('stp ' + (s || 'none'), n.id, s === 'done' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : s === 'doing' ? '<i></i>' : String(i + 1)); all.push(body, mk); return { n, s, body, mk }; });
+  mountAll(all);
+  const per = 6, P = 220, rows = Math.ceil(N / per), cols = Math.min(per, Math.max(N, 1)), totalW = (cols - 1) * P; let y = 0;
+  const colOf = s => s === 'done' ? '#2B8A3E' : s === 'doing' ? '#E8590C' : 'var(--line)';
+  for (let r = 0; r < rows; r++) { const row = items.slice(r * per, r * per + per), rh = Math.max(...row.map(it => it.body._h)) + 76;
+    row.forEach((it, j) => { const x = totalW / 2 - j * P; put(C, it.mk, x, y); put(C, it.body, x, y + 34 + it.body._h / 2);
+      if (j < row.length - 1) { C.lines.push({ d: `M${x - 22} ${y}H${x - P + 22}`, w: 5, c: colOf(it.s === 'done' ? 'done' : '') }); } });
+    if (r < rows - 1) C.ext(totalW / 2 + 30, y + rh); y += rh; }
+  C.ext(totalW / 2 + 40, 0); C.ext(-totalW / 2 - 40, 0);
+  put(C, title, 0, -84 - title._h / 2); putp(C, pctEl, 0, -48);
+  return C;
+}
 function layoutCycle() {
   const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
@@ -2205,6 +2342,14 @@ const TEMPLATES = {
   eisen: { group: 'diagram', name: 'مصفوفة أيزنهاور (مهم/عاجل)', levels: 2, layout: layoutEisen, thumb: `<rect x="62" y="10" width="48" height="29" rx="5" fill="currentColor" fill-opacity=".22"/><rect x="10" y="10" width="48" height="29" rx="5"/><rect x="62" y="43" width="48" height="29" rx="5"/><rect x="10" y="43" width="48" height="29" rx="5"/><path d="M66 18h26M14 18h26M66 51h26M14 51h26" stroke-width="3"/><path d="M62 5h16M10 5h22" stroke-width="2"/>` },
   mandala: { group: 'diagram', name: 'ماندالارت (3×3)', levels: 2, layout: layoutMandala, thumb: `<rect x="48" y="28" width="24" height="24" rx="4" fill="currentColor" fill-opacity=".3"/><rect x="82" y="4" width="24" height="22" rx="4"/><rect x="48" y="4" width="24" height="22" rx="4"/><rect x="14" y="4" width="24" height="22" rx="4"/><rect x="14" y="30" width="24" height="20" rx="4"/><rect x="14" y="54" width="24" height="22" rx="4"/><rect x="48" y="54" width="24" height="22" rx="4"/><rect x="82" y="54" width="24" height="22" rx="4"/><rect x="82" y="30" width="24" height="20" rx="4"/>` },
   bmc: { group: 'plan', name: 'لوحة نموذج العمل', levels: 2, layout: layoutBMC, thumb: `<rect x="100" y="6" width="14" height="46" rx="3"/><rect x="82" y="6" width="14" height="22" rx="3"/><rect x="82" y="30" width="14" height="22" rx="3"/><rect x="52" y="6" width="26" height="46" rx="3" fill="currentColor" fill-opacity=".22"/><rect x="34" y="6" width="14" height="22" rx="3"/><rect x="34" y="30" width="14" height="22" rx="3"/><rect x="6" y="6" width="24" height="46" rx="3"/><rect x="62" y="56" width="52" height="20" rx="3"/><rect x="6" y="56" width="52" height="20" rx="3"/>` },
+  swim: { group: 'plan', name: 'مسارات السباحة (Swimlane)', layout: layoutSwim, thumb: `<rect x="6" y="8" width="108" height="20" rx="4"/><rect x="6" y="32" width="108" height="20" rx="4"/><rect x="6" y="56" width="108" height="18" rx="4"/><rect x="84" y="12" width="24" height="12" rx="3" fill="currentColor" fill-opacity=".25"/><rect x="48" y="36" width="24" height="12" rx="3"/><rect x="14" y="60" width="24" height="10" rx="3"/><path d="M82 18H74M46 42H36M80 42H74"/>` },
+  whys: { group: 'analysis', name: 'خمسة لماذا (السبب الجذري)', layout: layoutWhys, thumb: `<rect x="40" y="4" width="40" height="12" rx="6" fill="currentColor" fill-opacity=".3"/><path d="M60 16V26M30 26H90M30 26V32M90 26V32"/><rect x="14" y="32" width="32" height="10" rx="5"/><rect x="74" y="32" width="32" height="10" rx="5"/><path d="M30 42V50M90 42V50"/><rect x="14" y="52" width="32" height="10" rx="5"/><rect x="74" y="52" width="32" height="10" rx="5"/><path d="M30 62V68M90 62V68"/><rect x="14" y="68" width="32" height="8" rx="4"/><rect x="74" y="68" width="32" height="8" rx="4"/>` },
+  treemap: { group: 'diagram', name: 'المربعات المتناسبة (Treemap)', layout: layoutTreemap, thumb: `<rect x="6" y="6" width="62" height="40" rx="4" fill="currentColor" fill-opacity=".2"/><rect x="72" y="6" width="42" height="24" rx="4"/><rect x="72" y="34" width="42" height="12" rx="4"/><rect x="6" y="50" width="34" height="24" rx="4"/><rect x="44" y="50" width="38" height="24" rx="4"/><rect x="86" y="50" width="28" height="24" rx="4"/>` },
+  iceberg: { group: 'analysis', name: 'جبل الجليد', layout: layoutIceberg, thumb: `<path d="M40 30L52 8L60 14L72 4L84 30Z" fill="currentColor" fill-opacity=".15"/><path d="M6 30Q15 26 24 30T42 30T60 30T78 30T96 30T114 30"/><path d="M26 30H94L104 50L88 72L60 78L30 70L16 50Z"/><path d="M40 44H80M44 56H76" stroke-width="2.4"/>` },
+  story: { group: 'plan', name: 'لوح القصة (Storyboard)', layout: layoutStory, thumb: `<rect x="72" y="6" width="42" height="30" rx="4"/><rect x="39" y="6" width="30" height="30" rx="4"/><rect x="6" y="6" width="30" height="30" rx="4"/><path d="M76 28l10-10 8 8 6-5 10 9" /><circle cx="86" cy="14" r="3"/><path d="M72 44h42M72 50h28M39 44h30M39 50h20M6 44h30M6 50h20"/><rect x="72" y="58" width="42" height="18" rx="4"/><rect x="39" y="58" width="30" height="18" rx="4"/>` },
+  week: { group: 'plan', name: 'مخطط أسبوعي', layout: layoutWeek, thumb: `<rect x="104" y="8" width="11" height="64" rx="3"/><rect x="91" y="8" width="11" height="64" rx="3"/><rect x="78" y="8" width="11" height="64" rx="3" fill="currentColor" fill-opacity=".2"/><rect x="65" y="8" width="11" height="64" rx="3"/><rect x="52" y="8" width="11" height="64" rx="3"/><rect x="39" y="8" width="11" height="64" rx="3"/><rect x="26" y="8" width="11" height="64" rx="3"/><path d="M107 20h6M94 20h6M81 20h6M68 30h6M55 24h6M42 36h6M29 20h6" stroke-width="3"/>` },
+  tlscale: { group: 'horizontal', name: 'خط زمني بمقياس زمني', tl: true, layout: layoutTlScale, thumb: `<path d="M6 40H114" stroke-width="2.6"/><path d="M104 36v8M74 36v8M44 36v8M20 36v8"/><path d="M98 40V22M62 40V58M30 40V16"/><rect x="82" y="10" width="30" height="12" rx="4"/><rect x="46" y="58" width="30" height="12" rx="4"/><rect x="14" y="4" width="30" height="12" rx="4"/>` },
+  stepper: { group: 'horizontal', name: 'مسار التقدّم', tl: true, layout: layoutStepper, thumb: `<path d="M20 34H100" stroke-width="4" opacity=".35"/><path d="M60 34H100" stroke-width="4"/><circle cx="100" cy="34" r="9" fill="currentColor" fill-opacity=".3"/><path d="M96 34l3 3 5-6"/><circle cx="60" cy="34" r="9"/><path d="M60 25a9 9 0 0 1 0 18Z" fill="currentColor" fill-opacity=".5"/><circle cx="20" cy="34" r="9"/><path d="M84 52H116M44 52H76M6 52H34" stroke-width="3"/>` },
   quad: { group: 'diagram', name: 'أربعة أرباع (SWOT)', levels: 2, layout: () => layoutBoards(2, 'plain'), thumb: `<rect x="62" y="6" width="50" height="32" rx="5"/><rect x="8" y="6" width="50" height="32" rx="5"/><rect x="62" y="42" width="50" height="32" rx="5"/><rect x="8" y="42" width="50" height="32" rx="5"/><path d="M68 14h28M14 14h28M68 50h28M14 50h28" stroke-width="3"/><path d="M68 22h38M68 28h30M14 22h38M14 28h30M68 58h38M14 58h38M68 64h30M14 64h30"/>` },
   cards3: { group: 'diagram', name: 'شبكة لوحات', levels: 2, layout: () => layoutBoards(3, 'plain'), thumb: `<rect x="82" y="6" width="30" height="32" rx="4"/><rect x="45" y="6" width="30" height="32" rx="4"/><rect x="8" y="6" width="30" height="32" rx="4"/><rect x="82" y="42" width="30" height="32" rx="4"/><rect x="45" y="42" width="30" height="32" rx="4"/><rect x="8" y="42" width="30" height="32" rx="4"/><path d="M86 14h22M49 14h22M12 14h22M86 50h22M49 50h22M12 50h22" stroke-width="3"/>` },
   tchart: { group: 'diagram', name: 'إيجابيات وسلبيات', levels: 2, layout: () => layoutBoards(2, 'tchart'), thumb: `<rect x="62" y="6" width="50" height="68" rx="6"/><rect x="8" y="6" width="50" height="68" rx="6"/><path d="M68 18h38M14 18h38" stroke-width="3.4"/><path d="M69 31l3 3 5-6M69 45l3 3 5-6M69 59l3 3 5-6" /><path d="M16 29l6 6M22 29l-6 6M16 43l6 6M22 43l-6 6M16 57l6 6M22 57l-6 6"/><path d="M82 32h22M82 46h22M82 60h22M30 32h22M30 46h22M30 60h22"/>` },
