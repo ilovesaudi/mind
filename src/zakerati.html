@@ -697,6 +697,10 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .stp.doing i{display:block;width:18px;height:18px;border-radius:50%;border:2px solid #E8590C;background:linear-gradient(90deg,#E8590C 50%,transparent 50%)}
 .stp svg{width:26px;height:26px}.stp.sel{box-shadow:0 0 0 4px var(--accent-soft),0 0 0 2px var(--accent)}
 .corkbd{box-sizing:border-box;border:16px solid #7A4E2B;border-radius:14px;background-color:#C99A68;background-image:radial-gradient(rgba(90,55,25,.30) 1.2px,transparent 1.6px),radial-gradient(rgba(255,235,200,.28) 1px,transparent 1.5px),radial-gradient(rgba(60,35,15,.18) 2px,transparent 2.6px);background-size:11px 11px,17px 17px,29px 29px;background-position:0 0,5px 7px,9px 3px;box-shadow:inset 0 0 40px rgba(60,30,10,.45),0 14px 30px rgba(0,0,0,.28);pointer-events:none}
+.corkbd.g{border-color:#B88A55;background-color:#2F5D3F;background-image:radial-gradient(ellipse at 18% 22%,rgba(255,255,255,.13),transparent 55%),radial-gradient(ellipse at 82% 74%,rgba(255,255,255,.09),transparent 52%),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px);background-size:auto,auto,9px 9px;box-shadow:inset 0 0 46px rgba(0,0,0,.5),0 14px 30px rgba(0,0,0,.28)}
+.corkbd.k{border-color:#6B6F76;background-color:#26292D;background-image:radial-gradient(ellipse at 20% 24%,rgba(255,255,255,.10),transparent 55%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:auto,9px 9px;box-shadow:inset 0 0 46px rgba(0,0,0,.6),0 14px 30px rgba(0,0,0,.28)}
+.corkbd.w{border-color:#B9BEC6;background-color:#F8F9FB;background-image:linear-gradient(135deg,rgba(255,255,255,.9),rgba(225,230,238,.5));box-shadow:inset 0 0 24px rgba(0,0,0,.08),0 14px 30px rgba(0,0,0,.2)}
+.ufbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1}.ufchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600}.ufchip button{border:0;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:0 4px}
 .lbl.stk{min-width:190px;max-width:300px;background:var(--sbg,#FFE98A);color:#241f0b;border-radius:2px 2px 14px 2px;padding:26px 16px 16px;box-sizing:border-box;box-shadow:0 10px 18px rgba(40,20,5,.32),0 1px 0 rgba(0,0,0,.08);text-align:start;transform-origin:50% 8px}
 .lbl.stk::before{content:"";position:absolute;top:-7px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--pin,#D32F2F) 55%,#fff),var(--pin,#D32F2F) 62%);box-shadow:0 5px 6px rgba(0,0,0,.4);z-index:3}
 .lbl.stk .ttl{font-size:18px;font-weight:700}.lbl.stk .dsc{color:#4a4021;font-size:14px}.lbl.stk .pill.time{background:rgba(0,0,0,.12);color:#241f0b}
@@ -831,6 +835,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
   </div>
 
   <input type="file" id="fileIn" multiple hidden>
+  <input type="file" id="ufIn" accept=".ttf,.otf,.woff,.woff2" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="scrim" id="scrim"></div>
 
@@ -1239,6 +1244,12 @@ const FONTS = { plex: ['الافتراضي', ''], tahoma: ['Tahoma', "Tahoma,'Se
   rakkas: ['رقاص (Rakkas)', "'Rakkas','IBM Plex Sans Arabic',sans-serif"],
   harmattan: ['هرمتان (Harmattan)', "'Harmattan','IBM Plex Sans Arabic',sans-serif"],
   aref: ['عارف رقعة (Aref Ruqaa)', "'Aref Ruqaa','IBM Plex Sans Arabic',sans-serif"],
+  playpen: ['بلاي بن (يدوي)', "'Playpen Sans Arabic','IBM Plex Sans Arabic',sans-serif"],
+  lemonada: ['ليمونادا (مرِح)', "'Lemonada','IBM Plex Sans Arabic',sans-serif"],
+  cairoplay: ['القاهرة المرِح (Cairo Play)', "'Cairo Play','IBM Plex Sans Arabic',sans-serif"],
+  katibeh: ['كاتبة (خط يد)', "'Katibeh','IBM Plex Sans Arabic',serif"],
+  mirza: ['ميرزا (خط يد)', "'Mirza','IBM Plex Sans Arabic',serif"],
+  vibes: ['فايبس (عناوين)', "'Vibes','IBM Plex Sans Arabic',serif"],
   baloo: ['بالو بحيجان (Baloo Bhaijaan)', "'Baloo Bhaijaan 2','IBM Plex Sans Arabic',sans-serif"],
   inter: ['Inter (للأرقام واللاتينية)', "'Inter','IBM Plex Sans Arabic',sans-serif"],
   manrope: ['Manrope (للأرقام واللاتينية)', "'Manrope','IBM Plex Sans Arabic',sans-serif"] };
@@ -1957,8 +1968,8 @@ function layoutStepper() {
 const PASTEL = ['#FFE98A', '#FFC9DE', '#BFE3FF', '#C9F2C7', '#FFD6A5', '#E3D4FF'], PINS = ['#D32F2F', '#1976D2', '#2E7D32', '#F57C00', '#7B1FA2', '#C2185B'], TILT = [-2.2, 1.6, -.8, 2.4, -1.4, .9, -2.6, 1.2, -.3, 2];
 function layoutCork() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, title = titleEl(root), po = mst().po; // po: 'l' landscape, 'p' portrait (A4 proportions), none = fit the content
-  const G = 34, board = part('corkbd', '', ''); all.push(board);
-  const notes = kids.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; all.push(e); return e; });
+  const G = 34, board = part('corkbd' + (mst().pb ? ' ' + mst().pb : ''), '', ''), nfk = mst().nf, nff = nfk && FONTS[nfk] && FONTS[nfk][1]; all.push(board);
+  const notes = kids.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; if (nff) e.style.fontFamily = nff; all.push(e); return e; });
   all.push(title); mountAll(all);
   const Wc = Math.max(190, ...notes.map(e => e._w)), PADX = 48, PADT = 50, PADB = 36, R = po === 'l' ? Math.SQRT2 : po === 'p' ? 1 / Math.SQRT2 : 0;
   const flow = cols => { const colH = new Array(cols).fill(0), pos = notes.map(e => { let c = 0; for (let k = 1; k < cols; k++) if (colH[k] < colH[c] - 1) c = k; const h = Math.max(120, e._h), y = colH[c]; colH[c] += h + G; return { e, c, y, h }; }); const w = cols * Wc + (cols - 1) * G + 2 * PADX, h = Math.max(...colH.map(v => v - G), 120) + PADT + PADB; return { cols, pos, w, h }; };
@@ -2836,6 +2847,20 @@ const STY_BG = ['#FFF3BF', '#D3F9D8', '#D0EBFF', '#E5DBFF', '#FFD8E8', '#FFE8CC'
 const STY_TC = ['#0F1115', '#FFFFFF', '#E03131', '#F76707', '#F59F00', '#2F9E44', '#1C7ED6', '#7048E8', '#D6336C', '#495057'];
 const STY_TABS = [['text', 'النص'], ['items', 'عناصر'], ['content', 'محتوى'], ['map', 'الخريطة']];
 const seg = (items, cur, attr) => `<div class="segr">${items.map(([k, t]) => `<button type="button" class="seg${cur === k ? ' on' : ''}" ${attr}="${k}">${t}</button>`).join('')}</div>`;
+/* ---------- fonts from the user's own device (e.g. FF Malmoom): kept on this device only ---------- */
+const UF = { db: null };
+const ufOpen = () => new Promise((res, rej) => { if (UF.db) return res(UF.db); const r = indexedDB.open('zakerati-fonts', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'key' }); r.onsuccess = () => { UF.db = r.result; res(UF.db); }; r.onerror = () => rej(r.error); });
+const ufTx = (mode, fn) => ufOpen().then(db => new Promise((res, rej) => { const tx = db.transaction('f', mode), q = fn(tx.objectStore('f')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }));
+async function ufRegister(r) { const fam = 'ZUF-' + r.key; try { const face = new FontFace(fam, r.buf); await face.load(); document.fonts.add(face); } catch (_) { return false; } FONTS[r.key] = [r.name + ' (من جهازك)', `'${fam}','IBM Plex Sans Arabic',sans-serif`]; return true; }
+async function ufLoad() { try { const rows = await ufTx('readonly', st => st.getAll()); for (const r of rows || []) await ufRegister(r); } catch (_) {} }
+const ufKey = name => { let h = 5381; for (let i = 0; i < name.length; i++) h = ((h << 5) + h + name.charCodeAt(i)) >>> 0; return 'u_' + h.toString(36); };
+async function ufAdd(file) {
+  if (!/\.(ttf|otf|woff2?)$/i.test(file.name)) { toast('اختر ملف خط: ttf أو otf أو woff'); return false; } if (file.size > 8e6) { toast('الخط كبير (أكثر من 8 ميغابايت)'); return false; }
+  const name = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 40), rec = { key: ufKey(name), name, ext: file.name.split('.').pop().toLowerCase(), buf: await file.arrayBuffer() };
+  if (!(await ufRegister(rec))) { toast('تعذّر قراءة هذا الخط'); return false; } await ufTx('readwrite', st => st.put(rec)); toast('أُضيف الخط «' + name + '» وصار في قوائم الخطوط على هذا الجهاز'); return true;
+}
+async function ufDel(key) { await ufTx('readwrite', st => st.delete(key)); delete FONTS[key]; }
+const ufKeys = () => Object.keys(FONTS).filter(k => /^u_/.test(k));
 const fontSel = (cur, attr, first) => `<select class="fsel" ${attr} aria-label="الخط"><option value=""${!cur || cur === 'plex' ? ' selected' : ''}>${first}</option>${Object.keys(FONTS).filter(k => k !== 'plex').map(k => `<option value="${k}"${cur === k ? ' selected' : ''}>${FONTS[k][0]}</option>`).join('')}</select>`;
 function styText(n) {
   const s = n.sty || {}, te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cs = te && getComputedStyle(te), size = s.fs || (cs ? Math.round(parseFloat(cs.fontSize)) : 16), bold = s.b === 1 || (s.b == null && cs && parseInt(cs.fontWeight, 10) >= 600);
@@ -2873,12 +2898,14 @@ function styContent(n, isRoot) {
 function styMap(m) {
   const fl = m.fl || [100, 100, 100, 100], sl = (k, v, t) => `<div class="srow"><label>${t}</label><input type="range" min="50" max="${k === 'g' ? 200 : 250}" step="5" value="${v}" data-fz="${k}" aria-label="${t}"><span class="sval">${v}%</span></div>`;
   return `<div class="srow"><label>خط الخريطة</label>${fontSel(m.ff, 'data-mff', 'الافتراضي')}</div>
+  <div class="srow"><label>خطوطي الخاصة</label><div class="ufbox">${ufKeys().map(k => `<span class="ufchip">${esc(FONTS[k][0].replace(' (من جهازك)', ''))}<button type="button" data-ufdel="${k}" aria-label="حذف الخط">×</button></span>`).join('')}<button type="button" class="cact" data-ufadd>＋ إضافة خط من جهازك…</button></div></div>
+  <p class="txth" style="margin:2px 0 6px">للخطوط المرخّصة مثل FF Malmoom: اختر ملف الخط (ttf أو otf) فيُحفظ على هذا الجهاز وحده ولا يُرفع إلى أي مكان، ويظهر في كل قوائم الخطوط. أضِفه على كل جهاز تريد استخدامه عليه.</p>
   <div class="sgrp">الخطوط بين الفروع</div>
   <div class="srow"><label>الشكل</label>${seg([['', 'كما القالب'], ['curve', 'منحنٍ'], ['elbow', 'زاوية'], ['straight', 'مستقيم']], m.ls || '', 'data-ls')}</div>
   <div class="srow"><label>النمط</label>${seg([['', 'متصل'], ['dash', 'متقطع'], ['dot', 'منقط']], m.ld || '', 'data-ld')}</div>
   <div class="srow"><label>السماكة</label>${seg([['a', 'نحيف'], ['', 'متوسط'], ['c', 'سميك']], m.lw || '', 'data-lw')}</div>
   <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>
-  ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
+  ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
   <div class="sgrp">المهام</div>
   <div class="srow"><label>تصل النسبة إلى</label>${seg([['', 'المركز'], ['1', 'الفروع الرئيسية'], ['2', 'المستوى 2'], ['3', 'المستوى 3']], String(m.pl || ''), 'data-pl')}</div>
   <div class="sgrp">مقياس الخطوط</div>` + sl('g', m.fg || 100, 'كل النصوص') + sl('0', fl[0], 'المركز') + sl('1', fl[1], 'المستوى 1') + sl('2', fl[2], 'المستوى 2') + sl('3', fl[3], 'المستوى 3+') + `<div class="srow"><button type="button" class="cact" data-mreset>إعادة ضبط نمط الخريطة</button></div>`;
@@ -2893,6 +2920,7 @@ function buildSty() {
 }
 function openSty() { buildSty(); openSheet('shSty'); }
 function bindSty() {
+  $('#ufIn').addEventListener('change', e => { const t = e.target, f = t.files && t.files[0]; t.value = ''; if (f) ufAdd(f).then(okk => { if (okk) { buildSty(); render(); } }); });
   $('#bSty').onclick = () => { styTab = 'text'; openSty(); }; $('#bBrush').onclick = () => { closeMorePop(); closeColorPop(); styTab = 'text'; openSty(); };
   const body = $('#styBody'), node = () => { const f = state.sel && find(state.sel); return f && f.n; };
   const upd = fn => mutate(() => { const n = node(); if (n) { fn(n); if (n.sty && !Object.keys(n.sty).length) delete n.sty; } });
@@ -2916,6 +2944,9 @@ function bindSty() {
     if ((b = q('[data-mlfrom]'))) { const [mid, nid] = b.dataset.mlfrom.split('|'); goMap(mid, null, () => { if (find(nid)) { select(nid); reveal(nid); } }); return; }
     if (q('[data-duex]')) { upd(n => { delete n.due; }); buildSty(); return; }
     if ((b = q('[data-nr]'))) { upd(n => { if (b.dataset.nr) n.nr = 1; else delete n.nr; }); buildSty(); return; }
+    if ((b = q('[data-pb]'))) { setM(m => { if (b.dataset.pb) m.pb = b.dataset.pb; else delete m.pb; }); buildSty(); return; }
+    if (q('[data-ufadd]')) { $('#ufIn').click(); return; }
+    if ((b = q('[data-ufdel]'))) { const k = b.dataset.ufdel; ufDel(k).then(() => { const t = state.tree; if (t.mst && (t.mst.ff === k || t.mst.nf === k)) { setM(m => { if (m.ff === k) delete m.ff; if (m.nf === k) delete m.nf; }); } buildSty(); render(); }); return; }
     if ((b = q('[data-po]'))) { setM(m => { if (b.dataset.po) m.po = b.dataset.po; else delete m.po; }); buildSty(); return; }
     if ((b = q('[data-pl]'))) { setM(m => { if (+b.dataset.pl) m.pl = +b.dataset.pl; else delete m.pl; }); buildSty(); return; }
     if ((b = q('[data-pi]'))) { upd(n => { const ic = (n.icons || []).slice(), k = b.dataset.pi, i = ic.indexOf(k); if (i >= 0) ic.splice(i, 1); else if (ic.length < 6) ic.push(k); else { toast('الحد الأقصى 6 رموز لكل عقدة'); return; } if (ic.length) n.icons = ic; else delete n.icons; }); buildSty(); return; }
@@ -2936,6 +2967,7 @@ function bindSty() {
     if (t.matches('[data-due]')) { const v = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ''; upd(n => { if (v) n.due = v; else delete n.due; }); buildSty(); return; }
     if (t.matches('[data-mladd]')) { const id = t.value; if (id && lib.maps[id]) upd(n => { const ml = n.ml || []; if (!ml.some(l => l.id === id) && ml.length < 8) { ml.push({ id, t: lib.maps[id].title || '' }); n.ml = ml; } }); buildSty(); return; }
     if (t.matches('[data-nff]')) { upd(n => { n.sty = n.sty || {}; if (t.value) n.sty.ff = t.value; else delete n.sty.ff; }); buildSty(); return; }
+    if (t.matches('[data-mnf]')) { setM(m => { if (t.value) m.nf = t.value; else delete m.nf; }); buildSty(); return; }
     if (t.matches('[data-mff]')) { setM(m => { if (t.value) m.ff = t.value; else delete m.ff; }); buildSty(); return; }
     if (t.matches('#stySw input[type=color]')) { if (node()) { setColor(t.value.toUpperCase()); buildSty(); } return; }
     if (t.matches('[data-fz]')) { if (stySnap) { if (snapshot() !== stySnap) { pushHist(stySnap); save(); } stySnap = null; } return; } // slider released
@@ -3370,7 +3402,7 @@ function cleanNode(n, d, ctx) {
   if (n.collapsed === true) o.collapsed = true;
   if (n.sty && typeof n.sty === 'object') { // text style of the node
     const t = n.sty, q = {}; if (t.b === 1 || t.b === 0) q.b = t.b; if (t.i) q.i = 1; if (t.u) q.u = 1; if (t.s) q.s = 1;
-    if (+t.fs >= 8 && +t.fs <= 120) q.fs = Math.round(+t.fs); if (isHex(t.tc)) q.tc = t.tc.toUpperCase(); if (isHex(t.bg)) q.bg = t.bg.toUpperCase(); else if (t.bg === 'none') q.bg = 'none'; if (['r', 'c', 'l'].includes(t.al)) q.al = t.al; if (FONTS[t.ff] && t.ff !== 'plex') q.ff = t.ff; if (SHAPES[t.sh]) q.sh = t.sh;
+    if (+t.fs >= 8 && +t.fs <= 120) q.fs = Math.round(+t.fs); if (isHex(t.tc)) q.tc = t.tc.toUpperCase(); if (isHex(t.bg)) q.bg = t.bg.toUpperCase(); else if (t.bg === 'none') q.bg = 'none'; if (['r', 'c', 'l'].includes(t.al)) q.al = t.al; if ((FONTS[t.ff] || /^u_[a-z0-9]{1,24}$/.test(t.ff)) && t.ff !== 'plex') q.ff = t.ff; if (SHAPES[t.sh]) q.sh = t.sh;
     if (Object.keys(q).length) o.sty = q;
   }
   if (NOTE_COL[n.nc] && n.nc !== 'y' && o.note !== undefined) o.nc = n.nc;
@@ -3379,7 +3411,7 @@ function cleanNode(n, d, ctx) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(n.due || ''))) o.due = n.due;
   if (Array.isArray(n.ml)) { const ml = n.ml.slice(0, 8).filter(l => l && typeof l.id === 'string').map(l => ({ id: l.id.slice(0, 60), t: String(l.t || '').slice(0, 200) })); if (ml.length) o.ml = ml; }
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
-    const m = n.mst, q = {}; if (FONTS[m.ff] && m.ff !== 'plex') q.ff = m.ff; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
+    const m = n.mst, q = {}; if ((FONTS[m.ff] || /^u_[a-z0-9]{1,24}$/.test(m.ff)) && m.ff !== 'plex') q.ff = m.ff; if (['g', 'k', 'w'].includes(m.pb)) q.pb = m.pb; if ((FONTS[m.nf] || /^u_[a-z0-9]{1,24}$/.test(m.nf)) && m.nf !== 'plex') q.nf = m.nf; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
     if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po;
     if (Object.keys(q).length) o.mst = q;
@@ -3774,10 +3806,13 @@ function rgbaOf(str) { // any CSS colour (rgb, color(srgb ..), color-mix result)
 /* Google fonts used by the map, as inline @font-face rules (so PNG/PDF/SVG exports carry them); '' when the fonts are not hosted (e.g. the file opened directly) */
 const GF_CACHE = {};
 async function gfEmbedCss() {
+  let userCss = '';
   try {
     const used = new Set(); const add = f => { if (f && FONTS[f] && FONTS[f][1]) used.add(FONTS[f][1].match(/^'([^']+)'/)[1]); };
-    add(state.tree.mst && state.tree.mst.ff); walk(state.tree, n => add(n.sty && n.sty.ff));
-    if (!used.size) return '';
+    add(state.tree.mst && state.tree.mst.ff); add(state.tree.mst && state.tree.mst.nf); walk(state.tree, n => add(n.sty && n.sty.ff));
+    const ukeys = new Set(); const addU = f => { if (/^u_/.test(f || '') && FONTS[f]) ukeys.add(f); }; addU(state.tree.mst && state.tree.mst.ff); addU(state.tree.mst && state.tree.mst.nf); walk(state.tree, n => addU(n.sty && n.sty.ff));
+    for (const k of ukeys) { const rec = await ufTx('readonly', st => st.get(k)); if (rec && rec.buf) { const u = new Uint8Array(rec.buf); let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); userCss += `@font-face{font-family:'ZUF-${k}';src:url(data:font/${{ otf: 'otf', woff: 'woff', woff2: 'woff2' }[rec.ext] || 'ttf'};base64,${btoa(bin)})}\n`; } }
+    if (!used.size) return userCss;
     if (!GF_CACHE.css) { const r = await fetch('/fonts/fonts.css'); if (!r.ok) return ''; GF_CACHE.css = await r.text(); }
     const blocks = (GF_CACHE.css.match(/@font-face\s*\{[^}]*\}/g) || []).filter(b => { const m = b.match(/font-family:\s*'([^']+)'/); return m && used.has(m[1]); });
     const out = [];
@@ -3786,8 +3821,8 @@ async function gfEmbedCss() {
       if (!GF_CACHE[u]) { const r = await fetch(u); const buf = new Uint8Array(await r.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192)); GF_CACHE[u] = 'data:font/woff2;base64,' + btoa(bin); }
       out.push(b.replace(/url\([^)]+\)/, 'url(' + GF_CACHE[u] + ')'));
     }
-    return out.join('\n');
-  } catch (_) { return ''; }
+    return userCss + out.join('\n');
+  } catch (_) { return userCss; }
 }
 async function buildSvg() {
   const b = layout.bb, pad = 56, W = Math.ceil(b.x1 - b.x0 + pad * 2), H = Math.ceil(b.y1 - b.y0 + pad * 2);
@@ -4601,6 +4636,7 @@ function bindTxt() {
   let startFresh = false;
   try { const first = !sessionStorage.getItem('zakerati.sess'); sessionStorage.setItem('zakerati.sess', '1'); startFresh = first && state.startNew !== false && !/^#edit/.test(location.hash); } catch (e) {} // a link ending in #edit skips the home screen // only a cold start, never a reload or a return from the background
   const cur = lib.maps[lib.current]; state.tree = cur.tree; state.template = cur.template; state.palette = PALETTES[cur.palette] ? cur.palette : 'default'; applyPalette(); persistLib();
+  await Promise.race([ufLoad(), sleep(1500)]);
   const fontsReady = (document.fonts && document.fonts.load)
     ? Promise.race([Promise.all(['400', '600', '700', '800'].map(w => document.fonts.load(`${w} 16px "IBM Plex Sans Arabic"`, 'ذاكرتي'))), sleep(1800)])
     : Promise.resolve();

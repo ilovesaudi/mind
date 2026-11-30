@@ -1,25 +1,223 @@
 [
- {"key":"cairo","family":"Cairo","weights":[400,700]},
- {"key":"tajawal","family":"Tajawal","weights":[400,500,700]},
- {"key":"almarai","family":"Almarai","weights":[400,700]},
- {"key":"noto-ar","family":"Noto Sans Arabic","weights":[400,700]},
- {"key":"noto-naskh","family":"Noto Naskh Arabic","weights":[400,700]},
- {"key":"kufi","family":"Noto Kufi Arabic","weights":[400,700]},
- {"key":"readex","family":"Readex Pro","weights":[400,700]},
- {"key":"vazir","family":"Vazirmatn","weights":[400,700]},
- {"key":"mada","family":"Mada","weights":[400,700]},
- {"key":"changa","family":"Changa","weights":[400,700]},
- {"key":"messiri","family":"El Messiri","weights":[400,700]},
- {"key":"amiri","family":"Amiri","weights":[400,700]},
- {"key":"scheherazade","family":"Scheherazade New","weights":[400,700]},
- {"key":"lateef","family":"Lateef","weights":[400,700]},
- {"key":"markazi","family":"Markazi Text","weights":[400,700]},
- {"key":"reemkufi","family":"Reem Kufi","weights":[400,700]},
- {"key":"lalezar","family":"Lalezar","weights":null},
- {"key":"rakkas","family":"Rakkas","weights":null},
- {"key":"harmattan","family":"Harmattan","weights":[400,700]},
- {"key":"aref","family":"Aref Ruqaa","weights":[400,700]},
- {"key":"baloo","family":"Baloo Bhaijaan 2","weights":[400,700]},
- {"key":"inter","family":"Inter","weights":[400,700]},
- {"key":"manrope","family":"Manrope","weights":[400,700]}
+ {
+  "key": "cairo",
+  "family": "Cairo",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "tajawal",
+  "family": "Tajawal",
+  "weights": [
+   400,
+   500,
+   700
+  ]
+ },
+ {
+  "key": "almarai",
+  "family": "Almarai",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "noto-ar",
+  "family": "Noto Sans Arabic",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "noto-naskh",
+  "family": "Noto Naskh Arabic",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "kufi",
+  "family": "Noto Kufi Arabic",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "readex",
+  "family": "Readex Pro",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "vazir",
+  "family": "Vazirmatn",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "mada",
+  "family": "Mada",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "changa",
+  "family": "Changa",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "messiri",
+  "family": "El Messiri",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "amiri",
+  "family": "Amiri",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "scheherazade",
+  "family": "Scheherazade New",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "lateef",
+  "family": "Lateef",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "markazi",
+  "family": "Markazi Text",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "reemkufi",
+  "family": "Reem Kufi",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "lalezar",
+  "family": "Lalezar",
+  "weights": null
+ },
+ {
+  "key": "rakkas",
+  "family": "Rakkas",
+  "weights": null
+ },
+ {
+  "key": "harmattan",
+  "family": "Harmattan",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "aref",
+  "family": "Aref Ruqaa",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "baloo",
+  "family": "Baloo Bhaijaan 2",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "inter",
+  "family": "Inter",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "manrope",
+  "family": "Manrope",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "playpen",
+  "family": "Playpen Sans Arabic",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "lemonada",
+  "family": "Lemonada",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "cairoplay",
+  "family": "Cairo Play",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "katibeh",
+  "family": "Katibeh",
+  "weights": null
+ },
+ {
+  "key": "mirza",
+  "family": "Mirza",
+  "weights": [
+   400,
+   700
+  ]
+ },
+ {
+  "key": "vibes",
+  "family": "Vibes",
+  "weights": null
+ }
 ]
