@@ -26,4 +26,5 @@ for f in FONTS:
         blk = re.sub(r'src:[^;]+;', f"src:url(/fonts/{name}) format('woff2');", blk)
         css_out.append(re.sub(r'\s+', ' ', blk)); n += 1
     print(fam, n, 'faces')
+if os.path.exists('tools/fonts/extra.css'): css_out.append(open('tools/fonts/extra.css', encoding='utf-8').read())  # fonts that are not on Google Fonts (files committed in src/fonts)
 open(os.path.join(OUT, 'fonts.css'), 'w', encoding='utf-8').write('\n'.join(css_out) + '\n')
