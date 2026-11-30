@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const p = await (await b.newContext({ viewport: { width: 1100, height: 800 } })).newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   await p.setInputFiles('#fileIn', 'xm_test/tasks.json'); await p.waitForTimeout(1500);
   const pct = async txt => p.evaluate(t => { const e = [...document.querySelectorAll('.tn')].find(x => x.querySelector('[data-title]') && x.querySelector('[data-title]').textContent === t); const b = e && e.querySelector('.prog b'); return b ? b.textContent : null; }, txt);
   console.log('before:', await pct('التصميم'), await pct('التطوير'), await pct('الاختبار'), await pct('إطلاق المنتج'), await pct('التسويق'));

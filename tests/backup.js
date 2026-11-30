@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const { ex
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const init = () => { window.__saves = []; window.claude = { use: async n => n === 'downloads' ? { save: async o => { const d = o.data; let b64; if (d instanceof Blob) { const u = new Uint8Array(await d.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); b64 = btoa(s); } else b64 = btoa(unescape(encodeURIComponent(d))); window.__saves.push({ name: o.filename, b64 }); } } : null }; };
-  const url = 'file://' + require('path').resolve(__dirname, '../src/zakerati.html');
+  const url = 'file://' + require('path').resolve(__dirname, '../src/zakerati.html') + '#edit';
   const lib = p => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('zakerati.v2.local')).maps).filter(m => !m.tmp).map(m => m.title));
   const ctx = await b.newContext({ viewport: { width: 1100, height: 800 } }); await ctx.addInitScript(init);
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));

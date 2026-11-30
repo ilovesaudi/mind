@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const ctx = await b.newContext({ ...devices['iPad (gen 7)'] }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + require('path').resolve(__dirname, process.env.PAGE || '../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://' + require('path').resolve(__dirname, process.env.PAGE || '../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   await p.setInputFiles('#fileIn', 'xm_test/deep.json'); await p.waitForTimeout(1200);
   const cdp = await ctx.newCDPSession(p);
   const scale = () => p.evaluate(() => { const m = new DOMMatrix(getComputedStyle(document.querySelector('#world')).transform); return +m.a.toFixed(3); });

@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const errs=[];
   const p = await (await b.newContext({ viewport: { width: 1100, height: 760 } })).newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   await p.setInputFiles('#fileIn','xm_test/flow.json'); await p.waitForTimeout(900);
   const all = [['maps',['decL','decR']],['dg',['flow','kanban','gantt','calendar','journey','sunburst','concept','golden']]];
   for (const [tab,keys] of all) for (const t of keys) {

@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
   const ctx = await b.newContext({ viewport:{width:1100,height:760} });
   await ctx.addInitScript(() => { window.__saves=[]; window.claude = { use: async n => n==='downloads' ? { save: async o => { let d=o.data; if (d instanceof Blob) d = await d.text(); window.__saves.push({name:o.filename,data:d}); } } : null }; });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   await p.setInputFiles('#fileIn','xm_test/flow.json'); await p.waitForTimeout(900);
   const pick = async txt => { await p.locator('[data-title]').filter({hasText:new RegExp('^'+txt+'$')}).first().click({force:true}); await p.waitForTimeout(200); };
   // summary over 2 level-1 nodes

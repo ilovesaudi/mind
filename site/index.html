@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="d84685b5">
+<meta name="app-build" content="ed0a38b0">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -601,6 +601,75 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 .mlpop[hidden]{display:none}.mlpop h4{margin:4px 8px 6px;font-size:12.5px;color:var(--muted);font-weight:600}
 .mlpop button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:11px 10px;border-radius:10px;font:600 15px var(--font);text-align:start;cursor:pointer}.mlpop button:hover{background:var(--bg)}
 .mlrow{flex-wrap:nowrap}.mltl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}.mltl.gone{color:var(--muted);text-decoration:line-through}
+/* home screen */
+:root{--hero:#0F1115;--hero-ink:#F6F7F9;--hero-sub:#C9CCD6;--hero-line:#6B7080}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hero:#1B1E27;--hero-ink:#F2F3F6;--hero-sub:#B4B8C4;--hero-line:#4A4F5E}}
+:root[data-theme="dark"]{--hero:#1B1E27;--hero-ink:#F2F3F6;--hero-sub:#B4B8C4;--hero-line:#4A4F5E}
+.home{position:absolute;inset:0;z-index:45;overflow-y:auto;overflow-x:hidden;background:var(--bg);color:var(--ink);touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:max(18px,env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) 40px max(22px,env(safe-area-inset-left,0px))}
+.home[hidden]{display:none}
+.app.homeon .menu{z-index:48}
+.hm{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.hm button,.hm a{font-family:inherit}
+.hm-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hm-logo{display:flex;align-items:center;gap:11px;font-size:23px;font-weight:700}
+.hm-r{display:flex;align-items:center;gap:10px}
+.hm-pill{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:500;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-pill i{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}.hm-pill i.on{background:#2B8A3E}
+.hm-ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.hm-row{display:flex;gap:20px;align-items:stretch}
+.hm-hero{flex:1.7 1 0;min-width:0;position:relative;overflow:hidden;background:var(--hero);color:var(--hero-ink);border:1px solid var(--line);border-radius:30px;padding:32px 36px;display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:250px}
+.hm-art{position:absolute;left:0;top:0;height:100%;width:44%;opacity:.95;pointer-events:none}
+.hm-hi{position:relative}.hm-hi small{display:block;font-size:14.5px;font-weight:500;color:var(--hero-sub)}
+.hm-hi h1{margin:6px 0 0;font-size:clamp(28px,4.4vw,42px);line-height:1.25;font-weight:700}
+.hm-act{position:relative;display:flex;flex-direction:column;gap:14px}
+.hm-btns{display:flex;gap:12px;flex-wrap:wrap}
+.hm-b1,.hm-b2{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:18px;padding:14px 26px;font-size:17.5px;font-weight:700;cursor:pointer;min-height:48px}
+.hm-b1{background:var(--hero-ink);color:var(--hero);border:1.5px solid var(--hero-ink)}
+.hm-b2{background:transparent;color:var(--hero-ink);border:1.5px solid var(--hero-line);font-weight:600}
+.hm-cont{align-self:flex-start;background:none;border:0;padding:6px 0;color:var(--hero-sub);font-size:14.5px;cursor:pointer;text-align:start}
+.hm-cont b{color:var(--hero-ink);font-weight:600}
+.hm-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:22px 24px;min-width:0}
+.hm-big{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-radius:30px;padding:26px 28px}
+.hm-lbl{font-size:14.5px;font-weight:600;color:var(--muted)}
+.hm-num{font-size:78px;line-height:.95;font-weight:700;letter-spacing:-2px}
+.hm-up{font-size:14px;color:#2B8A3E;font-weight:600}
+.hm-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.hm-tile{display:flex;flex-direction:column;gap:9px}
+.hm-tile .t{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hm-tile b{font-size:38px;font-weight:700;line-height:1}
+.hm-tile span.s{font-size:13.5px;color:var(--muted);line-height:1.6}
+.hm-ring{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hm-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.hm-h h2{margin:0;font-size:19px;font-weight:700}.hm-h span{font-size:13.5px;color:var(--muted)}
+.hm-bars{display:flex;align-items:flex-end;gap:12px;height:132px;margin-top:12px}
+.hm-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;height:100%}
+.hm-bars i{display:block;width:100%;background:var(--accent);border-radius:9px;min-height:4px}
+.hm-bars span{font-size:12px;color:var(--muted)}.hm-bars .today span{color:var(--ink);font-weight:700}
+.hm-donut{display:flex;align-items:center;gap:20px}
+.hm-leg{display:flex;flex-direction:column;gap:8px;font-size:14px;min-width:0;flex:1}
+.hm-leg div{display:flex;align-items:center;gap:8px}.hm-leg i{width:12px;height:12px;border-radius:4px;flex:none}.hm-leg b{margin-inline-start:auto;font-weight:600}
+.hm-leg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.hm-fold{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:start;color:inherit;min-width:0}
+.hm-fold.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.hm-fold .fi{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.hm-fold .fm{min-width:0;display:flex;flex-direction:column;gap:2px}.hm-fold b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm-fold small{font-size:13px;color:var(--muted)}
+.hm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.hm-map{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:start;color:inherit;min-width:0}
+.hm-map:hover{border-color:var(--accent)}
+.hm-th{height:112px;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,var(--surface));display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.hm-th svg{height:84px;width:auto;max-width:90%}
+.hm-mm{padding:0 6px 4px;display:flex;flex-direction:column;gap:5px}
+.hm-mm .a{display:flex;align-items:center;justify-content:space-between;gap:10px}.hm-mm b{font-size:16.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-mm small{font-size:13px;color:var(--muted)}.hm-mm em{font-style:normal;font-size:12.5px;color:var(--accent);font-weight:600}
+.hm-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:13px 20px;font-size:14px}
+.hm-foot .bt{display:flex;gap:8px;flex-wrap:wrap}.hm-foot button{border:0;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);border-radius:12px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer}
+.hm-foot button.warn{color:var(--danger)}
+.hm-empty{color:var(--muted);font-size:14.5px;padding:8px 2px}
+@media (max-width:760px){.hm-row{flex-direction:column}.hm-row>*{flex:0 0 auto!important}.hm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hm-hero{padding:24px 22px;min-height:0}.hm-art{width:60%;opacity:.6}.hm-num{font-size:56px}.hm-big{padding:18px 20px}.hm-b1,.hm-b2{flex:1 1 100%}.hm-card{padding:16px 18px}.hm-tile b{font-size:30px}.hm-pill{display:none}}
+@media (max-width:520px){.closeb span{display:none}.brand>span:last-child{display:none}.hm-art{display:none}}
+.closeb{background:var(--ink)!important;color:var(--bg)!important;width:auto;padding:0 14px;gap:8px;font:700 14.5px var(--font);border-radius:13px}
+.closeb:hover{opacity:.9}
+@media (max-width:520px){.closeb{width:40px;padding:0}}
 .fbar[hidden]{display:none}.fbar span{opacity:.7}.fbar b{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px var(--font);cursor:pointer}
 .app.focus .fbar{top:calc(10px + env(safe-area-inset-top,0px))}
@@ -613,7 +682,10 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 </head>
 <body>
 <div class="app" dir="rtl" lang="ar" id="app">
+  <section class="home" id="home" hidden aria-label="الصفحة الرئيسية"></section>
+
   <header class="top">
+    <button class="ib closeb" id="bClose" aria-label="إغلاق الخريطة والعودة للرئيسية" title="إغلاق الخريطة والعودة للرئيسية"></button>
     <button class="brand" id="bBrand" aria-label="خرائطي والحساب">
       <span class="lg"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="var(--ink)"/><g fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="var(--bg)"/><circle cx="8" cy="8.5" r="2" fill="var(--bg)"/><circle cx="22" cy="8.5" r="2" fill="var(--bg)"/><circle cx="15" cy="23" r="2" fill="var(--bg)"/></svg><i class="sdot s-local" id="sdot"></i></span>
       <span>ذاكرتي</span>
@@ -935,14 +1007,15 @@ const allFolders = () => [...new Set([...(lib.folders || []), ...Object.values(l
 function allTags() { const c = new Map(); Object.values(lib.maps).forEach(m => (m.tags || []).forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ar')); }
 function save() { // the open map changed
   const m = lib.maps[lib.current]; if (!m) return;
-  delete m.tmp; // the first real change turns the temporary map into a normal one
+  if (m.tmp && isBlankTree(state.tree)) { m.tree = state.tree; return; } // a new map stays temporary (not saved, not synced) until something is written in it
+  delete m.tmp;
   pruneRels(); pruneSums(); m.tree = state.tree; m.template = state.template; m.palette = state.palette; m.title = (state.tree.text || '').trim() || 'بدون عنوان';
   m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; m.tooLarge = false; m.auto = false;
   persistLib(); schedulePush(); updateSyncUI();
 }
 let navStack = []; // trail of maps visited through map links, for the way back
-function openMap(id, animate, keepNav) {
-  const m = lib.maps[id]; if (!m) return; if (!keepNav) navStack = [];
+function openMap(id, animate, keepNav, keepHome) {
+  const m = lib.maps[id]; if (!m) return; if (!keepNav) navStack = []; if (!keepHome) hideHome();
   { const prev = lib.maps[lib.current]; if (prev && prev.tmp && prev.id !== id) delete lib.maps[prev.id]; } // an untouched temporary map just disappears
   focusId = null; lib.current = id; state.tree = m.tree; state.template = TEMPLATES[m.template] ? m.template : 'radial'; state.palette = PALETTES[m.palette] ? m.palette : 'default'; applyPalette(); state.sel = null;
   hist = []; redoSt = []; persistLib(); render(); fitView(!!animate); userMoved = false; syncNav();
@@ -956,7 +1029,7 @@ function syncNav() {
 }
 function goMap(id, fromNode, then) {
   const m = lib.maps[id]; if (!m || m.tmp) { toast('الخريطة المرتبطة غير موجودة'); return; }
-  if (id === lib.current) { if (then) then(); return; }
+  if (id === lib.current) { hideHome(); if (then) then(); return; }
   navStack.push({ id: lib.current, sel: fromNode || state.sel, x: view.x, y: view.y, k: view.k });
   closePops(); closeSheets(); openMap(id, true, true); if (then) then(); syncNav();
 }
@@ -2179,7 +2252,7 @@ function showHint(force) {
   $hint.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(hideHint, force ? 6500 : 5000);
 }
 function initChrome() {
-  $('#bUndo').innerHTML = ic('redo'); $('#bRedo').innerHTML = ic('undo'); $('#bMenu').innerHTML = ic('dots');
+  $('#bClose').innerHTML = ic('x', 18) + '<span>إغلاق الخريطة</span>'; $('#bUndo').innerHTML = ic('redo'); $('#bRedo').innerHTML = ic('undo'); $('#bMenu').innerHTML = ic('dots');
   $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#bTools').innerHTML = ic('tools'); $('#xSty').innerHTML = ic('x');
   $('#bZin').innerHTML = ic('plus'); $('#bZout').innerHTML = ic('minus'); $('#bFit').innerHTML = ic('fit'); $('#bFull').innerHTML = ic('fs'); syncFoldBtn();
   btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bColBr'), 'fold', 'طيّ الفرع'); btn($('#bExpBr'), 'unfold', 'فتح الفرع'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bBrush'), 'brush', 'نمط'); btn($('#bMore'), 'dots', 'المزيد');
@@ -2198,7 +2271,7 @@ function initChrome() {
   $hint.textContent = coarse ? 'المس عقدة لتحديدها · اضغط مطولاً لتحريكها' : 'انقر عقدة لتحديدها · اسحبها لتغيير مكانها';
   refreshThemeItem();
 }
-function refreshStartItem() { $('#mStart').innerHTML = ic('grid', 20) + `<span>عند الفتح: ${state.startNew === false ? 'آخر خريطة' : 'خريطة جديدة'}</span>`; }
+function refreshStartItem() { $('#mStart').innerHTML = ic('grid', 20) + `<span>عند الفتح: ${state.startNew === false ? 'آخر خريطة' : 'الصفحة الرئيسية'}</span>`; }
 function syncResume() { // while the new map is still untouched, offer the last maps
   const r = $('#resume'); if (!r) return; const cur = lib.maps[lib.current];
   if (!cur || !cur.tmp) { r.hidden = true; return; }
@@ -3672,12 +3745,12 @@ function wire() {
     importFiles(fl);
   });
   $('#resume').addEventListener('click', e => { const b = e.target.closest('[data-resume]'); if (b) openMap(b.dataset.resume, true); });
-  $('#mStart').onclick = () => { closeMenu(); state.startNew = state.startNew === false; savePref(); refreshStartItem(); toast(state.startNew === false ? 'سيفتح التطبيق على آخر خريطة' : 'سيفتح التطبيق على خريطة جديدة'); };
+  $('#mStart').onclick = () => { closeMenu(); state.startNew = state.startNew === false; savePref(); refreshStartItem(); toast(state.startNew === false ? 'سيفتح التطبيق على آخر خريطة' : 'سيفتح التطبيق على الصفحة الرئيسية'); };
   $('#mTheme').onclick = () => { closeMenu(); state.theme = effectiveDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = state.theme; savePref(); refreshThemeItem(); applyPalette(); };
   bindDet();
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (relMode) cancelRel(); closeSheets(); closeMenu(); return; }
-    if (editing || e.target.closest('input,textarea,select,[contenteditable]') || (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) || document.querySelector('.sheet.on:not(#shSty)')) return; // shortcuts keep working after tapping a toolbar button
+    if (editing || e.target.closest('input,textarea,select,[contenteditable]') || (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) || document.querySelector('.sheet.on:not(#shSty)') || homeOn) return; // shortcuts keep working after tapping a toolbar button
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
@@ -3715,6 +3788,7 @@ function statusText() { return (cloud.note || STATUS_TEXT[cloud.status] || '') +
 function updateSyncUI() {
   const d = $('#sdot'); if (d) { d.className = 'sdot s-' + cloud.status; d.parentElement.parentElement.title = statusText(); }
   if ($('#shLib').classList.contains('on') && !libBusy) renderLib();
+  scheduleHome();
 }
 let rtf = null; try { rtf = new Intl.RelativeTimeFormat('ar-u-nu-latn', { numeric: 'auto' }); } catch (e) {}
 function ago(ts) {
@@ -3808,7 +3882,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && clo
 
 /* ---------- library sheet ---------- */
 let libBusy = false, libConfirm = null, libConfirmT = 0;
-function newBlank() { const r = createMap(blankTree(), 'radial'); if (libFolder && libFolder !== '__none') { r.folder = libFolder; persistLib(); schedulePush(300); } select('root'); setTimeout(() => startEdit('root', true), 60); } // the cursor waits in the central node
+function newBlank() { closeSheets(); newBlankMap(libFolder && libFolder !== '__none' ? libFolder : ''); }
 let libQ = '', libSort = 'recent', libFolder = '', libTags = new Set(), libAdding = false, libRenaming = false, libFDel = false; const idxCache = new Map();
 function mapIndex(m) { const c = idxCache.get(m.id); if (c && c.u === m.updatedAt) return c; const parts = []; walk(m.tree, n => { parts.push(n.text, n.desc || '', n.note || ''); }); const v = { u: m.updatedAt, t: norm(m.title + ' ' + (m.folder || '') + ' ' + (m.tags || []).join(' ')), all: norm(parts.join(' \u0001 ')) }; idxCache.set(m.id, v); return v; }
 function libFilter(all) {
@@ -3891,7 +3965,7 @@ function bindLib() {
     if (q('#libFDel')) { if (!libFDel) { libFDel = true; renderLib(); return; } deleteFolder(libFolder); return; }
     const og = q('[data-org]'); if (og) { openOrg(og.dataset.org); return; }
     const hc = q('[data-hitnode]'); if (hc) { const mid = hc.dataset.hitmap, nid = hc.dataset.hitnode; closeSheets(); goMap(mid, null, () => showNode(nid)); return; }
-    const o = q('[data-open]'); if (o) { closeSheets(); if (o.dataset.open !== lib.current) openMap(o.dataset.open, true); return; }
+    const o = q('[data-open]'); if (o) { closeSheets(); if (o.dataset.open !== lib.current || homeOn) openMap(o.dataset.open, true); return; }
     const x = q('[data-del]');
     if (x) {
       const id = x.dataset.del;
@@ -3943,15 +4017,113 @@ function bindOrg() {
 function deleteMap(id) {
   const m = lib.maps[id]; if (!m) return;
   delete lib.maps[id]; if (m.synced && !lib.tomb.includes(id)) lib.tomb.push(id);
-  if (lib.current === id) { const n = byRecent()[0]; if (n) openMap(n.id, true); else { const r = newRec(blankTree(), 'radial'); openMap(r.id, true); } }
+  if (lib.current === id) { const n = byRecent()[0]; if (n) openMap(n.id, true, false, homeOn); else { const r = newRec(blankTree(), 'radial'); openMap(r.id, true, false, homeOn); } }
   persistLib(); schedulePush(200); renderLib(); toast('حُذفت الخريطة');
+}
+
+/* ---------- home screen: stats, folders and recent maps; the app opens here and «close map» comes back here ---------- */
+let homeOn = false, homeFolder = null, homeRaf = 0, homeConfirm = false;
+const BLANK_TEXT = blankTree().text;
+const isBlankTree = t => !!t && !(t.children || []).length && (!t.text || !t.text.trim() || t.text === BLANK_TEXT) && !t.note && !t.link && !t.img && !(t.icons || []).length && !t.emoji && !(t.ml || []).length;
+const hsv = (p, s = 22, w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const H_FOLDER = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.4h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>';
+function homeData() {
+  const maps = byRecent(), now = Date.now(), DAY = 864e5, treeOf = m => m.id === lib.current ? state.tree : m.tree;
+  const D = { maps, nodes: 0, links: 0, linked: new Set(), tk: { todo: 0, doing: 0, done: 0 }, per: new Map(), weeks: new Array(12).fill(0), days: [], tpl: [] };
+  const tc = new Map();
+  maps.forEach(m => {
+    const a = { todo: 0, doing: 0, done: 0 }; let n = 0;
+    walk(treeOf(m), x => { n++; (x.icons || []).forEach(i => { if (TASK_RE.test(i)) a[i]++; }); (x.ml || []).forEach(l => { const r = mapRec(l); if (r) { D.links++; D.linked.add(m.id); D.linked.add(r.id); } }); });
+    D.nodes += n; D.per.set(m.id, { n, a }); D.tk.todo += a.todo; D.tk.doing += a.doing; D.tk.done += a.done;
+    const w = Math.floor((now - m.updatedAt) / (7 * DAY)); if (w >= 0 && w < 12) D.weeks[11 - w]++;
+    const tn = (TEMPLATES[m.template] || TEMPLATES.radial).name; tc.set(tn, (tc.get(tn) || 0) + 1);
+  });
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const names = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  for (let i = 6; i >= 0; i--) { const s = t0.getTime() - i * DAY, c = maps.filter(m => m.updatedAt >= s && m.updatedAt < s + DAY).length; D.days.push({ name: names[new Date(s).getDay()], c, today: i === 0 }); }
+  const arr = [...tc.entries()].sort((a, b) => b[1] - a[1]); const top = arr.slice(0, 3), rest = arr.slice(3).reduce((a, x) => a + x[1], 0);
+  D.tpl = top.map(([name, c]) => ({ name, c })); if (rest) D.tpl.push({ name: 'أخرى', c: rest });
+  D.empty = maps.filter(m => isBlankTree(treeOf(m)));
+  return D;
+}
+function homeRing(a, s = 30) { const tot = a.todo + a.doing + a.done; if (!tot) return ''; const p = Math.round(100 * (a.done + a.doing / 2) / tot), C = 2 * Math.PI * 15, full = p === 100;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" role="img" aria-label="${p}% من المهام" style="flex:none"><circle cx="20" cy="20" r="15" fill="none" stroke="color-mix(in srgb,var(--ink) 12%,transparent)" stroke-width="5"/><circle cx="20" cy="20" r="15" fill="none" stroke="#2B8A3E" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 20 20)"/>${full ? '<path d="M13 20.5 18 25l9-10" fill="none" stroke="#2B8A3E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' : ''}</svg>`; }
+function homeMapCard(m, D) {
+  const t = TEMPLATES[m.template] || TEMPLATES.radial, p = D.per.get(m.id) || { n: 1, a: { todo: 0, doing: 0, done: 0 } };
+  return `<button type="button" class="hm-map" data-hmap="${esc(m.id)}"><span class="hm-th"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg></span>`
+    + `<span class="hm-mm"><span class="a"><b>${esc(m.title || 'بدون عنوان')}</b>${homeRing(p.a)}</span><small>${esc(t.name)} · ${p.n} عقدة · ${esc(ago(m.updatedAt))}</small>${m.folder ? `<em>📁 ${esc(m.folder)}</em>` : ''}</span></button>`;
+}
+function renderHome() {
+  const el = $('#home'); if (!el) return; const D = homeData(), maps = D.maps, last = maps[0], now = new Date();
+  const hr = now.getHours(), hi = hr < 12 ? 'صباح الخير' : 'مساء الخير', dt = now.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fol = allFolders(), none = maps.filter(m => !m.folder).length, cnt = f => maps.filter(m => m.folder === f).length;
+  const thisMonth = maps.filter(m => now - m.updatedAt < 30 * 864e5).length, wmax = Math.max(1, ...D.weeks), dmax = Math.max(1, ...D.days.map(d => d.c));
+  const tk = D.tk, tt = tk.todo + tk.doing + tk.done, pct = tt ? Math.round(100 * (tk.done + tk.doing / 2) / tt) : 0, RC = 2 * Math.PI * 32;
+  const tsum = D.tpl.reduce((a, x) => a + x.c, 0) || 1, CC = 2 * Math.PI * 37; let off = 0;
+  const donut = D.tpl.map((x, i) => { const L = CC * x.c / tsum, s = `<circle cx="50" cy="50" r="37" stroke="var(--b${i})" stroke-dasharray="${L.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += L; return s; }).join('');
+  const bk = bkGet(BK_KEY), cloudOn = !!cloud.uid;
+  const art = `<svg class="hm-art" viewBox="0 0 400 260" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M170 130C220 130 220 66 270 66" stroke="var(--b0)"/><path d="M170 130C220 130 220 130 280 130" stroke="var(--b1)"/><path d="M170 130C220 130 220 196 270 196" stroke="var(--b2)"/><path d="M270 66C305 66 305 36 340 36M270 66C305 66 305 96 340 96" stroke="var(--b0)"/><path d="M280 130C315 130 315 166 350 166" stroke="var(--b1)"/><path d="M270 196C305 196 305 228 340 228" stroke="var(--b2)"/></g><rect x="110" y="112" width="76" height="36" rx="18" fill="var(--hero-ink)"/><rect x="254" y="54" width="48" height="24" rx="12" fill="var(--b0)"/><rect x="264" y="118" width="52" height="24" rx="12" fill="var(--b1)"/><rect x="254" y="184" width="48" height="24" rx="12" fill="var(--b2)"/><g fill="none" stroke-width="2.4"><rect x="334" y="26" width="44" height="20" rx="10" stroke="var(--b0)"/><rect x="334" y="86" width="44" height="20" rx="10" stroke="var(--b0)"/><rect x="342" y="156" width="40" height="20" rx="10" stroke="var(--b1)"/><rect x="334" y="218" width="44" height="20" rx="10" stroke="var(--b2)"/></g></svg>`;
+  const folderHtml = fol.length || none ? `<div class="hm-folders">` + fol.map((f, i) => `<button type="button" class="hm-fold${homeFolder === f ? ' on' : ''}" data-hfolder="${esc(f)}" style="--c:var(--b${i % 6})"><span class="fi">${hsv(H_FOLDER, 24)}</span><span class="fm"><b>${esc(f)}</b><small>${cnt(f)} خريطة</small></span></button>`).join('')
+    + (fol.length && none ? `<button type="button" class="hm-fold${homeFolder === '__none' ? ' on' : ''}" data-hfolder="__none" style="--c:var(--muted)"><span class="fi">${hsv(H_FOLDER, 24)}</span><span class="fm"><b>بدون مجلد</b><small>${none} خريطة</small></span></button>` : '') + '</div>' : '<div class="hm-empty">لا مجلدات بعد. أنشئ مجلداً من «خرائطي» لتنظيم خرائطك.</div>';
+  let folderMaps = '';
+  if (homeFolder) { const list = maps.filter(m => homeFolder === '__none' ? !m.folder : m.folder === homeFolder); folderMaps = `<div class="hm-h"><h2>${homeFolder === '__none' ? 'بدون مجلد' : '📁 ' + esc(homeFolder)}</h2><span>${list.length} خريطة</span></div>` + (list.length ? `<div class="hm-list">${list.map(m => homeMapCard(m, D)).join('')}</div>` : '<div class="hm-empty">لا توجد خرائط في هذا المجلد.</div>'); }
+  el.innerHTML = `<div class="hm">
+    <div class="hm-top"><div class="hm-logo"><svg width="38" height="38" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="var(--ink)"/><g fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="var(--bg)"/><circle cx="8" cy="8.5" r="2" fill="var(--bg)"/><circle cx="22" cy="8.5" r="2" fill="var(--bg)"/><circle cx="15" cy="23" r="2" fill="var(--bg)"/></svg>ذاكرتي</div>
+      <div class="hm-r"><span class="hm-pill"><i class="${cloudOn ? 'on' : ''}"></i>${esc(cloudOn ? statusText() || 'متزامن' : 'على هذا الجهاز فقط')}</span><button type="button" class="hm-ib" id="hmMenu" aria-label="المزيد" aria-haspopup="menu">${ic('dots', 20)}</button></div></div>
+    <div class="hm-row"><section class="hm-hero">${art}<div class="hm-hi"><small>${hi} · ${esc(dt)}</small><h1>ماذا ترسم اليوم؟</h1></div>
+      <div class="hm-act"><div class="hm-btns"><button type="button" class="hm-b1" data-hnew>${hsv('<path d="M12 5v14M5 12h14"/>', 22, 2.3)}خريطة جديدة</button><button type="button" class="hm-b2" data-hopen>${hsv(H_FOLDER, 22)}فتح خريطة</button></div>
+      ${last ? `<button type="button" class="hm-cont" data-hmap="${esc(last.id)}">متابعة آخر خريطة: <b>«${esc((last.title || 'بدون عنوان').slice(0, 40))}»</b> · ${esc(ago(last.updatedAt))} ‹</button>` : ''}</div></section>
+      <section class="hm-card hm-big"><div class="hm-lbl">خرائطي</div><div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class="hm-num">${maps.length}</div>${thisMonth ? `<div class="hm-up">${thisMonth} نشطة هذا الشهر</div>` : ''}</div>
+      <svg width="100%" height="58" viewBox="0 0 300 58" preserveAspectRatio="none" role="img" aria-label="الخرائط المعدّلة في آخر 12 أسبوعاً"><g fill="var(--accent)">${D.weeks.map((v, i) => { const h = Math.max(4, Math.round(54 * v / wmax)); return `<rect x="${4 + i * 25}" y="${58 - h}" width="16" height="${h}" rx="5" opacity="${(.3 + .7 * (i + 1) / 12).toFixed(2)}"/>`; }).join('')}</g></svg></section></div>
+    <div class="hm-tiles">
+      <div class="hm-card hm-tile"><div class="t"><span class="hm-lbl">عقد</span><span style="color:var(--b0)">${hsv('<circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6" r="1.8"/><circle cx="12" cy="20" r="1.8"/><path d="M10 10.5 6.2 7.2M14 10.5l3.8-3.3M12 14.6v3.6"/>', 22, 2)}</span></div><b>${D.nodes.toLocaleString('en')}</b><span class="s">${maps.length ? 'بمعدل ' + Math.round(D.nodes / maps.length) + ' عقدة للخريطة' : '—'}</span></div>
+      <div class="hm-card hm-tile"><div class="t"><span class="hm-lbl">مجلدات</span><span style="color:var(--b1)">${hsv(H_FOLDER, 22, 2)}</span></div><b>${fol.length}</b><span class="s">${none} خريطة بلا مجلد</span></div>
+      <div class="hm-card hm-tile"><div class="t"><span class="hm-lbl">روابط بين الخرائط</span><span style="color:var(--b3)">${hsv('<rect x="3" y="4" width="10" height="8" rx="2"/><rect x="11" y="12" width="10" height="8" rx="2"/>', 22, 2)}</span></div><b>${D.links}</b><span class="s">${D.linked.size ? 'بين ' + D.linked.size + ' خريطة' : 'لا روابط بعد'}</span></div>
+      <div class="hm-card hm-tile"><div class="hm-ring"><div style="display:flex;flex-direction:column;gap:9px"><span class="hm-lbl">إنجاز المهام</span><span class="s">${tt ? `${tk.done} تمّت<br>${tk.doing} قيد التنفيذ<br>${tk.todo} لم تبدأ` : 'لا مهام بعد'}</span></div>
+        <svg width="96" height="96" viewBox="0 0 80 80" role="img" aria-label="${pct}% من المهام منجزة"><circle cx="40" cy="40" r="32" fill="none" stroke="color-mix(in srgb,var(--ink) 12%,transparent)" stroke-width="9"/>${tt ? `<circle cx="40" cy="40" r="32" fill="none" stroke="#2B8A3E" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(RC * pct / 100).toFixed(1)} ${RC.toFixed(1)}" transform="rotate(-90 40 40)"/>` : ''}<text x="40" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)" font-family="inherit">${tt ? pct + '%' : '—'}</text></svg></div></div>
+    </div>
+    <div class="hm-row"><section class="hm-card" style="flex:1.7 1 0"><div class="hm-h"><h2>نشاطك هذا الأسبوع</h2><span>خرائط عدّلتَها كل يوم</span></div><div class="hm-bars">${D.days.map(d => `<div class="${d.today ? 'today' : ''}"><i style="height:${Math.max(4, Math.round(100 * d.c / dmax))}%;opacity:${d.today ? 1 : .55}"></i><span>${d.c ? d.c + ' · ' : ''}${esc(d.name)}</span></div>`).join('')}</div></section>
+      <section class="hm-card" style="flex:1 1 0"><div class="hm-h"><h2>قوالبك المفضلة</h2></div><div class="hm-donut" style="margin-top:14px"><svg width="118" height="118" viewBox="0 0 100 100" role="img" aria-label="القوالب الأكثر استخداماً" style="flex:none"><g fill="none" stroke-width="15" transform="rotate(-90 50 50)">${donut}</g></svg><div class="hm-leg">${D.tpl.map((x, i) => `<div><i style="background:var(--b${i})"></i><span>${esc(x.name)}</span><b>${Math.round(100 * x.c / tsum)}%</b></div>`).join('')}</div></div></section></div>
+    <div class="hm-h" style="margin-top:4px"><h2>المجلدات</h2><span>${fol.length} مجلد</span></div>${folderHtml}${folderMaps}
+    ${homeFolder ? '' : `<div class="hm-h" style="margin-top:4px"><h2>أحدث خرائطك</h2><button type="button" class="hm-cont" data-hopen style="color:var(--accent);font-weight:600">عرض كل الخرائط ‹</button></div>` + (maps.length ? `<div class="hm-list">${maps.slice(0, 3).map(m => homeMapCard(m, D)).join('')}</div>` : '<div class="hm-empty">لا خرائط بعد. اضغط «خريطة جديدة» لتبدأ.</div>')}
+    <div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button><button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>
+  </div>`;
+}
+function scheduleHome() { if (!homeOn || homeRaf) return; homeRaf = requestAnimationFrame(() => { homeRaf = 0; if (homeOn) { const y = $('#home').scrollTop; renderHome(); $('#home').scrollTop = y; } }); }
+function showHome() {
+  closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
+  const c = lib.maps[lib.current]; if (c && c.tmp) { const other = byRecent()[0]; if (other) openMap(other.id, false, true, true); } // an untouched new map is simply dropped (openMap removes it)
+  homeOn = true; homeFolder = null; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = 0; persistLib();
+}
+function hideHome() { if (!homeOn) return; homeOn = false; $('#home').hidden = true; $('#app').classList.remove('homeon'); }
+function newBlankMap(folder) { // the new map is temporary: it is kept only once something is written in it
+  const c = lib.maps[lib.current]; if (c && !c.tmp) lib.lastReal = c.id;
+  const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; if (folder) r.folder = folder; openMap(r.id, true); select('root'); setTimeout(() => startEdit('root', true), 120);
+}
+function purgeMaps(ids) {
+  ids.forEach(id => { const m = lib.maps[id]; if (!m) return; delete lib.maps[id]; if (m.synced && !lib.tomb.includes(id)) lib.tomb.push(id); });
+  if (!lib.maps[lib.current]) { const n = byRecent()[0]; if (n) openMap(n.id, false, true, true); else { const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; openMap(r.id, false, true, true); } }
+  persistLib(); schedulePush(200); renderHome();
+}
+function bindHome() {
+  $('#bClose').onclick = showHome;
+  $('#home').addEventListener('click', e => {
+    const q = a => e.target.closest(a); let b;
+    if (q('[data-hnew]')) { newBlankMap(); return; }
+    if (q('[data-hopen]')) { openLib(); return; }
+    if ((b = q('[data-hmap]'))) { openMap(b.dataset.hmap, true); return; }
+    if ((b = q('[data-hfolder]'))) { homeFolder = homeFolder === b.dataset.hfolder ? null : b.dataset.hfolder; renderHome(); return; }
+    if (q('#hmMenu')) { const m = $('#menu'); m.hidden = !m.hidden; return; }
+    if (q('[data-hbackup]')) { backupAll(); return; }
+    if (q('[data-himport]')) { $('#fileIn').click(); return; }
+    if (q('[data-hclean]')) { const d = homeData().empty; if (!d.length) return; if (!homeConfirm) { homeConfirm = true; renderHome(); toast('اضغط مرة أخرى للتأكيد. تُحذف فقط الخرائط التي لا فروع فيها ولا محتوى'); setTimeout(() => { if (homeConfirm) { homeConfirm = false; scheduleHome(); } }, 6000); return; } homeConfirm = false; purgeMaps(d.map(m => m.id)); return; }
+  });
 }
 
 /* ---------- boot ---------- */
 (async () => {
   loadPref();
   if (state.theme) document.documentElement.dataset.theme = state.theme;
-  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); applyView();
+  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); bindHome(); applyView();
   const uid = await Promise.race([bootAccount(), sleep(3500).then(() => null)]);
   LKEY = 'zakerati.v2.' + (uid || 'local');
   let L = readLib(LKEY);
@@ -3964,15 +4136,14 @@ function deleteMap(id) {
   }
   if (!lib.maps[lib.current]) lib.current = (byRecent()[0] || newRec(sampleTree(), 'radial')).id;
   let startFresh = false;
-  try { const first = !sessionStorage.getItem('zakerati.sess'); sessionStorage.setItem('zakerati.sess', '1'); startFresh = first && state.startNew !== false && Object.values(lib.maps).some(m => !m.auto); } catch (e) {} // only a cold start, never a reload or a return from the background
-  if (startFresh) { lib.lastReal = lib.current; const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; lib.current = r.id; }
+  try { const first = !sessionStorage.getItem('zakerati.sess'); sessionStorage.setItem('zakerati.sess', '1'); startFresh = first && state.startNew !== false && !/^#edit/.test(location.hash); } catch (e) {} // a link ending in #edit skips the home screen // only a cold start, never a reload or a return from the background
   const cur = lib.maps[lib.current]; state.tree = cur.tree; state.template = cur.template; state.palette = PALETTES[cur.palette] ? cur.palette : 'default'; applyPalette(); persistLib();
   const fontsReady = (document.fonts && document.fonts.load)
     ? Promise.race([Promise.all(['400', '600', '700', '800'].map(w => document.fonts.load(`${w} 16px "IBM Plex Sans Arabic"`, 'ذاكرتي'))), sleep(1800)])
     : Promise.resolve();
   await fontsReady.catch(() => {});
   render(); fitView(false); updateSyncUI(); setTimeout(() => showHint(false), 900);
-  if (startFresh) { select('root'); setTimeout(() => startEdit('root', true), 120); } // the cursor waits in the central node
+  if (startFresh) showHome(); // the app opens on the home screen
   if (uid) startCloud(); else setStatus('local');
   setTimeout(bkRemind, 2500);
 })();

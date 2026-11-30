@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const p = await (await b.newContext({ viewport: { width: 1100, height: 800 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   await p.setInputFiles('#fileIn', 'xm_test/deep.json'); await p.waitForTimeout(1200);
   const stat = () => p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const t = l.maps[l.current].tree; const r = {}; (t.children || []).forEach(c => { let n = 0, tot = 0; (function w(x, top) { if (!top && (x.children || []).length) { tot++; if (x.collapsed) n++; } (x.children || []).forEach(k => w(k, false)); if (top && x.collapsed) n += 1000; })(c, true); r[c.text] = [n, tot]; }); return r; });
   for (const tpl of ['radial', 'fishL']) {

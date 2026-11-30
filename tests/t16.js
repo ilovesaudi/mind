@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
   const b = await chromium.launch(); const errs=[];
   const p = await (await b.newContext({ viewport: { width: 1000, height: 700 } })).newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html'));
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit');
   await p.waitForTimeout(1500);
   console.log('hint shown at start:', await p.locator('#hint.on').count());
   await p.waitForTimeout(5600); console.log('hint after 5.6s:', await p.locator('#hint.on').count());

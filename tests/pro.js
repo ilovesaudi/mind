@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const errs=[];
   const ctx = await b.newContext({ viewport: { width: 1000, height: 720 } });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('DIALOG'); d.dismiss(); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   const count = () => p.locator('.tn').count();
   const n0 = await count(); console.log('nodes:', n0);
   // duplicate a subtree via the more menu

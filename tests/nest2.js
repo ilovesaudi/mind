@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const errs=[];
   const p = await (await b.newContext({ viewport: { width: 1100, height: 760 } })).newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   await p.setInputFiles('#fileIn','xm_test/flow.json'); await p.waitForTimeout(900);
   const sel = async tpl => { const tab = ['decL','decR'].includes(tpl)?'maps':'dg'; await p.click('#bTpl'); await p.waitForTimeout(200); await p.click(`[data-tab="${tab}"]`); await p.click(`[data-tpl="${tpl}"]`); await p.waitForTimeout(800); };
   const tree = () => p.evaluate(()=>JSON.parse(localStorage.getItem('zakerati.v2.local')).maps[JSON.parse(localStorage.getItem('zakerati.v2.local')).current].tree);

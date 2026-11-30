@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const p = await (await b.newContext({ viewport: { width: 1100, height: 760 } })).newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   const trees = () => p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); return Object.values(l.maps).map(m => ({ title: m.title, tree: m.tree })); });
   for (const f of ['zen-rich', 'legacy-rich']) {
     await p.setInputFiles('#fileIn', `xm_test/${f}.xmind`); await p.waitForTimeout(2500);

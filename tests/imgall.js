@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 // does a node image show up in every template (not just as a small badge)?
 (async () => {
   const b = await chromium.launch(); const errs = []; const p = await (await b.newContext({ viewport: { width: 1200, height: 800 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   await p.setInputFiles('#fileIn', 'xm_test/deep.json'); await p.waitForTimeout(1200);
   await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 160; c.height = 100; const x = c.getContext('2d'); x.fillStyle = '#e8590c'; x.fillRect(0, 0, 160, 100); x.fillStyle = '#fff'; x.fillRect(20, 20, 60, 40);
     const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const t = l.maps[l.current].tree; [t.children[0], t.children[0].children[0], t.children[1]].forEach(n => { n.img = c.toDataURL('image/png'); n.iw = 160; n.ih = 100; }); localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); });

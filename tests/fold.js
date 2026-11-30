@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
   const ctx = await b.newContext({ viewport: { width: 1000, height: 760 } });
   await ctx.addInitScript(() => { window.__saves=[]; window.claude = { use: async n => n==='downloads' ? { save: async o => { window.__saves.push({name:o.filename,data:String(o.data)}); } } : null }; });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('DIALOG'); d.dismiss(); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   const L = () => p.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('zakerati.v2.local')).maps).map(m=>m.title+'|'+(m.folder||'-')+'|'+(m.tags||[]).join(',')));
   // import a few maps -> they land in an automatic folder
   await p.setInputFiles('#fileIn', ['xm_test/zen.xmind','xm_test/legacy-go.xmind','xm_test/outline.opml']); await p.waitForTimeout(1200);

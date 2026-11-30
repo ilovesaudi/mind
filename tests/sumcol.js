@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1100, height: 800 } })).newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  const url = 'file://' + require('path').resolve(__dirname, '../src/zakerati.html');
+  const url = 'file://' + require('path').resolve(__dirname, '../src/zakerati.html') + '#edit';
   await p.goto(url); await p.waitForTimeout(2300);
   await p.setInputFiles('#fileIn', 'xm_test/sumcol2.json'); await p.waitForTimeout(1500);
   const info = t => p.evaluate(t => ({ t, sumn: [...document.querySelectorAll('.sumn')].map(e => e.textContent + '@' + Math.round(e.offsetLeft) + ',' + Math.round(e.offsetTop)), paths: document.querySelectorAll('.sumg').length }), t);

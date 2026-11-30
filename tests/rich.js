@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
   const ctx = await b.newContext({ viewport: { width: 1000, height: 720 } });
   await ctx.addInitScript(() => { window.__saves=[]; window.claude = { use: async n => n==='downloads' ? { save: async o => { window.__saves.push({name:o.filename,data:String(o.data)}); } } : null }; });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('DIALOG'); d.dismiss(); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   // open details of "البحث"
   await p.locator('.tn.lv1:has-text("البحث")').first().click(); await p.click('#bDet'); await p.waitForTimeout(400);
   await p.fill('[data-pnote]','ملاحظة طويلة عن البحث\nسطر ثانٍ');

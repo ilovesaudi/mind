@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright'); const fs=require('fs');
     const ctx = await b.newContext(opts);
     await ctx.addInitScript(() => { window.__saves=[]; window.claude = { use: async n => n==='downloads' ? { save: async o => { let d=o.data; if (d instanceof Blob) d = await new Promise(r=>{const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(d);}); else d='TEXT:'+d; window.__saves.push({name:o.filename,data:d}); } } : null }; });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(label+' '+e.message)); p.on('dialog', d => { errs.push('DIALOG'); d.dismiss(); });
-    await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+    await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
     if (tpl!=='radial'){ await p.click('#bTpl'); await p.waitForTimeout(250); await p.click('[data-tab="tl"]'); await p.click(`[data-tpl="${tpl}"]`); await p.waitForTimeout(900); }
     await p.click('#bMenu'); await p.click('#mExp'); await p.waitForTimeout(400);
     if (label==='desk') await p.screenshot({ path:'shots/exp-sheet.png' });

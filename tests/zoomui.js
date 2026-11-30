@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
   for (const [label, opts] of [['ipad', { ...devices['iPad (gen 7)'] }], ['phone', { ...devices['iPhone 13'] }]]) {
     const ctx = await b.newContext(opts); const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(label + ' ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(label + ' ' + m.text()); });
-    await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html')); await p.waitForTimeout(2300);
+    await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
     await p.setInputFiles('#fileIn', 'xm_test/deep.json'); await p.waitForTimeout(1200);
     const box = sel => p.locator(sel).first().boundingBox();
     const vh = await p.evaluate(() => innerHeight);

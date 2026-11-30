@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright'); const fs=require('fs'), pat
   const b = await chromium.launch(); const errs=[];
   const ctx = await b.newContext({ viewport: { width: 1000, height: 720 } });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('DIALOG'); d.dismiss(); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   const D='xm_test/';
   const maps = () => p.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('zakerati.v2.local')).maps).map(m=>m.title+' ['+m.template+']'));
   const rows = () => p.evaluate(()=>[...document.querySelectorAll('#repBody .rrow, #repBody .rsum')].map(e=>e.textContent.replace(/\s+/g,' ').trim()));

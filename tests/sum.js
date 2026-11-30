@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const errs=[];
   const p = await (await b.newContext({ viewport: { width: 1100, height: 760 } })).newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   await p.setInputFiles('#fileIn','xm_test/deep.json'); await p.waitForTimeout(900);
   const tree = () => p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('zakerati.v2.local')); return l.maps[l.current].tree;});
   const pick = async txt => { await p.locator('[data-title]').filter({hasText:new RegExp('^'+txt+'$')}).first().click({force:true}); await p.waitForTimeout(200); };

@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
   const ctx = await b.newContext({ viewport: { width: 1100, height: 760 } });
   await ctx.addInitScript(() => { window.__saves=[]; window.claude = { use: async n => n==='downloads' ? { save: async o => { window.__saves.push({name:o.filename,data:o.data}); } } : null }; });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('DIALOG '+d.message()); d.dismiss(); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   const maps = () => p.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('zakerati.v2.local')).maps).map(m=>m.title));
   const toast = () => p.locator('#toast').textContent();
   // add some colour + collapsed to the sample first

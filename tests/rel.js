@@ -4,7 +4,7 @@ const { chromium, devices } = require('playwright'); const fs=require('fs');
   const ctx = await b.newContext({ ...devices['iPad (gen 7)'] });
   await ctx.addInitScript(() => { window.__saves=[]; window.claude = { use: async n => n==='downloads' ? { save: async o => { window.__saves.push({name:o.filename,data:String(o.data)}); } } : null }; });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('DIALOG'); d.dismiss(); });
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   const tap = async s => { const r=await p.locator(s).first().boundingBox(); await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2); };
   const rels = () => p.evaluate(()=>{ const m=Object.values(JSON.parse(localStorage.getItem('zakerati.v2.local')).maps)[0]; return JSON.stringify((m.tree.rels||[]).map(r=>[r.a.slice(0,4),r.b.slice(0,4),r.t])); });
   await tap('.tn.lv2:has-text("الهوية")'); await p.waitForTimeout(300); await p.tap('#bTools'); await p.waitForTimeout(200); await p.tap('#aRel'); await p.waitForTimeout(300);

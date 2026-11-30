@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
   const b = await chromium.launch(); const errs=[];
   const ctx = await b.newContext({ ...devices['iPad (gen 7)'] });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2300);
+  await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   const bx = async s => p.locator(s).first().boundingBox(); const tap = async s => { const r=await bx(s); await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2); };
   // add note + emoji to "البحث"
   await tap('.tn.lv1:has-text("البحث")'); await p.waitForTimeout(300); await p.tap('#bDet'); await p.waitForTimeout(400);

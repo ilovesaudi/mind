@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   for (const [label, opts] of [['desk', { viewport: { width: 1100, height: 800 } }], ['ipad', { ...devices['iPad (gen 7)'] }]]) {
     const ctx = await b.newContext(opts); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(label + ' ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(label + ' ' + m.text()); });
-    await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html')); await p.waitForTimeout(2300);
+    await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
     await p.setInputFiles('#fileIn', 'xm_test/deep.json'); await p.waitForTimeout(1200);
     const ids = () => p.evaluate(() => new Set([...document.querySelectorAll('#nodes [data-id]')].map(e => e.dataset.id)).size);
     const full = await ids();

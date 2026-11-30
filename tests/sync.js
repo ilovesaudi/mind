@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
     await p.exposeFunction('__bdel', async (path,id) => { if(store[path]) delete store[path][id]; await notify(path); });
     await p.exposeFunction('__bsub', async path => JSON.stringify(store[path]||{}));
     await p.addInitScript(init(name));
-    await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html')); await p.waitForTimeout(2600);
+    await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2600);
     return p;
   };
   const info = p => p.evaluate(() => { const l=JSON.parse(localStorage.getItem('zakerati.v2.u_1')); return { maps:Object.values(l.maps).map(m=>m.title+(m.dirty?'*':'')).join(' | '), cur:l.maps[l.current]?.title, status:document.querySelector('#sdot').className }; });
@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
   // library sheet on A
   await A.click('#bBrand'); await A.waitForTimeout(500); await A.screenshot({ path:'shots/lib-A.png' });
   // new map on A, then B receives it
-  await A.click('#libNew'); await A.waitForTimeout(2200);
+  await A.click('#libNew'); await A.waitForTimeout(900); await A.keyboard.type('خريطة جديدة من A'); await A.keyboard.press('Enter'); await A.waitForTimeout(2200); // a new map is kept once something is written in it
   console.log('A new map -> B:', JSON.stringify(await info(B)));
   // delete on B propagates to A
   await B.click('#bBrand'); await B.waitForTimeout(400);
