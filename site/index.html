@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="d8cfd648">
+<meta name="app-build" content="4c27bfb3">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -593,6 +593,11 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 .mpop button[hidden]{display:none}
 @media (max-width:520px){.mpop{width:calc(100% - 16px);max-width:none;box-sizing:border-box}.mpop .mg{grid-template-columns:repeat(3,1fr)}.mpop button{padding:12px 4px}}
 .fbar{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:18;display:flex;align-items:center;gap:8px;max-width:calc(100% - 16px);padding:6px 8px 6px 12px;background:var(--ink);color:var(--bg);border-radius:999px;box-shadow:var(--shadow);font-size:14px}
+.fbar.nb{top:calc(108px + env(safe-area-inset-top,0px))}.fbar.nb.solo{top:calc(62px + env(safe-area-inset-top,0px))}.app.focus .fbar.nb{top:calc(10px + env(safe-area-inset-top,0px))}
+.mlpop{position:absolute;left:50%;top:calc(120px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;min-width:220px;max-width:calc(100% - 24px);background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.28);padding:8px}
+.mlpop[hidden]{display:none}.mlpop h4{margin:4px 8px 6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.mlpop button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:11px 10px;border-radius:10px;font:600 15px var(--font);text-align:start;cursor:pointer}.mlpop button:hover{background:var(--bg)}
+.mlrow{flex-wrap:nowrap}.mltl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}.mltl.gone{color:var(--muted);text-decoration:line-through}
 .fbar[hidden]{display:none}.fbar span{opacity:.7}.fbar b{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px var(--font);cursor:pointer}
 .app.focus .fbar{top:calc(10px + env(safe-area-inset-top,0px))}
@@ -659,6 +664,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 
   <div class="resume" id="resume" hidden role="navigation" aria-label="متابعة العمل"></div>
 
+  <div class="fbar nb" id="nbar" hidden role="status"><button id="nbBack" type="button"></button><span>إلى</span><b id="nbT"></b></div>
+  <div class="mlpop" id="mlpop" hidden role="menu"></div>
   <div class="fbar" id="fbar" hidden role="status"><span>تركيز</span><b id="fbT"></b><button id="fbUp" type="button">الأب</button><button id="fbX" type="button" aria-label="الخروج من التركيز">خروج ✕</button></div>
 
   <div class="rbanner" id="rbanner" hidden><span id="rbT"></span><button class="btn-s" id="rbX" type="button">إلغاء</button></div>
@@ -682,7 +689,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
   <div class="mpop" id="mpop" hidden role="menu" aria-label="أدوات الخريطة">
     <div class="mg">
       <button id="aCopy"></button><button id="aCut"></button><button id="aPaste"></button><button id="aDup"></button>
-      <button id="aExpAll" hidden></button><button id="aColAll" hidden></button><button id="aFind"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button><button id="aTask"></button><button id="aFocus"></button>
+      <button id="aExpAll" hidden></button><button id="aColAll" hidden></button><button id="aFind"></button><button id="aNum"></button><button id="aNumOff"></button><button id="aRel"></button><button id="aSum"></button><button id="aTask"></button><button id="aFocus"></button><button id="aMaps"></button>
     </div>
   </div>
 
@@ -929,11 +936,51 @@ function save() { // the open map changed
   m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; m.tooLarge = false; m.auto = false;
   persistLib(); schedulePush(); updateSyncUI();
 }
-function openMap(id, animate) {
-  const m = lib.maps[id]; if (!m) return;
+let navStack = []; // trail of maps visited through map links, for the way back
+function openMap(id, animate, keepNav) {
+  const m = lib.maps[id]; if (!m) return; if (!keepNav) navStack = [];
   { const prev = lib.maps[lib.current]; if (prev && prev.tmp && prev.id !== id) delete lib.maps[prev.id]; } // an untouched temporary map just disappears
   focusId = null; lib.current = id; state.tree = m.tree; state.template = TEMPLATES[m.template] ? m.template : 'radial'; state.palette = PALETTES[m.palette] ? m.palette : 'default'; applyPalette(); state.sel = null;
-  hist = []; redoSt = []; persistLib(); render(); fitView(!!animate); userMoved = false;
+  hist = []; redoSt = []; persistLib(); render(); fitView(!!animate); userMoved = false; syncNav();
+}
+/* ---------- links between maps (declutter: split a big map into several and move between them) ---------- */
+const mapRec = l => { const m = l && lib.maps[l.id]; if (m && !m.tmp) return m; const t = String((l && l.t) || '').trim(); if (!t) return null; const c = Object.values(lib.maps).filter(x => !x.tmp && x.title === t); return c.length === 1 ? c[0] : null; };
+const mapTitle = id => { const m = lib.maps[id]; return m ? (m.title || 'بدون عنوان') : ''; };
+function syncNav() {
+  const b = $('#nbar'); if (!b) return; const top = navStack[navStack.length - 1];
+  b.hidden = !top; b.classList.toggle('solo', !viewRoot); if (top) { $('#nbT').textContent = mapTitle(top.id); $('#nbBack').textContent = '↩ رجوع' + (navStack.length > 1 ? ' (' + navStack.length + ')' : ''); }
+}
+function goMap(id, fromNode, then) {
+  const m = lib.maps[id]; if (!m || m.tmp) { toast('الخريطة المرتبطة غير موجودة'); return; }
+  if (id === lib.current) { if (then) then(); return; }
+  navStack.push({ id: lib.current, sel: fromNode || state.sel, x: view.x, y: view.y, k: view.k });
+  closePops(); closeSheets(); openMap(id, true, true); if (then) then(); syncNav();
+}
+function navBack() {
+  let e = null; while (navStack.length) { const x = navStack.pop(); if (lib.maps[x.id] && !lib.maps[x.id].tmp) { e = x; break; } }
+  if (!e) { syncNav(); return; }
+  closePops(); closeSheets(); openMap(e.id, false, true); view.x = e.x; view.y = e.y; view.k = e.k; userMoved = true; applyView();
+  if (e.sel && find(e.sel)) select(e.sel); syncNav();
+}
+function closePops() { const p = $('#mlpop'); if (p) p.hidden = true; }
+function openMlFor(id) {
+  const f = find(id); if (!f) return; const ts = (f.n.ml || []).map(mapRec).filter(Boolean);
+  if (!ts.length) { toast('الخريطة المرتبطة غير موجودة (ربما حُذفت)'); return; }
+  if (ts.length === 1) { goMap(ts[0].id, id); return; }
+  const p = $('#mlpop'); p.innerHTML = `<h4>الخرائط المرتبطة بـ «${esc(f.n.text)}»</h4>` + ts.map(m => `<button type="button" role="menuitem" data-mlgo="${esc(m.id)}" data-from="${esc(id)}">${ic('link', 18)}<span>${esc(m.title || 'بدون عنوان')}</span></button>`).join(''); p.hidden = false;
+}
+function backlinks() { // nodes in other maps that point to the current map
+  const out = [], cur = lib.current, curT = (state.tree.text || '').trim();
+  Object.values(lib.maps).forEach(m => { if (m.id === cur || m.tmp) return; walk(m.tree, n => { (n.ml || []).forEach(l => { const r = mapRec(l); if (r && r.id === cur) out.push({ mapId: m.id, title: m.title, nodeId: n.id, text: n.text }); }); }); });
+  return out;
+}
+function newLinkedMap(move) {
+  const f = state.sel && find(state.sel); if (!f) return; const n = f.n, title = (n.text || '').trim() || 'خريطة جديدة', srcId = lib.current, srcT = lib.maps[srcId].title || state.tree.text;
+  if (move && !n.children.length) { toast('لا فروع لنقلها'); return; }
+  const tree = blankTree(); tree.text = title; if (move) tree.children = n.children; tree.ml = [{ id: srcId, t: srcT }];
+  const rec = newRec(tree, state.template, state.palette); rec.title = title;
+  mutate(() => { if (move) { n.children = []; delete n.collapsed; delete n.sums; } n.ml = (n.ml || []).concat([{ id: rec.id, t: title }]).slice(-8); });
+  persistLib(); schedulePush(300); goMap(rec.id, n.id); toast(move ? 'نُقلت الفروع إلى خريطة جديدة مرتبطة' : 'تم إنشاء خريطة مرتبطة');
 }
 function createMap(tree, template) { const r = newRec(tree, template); persistLib(); openMap(r.id, true); schedulePush(300); return r; }
 
@@ -1010,10 +1057,10 @@ function computeProg() { // id -> { p, t }: share of finished leaf tasks below e
 const progHtml = n => { const r = PROG.get(n.id); if (!r) return ''; const p = r.p, C = 2 * Math.PI * 6.5, d = (C * p / 100).toFixed(1);
   return `<span class="prog${p === 100 ? ' full' : ''}" title="${p}% من المهام"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle class="pbg" cx="8" cy="8" r="6.5"/><circle class="pfg" cx="8" cy="8" r="6.5" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 8 8)"/>${p === 100 ? '<path class="pck" d="M5 8.3l2 2 4-4.4"/>' : ''}</svg><b>${p}%</b></span>`; };
 const iconsHtml = n => { const hp = PROG.has(n.id), ic = (n.icons || []).filter(i => ICO[i] && !(hp && TASK_RE.test(i))); return (n.emoji ? `<span class="emo">${esc(n.emoji)}</span>` : '') + progHtml(n) + (ic.length ? '<span class="icons">' + ic.map(icoSvg).join('') + '</span>' : ''); };
-const BDG = { note: '<path d="M4 3h8a1 1 0 0 1 1 1v6.5L9.5 14H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9.5 14v-3a.5.5 0 0 1 .5-.5h3M5.5 6h5M5.5 8.5h3"/>', link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>', img: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="6" cy="7" r="1.2"/><path d="m3 12 3.4-3.2 2.4 2.2 1.8-1.6L13 12"/>' };
+const BDG = { maps: '<rect x="2.2" y="2.6" width="7" height="5.6" rx="1.4"/><rect x="6.8" y="8" width="7" height="5.4" rx="1.4"/>', note: '<path d="M4 3h8a1 1 0 0 1 1 1v6.5L9.5 14H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9.5 14v-3a.5.5 0 0 1 .5-.5h3M5.5 6h5M5.5 8.5h3"/>', link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>', img: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="6" cy="7" r="1.2"/><path d="m3 12 3.4-3.2 2.4 2.2 1.8-1.6L13 12"/>' };
 const bdg = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${BDG[k]}</svg>`;
 const safeUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u);
-const badgesHtml = (n, noImg) => (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
+const badgesHtml = (n, noImg) => (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
   + (safeUrl(n.link) ? `<a class="bdg" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}" aria-label="فتح الرابط">${bdg('link')}</a>` : '')
   + (!noImg && n.img && !isImg(n.img) ? `<span class="bdg" data-badge="img" title="صورة">${bdg('img')}</span>` : '');
 const isImg = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
@@ -2132,7 +2179,7 @@ function initChrome() {
   $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#bTools').innerHTML = ic('tools'); $('#xSty').innerHTML = ic('x');
   $('#bZin').innerHTML = ic('plus'); $('#bZout').innerHTML = ic('minus'); $('#bFit').innerHTML = ic('fit'); $('#bFull').innerHTML = ic('fs'); syncFoldBtn();
   btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bColBr'), 'fold', 'طيّ الفرع'); btn($('#bExpBr'), 'unfold', 'فتح الفرع'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bBrush'), 'brush', 'نمط'); btn($('#bMore'), 'dots', 'المزيد');
-  btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة'); btn($('#aFocus'), 'focus', 'تركيز'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
+  btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة'); btn($('#aFocus'), 'focus', 'تركيز'); btn($('#aMaps'), 'link', 'ربط بخريطة'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
   $('#ncEdit').innerHTML = ic('edit', 18); $('#ncX').innerHTML = ic('x', 18);
   $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20);
   $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'محتوى'); btn($('#bDel'), 'trash', 'حذف');
@@ -2404,6 +2451,8 @@ function closeRelPop(keepSel) {
   if (had) updateUI();
 }
 function bindRels() {
+  $('#aMaps').onclick = () => { closeMorePop(); if (!state.sel) { toast('اختر عقدة لربطها بخريطة'); return; } styTab = 'content'; openSty(); };
+  $('#nbBack').onclick = navBack;
   $('#aRel').onclick = startRel; $('#rbX').onclick = cancelRel; $('#aSum').onclick = () => { closeMorePop(); addSum(); }; $('#aTask').onclick = () => { closeMorePop(); cycleTask(); }; $('#aFocus').onclick = () => { closeMorePop(); const f = state.sel && find(state.sel); if (f && f.n.children.length) setFocus(f.n.id); };
   $('#fbX').onclick = () => setFocus(null); $('#fbUp').onclick = () => { const f = focusId && find(focusId); if (f) setFocus(f.p && f.p.id !== 'root' ? f.p.id : null); };
   $('#rLabel').addEventListener('input', e => { const r = relsOf().find(x => x.id === state.selRel); if (!r) return; r.t = e.target.value.slice(0, 60); drawRels(); });
@@ -2447,6 +2496,10 @@ function styContent(n, isRoot) {
   + (isRoot ? '' : `<div class="srow"><label>الزمن</label><input class="fsel" data-ptime type="text" value="${esc(n.time || '')}" placeholder="مثال: الأسبوع 1، أو 2-4 في الجانت" autocomplete="off"></div><div class="srow"><label>الوصف</label><textarea class="fsel" data-pdesc rows="2" placeholder="سطر قصير يظهر في القوالب الزمنية">${esc(n.desc || '')}</textarea></div>`)
   + `<div class="sgrp">الملاحظة</div><div class="srow"><textarea class="fsel" data-pnote rows="3" placeholder="اكتب ملاحظة تظهر عند لمس العقدة" style="min-height:72px">${esc(n.note || '')}</textarea></div>
   <div class="srow"><label>لون الورقة</label><div class="sws">${Object.entries(NOTE_COL).map(([k, c]) => `<button type="button" class="sw${(n.nc || 'y') === k ? ' on' : ''}" data-nc="${k}" style="--c:${c}" aria-label="لون الملاحظة"></button>`).join('')}</div></div>
+  <div class="sgrp">خرائط مرتبطة</div>${(n.ml || []).map((l, i) => { const m = mapRec(l); return `<div class="srow mlrow"><span class="mltl${m ? '' : ' gone'}">${esc(m ? m.title : (l.t || 'خريطة') + ' (غير موجودة)')}</span>${m ? `<button type="button" class="cact" data-mlopen="${i}">فتح</button>` : ''}<button type="button" class="cact danger" data-mldel="${i}" aria-label="إزالة الربط">إزالة</button></div>`; }).join('')}
+  <div class="srow"><select class="fsel" data-mladd aria-label="ربط بخريطة"><option value="">＋ ربط بخريطة موجودة…</option>${byRecent().filter(m => m.id !== lib.current).map(m => `<option value="${esc(m.id)}">${esc(m.title || 'بدون عنوان')}</option>`).join('')}</select></div>
+  <div class="srow"><button type="button" class="cact" data-mlnew>خريطة جديدة مرتبطة</button>${n.children.length && !isRoot ? '<button type="button" class="cact" data-mlmove>نقل فروعها إلى خريطة جديدة</button>' : ''}</div>
+  ${isRoot && backlinks().length ? '<div class="sgrp">مرتبطة من</div>' + backlinks().map(b => `<div class="srow mlrow"><span class="mltl">${esc(b.title)} ‹ ${esc(b.text)}</span><button type="button" class="cact" data-mlfrom="${esc(b.mapId)}|${esc(b.nodeId)}">فتح</button></div>`).join('') : ''}
   <div class="sgrp">الرابط</div><div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${safeUrl(n.link) ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>
   <div class="sgrp">الصورة</div><div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
 }
@@ -2487,6 +2540,11 @@ function bindSty() {
     if ((b = q('[data-al]'))) { upd(n => { n.sty = n.sty || {}; if (n.sty.al === b.dataset.al) delete n.sty.al; else n.sty.al = b.dataset.al; }); buildSty(); return; }
     if ((b = q('[data-sh]'))) { upd(n => { n.sty = n.sty || {}; if (!b.dataset.sh || n.sty.sh === b.dataset.sh) delete n.sty.sh; else n.sty.sh = b.dataset.sh; }); buildSty(); return; }
     if ((b = q('[data-task]'))) { if (node()) { setTask(node().id, b.dataset.task); buildSty(); } return; }
+    if ((b = q('[data-mlopen]'))) { const n = node(), m = n && mapRec((n.ml || [])[+b.dataset.mlopen]); if (m) goMap(m.id, n.id); return; }
+    if ((b = q('[data-mldel]'))) { const i = +b.dataset.mldel; upd(n => { (n.ml || []).splice(i, 1); if (!(n.ml || []).length) delete n.ml; }); buildSty(); return; }
+    if (q('[data-mlnew]')) { newLinkedMap(false); return; }
+    if (q('[data-mlmove]')) { newLinkedMap(true); return; }
+    if ((b = q('[data-mlfrom]'))) { const [mid, nid] = b.dataset.mlfrom.split('|'); goMap(mid, null, () => { if (find(nid)) { select(nid); reveal(nid); } }); return; }
     if ((b = q('[data-nr]'))) { upd(n => { if (b.dataset.nr) n.nr = 1; else delete n.nr; }); buildSty(); return; }
     if ((b = q('[data-pl]'))) { setM(m => { if (+b.dataset.pl) m.pl = +b.dataset.pl; else delete m.pl; }); buildSty(); return; }
     if ((b = q('[data-pi]'))) { upd(n => { const ic = (n.icons || []).slice(), k = b.dataset.pi, i = ic.indexOf(k); if (i >= 0) ic.splice(i, 1); else if (ic.length < 6) ic.push(k); else { toast('الحد الأقصى 6 رموز لكل عقدة'); return; } if (ic.length) n.icons = ic; else delete n.icons; }); buildSty(); return; }
@@ -2503,6 +2561,7 @@ function bindSty() {
   });
   body.addEventListener('change', e => {
     const t = e.target;
+    if (t.matches('[data-mladd]')) { const id = t.value; if (id && lib.maps[id]) upd(n => { const ml = n.ml || []; if (!ml.some(l => l.id === id) && ml.length < 8) { ml.push({ id, t: lib.maps[id].title || '' }); n.ml = ml; } }); buildSty(); return; }
     if (t.matches('[data-nff]')) { upd(n => { n.sty = n.sty || {}; if (t.value) n.sty.ff = t.value; else delete n.sty.ff; }); buildSty(); return; }
     if (t.matches('[data-mff]')) { setM(m => { if (t.value) m.ff = t.value; else delete m.ff; }); buildSty(); return; }
     if (t.matches('#stySw input[type=color]')) { if (node()) { setColor(t.value.toUpperCase()); buildSty(); } return; }
@@ -2897,6 +2956,7 @@ function handleTap(t) {
   if (t.ico && TASK_RE.test(t.ico) && t.id) { select(t.id); toggleTask(t.id); return; }
   if (t.tg) { toggleCollapse(t.tg); return; }
   if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); return; }
+  if (t.badge === 'maps') { select(t.id); openMlFor(t.id); return; }
   if (t.badge === 'img') { select(t.id); openDetails(t.id); return; }
   if (t.badge === 'link') { select(t.id); return; }
   if (t.id) {
@@ -2935,6 +2995,7 @@ function cleanNode(n, d, ctx) {
   }
   if (NOTE_COL[n.nc] && n.nc !== 'y' && o.note !== undefined) o.nc = n.nc;
   if (n.nr === 1 && d > 0) o.nr = 1;
+  if (Array.isArray(n.ml)) { const ml = n.ml.slice(0, 8).filter(l => l && typeof l.id === 'string').map(l => ({ id: l.id.slice(0, 60), t: String(l.t || '').slice(0, 200) })); if (ml.length) o.ml = ml; }
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if (FONTS[m.ff] && m.ff !== 'plex') q.ff = m.ff; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
@@ -3550,6 +3611,8 @@ function wire() {
   $('#bTpl').onclick = () => { const g = TEMPLATES[state.template].group; tplTab = Object.keys(TPL_GROUPS).find(k => TPL_GROUPS[k].some(x => x[0] === g)) || 'maps'; buildTpl(); openSheet('shTpl'); };
   $('#tplBody').addEventListener('click', e => { const pb = e.target.closest('[data-pal]'); if (pb) { setPalette(pb.dataset.pal); return; } const t = e.target.closest('[data-tab]'); if (t) { tplTab = t.dataset.tab; buildTpl(); return; } const c = e.target.closest('[data-tpl]'); if (c) setTemplate(c.dataset.tpl); });
   $('#bMenu').onclick = e => { e.stopPropagation(); refreshThemeItem(); menu.hidden = !menu.hidden; };
+  $('#mlpop').addEventListener('click', e => { const b = e.target.closest('[data-mlgo]'); if (b) goMap(b.dataset.mlgo, b.dataset.from); });
+  document.addEventListener('pointerdown', e => { if (!$('#mlpop').hidden && !e.target.closest('#mlpop,[data-badge="maps"]')) closePops(); }, true);
   document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu,#bMenu')) closeMenu(); if (!$('#cpop').hidden && !e.target.closest('#cpop,#bColor')) closeColorPop(); if (!$('#mpop').hidden && !e.target.closest('#mpop,#bMore,#bTools')) closeMorePop(); });
   $('#bZin').onclick = () => { const r = vp.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.25); animate(); };
   $('#bZout').onclick = () => { const r = vp.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, .8); animate(); };
