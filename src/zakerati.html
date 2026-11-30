@@ -236,6 +236,7 @@ button.brand:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .ic{width:18px;height:18px;flex:none;display:block}
 .bdg{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-inline-start:6px;color:inherit;opacity:.92;border-radius:7px;text-decoration:none;flex:none;cursor:pointer}
 a.bdg:hover{background:rgba(127,127,127,.28)}
+.bdg.dueb{width:auto;height:20px;padding:0 8px;border-radius:999px;font:700 11px/1 var(--font);background:var(--surface);color:var(--ink);border:1px solid var(--line);opacity:1}.bdg.dueb.late{color:var(--danger);border-color:var(--danger)}.bdg.dueb.soon{color:#C2410C;border-color:#E8590C}
 .bdg svg{width:16px;height:16px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .trow{display:inline-flex;align-items:center;justify-content:center}
 .tn.has-img{flex-direction:column;gap:8px;padding-top:9px}
@@ -633,6 +634,12 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 .hm-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:13px 20px;font-size:14px}
 .hm-foot .bt{display:flex;gap:8px;flex-wrap:wrap}.hm-foot button{border:0;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);border-radius:12px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer}
 .hm-foot button.warn{color:var(--danger)}
+.hm-map{position:relative}
+.hm-th{position:relative}.hm-org{position:absolute;top:8px;inset-inline-start:8px;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.hm-org:hover{color:var(--accent);border-color:var(--accent)}
+.hm-fadd{border-style:dashed;color:var(--muted);justify-content:center}.hm-fadd b{font-size:15px;font-weight:600}
+.hm-fnew{gap:8px;cursor:default}.hm-fnew input,.hm-fbar input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 12px;font:500 15px var(--font)}
+.hm-fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hm-empty{color:var(--muted);font-size:14.5px;padding:8px 2px}
 @media (max-width:760px){.hm-row{flex-direction:column}.hm-row>*{flex:0 0 auto!important}.hm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hm-hero{padding:24px 22px;min-height:0}.hm-art{width:60%;opacity:.6}.hm-num{font-size:56px}.hm-big{padding:18px 20px}.hm-b1,.hm-b2{flex:1 1 100%}.hm-card{padding:16px 18px}.hm-tile b{font-size:30px}.hm-pill{display:none}}
 @media (max-width:520px){.closeb span{display:none}.brand>span:last-child{display:none}.hm-art{display:none}}
@@ -841,6 +848,12 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <div class="sh-b" id="repBody"></div>
   </section>
 
+  <section class="sheet" id="shHomeOpt" role="dialog" aria-label="تخصيص الصفحة الرئيسية" inert>
+    <div class="grab"></div>
+    <div class="sh-h"><h2>تخصيص الصفحة الرئيسية</h2><button class="ib" data-close aria-label="إغلاق" id="xHo"></button></div>
+    <div class="sh-b"><p class="txth" style="margin:0 0 6px">اختر البطاقات التي تريد رؤيتها. الترحيب وأزرار «خريطة جديدة» و«فتح خريطة» تبقى دائماً.</p><div id="hoBody"></div></div>
+  </section>
+
   <section class="sheet" id="shTxt" role="dialog" aria-label="تحرير كنص" inert>
     <div class="grab"></div>
     <div class="sh-h"><h2>تحرير الخريطة كنص</h2><button class="ib" data-close aria-label="إغلاق" id="xTxt"></button></div>
@@ -1010,8 +1023,8 @@ function migrateOld() { // the single map saved by the earlier prototype
     return true;
   } catch (e) { return false; }
 }
-function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; } catch (e) {} }
-function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false })); } catch (e) {} }
+function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; if (p && Array.isArray(p.hh)) homeHide = new Set(p.hh.filter(k => typeof k === 'string').slice(0, 20)); } catch (e) {} }
+function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false, hh: [...homeHide] })); } catch (e) {} }
 function touchMap(m) { m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; persistLib(); schedulePush(); updateSyncUI(); }
 function setFolderList(list) { lib.folders = cleanFolders(list); lib.foldersT = Date.now(); lib.metaDirty = true; persistLib(); schedulePush(); }
 const allFolders = () => [...new Set([...(lib.folders || []), ...Object.values(lib.maps).map(m => m.folder).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'ar'));
@@ -1081,7 +1094,14 @@ const countAll = n => n.children.reduce((a, c) => a + 1 + countAll(c), 0);
 /* ---------- history ---------- */
 const snapshot = () => JSON.stringify(state.tree);
 function pushHist(s) { hist.push(s); if (hist.length > 100) hist.shift(); redoSt.length = 0; }
-function mutate(fn) { const s = snapshot(); fn(); pushHist(s); save(); render(); }
+function stampChanges(oldSnap) { // every node that is new or changed gets a modification time, for the activity chart on the home screen
+  try {
+    if (oldSnap.length > 4e6) return; const old = new Map(); (function w(n) { old.set(n.id, fpNode(n)); (n.children || []).forEach(w); })(JSON.parse(oldSnap));
+    const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
+  } catch (_) {}
+}
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.sty, n.ml, n.due, n.nr, n.sums, (n.children || []).length]);
+function mutate(fn) { const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
   const f = find(state.sel);
@@ -1148,7 +1168,11 @@ const iconsHtml = n => { const hp = PROG.has(n.id), ic = (n.icons || []).filter(
 const BDG = { maps: '<rect x="2.2" y="2.6" width="7" height="5.6" rx="1.4"/><rect x="6.8" y="8" width="7" height="5.4" rx="1.4"/>', note: '<path d="M4 3h8a1 1 0 0 1 1 1v6.5L9.5 14H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9.5 14v-3a.5.5 0 0 1 .5-.5h3M5.5 6h5M5.5 8.5h3"/>', link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>', img: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="6" cy="7" r="1.2"/><path d="m3 12 3.4-3.2 2.4 2.2 1.8-1.6L13 12"/>' };
 const bdg = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${BDG[k]}</svg>`;
 const safeUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u);
-const badgesHtml = (n, noImg) => (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
+function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(due + 'T00:00:00'), n = Math.round((d - t0) / 864e5);
+  if (n < 0) return { text: 'متأخرة', cls: 'late' }; if (n === 0) return { text: 'اليوم', cls: 'soon' }; if (n === 1) return { text: 'غداً', cls: 'soon' }; if (n <= 3) return { text: n + ' أيام', cls: 'soon' };
+  return { text: d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }), cls: '' }; }
+const dueBadge = n => { if (!n.due || (n.icons || []).includes('done')) return ''; const i = dueShort(n.due); return `<span class="bdg dueb ${i.cls}" data-badge="due" title="الاستحقاق: ${esc(n.due)}">${esc(i.text)}</span>`; };
+const badgesHtml = (n, noImg) => dueBadge(n) + (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
   + (safeUrl(n.link) ? `<a class="bdg" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}" aria-label="فتح الرابط">${bdg('link')}</a>` : '')
   + (!noImg && n.img && !isImg(n.img) ? `<span class="bdg" data-badge="img" title="صورة">${bdg('img')}</span>` : '');
 const isImg = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
@@ -1793,7 +1817,7 @@ const countBelow = n => n.children.reduce((a, c) => a + 1 + countBelow(c), 0);
 function layoutBubbles() {
   const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [], r0 = 76;
   const rootEl = part('plabel', root.id, tSpan(root)); rootEl.style.width = (2 * r0 - 26) + 'px'; rootEl.style.height = (2 * r0 - 26) + 'px'; rootEl.style.setProperty('--on-c', 'var(--bg)'); all.push(rootEl);
-  const items = st.map(n => { const cnt = countBelow(n), ri = Math.min(92, 42 + 11 * Math.sqrt(cnt)), e = colorize(part('clabel', n.id, tSpan(n, true)), n), sub = subEl(n, { center: true }); e.style.maxWidth = Math.round(2 * ri - 20) + 'px'; if (sub) sub.style.maxWidth = '230px'; return { n, e, ri, sub }; });
+  const items = st.map(n => { const cnt = countBelow(n), ri = Math.min(92, 42 + 11 * Math.sqrt(cnt)), e = colorize(part('clabel', n.id, tSpan(n)), n), sub = subEl(n, { center: true }); e.style.maxWidth = Math.round(2 * ri - 20) + 'px'; if (sub) sub.style.maxWidth = '230px'; return { n, e, ri, sub }; });
   items.forEach(it => { all.push(it.e); if (it.sub) all.push(it.sub); });
   mountAll(all);
   const maxR = Math.max(40, ...items.map(i => i.ri)), maxU = Math.max(40, ...items.map(it => it.ri + (it.sub ? 12 + Math.hypot(it.sub._w, it.sub._h) / 2 : 0)));
@@ -2043,7 +2067,7 @@ function layoutGolden() {
   const C = ctxNew(), root = rootNode(), st = kidsOf(root), N = st.length, all = [], T = 78, r0 = 74; let K = 1; const R = i => (r0 + i * T) * K;
   const title = titleEl(root); all.push(title);
   const items = st.map((n, i) => {
-    const lab = colorize(part('clabel', n.id, tSpan(n, true)), n), cy = i === 0 ? 0 : -(R(i) - T / 2), chord = 2 * Math.sqrt(Math.max(400, R(i) ** 2 - cy ** 2));
+    const lab = colorize(part('clabel', n.id, tSpan(n)), n), cy = i === 0 ? 0 : -(R(i) - T / 2), chord = 2 * Math.sqrt(Math.max(400, R(i) ** 2 - cy ** 2));
     lab.style.maxWidth = Math.max(80, chord - 26) + 'px'; return { n, lab, sub: subEl(n), cy };
   });
   items.forEach(it => { all.push(it.lab); if (it.sub) all.push(it.sub); });
@@ -2272,7 +2296,7 @@ function initChrome() {
   $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20); $('#sAll').innerHTML = ic('grid', 20);
   $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'محتوى'); btn($('#bDel'), 'trash', 'حذف');
   $('#xOrg').innerHTML = ic('x'); $('#xRep').innerHTML = ic('x'); $('#xExp').innerHTML = ic('x'); $('#xTpl').innerHTML = ic('x'); $('#xDet').innerHTML = ic('x'); $('#xLib').innerHTML = ic('x');
-  $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>'; $('#mTasks').innerHTML = ic('check', 20) + '<span>المهام</span>'; $('#mText').innerHTML = ic('list', 20) + '<span>تحرير كنص</span>'; $('#xTxt').innerHTML = ic('x'); btn($('#aText'), 'list', 'تحرير كنص');
+  $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>'; $('#mTasks').innerHTML = ic('check', 20) + '<span>المهام</span>'; $('#mText').innerHTML = ic('list', 20) + '<span>تحرير كنص</span>'; $('#xTxt').innerHTML = ic('x'); $('#xHo').innerHTML = ic('x'); btn($('#aText'), 'list', 'تحرير كنص');
   $('#mHelp').innerHTML = ic('idea', 20) + '<span>تلميحات الاستخدام</span>';
   $('#mNew').innerHTML = ic('filePlus', 20) + '<span>خريطة جديدة</span>';
   $('#mSample').innerHTML = ic('spark', 20) + '<span>إضافة خريطة المثال</span>';
@@ -2353,7 +2377,7 @@ function endSheetsForEdit() { if (document.querySelector('.sheet.on')) closeShee
 const scrim = $('#scrim'); let detId = null, detSnap = null;
 function openSheet(id) { $('#ncard').hidden = true; closeMenu(); const s = $('#' + id); s.inert = false; s.classList.add('on'); if (!(id === 'shSty' && matchMedia('(min-width:760px)').matches)) scrim.classList.add('on'); } // on wide screens the style panel is a side panel and leaves the map usable
 function closeSheets() {
-  ['shTpl', 'shDet', 'shLib', 'shExp', 'shRep', 'shOrg', 'shSty', 'shTxt'].forEach(id => { const s = $('#' + id); s.classList.remove('on'); s.inert = true; });
+  ['shTpl', 'shDet', 'shLib', 'shExp', 'shRep', 'shOrg', 'shSty', 'shTxt', 'shHomeOpt'].forEach(id => { const s = $('#' + id); s.classList.remove('on'); s.inert = true; });
   scrim.classList.remove('on');
   if (detId) { const s = detSnap; detId = null; const f = find(state.sel); if (f && !f.n.text.trim()) f.n.text = 'بدون عنوان'; if (snapshot() !== s) { pushHist(s); save(); } render(); }
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -3053,6 +3077,7 @@ function handleTap(t) {
   if (t.ico && TASK_RE.test(t.ico) && t.id) { select(t.id); toggleTask(t.id); return; }
   if (t.tg) { toggleCollapse(t.tg); return; }
   if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); return; }
+  if (t.badge === 'due') { select(t.id); return; }
   if (t.badge === 'maps') { select(t.id); openMlFor(t.id); return; }
   if (t.badge === 'img') { select(t.id); openDetails(t.id); return; }
   if (t.badge === 'link') { select(t.id); return; }
@@ -3092,6 +3117,7 @@ function cleanNode(n, d, ctx) {
   }
   if (NOTE_COL[n.nc] && n.nc !== 'y' && o.note !== undefined) o.nc = n.nc;
   if (n.nr === 1 && d > 0) o.nr = 1;
+  if (Number.isFinite(+n.mt) && +n.mt > 1e12) o.mt = Math.round(+n.mt);
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(n.due || ''))) o.due = n.due;
   if (Array.isArray(n.ml)) { const ml = n.ml.slice(0, 8).filter(l => l && typeof l.id === 'string').map(l => ({ id: l.id.slice(0, 60), t: String(l.t || '').slice(0, 200) })); if (ml.length) o.ml = ml; }
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
@@ -4002,7 +4028,7 @@ function deleteFolder(name) {
   setFolderList((lib.folders || []).filter(f => f !== name)); libFolder = ''; libFDel = false; renderLib(); toast('حُذف المجلد وبقيت خرائطه');
 }
 let orgId = null;
-function closeOrg() { const o = $('#shOrg'); o.classList.remove('on'); o.inert = true; orgId = null; if ($('#shLib').classList.contains('on')) renderLib(); }
+function closeOrg() { const o = $('#shOrg'); o.classList.remove('on'); o.inert = true; orgId = null; if ($('#shLib').classList.contains('on')) renderLib(); else closeSheets(); scheduleHome(); }
 function openOrg(id) { orgId = id; const m = lib.maps[id]; if (!m) return; $('#orgT').textContent = m.title; $('#orgExp').hidden = !dl; renderOrg(); openSheet('shOrg'); }
 function renderOrg() {
   const m = lib.maps[orgId]; if (!m) return;
@@ -4042,19 +4068,24 @@ const BLANK_TEXT = blankTree().text;
 const isBlankTree = t => !!t && !(t.children || []).length && (!t.text || !t.text.trim() || t.text === BLANK_TEXT) && !t.note && !t.link && !t.img && !(t.icons || []).length && !t.emoji && !(t.ml || []).length;
 const hsv = (p, s = 22, w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const H_FOLDER = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.4h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>';
+const HOME_BLOCKS = [['count', 'عدد الخرائط ونموّها'], ['tiles', 'بطاقات الأرقام (عقد، مجلدات، روابط، مهام)'], ['activity', 'نشاط الأسبوع'], ['templates', 'القوالب المفضلة'], ['folders', 'المجلدات'], ['recent', 'أحدث الخرائط'], ['foot', 'شريط النسخة الاحتياطية']];
+let homeHide = new Set(), homeNewF = false, homeRen = false, homeFDel = false;
+const homeShow = k => !homeHide.has(k);
 function homeData() {
   const maps = byRecent(), now = Date.now(), DAY = 864e5, treeOf = m => m.id === lib.current ? state.tree : m.tree;
   const D = { maps, nodes: 0, links: 0, linked: new Set(), tk: { todo: 0, doing: 0, done: 0 }, per: new Map(), weeks: new Array(12).fill(0), days: [], tpl: [] };
-  const tc = new Map();
+  const tc = new Map(), t0 = new Date(); t0.setHours(0, 0, 0, 0); const dayIdx = ts => ts >= t0.getTime() ? 6 : 6 - Math.ceil((t0.getTime() - ts) / DAY), dc = new Array(7).fill(0);
   maps.forEach(m => {
-    const a = { todo: 0, doing: 0, done: 0 }; let n = 0;
-    walk(treeOf(m), x => { n++; (x.icons || []).forEach(i => { if (TASK_RE.test(i)) a[i]++; }); (x.ml || []).forEach(l => { const r = mapRec(l); if (r) { D.links++; D.linked.add(m.id); D.linked.add(r.id); } }); });
+    const a = { todo: 0, doing: 0, done: 0 }; let n = 0, stamped = 0;
+    walk(treeOf(m), x => { n++; (x.icons || []).forEach(i => { if (TASK_RE.test(i)) a[i]++; }); (x.ml || []).forEach(l => { const r = mapRec(l); if (r) { D.links++; D.linked.add(m.id); D.linked.add(r.id); } });
+      if (x.mt) { stamped++; const i = dayIdx(x.mt); if (i >= 0 && i <= 6) dc[i]++; } });
+    if (!stamped) { const i = dayIdx(m.updatedAt); if (i >= 0 && i <= 6) dc[i]++; } // maps edited before activity was tracked count once
     D.nodes += n; D.per.set(m.id, { n, a }); D.tk.todo += a.todo; D.tk.doing += a.doing; D.tk.done += a.done;
     const w = Math.floor((now - m.updatedAt) / (7 * DAY)); if (w >= 0 && w < 12) D.weeks[11 - w]++;
     const tn = (TEMPLATES[m.template] || TEMPLATES.radial).name; tc.set(tn, (tc.get(tn) || 0) + 1);
   });
-  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const names = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-  for (let i = 6; i >= 0; i--) { const s = t0.getTime() - i * DAY, c = maps.filter(m => m.updatedAt >= s && m.updatedAt < s + DAY).length; D.days.push({ name: names[new Date(s).getDay()], c, today: i === 0 }); }
+  const names = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  for (let i = 6; i >= 0; i--) D.days.push({ name: names[new Date(t0.getTime() - i * DAY).getDay()], c: dc[6 - i], today: i === 0 });
   const arr = [...tc.entries()].sort((a, b) => b[1] - a[1]); const top = arr.slice(0, 3), rest = arr.slice(3).reduce((a, x) => a + x[1], 0);
   D.tpl = top.map(([name, c]) => ({ name, c })); if (rest) D.tpl.push({ name: 'أخرى', c: rest });
   D.empty = maps.filter(m => isBlankTree(treeOf(m)));
@@ -4064,8 +4095,8 @@ function homeRing(a, s = 30) { const tot = a.todo + a.doing + a.done; if (!tot) 
   return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" role="img" aria-label="${p}% من المهام" style="flex:none"><circle cx="20" cy="20" r="15" fill="none" stroke="color-mix(in srgb,var(--ink) 12%,transparent)" stroke-width="5"/><circle cx="20" cy="20" r="15" fill="none" stroke="#2B8A3E" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 20 20)"/>${full ? '<path d="M13 20.5 18 25l9-10" fill="none" stroke="#2B8A3E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' : ''}</svg>`; }
 function homeMapCard(m, D) {
   const t = TEMPLATES[m.template] || TEMPLATES.radial, p = D.per.get(m.id) || { n: 1, a: { todo: 0, doing: 0, done: 0 } };
-  return `<button type="button" class="hm-map" data-hmap="${esc(m.id)}"><span class="hm-th"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg></span>`
-    + `<span class="hm-mm"><span class="a"><b>${esc(m.title || 'بدون عنوان')}</b>${homeRing(p.a)}</span><small>${esc(t.name)} · ${p.n} عقدة · ${esc(ago(m.updatedAt))}</small>${m.folder ? `<em>📁 ${esc(m.folder)}</em>` : ''}</span></button>`;
+  return `<div class="hm-map" role="button" tabindex="0" data-hmap="${esc(m.id)}"><span class="hm-th"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg><button type="button" class="hm-org" data-horg="${esc(m.id)}" aria-label="المجلد والوسوم">${hsv(H_FOLDER, 18)}</button></span>`
+    + `<span class="hm-mm"><span class="a"><b>${esc(m.title || 'بدون عنوان')}</b>${homeRing(p.a)}</span><small>${esc(t.name)} · ${p.n} عقدة · ${esc(ago(m.updatedAt))}</small>${m.folder ? `<em>📁 ${esc(m.folder)}</em>` : ''}</span></div>`;
 }
 function renderHome() {
   const el = $('#home'); if (!el) return; const D = homeData(), maps = D.maps, last = maps[0], now = new Date();
@@ -4077,31 +4108,41 @@ function renderHome() {
   const donut = D.tpl.map((x, i) => { const L = CC * x.c / tsum, s = `<circle cx="50" cy="50" r="37" stroke="var(--b${i})" stroke-dasharray="${L.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += L; return s; }).join('');
   const bk = bkGet(BK_KEY), cloudOn = !!cloud.uid;
   const art = `<svg class="hm-art" viewBox="0 0 400 260" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M170 130C220 130 220 66 270 66" stroke="var(--b0)"/><path d="M170 130C220 130 220 130 280 130" stroke="var(--b1)"/><path d="M170 130C220 130 220 196 270 196" stroke="var(--b2)"/><path d="M270 66C305 66 305 36 340 36M270 66C305 66 305 96 340 96" stroke="var(--b0)"/><path d="M280 130C315 130 315 166 350 166" stroke="var(--b1)"/><path d="M270 196C305 196 305 228 340 228" stroke="var(--b2)"/></g><rect x="110" y="112" width="76" height="36" rx="18" fill="var(--hero-ink)"/><rect x="254" y="54" width="48" height="24" rx="12" fill="var(--b0)"/><rect x="264" y="118" width="52" height="24" rx="12" fill="var(--b1)"/><rect x="254" y="184" width="48" height="24" rx="12" fill="var(--b2)"/><g fill="none" stroke-width="2.4"><rect x="334" y="26" width="44" height="20" rx="10" stroke="var(--b0)"/><rect x="334" y="86" width="44" height="20" rx="10" stroke="var(--b0)"/><rect x="342" y="156" width="40" height="20" rx="10" stroke="var(--b1)"/><rect x="334" y="218" width="44" height="20" rx="10" stroke="var(--b2)"/></g></svg>`;
-  const folderHtml = fol.length || none ? `<div class="hm-folders">` + fol.map((f, i) => `<button type="button" class="hm-fold${homeFolder === f ? ' on' : ''}" data-hfolder="${esc(f)}" style="--c:var(--b${i % 6})"><span class="fi">${hsv(H_FOLDER, 24)}</span><span class="fm"><b>${esc(f)}</b><small>${cnt(f)} خريطة</small></span></button>`).join('')
-    + (fol.length && none ? `<button type="button" class="hm-fold${homeFolder === '__none' ? ' on' : ''}" data-hfolder="__none" style="--c:var(--muted)"><span class="fi">${hsv(H_FOLDER, 24)}</span><span class="fm"><b>بدون مجلد</b><small>${none} خريطة</small></span></button>` : '') + '</div>' : '<div class="hm-empty">لا مجلدات بعد. أنشئ مجلداً من «خرائطي» لتنظيم خرائطك.</div>';
+  /* folders: cards, create / rename / delete from here */
+  const isReal = homeFolder && homeFolder !== '__none';
+  const newCard = homeNewF ? `<div class="hm-fold hm-fnew"><input id="hmFN" type="text" maxlength="40" placeholder="اسم المجلد" aria-label="اسم المجلد الجديد" autocomplete="off"><button type="button" class="cact" data-hfnok>إضافة</button><button type="button" class="cact" data-hfncancel aria-label="إلغاء">✕</button></div>` : `<button type="button" class="hm-fold hm-fadd" data-hfnew>${hsv('<path d="M12 5v14M5 12h14"/>', 22, 2.2)}<span class="fm"><b>مجلد جديد</b></span></button>`;
+  const folderHtml = '<div class="hm-folders">' + fol.map((f, i) => `<button type="button" class="hm-fold${homeFolder === f ? ' on' : ''}" data-hfolder="${esc(f)}" style="--c:var(--b${i % 6})"><span class="fi">${hsv(H_FOLDER, 24)}</span><span class="fm"><b>${esc(f)}</b><small>${cnt(f)} خريطة</small></span></button>`).join('')
+    + (fol.length && none ? `<button type="button" class="hm-fold${homeFolder === '__none' ? ' on' : ''}" data-hfolder="__none" style="--c:var(--muted)"><span class="fi">${hsv(H_FOLDER, 24)}</span><span class="fm"><b>بدون مجلد</b><small>${none} خريطة</small></span></button>` : '') + newCard + '</div>';
   let folderMaps = '';
-  if (homeFolder) { const list = maps.filter(m => homeFolder === '__none' ? !m.folder : m.folder === homeFolder); folderMaps = `<div class="hm-h"><h2>${homeFolder === '__none' ? 'بدون مجلد' : '📁 ' + esc(homeFolder)}</h2><span>${list.length} خريطة</span></div>` + (list.length ? `<div class="hm-list">${list.map(m => homeMapCard(m, D)).join('')}</div>` : '<div class="hm-empty">لا توجد خرائط في هذا المجلد.</div>'); }
-  el.innerHTML = `<div class="hm">
-    <div class="hm-top"><div class="hm-logo"><svg width="38" height="38" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="var(--ink)"/><g fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="var(--bg)"/><circle cx="8" cy="8.5" r="2" fill="var(--bg)"/><circle cx="22" cy="8.5" r="2" fill="var(--bg)"/><circle cx="15" cy="23" r="2" fill="var(--bg)"/></svg>ذاكرتي</div>
-      <div class="hm-r"><span class="hm-pill"><i class="${cloudOn ? 'on' : ''}"></i>${esc(cloudOn ? statusText() || 'متزامن' : 'على هذا الجهاز فقط')}</span><button type="button" class="hm-ib" id="hmMenu" aria-label="المزيد" aria-haspopup="menu">${ic('dots', 20)}</button></div></div>
-    <div class="hm-row"><section class="hm-hero">${art}<div class="hm-hi"><small>${hi} · ${esc(dt)}</small><h1>ماذا ترسم اليوم؟</h1></div>
+  if (homeFolder) { const list = maps.filter(m => homeFolder === '__none' ? !m.folder : m.folder === homeFolder);
+    const bar = isReal ? (homeRen ? `<div class="hm-fbar"><input id="hmFR" type="text" maxlength="40" value="${esc(homeFolder)}" aria-label="الاسم الجديد" autocomplete="off"><button type="button" class="cact" data-hfrok>حفظ</button><button type="button" class="cact" data-hfrcancel>إلغاء</button></div>`
+      : `<div class="hm-fbar"><button type="button" class="cact" data-hfren>إعادة تسمية</button><button type="button" class="cact danger" data-hfdel>${homeFDel ? 'تأكيد الحذف (تبقى الخرائط)' : 'حذف المجلد'}</button></div>`) : '';
+    folderMaps = `<div class="hm-h"><h2>${homeFolder === '__none' ? 'بدون مجلد' : '📁 ' + esc(homeFolder)}</h2><span>${list.length} خريطة</span></div>${bar}` + (list.length ? `<div class="hm-list">${list.map(m => homeMapCard(m, D)).join('')}</div>` : '<div class="hm-empty">لا توجد خرائط في هذا المجلد. افتح خريطة واختر لها هذا المجلد من زر المجلد على بطاقتها.</div>'); }
+  const heroRow = `<div class="hm-row"><section class="hm-hero">${art}<div class="hm-hi"><small>${hi} · ${esc(dt)}</small><h1>ماذا ترسم اليوم؟</h1></div>
       <div class="hm-act"><div class="hm-btns"><button type="button" class="hm-b1" data-hnew>${hsv('<path d="M12 5v14M5 12h14"/>', 22, 2.3)}خريطة جديدة</button><button type="button" class="hm-b2" data-hopen>${hsv(H_FOLDER, 22)}فتح خريطة</button></div>
       ${last ? `<button type="button" class="hm-cont" data-hmap="${esc(last.id)}">متابعة آخر خريطة: <b>«${esc((last.title || 'بدون عنوان').slice(0, 40))}»</b> · ${esc(ago(last.updatedAt))} ‹</button>` : ''}</div></section>
-      <section class="hm-card hm-big"><div class="hm-lbl">خرائطي</div><div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class="hm-num">${maps.length}</div>${thisMonth ? `<div class="hm-up">${thisMonth} نشطة هذا الشهر</div>` : ''}</div>
-      <svg width="100%" height="58" viewBox="0 0 300 58" preserveAspectRatio="none" role="img" aria-label="الخرائط المعدّلة في آخر 12 أسبوعاً"><g fill="var(--accent)">${D.weeks.map((v, i) => { const h = Math.max(4, Math.round(54 * v / wmax)); return `<rect x="${4 + i * 25}" y="${58 - h}" width="16" height="${h}" rx="5" opacity="${(.3 + .7 * (i + 1) / 12).toFixed(2)}"/>`; }).join('')}</g></svg></section></div>
-    <div class="hm-tiles">
+      ${homeShow('count') ? `<section class="hm-card hm-big"><div class="hm-lbl">خرائطي</div><div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class="hm-num">${maps.length}</div>${thisMonth ? `<div class="hm-up">${thisMonth} نشطة هذا الشهر</div>` : ''}</div>
+      <svg width="100%" height="58" viewBox="0 0 300 58" preserveAspectRatio="none" role="img" aria-label="الخرائط المعدّلة في آخر 12 أسبوعاً"><g fill="var(--accent)">${D.weeks.map((v, i) => { const h = Math.max(4, Math.round(54 * v / wmax)); return `<rect x="${4 + i * 25}" y="${58 - h}" width="16" height="${h}" rx="5" opacity="${(.3 + .7 * (i + 1) / 12).toFixed(2)}"/>`; }).join('')}</g></svg></section>` : ''}</div>`;
+  const tiles = `<div class="hm-tiles">
       <div class="hm-card hm-tile"><div class="t"><span class="hm-lbl">عقد</span><span style="color:var(--b0)">${hsv('<circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6" r="1.8"/><circle cx="12" cy="20" r="1.8"/><path d="M10 10.5 6.2 7.2M14 10.5l3.8-3.3M12 14.6v3.6"/>', 22, 2)}</span></div><b>${D.nodes.toLocaleString('en')}</b><span class="s">${maps.length ? 'بمعدل ' + Math.round(D.nodes / maps.length) + ' عقدة للخريطة' : '—'}</span></div>
       <div class="hm-card hm-tile"><div class="t"><span class="hm-lbl">مجلدات</span><span style="color:var(--b1)">${hsv(H_FOLDER, 22, 2)}</span></div><b>${fol.length}</b><span class="s">${none} خريطة بلا مجلد</span></div>
       <div class="hm-card hm-tile"><div class="t"><span class="hm-lbl">روابط بين الخرائط</span><span style="color:var(--b3)">${hsv('<rect x="3" y="4" width="10" height="8" rx="2"/><rect x="11" y="12" width="10" height="8" rx="2"/>', 22, 2)}</span></div><b>${D.links}</b><span class="s">${D.linked.size ? 'بين ' + D.linked.size + ' خريطة' : 'لا روابط بعد'}</span></div>
       <button type="button" class="hm-tile-btn" data-htasks aria-label="فتح المهام"><div class="hm-card hm-tile"><div class="hm-ring"><div style="display:flex;flex-direction:column;gap:9px"><span class="hm-lbl">إنجاز المهام</span><span class="s">${tt ? `${tk.done} تمّت<br>${tk.doing} قيد التنفيذ<br>${tk.todo} لم تبدأ` : 'لا مهام بعد'}</span></div>
         <svg width="96" height="96" viewBox="0 0 80 80" role="img" aria-label="${pct}% من المهام منجزة"><circle cx="40" cy="40" r="32" fill="none" stroke="color-mix(in srgb,var(--ink) 12%,transparent)" stroke-width="9"/>${tt ? `<circle cx="40" cy="40" r="32" fill="none" stroke="#2B8A3E" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(RC * pct / 100).toFixed(1)} ${RC.toFixed(1)}" transform="rotate(-90 40 40)"/>` : ''}<text x="40" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)" font-family="inherit">${tt ? pct + '%' : '—'}</text></svg></div></div></button>
-    </div>
-    <div class="hm-row"><section class="hm-card" style="flex:1.7 1 0"><div class="hm-h"><h2>نشاطك هذا الأسبوع</h2><span>خرائط عدّلتَها كل يوم</span></div><div class="hm-bars">${D.days.map(d => `<div class="${d.today ? 'today' : ''}"><i style="height:${Math.max(4, Math.round(100 * d.c / dmax))}%;opacity:${d.today ? 1 : .55}"></i><span>${d.c ? d.c + ' · ' : ''}${esc(d.name)}</span></div>`).join('')}</div></section>
-      <section class="hm-card" style="flex:1 1 0"><div class="hm-h"><h2>قوالبك المفضلة</h2></div><div class="hm-donut" style="margin-top:14px"><svg width="118" height="118" viewBox="0 0 100 100" role="img" aria-label="القوالب الأكثر استخداماً" style="flex:none"><g fill="none" stroke-width="15" transform="rotate(-90 50 50)">${donut}</g></svg><div class="hm-leg">${D.tpl.map((x, i) => `<div><i style="background:var(--b${i})"></i><span>${esc(x.name)}</span><b>${Math.round(100 * x.c / tsum)}%</b></div>`).join('')}</div></div></section></div>
-    <div class="hm-h" style="margin-top:4px"><h2>المجلدات</h2><span>${fol.length} مجلد</span></div>${folderHtml}${folderMaps}
-    ${homeFolder ? '' : `<div class="hm-h" style="margin-top:4px"><h2>أحدث خرائطك</h2><button type="button" class="hm-cont" data-hopen style="color:var(--accent);font-weight:600">عرض كل الخرائط ‹</button></div>` + (maps.length ? `<div class="hm-list">${maps.slice(0, 3).map(m => homeMapCard(m, D)).join('')}</div>` : '<div class="hm-empty">لا خرائط بعد. اضغط «خريطة جديدة» لتبدأ.</div>')}
-    <div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button><button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>
+    </div>`;
+  const actCard = `<section class="hm-card" style="flex:1.7 1 0"><div class="hm-h"><h2>نشاطك هذا الأسبوع</h2><span>عقد أضفتَها أو عدّلتَها كل يوم</span></div><div class="hm-bars">${D.days.map(d => `<div class="${d.today ? 'today' : ''}"><i style="height:${Math.max(4, Math.round(100 * d.c / dmax))}%;opacity:${d.today ? 1 : .55}"></i><span>${d.c ? d.c + ' · ' : ''}${esc(d.name)}</span></div>`).join('')}</div></section>`;
+  const tplCard = `<section class="hm-card" style="flex:1 1 0"><div class="hm-h"><h2>قوالبك المفضلة</h2></div><div class="hm-donut" style="margin-top:14px"><svg width="118" height="118" viewBox="0 0 100 100" role="img" aria-label="القوالب الأكثر استخداماً" style="flex:none"><g fill="none" stroke-width="15" transform="rotate(-90 50 50)">${donut}</g></svg><div class="hm-leg">${D.tpl.map((x, i) => `<div><i style="background:var(--b${i})"></i><span>${esc(x.name)}</span><b>${Math.round(100 * x.c / tsum)}%</b></div>`).join('')}</div></div></section>`;
+  const chartsRow = homeShow('activity') || homeShow('templates') ? `<div class="hm-row">${homeShow('activity') ? actCard : ''}${homeShow('templates') ? tplCard : ''}</div>` : '';
+  const recent = homeFolder ? '' : `<div class="hm-h" style="margin-top:4px"><h2>أحدث خرائطك</h2><button type="button" class="hm-cont" data-hopen style="color:var(--accent);font-weight:600">عرض كل الخرائط ‹</button></div>` + (maps.length ? `<div class="hm-list">${maps.slice(0, 3).map(m => homeMapCard(m, D)).join('')}</div>` : '<div class="hm-empty">لا خرائط بعد. اضغط «خريطة جديدة» لتبدأ.</div>');
+  const foot = `<div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button><button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>`;
+  el.innerHTML = `<div class="hm">
+    <div class="hm-top"><div class="hm-logo"><svg width="38" height="38" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="var(--ink)"/><g fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="var(--bg)"/><circle cx="8" cy="8.5" r="2" fill="var(--bg)"/><circle cx="22" cy="8.5" r="2" fill="var(--bg)"/><circle cx="15" cy="23" r="2" fill="var(--bg)"/></svg>ذاكرتي</div>
+      <div class="hm-r"><span class="hm-pill"><i class="${cloudOn ? 'on' : ''}"></i>${esc(cloudOn ? statusText() || 'متزامن' : 'على هذا الجهاز فقط')}</span><button type="button" class="hm-ib" id="hmOpt" aria-label="تخصيص الصفحة الرئيسية" title="تخصيص الصفحة الرئيسية">${hsv('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', 20, 1.9)}</button><button type="button" class="hm-ib" id="hmMenu" aria-label="المزيد" aria-haspopup="menu">${ic('dots', 20)}</button></div></div>
+    ${heroRow}${homeShow('tiles') ? tiles : ''}${chartsRow}
+    ${homeShow('folders') ? `<div class="hm-h" style="margin-top:4px"><h2>المجلدات</h2><span>${fol.length} مجلد</span></div>${folderHtml}${folderMaps}` : ''}
+    ${homeShow('recent') ? recent : ''}${homeShow('foot') ? foot : ''}
   </div>`;
+  if (homeNewF) { const i = $('#hmFN'); if (i) i.focus(); } if (homeRen) { const i = $('#hmFR'); if (i) { i.focus(); i.select(); } }
 }
 function scheduleHome() { scheduleTasks(); if (!homeOn || homeRaf) return; homeRaf = requestAnimationFrame(() => { homeRaf = 0; if (homeOn) { const y = $('#home').scrollTop; renderHome(); $('#home').scrollTop = y; } }); }
 const homeFlag = v => { try { if (v) sessionStorage.setItem('zakerati.view', 'home'); else sessionStorage.removeItem('zakerati.view'); } catch (_) {} }; // a reload on the home screen comes back to it
@@ -4120,14 +4161,35 @@ function purgeMaps(ids) {
   if (!lib.maps[lib.current]) { const n = byRecent()[0]; if (n) openMap(n.id, false, true, true); else { const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; openMap(r.id, false, true, true); } }
   persistLib(); schedulePush(200); renderHome();
 }
+function homeAddFolder() { const i = $('#hmFN'), name = cleanName(i && i.value); if (!name) { toast('اكتب اسماً للمجلد'); return; } if (!allFolders().includes(name)) setFolderList((lib.folders || []).concat(name)); homeNewF = false; homeFolder = name; renderHome(); }
+function homeRenameFolder() { const i = $('#hmFR'), name = cleanName(i && i.value), old = homeFolder; if (!name) { toast('اكتب اسماً للمجلد'); return; } if (name !== old) { Object.values(lib.maps).forEach(m => { if (m.folder === old) { m.folder = name; touchMap(m); } }); setFolderList((lib.folders || []).filter(f => f !== old).concat(name)); } homeFolder = name; homeRen = false; renderHome(); }
+function homeDeleteFolder() { const name = homeFolder; Object.values(lib.maps).forEach(m => { if (m.folder === name) { m.folder = ''; touchMap(m); } }); setFolderList((lib.folders || []).filter(f => f !== name)); homeFolder = null; homeFDel = false; renderHome(); toast('حُذف المجلد وبقيت خرائطه'); }
+/* choose which blocks the home screen shows */
+function openHomeOpt() {
+  $('#hoBody').innerHTML = HOME_BLOCKS.map(([k, t]) => `<div class="srow"><label>${t}</label><button type="button" class="tgl${homeShow(k) ? ' on' : ''}" data-hok="${k}" aria-pressed="${homeShow(k)}"><i></i></button></div>`).join('') + '<div class="srow"><button type="button" class="cact" id="hoReset">إظهار الكل</button></div>';
+  openSheet('shHomeOpt');
+}
+function saveHomeOpt() { savePref(); renderHome(); }
 function bindHome() {
+  $('#hoBody').addEventListener('click', e => { const b = e.target.closest('[data-hok]'); if (b) { const k = b.dataset.hok; if (homeHide.has(k)) homeHide.delete(k); else homeHide.add(k); saveHomeOpt(); openHomeOpt(); return; } if (e.target.closest('#hoReset')) { homeHide.clear(); saveHomeOpt(); openHomeOpt(); } });
+  $('#xHo').onclick = closeSheets;
+  $('#home').addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.target.id === 'hmFN') { e.preventDefault(); homeAddFolder(); } else if (e.target.id === 'hmFR') { e.preventDefault(); homeRenameFolder(); } else if (e.target.matches('.hm-map')) { e.preventDefault(); openMap(e.target.dataset.hmap, true); } } else if (e.key === 'Escape' && (homeNewF || homeRen)) { homeNewF = homeRen = false; renderHome(); } });
   $('#bClose').onclick = showHome;
   $('#home').addEventListener('click', e => {
     const q = a => e.target.closest(a); let b;
+    if ((b = q('[data-horg]'))) { e.stopPropagation(); openOrg(b.dataset.horg); return; }
+    if (q('[data-hfnew]')) { homeNewF = true; homeRen = false; renderHome(); return; }
+    if (q('[data-hfncancel]')) { homeNewF = false; renderHome(); return; }
+    if (q('[data-hfnok]')) { homeAddFolder(); return; }
+    if (q('[data-hfren]')) { homeRen = true; homeFDel = false; renderHome(); return; }
+    if (q('[data-hfrcancel]')) { homeRen = false; renderHome(); return; }
+    if (q('[data-hfrok]')) { homeRenameFolder(); return; }
+    if (q('[data-hfdel]')) { if (!homeFDel) { homeFDel = true; renderHome(); setTimeout(() => { if (homeFDel) { homeFDel = false; scheduleHome(); } }, 6000); return; } homeDeleteFolder(); return; }
+    if (q('#hmOpt')) { openHomeOpt(); return; }
     if (q('[data-hnew]')) { newBlankMap(); return; }
     if (q('[data-hopen]')) { openLib(); return; }
     if ((b = q('[data-hmap]'))) { openMap(b.dataset.hmap, true); return; }
-    if ((b = q('[data-hfolder]'))) { homeFolder = homeFolder === b.dataset.hfolder ? null : b.dataset.hfolder; renderHome(); return; }
+    if ((b = q('[data-hfolder]'))) { homeFolder = homeFolder === b.dataset.hfolder ? null : b.dataset.hfolder; homeRen = homeFDel = false; renderHome(); return; }
     if (q('[data-htasks]')) { showTasks(); return; }
     if (q('#hmMenu')) { const m = $('#menu'); m.hidden = !m.hidden; return; }
     if (q('[data-hbackup]')) { backupAll(); return; }
