@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="95b9c26a">
+<meta name="app-build" content="2f359208">
 <meta name="app-built" content="2026-12-01">
-<meta name="app-version" content="74">
+<meta name="app-version" content="75">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -946,6 +946,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
       <div class="addrow"><input id="orgTagIn" type="text" placeholder="أضف وسماً ثم اضغط Enter" maxlength="24" autocomplete="off"><button class="btn-s" id="orgTagOk" type="button">إضافة</button></div>
       <div class="tagwrap" id="orgSug"></div>
       <div class="btnrow" style="margin-top:14px"><button class="btn-s" id="orgExp" type="button" style="flex:1">تصدير كملف</button><button class="btn-s" id="orgDup" type="button" style="flex:1">نسخ الخريطة</button></div>
+      <button class="btn-s" id="orgDel" type="button" style="width:100%;margin-top:10px;color:var(--danger);border-color:var(--danger)">حذف الخريطة</button>
       <button class="btn" id="orgDone" style="margin-top:14px">تم</button>
     </div>
   </section>
@@ -1101,7 +1102,7 @@ const cleanTags = a => [...new Set((Array.isArray(a) ? a : []).map(t => cleanNam
 const NBK = ['#FFC9C9', '#BFF2FF', '#F7FF9C', '#D9D3FF', '#B9F0CE', '#FFD6A8', '#FFC9E6', '#D2F5A8']; // the sticky-note colours of the notebook cards
 const cleanNc = v => { const x = String(v || '').toUpperCase(); return NBK.includes(x) ? x : ''; };
 const cleanFolders = a => [...new Set((Array.isArray(a) ? a : []).map(cleanName).filter(Boolean))].slice(0, 100);
-let lib = { maps: {}, current: null, tomb: [], folders: [], foldersT: 0, metaDirty: false }, LKEY = 'zakerati.v2.local';
+let lib = { maps: {}, current: null, tomb: [], trash: [], folders: [], foldersT: 0, metaDirty: false }, LKEY = 'zakerati.v2.local';
 const PREF = 'zakerati.pref', clone = o => JSON.parse(JSON.stringify(o));
 const newId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const usedAt = m => m.ct || m.updatedAt || 0; // when the map was last really worked on — colour, tag and folder changes do not count
@@ -1116,11 +1117,22 @@ function persistLib() {
   try {
     const keep = Object.values(lib.maps).filter(m => !m.tmp), cur = lib.maps[lib.current], snap = Object.assign({}, lib, { maps: Object.fromEntries(keep.map(m => [m.id, m])), current: cur && cur.tmp ? (lib.lastReal && lib.maps[lib.lastReal] ? lib.lastReal : (keep[0] && keep[0].id)) : lib.current }); delete snap.lastReal;
     localStorage.setItem(LKEY, JSON.stringify(snap, compactReplacer)); } catch (e) { if (!quotaWarned) { quotaWarned = true; setTimeout(() => toast('مساحة التخزين على هذا الجهاز ممتلئة. صدّر نسخة احتياطية واحذف خرائط قديمة'), 300); } } }
+const TRASH_DAYS = 30, TRASH_MAX = 20; // deleted maps wait here (on this device) before they are gone for good
+function trashLoad(a) { const lim = Date.now() - TRASH_DAYS * 864e5; return (Array.isArray(a) ? a : []).map(x => { const r = x && x.rec, t = r && sanitize(r.tree); if (!t || !(+x.at > lim)) return null; t.id = 'root'; return { id: String(x.id), at: +x.at, rec: { id: String(r.id || x.id), title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), tree: t, updatedAt: +r.updatedAt || 0, ct: +r.ct || +r.updatedAt || 0 } }; }).filter(Boolean).slice(0, TRASH_MAX); }
+function trashAdd(m) {
+  const tree = m.id === lib.current ? state.tree : m.tree; if (JSON.stringify(tree).length > 600000) return; // too big to keep a second copy on the device
+  lib.trash = [{ id: m.id, at: Date.now(), rec: clone({ id: m.id, title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, updatedAt: m.updatedAt, ct: m.ct || m.updatedAt }) }].concat((lib.trash || []).filter(x => x.id !== m.id)).slice(0, TRASH_MAX);
+}
+function trashRestore(id) {
+  const x = (lib.trash || []).find(t => t.id === id); if (!x) return; const r = x.rec, nid = lib.maps[r.id] ? uid() : r.id;
+  lib.maps[nid] = { id: nid, title: r.title, template: r.template, tree: clone(r.tree), palette: r.palette, folder: r.folder, nc: r.nc, tags: (r.tags || []).slice(), updatedAt: Date.now(), ct: r.ct || Date.now(), dirty: true, synced: false };
+  lib.tomb = (lib.tomb || []).filter(i => i !== nid); lib.trash = lib.trash.filter(t => t.id !== id); persistLib(); schedulePush(300); toast('استُعيدت الخريطة'); renderLib(); scheduleHome();
+}
 function readLib(key) {
   try {
     const s = JSON.parse(localStorage.getItem(key) || 'null');
     if (!s || !s.maps) return null;
-    const out = { maps: {}, current: s.current, tomb: Array.isArray(s.tomb) ? s.tomb : [], folders: cleanFolders(s.folders), foldersT: +s.foldersT || 0, metaDirty: !!s.metaDirty };
+    const out = { maps: {}, current: s.current, tomb: Array.isArray(s.tomb) ? s.tomb : [], trash: trashLoad(s.trash), folders: cleanFolders(s.folders), foldersT: +s.foldersT || 0, metaDirty: !!s.metaDirty };
     Object.values(s.maps).forEach(m => { const t = sanitize(m && m.tree); if (t) { t.id = 'root'; out.maps[m.id] = { id: String(m.id), title: String(m.title || t.text || ''), template: TEMPLATES[m.template] ? m.template : 'radial', tree: t, palette: PALETTES[m.palette] ? m.palette : 'default', folder: cleanName(m.folder), nc: cleanNc(m.nc), tags: cleanTags(m.tags), updatedAt: +m.updatedAt || 0, ct: +m.ct || +m.updatedAt || 0, dirty: !!m.dirty, synced: !!m.synced, auto: !!m.auto }; } });
     return out;
   } catch (e) { return null; }
@@ -4544,7 +4556,14 @@ function libOrgHtml() {
   const tags = allTags(); if (tags.length) h += '<div class="chips">' + tags.map(([t, n]) => `<button class="chip tg2${libTags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">#${esc(t)} <i>${n}</i></button>`).join('') + '</div>';
   return h;
 }
+let libTrashOpen = false;
+function trashHtml() {
+  const L = lib.trash || [], left = x => Math.max(1, Math.ceil((x.at + TRASH_DAYS * 864e5 - Date.now()) / 864e5));
+  return `<div class="grprow" style="margin-top:0"><button class="cact" id="trBack">› رجوع</button><div class="grp" style="margin:0 auto 0 0">المحذوفات (${L.length})</div>${L.length ? '<button class="cact danger" id="trEmpty">إفراغ السلة</button>' : ''}</div><div class="sdesc" style="padding:6px 2px">تبقى الخريطة المحذوفة ${TRASH_DAYS} يوماً على هذا الجهاز ثم تُحذف نهائياً.</div>`
+    + (L.length ? `<div class="mlist">${L.map(x => `<div class="mrow"><span class="mmeta" style="flex:1;min-width:0"><b>${esc(x.rec.title || 'بدون عنوان')}</b><span>حُذفت ${esc(ago(x.at))} · ${1 + countAll(x.rec.tree)} عقدة · تُحذف نهائياً بعد ${left(x)} يوماً</span></span><button class="mact" data-trres="${esc(x.id)}" style="width:auto;padding:0 12px;color:var(--accent);font-weight:700">استعادة</button><button class="mact" data-trdel="${esc(x.id)}" aria-label="حذف نهائي">${ic('trash', 20)}</button></div>`).join('')}</div>` : '<div class="emptylib">لا توجد خرائط محذوفة</div>');
+}
 function renderLib() {
+  if (libTrashOpen) { $('#libBody').innerHTML = trashHtml(); return; }
   const recs = libFilter(byRecent());
   const me = cloud.me, name = me && me.name ? me.name : '';
   const av = me && me.avatarUrl ? `<img class="av" alt="" src="${esc(me.avatarUrl)}">` : `<span class="ph">${ic('dots', 20)}</span>`;
@@ -4553,9 +4572,10 @@ function renderLib() {
     ? `<div class="acct">${av}<div><b>${esc(name || 'حسابك')}</b><span class="st-${cloud.status}">${esc(statusText())}</span></div></div>` + (fbOn ? '<button class="btn outline signbtn" id="libSignOut" type="button">تسجيل الخروج</button>' : '')
     : `<div class="acct"><span class="ph">${ic('dots', 20)}</span><div><b>بلا حساب</b><span>${esc(STATUS_TEXT.local)}</span></div></div>` + (fbOn ? `<button class="btn signbtn" id="libSignIn" type="button">${G}<span>الدخول بحساب Google</span></button>` : '');
 
-  $('#libBody').innerHTML = head + `<div class="libbar"><button class="btn libnew" id="libNew">خريطة جديدة</button><button class="btn outline" id="libImp">${ic('upload', 18)}استيراد</button></div><div class="libsearch"><input id="libQ" type="search" placeholder="ابحث في عناوين الخرائط ومحتواها" autocomplete="off" value="${esc(libQ)}"><select id="libSort" aria-label="الترتيب"><option value="recent"${libSort === 'recent' ? ' selected' : ''}>الأحدث</option><option value="name"${libSort === 'name' ? ' selected' : ''}>الاسم</option><option value="size"${libSort === 'size' ? ' selected' : ''}>الأكبر</option></select></div>${libOrgHtml()}<div class="grprow"><div class="grp" id="libCount">خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})</div><div class="lvseg" role="group" aria-label="طريقة العرض"><button type="button" data-lv="grid" class="${libView === 'grid' ? 'on' : ''}">شبكة الدفتر</button><button type="button" data-lv="list" class="${libView === 'list' ? 'on' : ''}">قائمة</button></div>${dl ? '<button class="cact" id="libExpAll">تصدير الكل</button>' : ''}</div>${libGroupBar()}<div class="mlist${libView === 'grid' && libGroup === 'all' ? ' nbgrid' : ''}" id="libList">${libRowsHtml(recs)}</div>`;
+  $('#libBody').innerHTML = head + `<div class="libbar"><button class="btn libnew" id="libNew">خريطة جديدة</button><button class="btn outline" id="libImp">${ic('upload', 18)}استيراد</button>${(lib.trash || []).length ? `<button class="btn outline" id="libTrash" type="button" aria-label="المحذوفات">${ic('trash', 18)}${lib.trash.length}</button>` : ''}</div><div class="libsearch"><input id="libQ" type="search" placeholder="ابحث في عناوين الخرائط ومحتواها" autocomplete="off" value="${esc(libQ)}"><select id="libSort" aria-label="الترتيب"><option value="recent"${libSort === 'recent' ? ' selected' : ''}>الأحدث</option><option value="name"${libSort === 'name' ? ' selected' : ''}>الاسم</option><option value="size"${libSort === 'size' ? ' selected' : ''}>الأكبر</option></select></div>${libOrgHtml()}<div class="grprow"><div class="grp" id="libCount">خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})</div><div class="lvseg" role="group" aria-label="طريقة العرض"><button type="button" data-lv="grid" class="${libView === 'grid' ? 'on' : ''}">شبكة الدفتر</button><button type="button" data-lv="list" class="${libView === 'list' ? 'on' : ''}">قائمة</button></div>${dl ? '<button class="cact" id="libExpAll">تصدير الكل</button>' : ''}</div>${libGroupBar()}<div class="mlist${libView === 'grid' && libGroup === 'all' ? ' nbgrid' : ''}" id="libList">${libRowsHtml(recs)}</div>`;
 }
-function openLib() { renderLib(); openSheet('shLib'); }
+function openLib() { libTrashOpen = false; renderLib(); openSheet('shLib'); }
+function openTrash() { libTrashOpen = true; renderLib(); openSheet('shLib'); }
 async function doSignIn() { // Google sign-in (standalone site only); the page reloads so the account library loads and local maps join it
   const b = $('#libSignIn'); if (b) b.disabled = true;
   try { const r = await window.__fb.signIn(); if (r === 'ok') { toast('تم تسجيل الدخول'); setTimeout(() => location.reload(), 400); } else if (r !== 'redirect' && b) b.disabled = false; }
@@ -4574,6 +4594,11 @@ function bindLib() {
   $('#libBody').addEventListener('change', e => { if (e.target.id === 'libSort') { libSort = e.target.value; refreshLibList(); } });
   $('#libBody').addEventListener('click', e => {
     const q = a => e.target.closest(a);
+    if (q('#trBack')) { libTrashOpen = false; renderLib(); return; }
+    if (q('#libTrash')) { libTrashOpen = true; renderLib(); return; }
+    { const tr = q('[data-trres]'); if (tr) { trashRestore(tr.dataset.trres); return; } }
+    { const td = q('[data-trdel]'); if (td) { lib.trash = lib.trash.filter(x => x.id !== td.dataset.trdel); persistLib(); renderLib(); toast('حُذفت نهائياً'); return; } }
+    if (q('#trEmpty')) { if (!confirm('إفراغ سلة المحذوفات؟ لا يمكن التراجع.')) return; lib.trash = []; persistLib(); libTrashOpen = false; renderLib(); toast('أُفرغت السلة'); return; }
     if (q('#libSignIn')) { doSignIn(); return; }
     if (q('#libSignOut')) { doSignOut(); return; }
     if (q('#libNew') || q('[data-newslot]')) { closeSheets(); newBlank(); return; }
@@ -4624,7 +4649,7 @@ function deleteFolder(name) {
 }
 let orgId = null;
 function closeOrg() { const o = $('#shOrg'); o.classList.remove('on'); o.inert = true; orgId = null; if ($('#shLib').classList.contains('on')) renderLib(); else closeSheets(); scheduleHome(); }
-function openOrg(id) { orgId = id; const m = lib.maps[id]; if (!m) return; $('#orgT').textContent = m.title; $('#orgExp').hidden = !dl; renderOrg(); openSheet('shOrg'); }
+function openOrg(id) { resetOrgDel(); orgId = id; const m = lib.maps[id]; if (!m) return; $('#orgT').textContent = m.title; $('#orgExp').hidden = !dl; renderOrg(); openSheet('shOrg'); }
 function renderOrg() {
   const m = lib.maps[orgId]; if (!m) return;
   const fs = allFolders();
@@ -4639,7 +4664,10 @@ function orgAddTag(raw) {
   const m = lib.maps[orgId]; if (!m) return; const parts = String(raw || '').split(/[,،\n]/).map(x => cleanName(x).replace(/^#+/, '').slice(0, 24)).filter(Boolean); if (!parts.length) return;
   const next = cleanTags((m.tags || []).concat(parts)); if (next.length === (m.tags || []).length && (m.tags || []).length >= 10) toast('الحد الأقصى 10 وسوم'); m.tags = next; touchMap(m); renderOrg();
 }
+let orgDelC = false, orgDelT = 0;
+const resetOrgDel = () => { orgDelC = false; clearTimeout(orgDelT); const b = $('#orgDel'); if (b) b.textContent = 'حذف الخريطة'; };
 function bindOrg() {
+  $('#orgDel').onclick = () => { const m = lib.maps[orgId]; if (!m) return; if (!orgDelC) { orgDelC = true; $('#orgDel').textContent = 'اضغط مرة أخرى للتأكيد (تبقى 30 يوماً في المحذوفات)'; orgDelT = setTimeout(resetOrgDel, 4500); return; } const id = orgId; resetOrgDel(); closeOrg(); deleteMap(id); };
   $('#orgColors').addEventListener('click', e => { const b = e.target.closest('[data-onc]'); if (!b) return; const m = lib.maps[orgId]; if (!m) return; m.nc = cleanNc(b.dataset.onc); touchMap(m); renderOrg(); });
   $('#orgFolders').addEventListener('click', e => { const b = e.target.closest('[data-ofold]'); if (b) orgSetFolder(b.dataset.ofold); });
   $('#orgTags').addEventListener('click', e => { const b = e.target.closest('[data-rmtag]'); if (!b) return; const m = lib.maps[orgId]; if (m) { m.tags = (m.tags || []).filter(t => t !== b.dataset.rmtag); touchMap(m); renderOrg(); } });
@@ -4653,10 +4681,10 @@ function bindOrg() {
   $('#orgDone').onclick = closeOrg; $('#xOrg').onclick = closeOrg;
 }
 function deleteMap(id) {
-  const m = lib.maps[id]; if (!m) return;
+  const m = lib.maps[id]; if (!m) return; if (!m.tmp) trashAdd(m);
   delete lib.maps[id]; if (m.synced && !lib.tomb.includes(id)) lib.tomb.push(id);
   if (lib.current === id) { const n = byRecent()[0]; if (n) openMap(n.id, true, false, homeOn); else { const r = newRec(blankTree(), 'radial'); openMap(r.id, true, false, homeOn); } }
-  persistLib(); schedulePush(200); renderLib(); toast('حُذفت الخريطة');
+  persistLib(); schedulePush(200); renderLib(); scheduleHome(); toast('نُقلت الخريطة إلى المحذوفات (تبقى 30 يوماً)');
 }
 
 /* ---------- home screen: stats, folders and recent maps; the app opens here and «close map» comes back here ---------- */
@@ -4732,7 +4760,7 @@ function renderHome() {
   const tplCard = `<section class="hm-card" style="flex:1 1 0"><div class="hm-h"><h2>قوالبك المفضلة</h2></div><div class="hm-donut" style="margin-top:14px"><svg width="118" height="118" viewBox="0 0 100 100" role="img" aria-label="القوالب الأكثر استخداماً" style="flex:none"><g fill="none" stroke-width="15" transform="rotate(-90 50 50)">${donut}</g></svg><div class="hm-leg">${D.tpl.map((x, i) => `<div><i style="background:var(--b${i})"></i><span>${esc(x.name)}</span><b>${Math.round(100 * x.c / tsum)}%</b></div>`).join('')}</div></div></section>`;
   const chartsRow = homeShow('activity') || homeShow('templates') ? `<div class="hm-row">${homeShow('activity') ? actCard : ''}${homeShow('templates') ? tplCard : ''}</div>` : '';
   const recent = `<div class="hm-h" style="margin-top:4px"><h2>أحدث خرائطك</h2><button type="button" class="hm-cont" data-hopen style="color:var(--accent);font-weight:600">عرض كل الخرائط ‹</button></div>` + (maps.length ? `<div class="lgb nbgrid">${libGridHtml(maps.slice(0, 4), true, true)}</div>` : '<div class="hm-empty">لا خرائط بعد. اضغط «خريطة جديدة» لتبدأ.</div>');
-  const foot = `<div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button><button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>`;
+  const foot = `<div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button>${(lib.trash || []).length ? `<button type="button" data-htrash>المحذوفات (${lib.trash.length})</button>` : ''}<button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>`;
   el.innerHTML = `<div class="hm">
     <div class="hm-top"><div class="hm-logo"><svg width="38" height="38" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="var(--ink)"/><g fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="var(--bg)"/><circle cx="8" cy="8.5" r="2" fill="var(--bg)"/><circle cx="22" cy="8.5" r="2" fill="var(--bg)"/><circle cx="15" cy="23" r="2" fill="var(--bg)"/></svg>ذاكرتي<small class="hm-ver" title="رقم النسخة: للتأكد أن التحديث وصل">${esc(verText())}</small></div>
       <div class="hm-r"><span class="hm-pill"><i class="${cloudOn ? 'on' : ''}"></i>${esc(cloudOn ? statusText() || 'متزامن' : 'على هذا الجهاز فقط')}</span><button type="button" class="hm-ib" id="hmOpt" aria-label="تخصيص الصفحة الرئيسية" title="تخصيص الصفحة الرئيسية">${hsv('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', 20, 1.9)}</button><button type="button" class="hm-ib" id="hmMenu" aria-label="المزيد" aria-haspopup="menu">${ic('dots', 20)}</button></div></div>
@@ -4796,6 +4824,7 @@ function bindHome() {
     if ((b = q('[data-hfolder]'))) { homeFolder = homeFolder === b.dataset.hfolder ? null : b.dataset.hfolder; homeRen = homeFDel = false; renderHome(); return; }
     if (q('[data-htasks]')) { showTasks(); return; }
     if (q('#hmMenu')) { const m = $('#menu'); m.hidden = !m.hidden; return; }
+    if (q('[data-htrash]')) { openTrash(); return; }
     if (q('[data-hbackup]')) { backupAll(); return; }
     if (q('[data-himport]')) { $('#fileIn').click(); return; }
     if (q('[data-hclean]')) { const d = homeData().empty; if (!d.length) return; if (!homeConfirm) { homeConfirm = true; renderHome(); toast('اضغط مرة أخرى للتأكيد. تُحذف فقط الخرائط التي لا فروع فيها ولا محتوى'); setTimeout(() => { if (homeConfirm) { homeConfirm = false; scheduleHome(); } }, 6000); return; } homeConfirm = false; purgeMaps(d.map(m => m.id)); return; }
