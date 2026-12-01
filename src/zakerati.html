@@ -1238,7 +1238,7 @@ function computeTot() { // id -> sum of the amounts below every node that has th
 }
 const fmtMoney = v => (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ريال';
 const calcBadge = n => { if (calcShown(n)) return ''; const r = n.text && n.text.includes('=') ? amountInfo(n.text) : null; return r && r.calc ? `<span class="bdg dueb calcb" title="ناتج المعادلة">= ${esc(fmtMoney(r.v).replace(' ريال', ''))}</span>` : ''; };
-const totBadge = n => { const r = TOT.get(n.id); return r ? `<span class="bdg dueb totb" title="مجموع المبالغ تحت هذه العقدة (${r.k} بنداً)"><bdi>Σ</bdi>&nbsp;<bdi>${fmtMoney(r.s).replace(' ريال', '')}</bdi>&nbsp;ريال</span>` : ''; };
+const totBadge = n => { const r = TOT.get(n.id); return r ? `<span class="bdg dueb totb" title="مجموع المبالغ تحت هذه العقدة (${r.k} بنداً)">${state.tree.mst && state.tree.mst.cs ? '<bdi>Σ</bdi>&nbsp;' : ''}<bdi>${fmtMoney(r.s).replace(' ريال', '')}</bdi>&nbsp;ريال</span>` : ''; };
 function computeProg() { // id -> { p, t }: share of finished leaf tasks below each node (done = 1, in progress = half)
   // a node marked n.nr keeps its own ring but is not counted in its parent's; the map option mst.pl hides rings above that level
   const m = new Map(), pl = +(state.tree.mst && state.tree.mst.pl) || 0;
@@ -2988,6 +2988,7 @@ function styItems(n) {
   return `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
   <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
   <div class="sgrp">المبالغ</div><div class="srow"><label>جمع مبالغ الفروع</label>${seg([['', 'إيقاف'], ['1', 'تفعيل']], n.tot ? '1' : '', 'data-tot')}</div><div class="sdesc">اكتب في الفروع «اسم = 500» ويظهر المجموع بجانب هذه العقدة (بالريال) دون تغيير نصها.</div>
+  <div class="srow"><label>إظهار الرمز Σ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cs ? ' on' : ''}" data-cs aria-pressed="${state.tree.mst && state.tree.mst.cs ? 'true' : 'false'}"><i></i></button></div>
   <div class="srow"><label>عرض ناتج المعادلة فقط <small style="display:block;font-weight:400;color:var(--muted)">للخريطة كلها</small></label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cr ? ' on' : ''}" data-cr aria-pressed="${state.tree.mst && state.tree.mst.cr ? 'true' : 'false'}"><i></i></button></div><div class="sdesc">المعادلة مثل <b>=120+30</b> تظهر <b>ƒ150</b> بدل نصها، ويعود النص عند التعديل.</div>
   <div class="srow"><label>إظهار الرمز ƒ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cf ? ' on' : ''}" data-cf aria-pressed="${state.tree.mst && state.tree.mst.cf ? 'true' : 'false'}"><i></i></button></div>
   <div class="srow"><label>الاستحقاق</label><input class="fsel" data-due type="date" value="${esc(n.due || '')}" aria-label="تاريخ استحقاق المهمة">${n.due ? '<button type="button" class="cact" data-duex>مسح</button>' : ''}</div>
@@ -3021,6 +3022,7 @@ function styMap(m) {
   ${state.template === 'grid' ? `<div class="sgrp">شبكة الصناديق</div><div class="srow"><label>عدد الأعمدة</label>${seg([['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7']], String(m.gc || 5), 'data-gc')}</div><div class="srow"><label>أقل عدد صفوف</label>${seg([['', 'تلقائي'], ['4', '4'], ['6', '6'], ['8', '8'], ['10', '10']], String(m.gr || ''), 'data-gr')}</div><div class="srow"><label>صفحة A4</label>${seg([['', 'بلا'], ['l', 'عرضية'], ['p', 'طولية']], m.po || '', 'data-po')}</div>` : ''}
   ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
   <div class="sgrp">المبالغ</div>
+  <div class="srow"><label>إظهار الرمز Σ</label><button type="button" class="tgl${m.cs ? ' on' : ''}" data-cs aria-pressed="${m.cs ? 'true' : 'false'}"><i></i></button></div>
   <div class="srow"><label>عرض ناتج المعادلة فقط</label><button type="button" class="tgl${m.cr ? ' on' : ''}" data-cr aria-pressed="${m.cr ? 'true' : 'false'}"><i></i></button></div><div class="sdesc">تظهر المعادلة مثل <b>=120+30</b> بناتجها <b>ƒ150</b> بدل نصها، وتعود للنص عند التعديل.</div>
   <div class="srow"><label>إظهار الرمز ƒ</label><button type="button" class="tgl${m.cf ? ' on' : ''}" data-cf aria-pressed="${m.cf ? 'true' : 'false'}"><i></i></button></div>
   <div class="sgrp">المهام</div>
@@ -3079,6 +3081,7 @@ function bindSty() {
     if ((b = q('[data-ls]'))) { setM(m => { if (b.dataset.ls) m.ls = b.dataset.ls; else delete m.ls; }); buildSty(); return; }
     if ((b = q('[data-ld]'))) { setM(m => { if (b.dataset.ld) m.ld = b.dataset.ld; else delete m.ld; }); buildSty(); return; }
     if ((b = q('[data-lw]'))) { setM(m => { if (b.dataset.lw) m.lw = b.dataset.lw; else delete m.lw; }); buildSty(); return; }
+    if (q('[data-cs]')) { setM(m => { if (m.cs) delete m.cs; else m.cs = 1; }); buildSty(); return; }
     if (q('[data-cf]')) { setM(m => { if (m.cf) delete m.cf; else m.cf = 1; }); buildSty(); return; }
     if (q('[data-cr]')) { setM(m => { if (m.cr) delete m.cr; else m.cr = 1; }); buildSty(); return; }
     if (q('[data-cb]')) { setM(m => { if (m.cb === 0) delete m.cb; else m.cb = 0; }); buildSty(); return; }
@@ -3542,7 +3545,7 @@ function cleanNode(n, d, ctx) {
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if ((FONTS[m.ff] || /^u_[a-z0-9]{1,24}$/.test(m.ff)) && m.ff !== 'plex') q.ff = m.ff; if (['g', 'k', 'w'].includes(m.pb)) q.pb = m.pb; if ((FONTS[m.nf] || /^u_[a-z0-9]{1,24}$/.test(m.nf)) && m.nf !== 'plex') q.nf = m.nf; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
-    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if (m.cf === 1) q.cf = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr);
+    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if (m.cf === 1) q.cf = 1; if (m.cs === 1) q.cs = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr);
     if (Object.keys(q).length) o.mst = q;
   }
   const idmap = {};
