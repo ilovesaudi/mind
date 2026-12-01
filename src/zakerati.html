@@ -884,6 +884,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <button id="mSample" role="menuitem"></button>
     <button id="mImport" role="menuitem"></button>
     <button id="mBackup" role="menuitem" hidden></button>
+    <button id="mDrive" role="menuitem" hidden></button>
     <button id="mExp" role="menuitem" hidden></button>
     <button id="mStart" role="menuitem"></button>
     <button id="mTheme" role="menuitem"></button>
@@ -2758,6 +2759,7 @@ function initChrome() {
   $('#mSample').innerHTML = ic('spark', 20) + '<span>إضافة خريطة المثال</span>';
   $('#mImport').innerHTML = ic('upload', 20) + '<span>استيراد ملفات (XMind وغيرها)</span>';
   $('#mExp').innerHTML = ic('download', 20) + '<span>تصدير الخريطة…</span>';
+  $('#mDrive').innerHTML = ic('upload', 20) + '<span>نسخة احتياطية إلى Google Drive</span>';
   $('#mBackup').innerHTML = ic('download', 20) + '<span>نسخة احتياطية (zip، ملف لكل خريطة)<small id="bkWhen"></small></span>';
   $hint.textContent = coarse ? 'المس عقدة لتحديدها · اضغط مطولاً لتحريكها' : 'انقر عقدة لتحديدها · اسحبها لتغيير مكانها';
   refreshThemeItem();
@@ -3772,9 +3774,7 @@ function buildZip(files) { // files: [{ name, data: Uint8Array }]
   parts.push(...cen, new Uint8Array([0x50, 0x4B, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), 0, 0]));
   return new Blob(parts, { type: 'application/zip' });
 }
-async function exportZip(recs) {
-  if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
-  recs = recs.filter(Boolean); if (!recs.length) return;
+function zipFilesOf(recs) {
   const cur = lib.maps[lib.current], te = new TextEncoder(), used = new Set(), files = [];
   recs.forEach((m, i) => {
     const one = { title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree };
@@ -3782,11 +3782,47 @@ async function exportZip(recs) {
     let nm = `${String(i + 1).padStart(2, '0')}-${fileSlug(m.title)}.json`; while (used.has(nm)) nm = '_' + nm; used.add(nm);
     files.push({ name: nm, data: te.encode(JSON.stringify(payload, null, 2)) });
   });
-  const day = new Date().toISOString().slice(0, 10);
-  try { await dl.save({ filename: fileNm('نسخة احتياطية', 'zip'), data: buildZip(files) }); toast(`تم حفظ ${files.length} خرائط، كل خريطة في ملف داخل zip`); bkMark(); return true; }
+  return files;
+}
+async function exportZip(recs, label) { // label: a folder name for a folder backup, otherwise the whole library
+  if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
+  recs = recs.filter(Boolean); if (!recs.length) { toast('لا توجد خرائط لحفظها'); return; }
+  const files = zipFilesOf(recs);
+  try { await dl.save({ filename: fileNm(label ? 'نسخة مجلد ' + label : 'نسخة احتياطية', 'zip'), data: buildZip(files) }); toast(`تم حفظ ${files.length} خرائط، كل خريطة في ملف داخل zip`); if (!label) bkMark(); return true; }
   catch (err) { if (!(err && err.code === 'declined')) toast('تعذّر حفظ الملف'); }
   return false;
 }
+/* ---- backup to the user's own Google Drive (folder «ذاكرتي - نسخ احتياطية», zip of one json per map) ---- */
+const DRIVE_FOLDER = 'ذاكرتي - نسخ احتياطية', driveOk = () => !!(window.__fb && window.__fb.driveToken);
+let driveTok = { t: '', exp: 0 };
+async function driveFetch(url, opt, tok) { const r = await fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + tok }, (opt && opt.headers) || {}) })); if (!r.ok) { let m = ''; try { const j = await r.json(); m = (j.error && (j.error.message || '')) + ' ' + JSON.stringify((j.error && j.error.errors) || ''); } catch (_) {} const e = new Error('drive ' + r.status); e.status = r.status; e.detail = m; throw e; } return r.json(); }
+async function driveFolderId(tok) {
+  const q = encodeURIComponent(`name='${DRIVE_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`), f = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`, {}, tok);
+  if (f.files && f.files[0]) return f.files[0].id;
+  const c = await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: DRIVE_FOLDER, mimeType: 'application/vnd.google-apps.folder' }) }, tok); return c.id;
+}
+async function driveUpload(tok, name, blob) {
+  const folder = await driveFolderId(tok), bd = 'zk' + Math.random().toString(36).slice(2), meta = JSON.stringify({ name, parents: [folder] });
+  const body = new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${bd}\r\nContent-Type: application/zip\r\n\r\n`, blob, `\r\n--${bd}--`]);
+  return driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body }, tok);
+}
+async function driveBackup(recs, label) {
+  if (!driveOk()) { toast('النسخ إلى Drive يتطلب حساب Google'); return false; }
+  let tp = null; if (!(driveTok.t && driveTok.exp > Date.now())) tp = window.__fb.driveToken(); // the sign-in window must open straight from the tap, before anything else
+  recs = recs.filter(Boolean); if (!recs.length) { toast('لا توجد خرائط لحفظها'); return false; }
+  try {
+    if (tp) { const r = await tp; if (!r || !r.token) { toast(r && r.error === 'signin' ? 'سجّل الدخول بحساب Google أولاً' : r && r.error === 'popup' ? 'اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة' : r && r.error === 'cancelled' ? 'أُلغي الإذن' : 'تعذّر الحصول على إذن Drive'); return false; } driveTok = { t: r.token, exp: Date.now() + 50 * 60 * 1000 }; }
+    toast('جارٍ الرفع إلى Drive…'); const name = fileNm(label ? 'نسخة مجلد ' + label : 'نسخة احتياطية', 'zip'), blob = new Blob([buildZip(zipFilesOf(recs))], { type: 'application/zip' });
+    try { await driveUpload(driveTok.t, name, blob); }
+    catch (e) { if (e.status === 401) { driveTok = { t: '', exp: 0 }; toast('انتهى إذن Drive، اضغط مرة أخرى'); return false; } throw e; }
+    toast(`رُفعت ${recs.length} خرائط إلى Drive في «${DRIVE_FOLDER}»`); if (!label) bkMark(); return true;
+  } catch (e) {
+    driveTok = { t: '', exp: 0 }; const d = String(e && e.detail || '');
+    toast(e && e.status === 403 && /accessNotConfigured|SERVICE_DISABLED|has not been used|disabled/i.test(d) ? 'فعّل «Google Drive API» لمشروع Firebase ثم أعد المحاولة (الخطوات في docs/FIREBASE-SETUP.md)' : e && e.status === 403 ? 'لم يُمنح الإذن لمجلد Drive' : 'تعذّر الرفع إلى Drive: تأكد من الاتصال');
+    return false;
+  }
+}
+const mapsInFolder = f => Object.values(lib.maps).filter(m => !m.tmp && m.folder === f);
 function bkRemind() {
   if (!bkGet('zakerati.firstSeen')) bkSet('zakerati.firstSeen', Date.now());
   const now = Date.now(), last = bkGet(BK_KEY) || 0, first = bkGet('zakerati.firstSeen'), day = 864e5;
@@ -4336,7 +4372,7 @@ async function runExport(id, btn) {
     if (err && err.code === 'declined') $('#toast').classList.remove('on'); else toast('تعذّر إنشاء الملف على هذا الجهاز');
   } finally { btn.classList.remove('busy'); }
 }
-(async () => { try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (_) {} $('#mExp').hidden = !dl; $('#mBackup').hidden = !dl; bkLabel(); if ($('#shLib').classList.contains('on')) renderLib(); })();
+(async () => { try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (_) {} $('#mExp').hidden = !dl; $('#mBackup').hidden = !dl; $('#mDrive').hidden = !(dl && driveOk()); bkLabel(); if ($('#shLib').classList.contains('on')) renderLib(); })();
 
 /* ---------- wiring ---------- */
 function wire() {
@@ -4383,7 +4419,7 @@ function wire() {
   $('#mSample').onclick = () => { closeMenu(); createMap(sampleTree(), 'radial'); toast('أُضيفت خريطة المثال إلى خرائطك'); };
   $('#mExp').onclick = openExport;
   $('#expBody').addEventListener('click', e => { const r = e.target.closest('[data-exp]'); if (r) runExport(r.dataset.exp, r); });
-  $('#mImport').onclick = () => { closeMenu(); $('#fileIn').click(); }; $('#mBackup').onclick = backupAll;
+  $('#mImport').onclick = () => { closeMenu(); $('#fileIn').click(); }; $('#mBackup').onclick = backupAll; $('#mDrive').onclick = () => { closeMenu(); driveBackup(byRecent()); };
   $('#repBody').addEventListener('click', e => { if (e.target.closest('#repLib')) { closeSheets(); openLib(); } });
   $('#fileIn').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) importFiles(f); });
   appEl.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); appEl.classList.add('dropfile'); } });
@@ -4593,7 +4629,7 @@ function libOrgHtml() {
     + (folders.length ? `<button class="chip${libFolder === '__none' ? ' on' : ''}" data-fold="__none">بدون مجلد <i>${none}</i></button>` : '')
     + '<button class="chip add" id="libAddF">+ مجلد</button></div>';
   if (libAdding || libRenaming) h += `<div class="addrow"><input id="libFN" type="text" maxlength="40" autocomplete="off" placeholder="${libRenaming ? 'الاسم الجديد' : 'اسم المجلد'}" value="${libRenaming ? esc(libFolder) : ''}"><button class="btn-s" id="libFNok" type="button">${libRenaming ? 'حفظ' : 'إضافة'}</button><button class="btn-s" id="libFNx" type="button">إلغاء</button></div>`;
-  if (libFolder && libFolder !== '__none' && !libAdding && !libRenaming) h += `<div class="folderbar"><b>📁 ${esc(libFolder)}</b><button class="cact" id="libFUp" aria-label="تقديم المجلد">⟶ تقديم</button><button class="cact" id="libFDn" aria-label="تأخير المجلد">تأخير ⟵</button><button class="cact" id="libFRen">إعادة تسمية</button><button class="cact danger" id="libFDel">${libFDel ? 'تأكيد حذف المجلد' : 'حذف المجلد'}</button></div>`;
+  if (libFolder && libFolder !== '__none' && !libAdding && !libRenaming) h += `<div class="folderbar"><b>📁 ${esc(libFolder)}</b><button class="cact" id="libFBk">نسخة احتياطية</button>${driveOk() ? '<button class="cact" id="libFDr">إلى Drive</button>' : ''}<button class="cact" id="libFUp" aria-label="تقديم المجلد">⟶ تقديم</button><button class="cact" id="libFDn" aria-label="تأخير المجلد">تأخير ⟵</button><button class="cact" id="libFRen">إعادة تسمية</button><button class="cact danger" id="libFDel">${libFDel ? 'تأكيد حذف المجلد' : 'حذف المجلد'}</button></div>`;
   const tags = allTags(); if (tags.length) h += '<div class="chips">' + tags.map(([t, n]) => `<button class="chip tg2${libTags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">#${esc(t)} <i>${n}</i></button>`).join('') + '</div>';
   return h;
 }
@@ -4652,6 +4688,8 @@ function bindLib() {
     const fo = q('[data-fold]'); if (fo) { libFolder = fo.dataset.fold; libAdding = libRenaming = libFDel = false; renderLib(); return; }
     const tg = q('[data-tag]'); if (tg) { const t = tg.dataset.tag; if (libTags.has(t)) libTags.delete(t); else libTags.add(t); renderLib(); return; }
     if (q('#libAddF')) { libAdding = true; libRenaming = false; renderLib(); setTimeout(() => { const i = $('#libFN'); i && i.focus(); }, 30); return; }
+    if (q('#libFBk')) { exportZip(mapsInFolder(libFolder), libFolder); return; }
+    if (q('#libFDr')) { driveBackup(mapsInFolder(libFolder), libFolder); return; }
     if (q('#libFUp') || q('#libFDn')) { const fs = allFolders(), i = fs.indexOf(libFolder), j = q('#libFUp') ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < fs.length) { [fs[i], fs[j]] = [fs[j], fs[i]]; setFolderList(fs); renderLib(); } return; }
     if (q('#libFRen')) { libRenaming = true; libAdding = false; renderLib(); setTimeout(() => { const i = $('#libFN'); i && i.select(); }, 30); return; }
     if (q('#libFNx')) { libAdding = libRenaming = false; renderLib(); return; }
@@ -4783,7 +4821,7 @@ function renderHome() {
   const anyClosed = hgroups.some(g => !homeOpen.has(g.key));
   const groupHtml = hgroups.map(g => { const on = homeOpen.has(g.key), fi = fol.indexOf(g.name);
     const bar = !on || !g.real ? '' : (homeRen && homeFolder === g.name ? `<div class="hm-fbar"><input id="hmFR" type="text" maxlength="40" value="${esc(g.name)}" aria-label="الاسم الجديد" autocomplete="off"><button type="button" class="cact" data-hfrok>حفظ</button><button type="button" class="cact" data-hfrcancel>إلغاء</button></div>`
-      : `<div class="hm-fbar"><button type="button" class="cact" data-hgmv="${esc(g.name)}" data-d="-1"${fi <= 0 ? ' disabled' : ''}>⟶ تقديم</button><button type="button" class="cact" data-hgmv="${esc(g.name)}" data-d="1"${fi >= fol.length - 1 ? ' disabled' : ''}>تأخير ⟵</button><button type="button" class="cact" data-hgren="${esc(g.name)}">إعادة تسمية</button><button type="button" class="cact danger" data-hgdel="${esc(g.name)}">${homeFDel && homeFolder === g.name ? 'تأكيد الحذف (تبقى الخرائط)' : 'حذف المجلد'}</button></div>`);
+      : `<div class="hm-fbar"><button type="button" class="cact" data-hgmv="${esc(g.name)}" data-d="-1"${fi <= 0 ? ' disabled' : ''}>⟶ تقديم</button><button type="button" class="cact" data-hgmv="${esc(g.name)}" data-d="1"${fi >= fol.length - 1 ? ' disabled' : ''}>تأخير ⟵</button><button type="button" class="cact" data-hgbk="${esc(g.name)}">نسخة احتياطية</button>${driveOk() ? `<button type="button" class="cact" data-hgdr="${esc(g.name)}">إلى Drive</button>` : ''}<button type="button" class="cact" data-hgren="${esc(g.name)}">إعادة تسمية</button><button type="button" class="cact danger" data-hgdel="${esc(g.name)}">${homeFDel && homeFolder === g.name ? 'تأكيد الحذف (تبقى الخرائط)' : 'حذف المجلد'}</button></div>`);
     return `<section class="lgrp${on ? '' : ' off'}"><button type="button" class="lgh" data-hg="${esc(g.key)}" aria-expanded="${on}"><i class="lgc" aria-hidden="true"></i><b>${g.real ? '📁 ' : ''}${esc(g.name)}</b><span>${g.recs.length}</span></button>${on ? bar + (g.recs.length ? `<div class="lgb nbgrid">${libGridHtml(g.recs, true, true)}</div>` : '<div class="hm-empty">لا توجد خرائط في هذا المجلد. من زر ⋯ على أي بطاقة اختر لها هذا المجلد.</div>') : ''}</section>`; }).join('');
   const heroRow = `<div class="hm-row"><section class="hm-hero">${art}<div class="hm-hi"><small>${hi} · ${esc(dt)}</small><h1>ماذا ترسم اليوم؟</h1></div>
       <div class="hm-act"><div class="hm-btns"><button type="button" class="hm-b1" data-hnew>${hsv('<path d="M12 5v14M5 12h14"/>', 22, 2.3)}خريطة جديدة</button><button type="button" class="hm-b2" data-hopen>${hsv(H_FOLDER, 22)}فتح خريطة</button></div>
@@ -4801,7 +4839,7 @@ function renderHome() {
   const tplCard = `<section class="hm-card" style="flex:1 1 0"><div class="hm-h"><h2>قوالبك المفضلة</h2></div><div class="hm-donut" style="margin-top:14px"><svg width="118" height="118" viewBox="0 0 100 100" role="img" aria-label="القوالب الأكثر استخداماً" style="flex:none"><g fill="none" stroke-width="15" transform="rotate(-90 50 50)">${donut}</g></svg><div class="hm-leg">${D.tpl.map((x, i) => `<div><i style="background:var(--b${i})"></i><span>${esc(x.name)}</span><b>${Math.round(100 * x.c / tsum)}%</b></div>`).join('')}</div></div></section>`;
   const chartsRow = homeShow('activity') || homeShow('templates') ? `<div class="hm-row">${homeShow('activity') ? actCard : ''}${homeShow('templates') ? tplCard : ''}</div>` : '';
   const recent = `<div class="hm-h" style="margin-top:4px"><h2>أحدث خرائطك</h2><button type="button" class="hm-cont" data-hopen style="color:var(--accent);font-weight:600">عرض كل الخرائط ‹</button></div>` + (maps.length ? `<div class="lgb nbgrid">${libGridHtml(maps.slice(0, 4), true, true)}</div>` : '<div class="hm-empty">لا خرائط بعد. اضغط «خريطة جديدة» لتبدأ.</div>');
-  const foot = `<div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button>${(lib.trash || []).length ? `<button type="button" data-htrash>المحذوفات (${lib.trash.length})</button>` : ''}<button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>`;
+  const foot = `<div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button>${driveOk() ? '<button type="button" data-hdrive>إلى Drive</button>' : ''}${(lib.trash || []).length ? `<button type="button" data-htrash>المحذوفات (${lib.trash.length})</button>` : ''}<button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>`;
   el.innerHTML = `<div class="hm">
     <div class="hm-top"><div class="hm-logo"><svg width="38" height="38" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="var(--ink)"/><g fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="var(--bg)"/><circle cx="8" cy="8.5" r="2" fill="var(--bg)"/><circle cx="22" cy="8.5" r="2" fill="var(--bg)"/><circle cx="15" cy="23" r="2" fill="var(--bg)"/></svg>ذاكرتي<small class="hm-ver" title="رقم النسخة: للتأكد أن التحديث وصل">${esc(verText())}</small></div>
       <div class="hm-r"><span class="hm-pill"><i class="${cloudOn ? 'on' : ''}"></i>${esc(cloudOn ? statusText() || 'متزامن' : 'على هذا الجهاز فقط')}</span><button type="button" class="hm-ib" id="hmOpt" aria-label="تخصيص الصفحة الرئيسية" title="تخصيص الصفحة الرئيسية">${hsv('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', 20, 1.9)}</button><button type="button" class="hm-ib" id="hmMenu" aria-label="المزيد" aria-haspopup="menu">${ic('dots', 20)}</button></div></div>
@@ -4850,6 +4888,8 @@ function bindHome() {
     if ((b = q('[data-hg]'))) { const k = b.dataset.hg; if (homeOpen.has(k)) homeOpen.delete(k); else homeOpen.add(k); homeRen = homeFDel = false; renderHome(); return; }
     if (q('[data-hgall]')) { const ks = [...allFolders().map(f => 'f:' + f), 'f:']; if (ks.some(k => !homeOpen.has(k))) ks.forEach(k => homeOpen.add(k)); else homeOpen.clear(); homeRen = homeFDel = false; renderHome(); return; }
     if ((b = q('[data-hgmv]'))) { const fs = allFolders(), i = fs.indexOf(b.dataset.hgmv), j = i + (+b.dataset.d); if (i >= 0 && j >= 0 && j < fs.length) { [fs[i], fs[j]] = [fs[j], fs[i]]; setFolderList(fs); renderHome(); } return; }
+    if ((b = q('[data-hgbk]'))) { exportZip(mapsInFolder(b.dataset.hgbk), b.dataset.hgbk); return; }
+    if ((b = q('[data-hgdr]'))) { driveBackup(mapsInFolder(b.dataset.hgdr), b.dataset.hgdr); return; }
     if ((b = q('[data-hgren]'))) { homeFolder = b.dataset.hgren; homeRen = true; homeFDel = false; renderHome(); return; }
     if ((b = q('[data-hgdel]'))) { homeFolder = b.dataset.hgdel; homeRen = false; if (!homeFDel) { homeFDel = true; renderHome(); setTimeout(() => { if (homeFDel) { homeFDel = false; scheduleHome(); } }, 6000); return; } homeDeleteFolder(); return; }
     if (q('[data-hfnew]')) { homeNewF = true; homeRen = false; renderHome(); return; }
@@ -4867,6 +4907,7 @@ function bindHome() {
     if (q('[data-htasks]')) { showTasks(); return; }
     if (q('#hmMenu')) { const m = $('#menu'); m.hidden = !m.hidden; return; }
     if (q('[data-htrash]')) { openTrash(); return; }
+    if (q('[data-hdrive]')) { driveBackup(byRecent()); return; }
     if (q('[data-hbackup]')) { backupAll(); return; }
     if (q('[data-himport]')) { $('#fileIn').click(); return; }
     if (q('[data-hclean]')) { const d = homeData().empty; if (!d.length) return; if (!homeConfirm) { homeConfirm = true; renderHome(); toast('اضغط مرة أخرى للتأكيد. تُحذف فقط الخرائط التي لا فروع فيها ولا محتوى'); setTimeout(() => { if (homeConfirm) { homeConfirm = false; scheduleHome(); } }, 6000); return; } homeConfirm = false; purgeMaps(d.map(m => m.id)); return; }

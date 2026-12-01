@@ -34,3 +34,10 @@ SITE_OUT=/tmp/testsite FB_CONFIG=test-config.json python3 build_site.py && cp si
 node tests/serve.js /tmp/testsite 8098 --emu &
 cd tests && node fbsync.js
 ```
+
+## نسخة احتياطية إلى Google Drive (مرة واحدة)
+الزر «نسخة احتياطية إلى Google Drive» (القائمة، والرئيسية، وشريط المجلد) يرفع ملف zip إلى مجلد باسم «ذاكرتي - نسخ احتياطية» في Drive الخاص بك، بصلاحية `drive.file` فقط (يرى الموقع الملفات التي ينشئها هو فقط، لا بقية ملفاتك).
+1. https://console.cloud.google.com ثم اختر مشروع Firebase نفسه (`mind-qatif`).
+2. **APIs & Services ثم Library ثم Google Drive API ثم Enable**.
+3. عند أول ضغطة تظهر نافذة Google تطلب الإذن؛ وافق. (إن ظهر تحذير «تطبيق غير موثّق» فمن «Advanced» اختر المتابعة، لأن الصلاحية محدودة بملفات التطبيق.)
+4. إن كانت شاشة الموافقة OAuth consent screen في وضع Testing فأضف بريدك ضمن Test users.
