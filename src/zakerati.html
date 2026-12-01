@@ -238,6 +238,7 @@ button.brand:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 a.bdg:hover{background:rgba(127,127,127,.28)}
 .bdg.dueb{width:auto;height:20px;padding:0 8px;border-radius:999px;font:700 11px/1 var(--font);background:var(--surface);color:var(--ink);border:1px solid var(--line);opacity:1}.bdg.dueb.late{color:var(--danger);border-color:var(--danger)}.bdg.dueb.soon{color:#C2410C;border-color:#E8590C}
 .sdesc{font-size:12.5px;color:var(--mute,#656A76);line-height:1.7;padding:0 2px 8px}
+.bdg.calcb{white-space:nowrap;direction:ltr}
 .bdg.totb{color:var(--accent);border-color:var(--accent);white-space:nowrap}
 .bdg svg{width:16px;height:16px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .trow{display:inline-flex;align-items:center;justify-content:center}
@@ -1210,18 +1211,32 @@ const icoSvg = id => `<svg class="ic" data-ico="${id}" viewBox="0 0 16 16" role=
 const TASK_RE = /^(todo|doing|done)$/;
 let PROG = new Map(), TOT = new Map();
 const AR_DIG = t => String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬،]/g, ',').replace(/٫/g, '.');
-function amountOf(text) { // "فرع = 500" -> 500 (the number after the last "="); else a number followed by ريال; otherwise this node carries no amount
-  const t = AR_DIG(text || ''), num = x => { const v = parseFloat(x.replace(/,/g, '')); return isFinite(v) ? v : null; };
-  const eq = [...t.matchAll(/=\s*(-?\d[\d,]*(?:\.\d+)?)/g)]; if (eq.length) return num(eq[eq.length - 1][1]);
-  const bare = t.match(/^\s*(-?\d[\d,]*(?:\.\d+)?)\s*$/); if (bare) return num(bare[1]); // a node that holds only a number
-  if (/\d\s*[-–—]\s*\d/.test(t)) return null; // a range like 1500-3000 is ambiguous
-  const m = t.match(/(?<![\d.,])(-?\d[\d,]*(?:\.\d+)?)\s*(?:ريال|ر\.?\s?س|SAR|SR|﷼)/i); return m ? num(m[1]) : null;
+function calcExpr(src) { // arithmetic after "=": + - × ÷ ( ) and %, no eval; text after a complete expression is ignored ("500 ريال")
+  const t = src.replace(/[×✕⨉٭]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-'); let i = 0, ops = false;
+  const ws = () => { while (i < t.length && /\s/.test(t[i])) i++; };
+  const factor = () => { ws(); const c = t[i];
+    if (c === '-') { i++; const f = factor(); return f && { v: -f.v, pct: false }; }
+    if (c === '(') { const j = i; i++; const e = expr(); ws(); if (e && t[i] === ')') { i++; ops = true; return { v: e.v, pct: false }; } i = j; return null; }
+    const m = /^\d[\d,]*(?:\.\d+)?/.exec(t.slice(i)); if (!m) return null; i += m[0].length; let v = parseFloat(m[0].replace(/,/g, '')); ws();
+    if (t[i] === '%') { i++; ops = true; return { v: v / 100, pct: true }; } return { v, pct: false }; };
+  const term = () => { let l = factor(); if (!l) return null; for (;;) { ws(); const o = t[i]; if (o !== '*' && o !== '/') break; const j = i; i++; const r = factor(); if (!r || (o === '/' && r.v === 0)) { i = j; break; } ops = true; l = { v: o === '*' ? l.v * r.v : l.v / r.v, pct: false }; } return l; };
+  const expr = () => { let l = term(); if (!l) return null; for (;;) { ws(); const o = t[i]; if (o !== '+' && o !== '-') break; const j = i; i++; const r = term(); if (!r) { i = j; break; } ops = true; const rv = r.pct ? l.v * r.v : r.v; l = { v: o === '+' ? l.v + rv : l.v - rv, pct: false }; } return l; };
+  const e = expr(); return e && isFinite(e.v) ? { v: e.v, ops } : null;
 }
+function amountInfo(text) { // { v, calc }: "فرع = 500" -> 500; "= 460+575*2" -> 1610 (calc: true); a number followed by ريال; a node holding only a number
+  const t = AR_DIG(text || ''), num = x => { const v = parseFloat(x.replace(/,/g, '')); return isFinite(v) ? v : null; };
+  const k = t.lastIndexOf('='); if (k >= 0) { const e = calcExpr(t.slice(k + 1)); if (e) return { v: e.v, calc: e.ops }; }
+  const bare = t.match(/^\s*(-?\d[\d,]*(?:\.\d+)?)\s*$/); if (bare) return { v: num(bare[1]), calc: false }; // a node that holds only a number
+  if (/\d\s*[-–—]\s*\d/.test(t)) return null; // a range like 1500-3000 is ambiguous
+  const m = t.match(/(?<![\d.,])(-?\d[\d,]*(?:\.\d+)?)\s*(?:ريال|ر\.?\s?س|SAR|SR|﷼)/i); return m ? { v: num(m[1]), calc: false } : null;
+}
+const amountOf = text => { const r = amountInfo(text); return r && r.v != null ? r.v : null; };
 function computeTot() { // id -> sum of the amounts below every node that has the "جمع المبالغ" option (a node that has its own amount counts as a whole)
   const m = new Map(), sub = n => { let s = 0, k = 0; (n.children || []).forEach(c => { const a = amountOf(c.text); if (a != null) { s += a; k++; } else { const r = sub(c); s += r.s; k += r.k; } }); return { s, k }; };
   (function go(n) { if (n.tot) m.set(n.id, sub(n)); (n.children || []).forEach(go); })(state.tree); return m;
 }
 const fmtMoney = v => (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ريال';
+const calcBadge = n => { const r = n.text && n.text.includes('=') ? amountInfo(n.text) : null; return r && r.calc ? `<span class="bdg dueb calcb" title="ناتج المعادلة">= ${esc(fmtMoney(r.v).replace(' ريال', ''))}</span>` : ''; };
 const totBadge = n => { const r = TOT.get(n.id); return r ? `<span class="bdg dueb totb" title="مجموع المبالغ تحت هذه العقدة (${r.k} بنداً)"><bdi>Σ</bdi>&nbsp;<bdi>${fmtMoney(r.s).replace(' ريال', '')}</bdi>&nbsp;ريال</span>` : ''; };
 function computeProg() { // id -> { p, t }: share of finished leaf tasks below each node (done = 1, in progress = half)
   // a node marked n.nr keeps its own ring but is not counted in its parent's; the map option mst.pl hides rings above that level
@@ -1239,7 +1254,7 @@ function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d
   if (n < 0) return { text: 'متأخرة', cls: 'late' }; if (n === 0) return { text: 'اليوم', cls: 'soon' }; if (n === 1) return { text: 'غداً', cls: 'soon' }; if (n <= 3) return { text: n + ' أيام', cls: 'soon' };
   return { text: d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }), cls: '' }; }
 const dueBadge = n => { if (!n.due || (n.icons || []).includes('done')) return ''; const i = dueShort(n.due); return `<span class="bdg dueb ${i.cls}" data-badge="due" title="الاستحقاق: ${esc(n.due)}">${esc(i.text)}</span>`; };
-const badgesHtml = (n, noImg) => totBadge(n) + dueBadge(n) + (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
+const badgesHtml = (n, noImg) => calcBadge(n) + totBadge(n) + dueBadge(n) + (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
   + (safeUrl(n.link) ? `<a class="bdg" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}" aria-label="فتح الرابط">${bdg('link')}</a>` : '')
   + (!noImg && n.img && !isImg(n.img) ? `<span class="bdg" data-badge="img" title="صورة">${bdg('img')}</span>` : '');
 const isImg = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
@@ -4504,8 +4519,8 @@ function homeMapCard(m, D) {
   return `<div class="hm-map" role="button" tabindex="0" data-hmap="${esc(m.id)}"><span class="hm-th"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg><button type="button" class="hm-org" data-horg="${esc(m.id)}" aria-label="المجلد والوسوم">${hsv(H_FOLDER, 18)}</button></span>`
     + `<span class="hm-mm"><span class="a"><b>${esc(m.title || 'بدون عنوان')}</b>${homeRing(p.a)}</span><small>${esc(t.name)} · ${p.n} عقدة · ${esc(ago(m.updatedAt))}</small>${m.folder ? `<em>📁 ${esc(m.folder)}</em>` : ''}</span></div>`;
 }
-const appBuild = () => { const m = document.querySelector('meta[name="app-build"]'), d = document.querySelector('meta[name="app-built"]'); return m ? { id: m.content, date: d ? d.content : '' } : null; };
-const verText = () => { const v = appBuild(); if (!v) return ''; let dt = ''; try { if (v.date) dt = new Date(v.date + 'T00:00:00').toLocaleDateString('ar', { day: 'numeric', month: 'long' }); } catch (_) {} return 'نسخة ' + v.id.slice(0, 6) + (dt ? ' · ' + dt : ''); };
+const appBuild = () => { const m = document.querySelector('meta[name="app-build"]'), d = document.querySelector('meta[name="app-built"]'), v = document.querySelector('meta[name="app-version"]'); return m ? { id: m.content, date: d ? d.content : '', n: v && /^\d+$/.test(v.content) ? v.content : '' } : null; };
+const verText = () => { const v = appBuild(); if (!v) return ''; let dt = ''; try { if (v.date) dt = new Date(v.date + 'T00:00:00').toLocaleDateString('ar', { day: 'numeric', month: 'long' }); } catch (_) {} return (v.n ? 'الإصدار ' + v.n : 'نسخة ' + v.id.slice(0, 6)) + (dt ? ' · ' + dt : ''); };
 function renderHome() {
   const el = $('#home'); if (!el) return; const D = homeData(), maps = D.maps, last = maps[0], now = new Date();
   const hr = now.getHours(), hi = hr < 12 ? 'صباح الخير' : 'مساء الخير', dt = now.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' });

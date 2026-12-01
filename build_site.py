@@ -27,6 +27,7 @@ HEAD = f"""<!doctype html>
 <meta name="theme-color" content="#0F1115">
 <meta name="app-build" content="@@BUILD@@">
 <meta name="app-built" content="@@BUILT@@">
+<meta name="app-version" content="@@VER@@">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -57,11 +58,21 @@ OLD = "محفوظة على هذا الجهاز فقط. افتح الصفحة م�
 assert OLD in body
 body = body.replace(OLD, "محفوظة على هذا الجهاز فقط. سجّل الدخول بحساب Google لتتزامن خرائطك بين أجهزتك." if FB else "محفوظة على هذا الجهاز فقط. احتفظ بنسخة احتياطية من قائمة التصدير (ملف «ذاكرتي»).")
 index = HEAD + head + "</head>\n<body>\n" + body.rstrip() + "\n" + TAIL
-BUILD = hashlib.sha256(index.replace('@@BUILD@@', '').replace('@@BUILT@@', '').encode()).hexdigest()[:8]  # id of this build, visible in the page head
+BUILD = hashlib.sha256(index.replace('@@BUILD@@', '').replace('@@BUILT@@', '').replace('@@VER@@', '').encode()).hexdigest()[:8]  # id of this build, visible in the page head
 import subprocess, datetime
 try: BUILT = subprocess.run(['git', 'log', '-1', '--format=%cs'], capture_output=True, text=True, timeout=10).stdout.strip() or datetime.date.today().isoformat()
 except Exception: BUILT = datetime.date.today().isoformat()
-index = index.replace('@@BUILD@@', BUILD).replace('@@BUILT@@', BUILT)
+# readable release number: VERSION holds "N hash" of the last committed build; a build whose content differs from it is release N+1
+def _ver():
+    try:
+        r = subprocess.run(['git', 'show', 'HEAD:VERSION'], capture_output=True, text=True, timeout=10)
+        base = r.stdout.strip() if r.returncode == 0 else (open('VERSION').read().strip() if os.path.exists('VERSION') else '')
+        n, h = (base.split() + ['', ''])[:2]; n = int(n) if n.isdigit() else 59
+    except Exception: n, h = 59, ''
+    return n if h == BUILD else n + 1
+VER = _ver()
+open('VERSION', 'w').write(f'{VER} {BUILD}\n') if os.environ.get('SITE_OUT') is None else None
+index = index.replace('@@BUILD@@', BUILD).replace('@@BUILT@@', BUILT).replace('@@VER@@', str(VER))
 os.makedirs(OUT, exist_ok=True)
 w = lambda n, t: open(os.path.join(OUT, n), 'w', encoding='utf-8').write(t)
 w('index.html', index)
