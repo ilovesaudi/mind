@@ -2784,10 +2784,16 @@ let relMode = null, relSnap = null;
 const relsOf = () => state.tree.rels || [];
 function pruneRels() { const r = state.tree.rels; if (!r) return; const ids = new Set(); walk(state.tree, n => ids.add(n.id)); const k = r.filter(x => ids.has(x.a) && ids.has(x.b) && x.a !== x.b); if (!k.length) delete state.tree.rels; else if (k.length !== r.length) state.tree.rels = k; }
 function visBounds(id) { const B = layout.bounds; if (B[id]) return B[id]; const path = pathTo(id); for (let i = path.length - 1; i >= 0; i--) if (B[path[i].id]) return B[path[i].id]; return null; }
-function relGeom(A, B, i, m) {
+const ancPt = (R, a) => { if (!a) return null; const w = R.x1 - R.x0, h = R.y1 - R.y0, f = Math.max(0, Math.min(1, a.f)); return a.s === 't' ? { x: R.x0 + f * w, y: R.y0 - 8 } : a.s === 'b' ? { x: R.x0 + f * w, y: R.y1 + 8 } : a.s === 'l' ? { x: R.x0 - 8, y: R.y0 + f * h } : { x: R.x1 + 8, y: R.y0 + f * h }; };
+function snapAnc(R, wx, wy) { // the point of the box border nearest to where the finger was released: side + position along it
+  const w = Math.max(1, R.x1 - R.x0), h = Math.max(1, R.y1 - R.y0), d = { t: Math.abs(wy - R.y0), b: Math.abs(wy - R.y1), l: Math.abs(wx - R.x0), r: Math.abs(wx - R.x1) };
+  const s = Object.keys(d).sort((a, b) => d[a] - d[b])[0], f = (s === 't' || s === 'b') ? (wx - R.x0) / w : (wy - R.y0) / h;
+  return { s, f: Math.round(Math.max(0, Math.min(1, f)) * 1000) / 1000 };
+}
+function relGeom(A, B, i, m, an) {
   const ca = { x: (A.x0 + A.x1) / 2, y: (A.y0 + A.y1) / 2 }, cb = { x: (B.x0 + B.x1) / 2, y: (B.y0 + B.y1) / 2 };
   const clip = (R, c, o) => { const dx = o.x - c.x, dy = o.y - c.y, hw = (R.x1 - R.x0) / 2 + 8, hh = (R.y1 - R.y0) / 2 + 8, k = Math.min(Math.abs(dx) > 1e-6 ? hw / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-6 ? hh / Math.abs(dy) : 1e9, 1); return { x: c.x + dx * k, y: c.y + dy * k }; };
-  const p1 = clip(A, ca, cb), p2 = clip(B, cb, ca), dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+  const qa = ancPt(A, an && an.a), qb = ancPt(B, an && an.b), p1 = qa || clip(A, ca, qb || cb), p2 = qb || clip(B, cb, qa || ca), dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
   const bulge = Math.min(150, len * .3) * (i % 2 ? -1 : 1), c = m ? { x: (p1.x + p2.x) / 2 + 2 * m.x, y: (p1.y + p2.y) / 2 + 2 * m.y } : { x: (p1.x + p2.x) / 2 - dy / len * bulge * 2, y: (p1.y + p2.y) / 2 + dx / len * bulge * 2 };
   const f = v => v.toFixed(1), tx = p2.x - c.x, ty = p2.y - c.y, tl = Math.hypot(tx, ty) || 1, ux = tx / tl, uy = ty / tl, ax = p2.x - ux * 15, ay = p2.y - uy * 15;
   const sx0 = p1.x - c.x, sy0 = p1.y - c.y, sl0 = Math.hypot(sx0, sy0) || 1, vx = sx0 / sl0, vy = sy0 / sl0, bx0 = p1.x - vx * 15, by0 = p1.y - vy * 15;
@@ -2800,7 +2806,7 @@ function drawRels() {
   const labels = [], bb = layout.bb; let h = '', hh = ''; // hh: the grab handles, drawn above the nodes so a finger reaches them
   list.forEach((r, i) => {
     const A = visBounds(r.a), B = visBounds(r.b); if (!A || !B || A === B) return;
-    const g = relGeom(A, B, i, r.m), sel = state.selRel === r.id;
+    const g = relGeom(A, B, i, r.m, r.an), sel = state.selRel === r.id;
     const rc = r.c != null ? cv(r.c) : '', hs = r.h || 'e';
     h += `<g class="rel${sel ? ' sel' : ''}${r.s === 's' ? ' rsolid' : ''}" data-rel="${esc(r.id)}"${rc ? ` style="--rc:${rc}"` : ''}><path class="relhit" d="${g.d}"/><path class="relp" d="${g.d}"/>${hs !== 'n' ? `<path class="relhead" d="${g.head}"/>` : ''}${hs === 'b' ? `<path class="relhead" d="${g.head0}"/>` : ''}</g>`;
     if (sel) hh += `<g class="rhs">${[['a', g.p1], ['b', g.p2], ['m', { x: g.mx, y: g.my }]].map(([w, pt]) => `<circle class="rhhit" data-rh="${w}" data-rel="${esc(r.id)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${Math.max(w === 'm' ? 38 : 34, (w === 'm' ? 34 : 32) / Math.max(.3, view.k)).toFixed(0)}"/><circle class="rh${w === 'm' ? ' rhm' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 14 : 9}"/>`).join('')}</g>`;
@@ -2813,27 +2819,27 @@ function drawRels() {
 function relNodeAt(wx, wy, skip) { // smallest node whose box contains the point
   let best = null, ba = 1e18; for (const pad of [0, 36 / Math.max(.4, view.k)]) { for (const id in layout.bounds) { if (id === skip) continue; const b = layout.bounds[id]; if (wx >= b.x0 - pad && wx <= b.x1 + pad && wy >= b.y0 - pad && wy <= b.y1 + pad) { const a = (b.x1 - b.x0) * (b.y1 - b.y0); if (a < ba) { ba = a; best = id; } } } if (best) break; } return best;
 }
-function updateRelDom(r, ov) { // move the curve without rebuilding the svg, so the handle under the finger is never replaced mid-gesture (iPad)
-  const list = relsOf(), A = (ov && ov.a) || visBounds(r.a), B = (ov && ov.b) || visBounds(r.b); if (!A || !B) return; const g2 = relGeom(A, B, list.indexOf(r), r.m), svg = $('#relsvg'), el = svg.querySelector(`.rel[data-rel="${CSS.escape(r.id)}"]`); if (!el) { drawRels(); return; }
+function updateRelDom(r, ov, an) { // move the curve without rebuilding the svg, so the handle under the finger is never replaced mid-gesture (iPad)
+  const list = relsOf(), A = (ov && ov.a) || visBounds(r.a), B = (ov && ov.b) || visBounds(r.b); if (!A || !B) return; const g2 = relGeom(A, B, list.indexOf(r), r.m, an || r.an), svg = $('#relsvg'), el = svg.querySelector(`.rel[data-rel="${CSS.escape(r.id)}"]`); if (!el) { drawRels(); return; }
   el.querySelectorAll('.relhit,.relp').forEach(x => x.setAttribute('d', g2.d)); const hs = el.querySelectorAll('.relhead'); if (hs[0]) hs[0].setAttribute('d', g2.head); if (hs[1]) hs[1].setAttribute('d', g2.head0);
   const cs = $('#relh').querySelectorAll('.rhs circle'); [[0, g2.p1], [1, g2.p1], [2, g2.p2], [3, g2.p2], [4, { x: g2.mx, y: g2.my }], [5, { x: g2.mx, y: g2.my }]].forEach(([i, q]) => { if (cs[i]) { cs[i].setAttribute('cx', q.x.toFixed(1)); cs[i].setAttribute('cy', q.y.toFixed(1)); } });
   const lb = nodesEl.querySelector(`.rlabel[data-rel="${CSS.escape(r.id)}"]`); if (lb) { lb.style.left = (g2.mx - lb.offsetWidth / 2) + 'px'; lb.style.top = (g2.my - lb.offsetHeight / 2) + 'px'; }
 }
-function relBase(r) { const list = relsOf(), A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return { x: 0, y: 0 }; if (r.m) return { x: r.m.x, y: r.m.y }; const g0 = relGeom(A, B, list.indexOf(r), null); return { x: g0.mx - g0.sm.x, y: g0.my - g0.sm.y }; }
+function relBase(r) { const list = relsOf(), A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return { x: 0, y: 0 }; if (r.m) return { x: r.m.x, y: r.m.y }; const g0 = relGeom(A, B, list.indexOf(r), null, r.an); return { x: g0.mx - g0.sm.x, y: g0.my - g0.sm.y }; }
 function nudgeRel(dx, dy) { const r = relsOf().find(x => x.id === state.selRel); if (!r) return; const m = relBase(r), k = 1 / Math.max(.4, view.k); r.m = { x: Math.round(m.x + dx * k), y: Math.round(m.y + dy * k) }; drawRels(); }
 let relPlace = false;
 function startEnd(w) { if (!state.selRel) return; relPlace = w; $('#rbT').textContent = w === 'a' ? 'اضغط العقدة التي يبدأ منها السهم' : 'اضغط العقدة التي ينتهي عندها السهم'; $('#rbanner').hidden = false; $('#rpop').hidden = true; syncPop(); }
 function relDrag(e) { // move the curve by its middle handle, or re-attach an end to another node
   const list = relsOf(), r = list.find(x => x.id === g.rel); if (!r) return; const vr = vp.getBoundingClientRect(), wx = (e.clientX - vr.left - view.x) / view.k, wy = (e.clientY - vr.top - view.y) / view.k;
-  if (g.which === 'm') { const A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return; const mid = relGeom(A, B, list.indexOf(r), null).sm; r.m = { x: Math.round(wx - mid.x), y: Math.round(wy - mid.y) }; updateRelDom(r); return; }
+  if (g.which === 'm') { const A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return; const mid = relGeom(A, B, list.indexOf(r), null, r.an).sm; r.m = { x: Math.round(wx - mid.x), y: Math.round(wy - mid.y) }; updateRelDom(r); return; }
   nodesEl.querySelectorAll('.dropt').forEach(x => x.classList.remove('dropt'));
   const t = relNodeAt(wx, wy, g.which === 'a' ? r.b : r.a); g.target = t; g.pt = { x: wx, y: wy };
   if (t) nodesEl.querySelectorAll(`[data-id="${CSS.escape(t)}"]`).forEach(x => x.classList.add('dropt'));
-  const tb = t && visBounds(t), ov = {}; ov[g.which] = tb || { x0: wx - 1, y0: wy - 1, x1: wx + 1, y1: wy + 1 }; updateRelDom(r, ov); // the arrow follows the finger live
+  const tb = t && visBounds(t), ov = {}; ov[g.which] = tb || { x0: wx - 1, y0: wy - 1, x1: wx + 1, y1: wy + 1 }; const an = Object.assign({}, r.an); if (tb) an[g.which] = snapAnc(tb, wx, wy); else delete an[g.which]; g.anc = tb ? an[g.which] : null; updateRelDom(r, ov, an); // the arrow follows the finger live
 }
 function relDrop() {
   const r = relsOf().find(x => x.id === g.rel); nodesEl.querySelectorAll('.dropt').forEach(x => x.classList.remove('dropt')); const gh = $('#relghost'); if (gh) gh.remove();
-  if (r && g.which !== 'm' && g.target && g.target !== (g.which === 'a' ? r.b : r.a)) { if (g.which === 'a') r.a = g.target; else r.b = g.target; delete r.m; }
+  if (r && g.which !== 'm' && g.target && g.target !== (g.which === 'a' ? r.b : r.a)) { if (r[g.which] !== g.target) delete r.m; r[g.which] = g.target; if (g.anc) { r.an = Object.assign({}, r.an); r.an[g.which] = g.anc; } else if (r.an) delete r.an[g.which]; if (r.an && !r.an.a && !r.an.b) delete r.an; }
   if (r) { save(); drawRels(); }
 }
 function toggleTask(id) { // tap the task icon on the map: not done <-> done
@@ -2862,7 +2868,7 @@ function selectRel(id) {
   applySel(); updateUI(); refreshNoteCard(); drawRels();
   const r = relsOf().find(x => x.id === id); if (!r) return;
   $('#rLabel').value = r.t || ''; $('#rpop').hidden = false; syncPop(); updateRelPop();
-  const A = visBounds(r.a), B = visBounds(r.b); if (A && B) { const gm = relGeom(A, B, relsOf().indexOf(r), r.m); panAwayFromPop('#rpop', [gm.p1, gm.p2, { x: gm.mx, y: gm.my }]); }
+  const A = visBounds(r.a), B = visBounds(r.b); if (A && B) { const gm = relGeom(A, B, relsOf().indexOf(r), r.m, r.an); panAwayFromPop('#rpop', [gm.p1, gm.p2, { x: gm.mx, y: gm.my }]); }
 }
 function panAwayFromPop(sel, pts) { // the popup floats at the bottom: slide the map up so the points it concerns stay visible above it
   const pop = $(sel); if (!pop || pop.hidden || !pts.length) return; const pr = pop.getBoundingClientRect(), vr = vp.getBoundingClientRect(); let low = -1e9;
@@ -2884,7 +2890,7 @@ function bindRels() {
   $('#aMaps').onclick = () => { closeMorePop(); if (!state.sel) { toast('اختر عقدة لربطها بخريطة'); return; } styTab = 'content'; openSty(); };
   $('#nbBack').onclick = navBack;
   $('#rL').onclick = () => nudgeRel(-34, 0); $('#rR').onclick = () => nudgeRel(34, 0); $('#rU').onclick = () => nudgeRel(0, -34); $('#rD').onclick = () => nudgeRel(0, 34);
-  $('#rReset').onclick = () => { const r = relsOf().find(x => x.id === state.selRel); if (r) { delete r.m; drawRels(); } };
+  $('#rReset').onclick = () => { const r = relsOf().find(x => x.id === state.selRel); if (r) { delete r.m; delete r.an; save(); drawRels(); } };
   $('#rEndA').onclick = () => startEnd('a'); $('#rEndB').onclick = () => startEnd('b');
   $('#rPlace').onclick = () => { if (!state.selRel) return; relPlace = 'm'; $('#rbT').textContent = 'المس المكان الذي تريد أن يمرّ منه السهم'; $('#rbanner').hidden = false; $('#rpop').hidden = true; syncPop(); };
   $('#aRel').onclick = startRel; $('#rbX').onclick = () => { cancelRel(); if (state.selRel) { $('#rpop').hidden = false; syncPop(); } }; $('#aSum').onclick = () => { closeMorePop(); addSum(); }; $('#aTask').onclick = () => { closeMorePop(); cycleTask(); }; $('#aFocus').onclick = () => { closeMorePop(); const f = state.sel && find(state.sel); if (f && f.n.children.length) setFocus(f.n.id); };
@@ -3428,8 +3434,8 @@ let nTouch = 0; ['touchstart', 'touchmove'].forEach(t => document.addEventListen
 vp.addEventListener('contextmenu', e => e.preventDefault());
 let tipShown = false; try { tipShown = !!localStorage.getItem('zakerati.tip'); } catch (_) {}
 function handleTap(t) {
-  if (relPlace === 'a' || relPlace === 'b') { const r = relsOf().find(x => x.id === state.selRel), w = relPlace; if (r && t.id && t.id !== (w === 'a' ? r.b : r.a)) { r[w] = t.id; delete r.m; save(); } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
-  if (relPlace) { const r = relsOf().find(x => x.id === state.selRel), A = r && visBounds(r.a), B = r && visBounds(r.b); if (r && A && B) { const vr = vp.getBoundingClientRect(), wx = (t.sx - vr.left - view.x) / view.k, wy = (t.sy - vr.top - view.y) / view.k, sm = relGeom(A, B, relsOf().indexOf(r), null).sm; r.m = { x: Math.round(wx - sm.x), y: Math.round(wy - sm.y) }; } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
+  if (relPlace === 'a' || relPlace === 'b') { const r = relsOf().find(x => x.id === state.selRel), w = relPlace; if (r && t.id && t.id !== (w === 'a' ? r.b : r.a)) { r[w] = t.id; delete r.m; if (r.an) { delete r.an[w]; if (!r.an.a && !r.an.b) delete r.an; } save(); } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
+  if (relPlace) { const r = relsOf().find(x => x.id === state.selRel), A = r && visBounds(r.a), B = r && visBounds(r.b); if (r && A && B) { const vr = vp.getBoundingClientRect(), wx = (t.sx - vr.left - view.x) / view.k, wy = (t.sy - vr.top - view.y) / view.k, sm = relGeom(A, B, relsOf().indexOf(r), null, r.an).sm; r.m = { x: Math.round(wx - sm.x), y: Math.round(wy - sm.y) }; } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relMode) { if (t.id && t.id !== relMode.from) { const a = relMode.from; cancelRel(); addRel(a, t.id); } else cancelRel(); return; }
   if (t.slot) { addGridCell(); return; }
   if (t.rel) { selectRel(t.rel); return; }
@@ -3491,7 +3497,7 @@ function cleanNode(n, d, ctx) {
   if (Array.isArray(n.sums)) { const ids = new Set(o.children.map(c => c.id)), ok = []; n.sums.slice(0, 50).forEach(q => { if (!q || typeof q !== 'object') return; const a = idmap[String(q.a)] || String(q.a), b = idmap[String(q.b)] || String(q.b); if (!ids.has(a) || !ids.has(b)) return; const x = { id: String(q.id || uid()).slice(0, 40), a, b, t: String(q.t || '').slice(0, 80) }; if (Number.isInteger(q.c) && q.c >= 0 && q.c <= 5) x.c = q.c; else if (isHex(q.c)) x.c = q.c.toUpperCase(); ok.push(x); }); if (ok.length) o.sums = ok; }
   if (d === 0 && Array.isArray(n.rels)) { // arrows between nodes
     const ok = n.rels.filter(r => r && typeof r === 'object' && ctx.ids.has(String(r.a)) && ctx.ids.has(String(r.b)) && String(r.a) !== String(r.b)).slice(0, 300).map(r => ({ id: String(r.id || uid()).slice(0, 40), a: String(r.a), b: String(r.b), t: String(r.t || '').slice(0, 60) })); // style fields below
-    ok.forEach((x, i) => { const r = n.rels.filter(q => q && typeof q === 'object' && ctx.ids.has(String(q.a)) && ctx.ids.has(String(q.b)) && String(q.a) !== String(q.b))[i]; if (Number.isInteger(r.c) && r.c >= 0 && r.c <= 5) x.c = r.c; else if (isHex(r.c)) x.c = r.c.toUpperCase(); if (r.s === 's') x.s = 's'; if (r.h === 'b' || r.h === 'n') x.h = r.h; if (r.m && isFinite(+r.m.x) && isFinite(+r.m.y)) x.m = { x: Math.round(+r.m.x), y: Math.round(+r.m.y) }; });
+    ok.forEach((x, i) => { const r = n.rels.filter(q => q && typeof q === 'object' && ctx.ids.has(String(q.a)) && ctx.ids.has(String(q.b)) && String(q.a) !== String(q.b))[i]; if (Number.isInteger(r.c) && r.c >= 0 && r.c <= 5) x.c = r.c; else if (isHex(r.c)) x.c = r.c.toUpperCase(); if (r.s === 's') x.s = 's'; if (r.h === 'b' || r.h === 'n') x.h = r.h; if (r.m && isFinite(+r.m.x) && isFinite(+r.m.y)) x.m = { x: Math.round(+r.m.x), y: Math.round(+r.m.y) }; if (r.an && typeof r.an === 'object') { const an = {}; ['a', 'b'].forEach(k => { const q = r.an[k]; if (q && 'tblr'.includes(String(q.s)) && String(q.s).length === 1 && isFinite(+q.f)) an[k] = { s: q.s, f: Math.max(0, Math.min(1, +q.f)) }; }); if (an.a || an.b) x.an = an; } });
     if (ok.length) o.rels = ok;
   }
   return o;
