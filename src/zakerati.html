@@ -3560,6 +3560,9 @@ function cleanNode(n, d, ctx) {
   return o;
 }
 function cleanTree(raw) { const t = cleanNode(raw, 0, { count: 0, ids: new Set() }); if (t) { const orig = t.id; t.id = 'root'; if (t.rels) t.rels.forEach(r => { if (r.a === orig) r.a = 'root'; if (r.b === orig) r.b = 'root'; }); } return t; }
+function fileTitle(t) { return String(t || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'خريطة'; }
+function fileStamp() { const d = new Date(), z = v => String(v).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}`; } // local date and time: 2026-12-01_13-57
+const fileNm = (title, ext, extra) => `${fileTitle(title)}_${fileStamp()}${extra ? '_' + extra : ''}.${ext}`;
 function fileSlug(t) { const x = String(t || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40); return x || 'map'; }
 async function exportMaps(recs, single) {
   if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
@@ -3567,7 +3570,7 @@ async function exportMaps(recs, single) {
   const cur = lib.maps[lib.current];
   const maps = recs.map(m => ({ title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree }));
   const payload = { format: FORMAT, version: FORMAT_VERSION, app: 'ذاكرتي', exportedAt: new Date().toISOString(), maps };
-  const day = new Date().toISOString().slice(0, 10), name = single ? `zakerati-${fileSlug(recs[0].title)}.json` : `zakerati-library-${day}.json`;
+  const day = new Date().toISOString().slice(0, 10), name = single ? fileNm(recs[0].title, 'json') : fileNm('مكتبة ذاكرتي', 'json');
   try { await dl.save({ filename: name, data: JSON.stringify(payload, null, 2) }); toast(single ? 'تم حفظ ملف الخريطة' : `تم حفظ ${maps.length} خرائط في ملف واحد`); if (!single) bkMark(); return true; }
   catch (err) { if (!(err && err.code === 'declined')) toast('تعذّر حفظ الملف'); }
   return false;
@@ -3608,7 +3611,7 @@ async function exportZip(recs) {
     files.push({ name: nm, data: te.encode(JSON.stringify(payload, null, 2)) });
   });
   const day = new Date().toISOString().slice(0, 10);
-  try { await dl.save({ filename: `zakerati-backup-${day}.zip`, data: buildZip(files) }); toast(`تم حفظ ${files.length} خرائط، كل خريطة في ملف داخل zip`); bkMark(); return true; }
+  try { await dl.save({ filename: fileNm('نسخة احتياطية', 'zip'), data: buildZip(files) }); toast(`تم حفظ ${files.length} خرائط، كل خريطة في ملف داخل zip`); bkMark(); return true; }
   catch (err) { if (!(err && err.code === 'declined')) toast('تعذّر حفظ الملف'); }
   return false;
 }
@@ -4140,17 +4143,17 @@ function openExport() {
 }
 async function runExport(id, btn) {
   if (!dl) return;
-  const slug = fileSlug(state.tree.text), map = lib.maps[lib.current];
+  const mt = (lib.maps[lib.current] && lib.maps[lib.current].title) || state.tree.text, map = lib.maps[lib.current];
   btn.classList.add('busy');
   try {
     if (id === 'json') { closeSheets(); await exportMaps([map], true); return; }
     toast('جارٍ التجهيز…');
     let name, data;
-    if (id === 'png') { const { cv } = await renderCanvas({}); data = await canvasBlob(cv, 'image/png'); name = `zakerati-${slug}.png`; }
-    else if (id === 'svg') { data = new Blob([await buildSvg()], { type: 'image/svg+xml' }); name = `zakerati-${slug}.svg`; }
-    else if (id === 'pdfa4' || id === 'pdf') { data = await makePdf(id === 'pdf' ? 'map' : 'a4'); name = `zakerati-${slug}${id === 'pdf' ? '-large' : ''}.pdf`; }
-    else if (id === 'md') { data = toMarkdown(state.tree); name = `zakerati-${slug}.md`; }
-    else { data = toCsv(state.tree); name = `zakerati-${slug}.csv`; }
+    if (id === 'png') { const { cv } = await renderCanvas({}); data = await canvasBlob(cv, 'image/png'); name = fileNm(mt, 'png'); }
+    else if (id === 'svg') { data = new Blob([await buildSvg()], { type: 'image/svg+xml' }); name = fileNm(mt, 'svg'); }
+    else if (id === 'pdfa4' || id === 'pdf') { data = await makePdf(id === 'pdf' ? 'map' : 'a4'); name = fileNm(mt, 'pdf', id === 'pdf' ? 'كبير' : ''); }
+    else if (id === 'md') { data = toMarkdown(state.tree); name = fileNm(mt, 'md'); }
+    else { data = toCsv(state.tree); name = fileNm(mt, 'csv'); }
     closeSheets();
     await dl.save({ filename: name, data });
     toast('تم حفظ الملف');
