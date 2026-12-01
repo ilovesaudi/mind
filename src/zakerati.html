@@ -3174,13 +3174,20 @@ function drawSums() {
           lx = tip.x - w / 2; ly = tip.y + side * 10 - (side > 0 ? 0 : hh);
           r = { x0: Math.min(x0, lx), x1: Math.max(x1, lx + w), y0: Math.min(y - a, ly), y1: Math.max(y + a, ly + hh), bx0: x0, bx1: x1, by0: y - a, by1: y + a };
         }
-        return { d, lx, ly, r };
+        return { d, lx, ly, r, tip };
       };
       const hit = r => { const m = 4, t = (b, x0, y0, x1, y1) => b.x0 < x1 + m && b.x1 > x0 - m && b.y0 < y1 + m && b.y1 > y0 - m; // the bracket must clear every other node, the label every node and every earlier label
         for (const id in B) { const o = B[id]; if (!o || own.has(id)) continue; if (t(o, r.bx0, r.by0, r.bx1, r.by1) || t(o, r.lx0, r.ly0, r.lx1, r.ly1)) return true; }
         return sumBoxes.some(b => t(b, r.lx0, r.ly0, r.lx1, r.ly1)); };
-      let off = 0, G = geom(0);
-      for (let i = 0; i < 40; i++) { G = geom(off); const lb = { x0: G.lx, y0: G.ly, x1: G.lx + w, y1: G.ly + hh }; if (!hit({ ...G.r, lx0: lb.x0, ly0: lb.y0, lx1: lb.x1, ly1: lb.y1 })) break; off += 12; }
+      let off = 0, G = geom(0), clear = false;
+      for (let i = 0; i < 40; i++) { G = geom(off); const lb = { x0: G.lx, y0: G.ly, x1: G.lx + w, y1: G.ly + hh }; if (!hit({ ...G.r, lx0: lb.x0, ly0: lb.y0, lx1: lb.x1, ly1: lb.y1 })) { clear = true; break; } off += 12; }
+      if (!clear) { // no free spot beside the bracket (cards or columns on both sides): keep the bracket where it belongs and hang the label outside the whole board, joined by a leader line
+        const G0 = geom(0), below = vertical || side > 0, ov = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+        let lx = Math.max(bb.x0, Math.min(G0.tip.x - w / 2, bb.x1 - w)), ly = below ? bb.y1 + 24 : bb.y0 - 24 - hh;
+        for (let i = 0; i < 10 && sumBoxes.some(b => ov(b, { x0: lx, y0: ly, x1: lx + w, y1: ly + hh })); i++) ly += below ? hh + 8 : -(hh + 8);
+        const ye = below ? ly : ly + hh;
+        G = { d: G0.d + `M${f(G0.tip.x)} ${f(G0.tip.y)}V${f(ye)}`, lx, ly, r: { x0: Math.min(G0.r.x0, lx, G0.tip.x), x1: Math.max(G0.r.x1, lx + w, G0.tip.x), y0: Math.min(G0.r.y0, ly, ye), y1: Math.max(G0.r.y1, ly + hh, ye) } };
+      }
       const { d, lx, ly, r } = G; sumBoxes.push({ x0: lx, y0: ly, x1: lx + w, y1: ly + hh });
       bb.x0 = Math.min(bb.x0, r.x0); bb.x1 = Math.max(bb.x1, r.x1); bb.y0 = Math.min(bb.y0, r.y0); bb.y1 = Math.max(bb.y1, r.y1);
       e.style.left = lx + 'px'; e.style.top = ly + 'px';
