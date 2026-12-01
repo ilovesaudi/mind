@@ -237,6 +237,8 @@ button.brand:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .bdg{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-inline-start:6px;color:inherit;opacity:.92;border-radius:7px;text-decoration:none;flex:none;cursor:pointer}
 a.bdg:hover{background:rgba(127,127,127,.28)}
 .bdg.dueb{width:auto;height:20px;padding:0 8px;border-radius:999px;font:700 11px/1 var(--font);background:var(--surface);color:var(--ink);border:1px solid var(--line);opacity:1}.bdg.dueb.late{color:var(--danger);border-color:var(--danger)}.bdg.dueb.soon{color:#C2410C;border-color:#E8590C}
+.sdesc{font-size:12.5px;color:var(--mute,#656A76);line-height:1.7;padding:0 2px 8px}
+.bdg.totb{color:var(--accent);border-color:var(--accent);white-space:nowrap}
 .bdg svg{width:16px;height:16px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .trow{display:inline-flex;align-items:center;justify-content:center}
 .tn.has-img{flex-direction:column;gap:8px;padding-top:9px}
@@ -1151,7 +1153,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.sty, n.ml, n.due, n.nr, n.sums, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.sty, n.ml, n.due, n.nr, n.tot, n.sums, (n.children || []).length]);
 function mutate(fn) { const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -1206,7 +1208,20 @@ const ICO = {
 };
 const icoSvg = id => `<svg class="ic" data-ico="${id}" viewBox="0 0 16 16" role="img" aria-label="${ICO[id][0]}">${ICO[id][1]}</svg>`;
 const TASK_RE = /^(todo|doing|done)$/;
-let PROG = new Map();
+let PROG = new Map(), TOT = new Map();
+const AR_DIG = t => String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬،]/g, ',').replace(/٫/g, '.');
+function amountOf(text) { // "فرع = 500" -> 500 (the number after the last "="); else a number followed by ريال; otherwise this node carries no amount
+  const t = AR_DIG(text || ''), num = x => { const v = parseFloat(x.replace(/,/g, '')); return isFinite(v) ? v : null; };
+  const eq = [...t.matchAll(/=\s*(-?\d[\d,]*(?:\.\d+)?)/g)]; if (eq.length) return num(eq[eq.length - 1][1]);
+  if (/\d\s*[-–—]\s*\d/.test(t)) return null; // a range like 1500-3000 is ambiguous
+  const m = t.match(/(?<![\d.,])(-?\d[\d,]*(?:\.\d+)?)\s*(?:ريال|ر\.?\s?س|SAR|SR|﷼)/i); return m ? num(m[1]) : null;
+}
+function computeTot() { // id -> sum of the amounts below every node that has the "جمع المبالغ" option (a node that has its own amount counts as a whole)
+  const m = new Map(), sub = n => { let s = 0, k = 0; (n.children || []).forEach(c => { const a = amountOf(c.text); if (a != null) { s += a; k++; } else { const r = sub(c); s += r.s; k += r.k; } }); return { s, k }; };
+  (function go(n) { if (n.tot) m.set(n.id, sub(n)); (n.children || []).forEach(go); })(state.tree); return m;
+}
+const fmtMoney = v => (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ريال';
+const totBadge = n => { const r = TOT.get(n.id); return r ? `<span class="bdg dueb totb" title="مجموع المبالغ تحت هذه العقدة (${r.k} بنداً)"><bdi>Σ</bdi>&nbsp;<bdi>${fmtMoney(r.s).replace(' ريال', '')}</bdi>&nbsp;ريال</span>` : ''; };
 function computeProg() { // id -> { p, t }: share of finished leaf tasks below each node (done = 1, in progress = half)
   // a node marked n.nr keeps its own ring but is not counted in its parent's; the map option mst.pl hides rings above that level
   const m = new Map(), pl = +(state.tree.mst && state.tree.mst.pl) || 0;
@@ -1223,7 +1238,7 @@ function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d
   if (n < 0) return { text: 'متأخرة', cls: 'late' }; if (n === 0) return { text: 'اليوم', cls: 'soon' }; if (n === 1) return { text: 'غداً', cls: 'soon' }; if (n <= 3) return { text: n + ' أيام', cls: 'soon' };
   return { text: d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }), cls: '' }; }
 const dueBadge = n => { if (!n.due || (n.icons || []).includes('done')) return ''; const i = dueShort(n.due); return `<span class="bdg dueb ${i.cls}" data-badge="due" title="الاستحقاق: ${esc(n.due)}">${esc(i.text)}</span>`; };
-const badgesHtml = (n, noImg) => dueBadge(n) + (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
+const badgesHtml = (n, noImg) => totBadge(n) + dueBadge(n) + (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
   + (safeUrl(n.link) ? `<a class="bdg" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}" aria-label="فتح الرابط">${bdg('link')}</a>` : '')
   + (!noImg && n.img && !isImg(n.img) ? `<span class="bdg" data-badge="img" title="صورة">${bdg('img')}</span>` : '');
 const isImg = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
@@ -2538,7 +2553,7 @@ function styleLines(lines) { // branch lines: width, dash and neutral colour (th
 }
 function render() {
   const fr = focusId ? find(focusId) : null; viewRoot = fr && fr.n.id !== 'root' ? fr.n : null; if (focusId && !viewRoot) focusId = null;
-  nodesEl.textContent = ''; linksEl.textContent = ''; applyMapStyle(); PROG = computeProg();
+  nodesEl.textContent = ''; linksEl.textContent = ''; applyMapStyle(); PROG = computeProg(); TOT = computeTot();
   layout = TEMPLATES[state.template].layout(); registerNested(); styleLines(layout.lines);
   linksEl.innerHTML = layout.lines.map(l => `<path d="${l.d}" stroke-width="${l.w}" style="stroke:${l.c};fill:${l.f || 'none'}"${l.dash ? ` stroke-dasharray="${l.dash === 'dot' ? '1 7' : '4 5'}"` : ''}/>`).join('');
   if (state.selRel && !relsOf().some(r => r.id === state.selRel)) { state.selRel = null; $('#rpop').hidden = true; syncPop(); }
@@ -2944,6 +2959,7 @@ function styText(n) {
 function styItems(n) {
   return `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
   <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
+  <div class="sgrp">المبالغ</div><div class="srow"><label>جمع مبالغ الفروع</label>${seg([['', 'إيقاف'], ['1', 'تفعيل']], n.tot ? '1' : '', 'data-tot')}</div><div class="sdesc">اكتب في الفروع «اسم = 500» ويظهر المجموع بجانب هذه العقدة (بالريال) دون تغيير نصها.</div>
   <div class="srow"><label>الاستحقاق</label><input class="fsel" data-due type="date" value="${esc(n.due || '')}" aria-label="تاريخ استحقاق المهمة">${n.due ? '<button type="button" class="cact" data-duex>مسح</button>' : ''}</div>
   <div class="sgrp">الرموز</div><div class="icogrid">${Object.keys(ICO).filter(k => !TASK_RE.test(k)).map(k => `<button type="button" class="icb${(n.icons || []).includes(k) ? ' on' : ''}" data-pi="${k}" title="${ICO[k][0]}" aria-label="${ICO[k][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICO[k][1]}</svg></button>`).join('')}</div>
   <div class="sgrp">إيموجي</div><div class="emorow">${EMOJIS.map(em => `<button type="button" data-pe="${em}" class="${n.emoji === em ? 'on' : ''}" aria-label="${em}">${em}</button>`).join('')}</div>
@@ -3012,6 +3028,7 @@ function bindSty() {
     if (q('[data-mlmove]')) { newLinkedMap(true); return; }
     if ((b = q('[data-mlfrom]'))) { const [mid, nid] = b.dataset.mlfrom.split('|'); goMap(mid, null, () => { if (find(nid)) { select(nid); reveal(nid); } }); return; }
     if (q('[data-duex]')) { upd(n => { delete n.due; }); buildSty(); return; }
+    if ((b = q('[data-tot]'))) { upd(n => { if (b.dataset.tot) n.tot = 1; else delete n.tot; }); buildSty(); return; }
     if ((b = q('[data-nr]'))) { upd(n => { if (b.dataset.nr) n.nr = 1; else delete n.nr; }); buildSty(); return; }
     if ((b = q('[data-gc]'))) { setM(m => { if (+b.dataset.gc === 5) delete m.gc; else m.gc = +b.dataset.gc; }); buildSty(); return; }
     if ((b = q('[data-gr]'))) { setM(m => { if (+b.dataset.gr) m.gr = +b.dataset.gr; else delete m.gr; }); buildSty(); return; }
@@ -3483,6 +3500,7 @@ function cleanNode(n, d, ctx) {
   }
   if (NOTE_COL[n.nc] && n.nc !== 'y' && o.note !== undefined) o.nc = n.nc;
   if (n.nr === 1 && d > 0) o.nr = 1;
+  if (n.tot === 1) o.tot = 1;
   if (Number.isFinite(+n.mt) && +n.mt > 1e12) o.mt = Math.round(+n.mt);
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(n.due || ''))) o.due = n.due;
   if (Array.isArray(n.ml)) { const ml = n.ml.slice(0, 8).filter(l => l && typeof l.id === 'string').map(l => ({ id: l.id.slice(0, 60), t: String(l.t || '').slice(0, 200) })); if (ml.length) o.ml = ml; }
