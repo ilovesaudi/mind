@@ -244,6 +244,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .nimg.nstk{object-fit:contain;border-radius:0;box-shadow:none!important}.nimg.mini.nstk{box-shadow:none}
 .stkcats{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px}.stkcats .chip{flex:none}
 .stkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:2px 0 10px}.stkb{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1.5px solid transparent;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:14px;padding:6px;cursor:pointer}.stkb:hover{border-color:var(--line)}.stkb.on{border-color:var(--accent);background:var(--accent-soft)}.stkb img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.fld{border-bottom:1.5px dotted currentColor;white-space:nowrap}.fbtns{display:flex;flex-wrap:wrap;gap:7px;padding:4px 0 8px}
 .sdesc{font-size:12.5px;color:var(--mute,#656A76);line-height:1.7;padding:0 2px 8px}
 .cres{display:inline-flex;align-items:baseline;gap:5px;padding:0 9px;border-radius:8px;background:color-mix(in srgb,currentColor 16%,transparent);border-bottom:2px dashed currentColor;font-variant-numeric:tabular-nums}.cres i{font:italic 700 .85em Georgia,serif;opacity:.75}.fx{unicode-bidi:isolate}
 .bdg.calcb{white-space:nowrap;direction:ltr}
@@ -1136,7 +1137,7 @@ function save() { // the open map changed
   const m = lib.maps[lib.current]; if (!m) return;
   if (m.tmp && isBlankTree(state.tree)) { m.tree = state.tree; return; } // a new map stays temporary (not saved, not synced) until something is written in it
   delete m.tmp;
-  pruneRels(); pruneSums(); m.tree = state.tree; m.template = state.template; m.palette = state.palette; m.title = (state.tree.text || '').trim() || 'بدون عنوان';
+  pruneRels(); pruneSums(); m.tree = state.tree; m.template = state.template; m.palette = state.palette; m.title = fieldsPlain(state.tree.text || '').trim() || 'بدون عنوان';
   m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.ct = m.updatedAt; m.dirty = true; m.tooLarge = false; m.auto = false;
   persistLib(); schedulePush(); updateSyncUI();
 }
@@ -1277,7 +1278,7 @@ function calcExpr(src) { // arithmetic after "=": + - × ÷ ( ) and %, no eval; 
   const expr = () => { let l = term(); if (!l) return null; for (;;) { ws(); const o = t[i]; if (o !== '+' && o !== '-') break; const j = i; i++; const r = term(); if (!r) { i = j; break; } ops = true; const rv = r.pct ? l.v * r.v : r.v; l = { v: o === '+' ? l.v + rv : l.v - rv, pct: false }; } return l; };
   const e = expr(); return e && isFinite(e.v) ? { v: e.v, ops, end: i } : null;
 }
-function amountInfo(text) { // { v, calc }: "فرع = 500" -> 500; "= 460+575*2" -> 1610 (calc: true); a number followed by ريال; a node holding only a number
+function amountInfo(text0) { const text = String(text0 == null ? '' : text0).replace(/\{\{[^}]*\}\}/g, ''); // { v, calc }: "فرع = 500" -> 500; "= 460+575*2" -> 1610 (calc: true); a number followed by ريال; a node holding only a number
   const t = AR_DIG(text || ''), num = x => { const v = parseFloat(x.replace(/,/g, '')); return isFinite(v) ? v : null; };
   const k = t.lastIndexOf('='); if (k >= 0) { const e = calcExpr(t.slice(k + 1)); if (e) return { v: e.v, calc: e.ops, k, end: k + 1 + e.end }; }
   const bare = t.match(/^\s*(-?\d[\d,]*(?:\.\d+)?)\s*$/); if (bare) return { v: num(bare[1]), calc: false }; // a node that holds only a number
@@ -1398,7 +1399,30 @@ function styCss(s) { // text style of one node -> inline css
 const stAttr = n => { const c = styCss(n.sty); return c ? ` style="${esc(c)}"` : ''; };
 const calcShown = n => { if (!(state.tree.mst && state.tree.mst.cr) || !n.text || !n.text.includes('=')) return null; const r = amountInfo(n.text); return r && r.calc ? r : null; };
 const fmtNum = v => (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
-function bodyHtml(n) { // with the map option «عرض ناتج المعادلة فقط» a formula shows its result (dashed chip, optional ƒ); the typed text comes back when editing
+/* fields inside a node's text: {{today}} {{today:day}} {{today:hijri}} {{now}} (live), {{d:2026-12-01[:day|hijri|full]}} {{t:14:30}} (fixed), {{in:2026-12-25}} (days to / since) */
+const FLD_RE = /\{\{(today|now|d|t|in)((?::[0-9A-Za-z-]+)*)\}\}/g, p2 = v => String(v).padStart(2, '0');
+const isoOf = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const parseIso = t => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); if (!m) return null; const d = new Date(+m[1], +m[2] - 1, +m[3]); return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null; };
+const fmtD = (d, o, cal) => { try { return d.toLocaleDateString('ar-SA-u-ca-' + cal + '-nu-latn', o); } catch (_) { return ''; } };
+const fG = d => fmtD(d, { day: 'numeric', month: 'long', year: 'numeric' }, 'gregory'), fDay = d => fmtD(d, { weekday: 'long' }, 'gregory'), fHij = d => fmtD(d, { day: 'numeric', month: 'long', year: 'numeric' }, 'islamic-umalqura');
+const fTime = (h, m) => { try { return new Date(2000, 0, 1, h, m).toLocaleTimeString('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true }); } catch (_) { return p2(h) + ':' + p2(m); } };
+const fDays = d => { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const n = Math.round((d - t0) / 864e5), a = Math.abs(n), w = a === 1 ? 'يوم' : a === 2 ? (n > 0 ? 'يومان' : 'يومين') : a <= 10 ? a + ' أيام' : a + ' يوماً'; return n === 0 ? 'اليوم' : n > 0 ? (a === 1 ? 'باقي يوم واحد' : 'باقي ' + w) : 'منذ ' + w; };
+function fldVal(k, parts) { // -> { text, live } or null when the code is not valid
+  const mode = x => x === 'day' ? 'day' : x === 'hijri' ? 'hijri' : x === 'full' ? 'full' : '', show = (d, md) => md === 'day' ? fDay(d) : md === 'hijri' ? fHij(d) : md === 'full' ? fDay(d) + ' ' + fG(d) : fG(d);
+  if (k === 'today') return { text: show(new Date(), mode(parts[0])), live: true };
+  if (k === 'now') { const d = new Date(); return { text: fTime(d.getHours(), d.getMinutes()), live: true }; }
+  if (k === 'd') { const d = parseIso(parts[0]); return d ? { text: show(d, mode(parts[1])), live: false } : null; }
+  if (k === 't') { const h = +parts[0], m = +parts[1]; return Number.isInteger(h) && Number.isInteger(m) && h >= 0 && h < 24 && m >= 0 && m < 60 ? { text: fTime(h, m), live: false } : null; }
+  if (k === 'in') { const d = parseIso(parts[0]); return d ? { text: fDays(d), live: true } : null; }
+  return null;
+}
+const fldParts = rest => rest ? rest.slice(1).split(':') : [];
+const fieldsHtml = h => h.indexOf('{{') < 0 ? h : h.replace(FLD_RE, (m, k, rest) => { const v = fldVal(k, fldParts(rest)); return v && v.text ? `<span class="fld${v.live ? ' live' : ''}" data-fld="${m.slice(2, -2)}">${esc(v.text)}</span>` : m; });
+const fieldsPlain = t => String(t == null ? '' : t).indexOf('{{') < 0 ? String(t == null ? '' : t) : String(t).replace(FLD_RE, (m, k, rest) => { const v = fldVal(k, fldParts(rest)); return v && v.text ? v.text : m; });
+function refreshFields() { document.querySelectorAll('.fld.live').forEach(e => { const c = (e.dataset.fld || '').split(':'), v = fldVal(c[0], c.slice(1)); if (v && v.text && e.textContent !== v.text) e.textContent = v.text; }); }
+setInterval(refreshFields, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshFields(); });
+function bodyHtml(n) { return fieldsHtml(bodyHtml0(n)); }
+function bodyHtml0(n) { // with the map option «عرض ناتج المعادلة فقط» a formula shows its result (dashed chip, optional ƒ); the typed text comes back when editing
   if (!n.text || !n.text.includes('=')) return esc(n.text);
   const r = amountInfo(n.text); if (!r || r.k == null) return esc(n.text);
   const pre = n.text.slice(0, r.k), tail = n.text.slice(r.end), expr = n.text.slice(r.k + 1, r.end).trim();
@@ -2774,7 +2798,7 @@ function startEdit(id, fresh) {
   endSheetsForEdit();
   const t = nodesEl.querySelector(`[data-title="${CSS.escape(id)}"]`); if (!t) return;
   if (coarse) { appEl.classList.add('kb'); setTimeout(() => focusKb(id), 140); }
-  const rawN = find(id), shownHtml = t.querySelector('.cres,.fx') ? t.innerHTML : ''; if (shownHtml && rawN) { t.textContent = rawN.n.text; if (/^\s*=/.test(rawN.n.text)) t.dir = 'ltr'; } // the formula itself is edited, not its result
+  const rawN = find(id), shownHtml = t.querySelector('.cres,.fx,.fld') ? t.innerHTML : ''; if (shownHtml && rawN) { t.textContent = rawN.n.text; if (/^\s*=/.test(rawN.n.text) && !/\{\{/.test(rawN.n.text)) t.dir = 'ltr'; } // the formula itself is edited, not its result
   const ed = { id, before: t.textContent, t, cancel: false, tab: false, fresh: !!fresh, shownHtml }; editing = ed; userMoved = true;
   t.setAttribute('contenteditable', 'plaintext-only'); if (t.contentEditable !== 'plaintext-only') t.setAttribute('contenteditable', 'true');
   t.classList.add('editing'); t.focus();
@@ -3089,9 +3113,15 @@ function styItems(n) {
   <div class="sgrp">إيموجي</div><div class="emorow">${EMOJIS.map(em => `<button type="button" data-pe="${em}" class="${n.emoji === em ? 'on' : ''}" aria-label="${em}">${em}</button>`).join('')}</div>
   <div class="srow"><label>إيموجي حر</label><input class="fsel" data-pemo type="text" maxlength="14" value="${esc(n.emoji || '')}" placeholder="😀" autocomplete="off"></div>`;
 }
+let fldMode = '', fldDate = '', fldTime = '';
 function styContent(n, isRoot) {
   const has = isImg(n.img);
   return `<div class="srow"><label>العنوان</label><input class="fsel" data-ptitle type="text" value="${esc(n.text)}" autocomplete="off"></div>`
+  + `<div class="sgrp">حقول التاريخ والوقت</div><div class="sdesc" style="padding-bottom:4px">تُدرَج داخل عنوان العقدة مع كلامك، في مكان المؤشر.</div><div class="srow"><label>طريقة الإدراج</label>${seg([['', 'حيّ (يتجدد)'], ['f', 'ثابت (يُختم الآن)']], fldMode, 'data-fmode')}</div>
+  <div class="fbtns"><button type="button" class="cact" data-fin="today">تاريخ اليوم</button><button type="button" class="cact" data-fin="today:day">اسم اليوم</button><button type="button" class="cact" data-fin="today:hijri">الهجري</button><button type="button" class="cact" data-fin="now">الوقت</button></div>
+  <div class="srow"><label>من تاريخ تختاره</label><input class="fsel" data-fdate type="date" value="${esc(fldDate)}" aria-label="تاريخ"></div>
+  <div class="fbtns"><button type="button" class="cact" data-fin2="d">التاريخ</button><button type="button" class="cact" data-fin2="d:day">اسم اليوم</button><button type="button" class="cact" data-fin2="d:hijri">الهجري</button><button type="button" class="cact" data-fin2="in">العد التنازلي</button></div>
+  <div class="srow"><label>وقت محدد</label><input class="fsel" data-ftime type="time" value="${esc(fldTime)}" aria-label="وقت"><button type="button" class="cact" data-fin2="t">إدراج</button></div>`
   + (isRoot ? '' : `<div class="srow"><label>الزمن</label><input class="fsel" data-ptime type="text" value="${esc(n.time || '')}" placeholder="مثال: الأسبوع 1، أو 2-4 في الجانت" autocomplete="off"></div><div class="srow"><label>الوصف</label><textarea class="fsel" data-pdesc rows="2" placeholder="سطر قصير يظهر في القوالب الزمنية">${esc(n.desc || '')}</textarea></div>`)
   + `<div class="sgrp">الملاحظة</div><div class="srow"><textarea class="fsel" data-pnote rows="3" placeholder="اكتب ملاحظة تظهر عند لمس العقدة" style="min-height:72px">${esc(n.note || '')}</textarea></div>
   <div class="srow"><label>لون الورقة</label><div class="sws">${Object.entries(NOTE_COL).map(([k, c]) => `<button type="button" class="sw${(n.nc || 'y') === k ? ' on' : ''}" data-nc="${k}" style="--c:${c}" aria-label="لون الملاحظة"></button>`).join('')}</div></div>
@@ -3133,6 +3163,11 @@ function buildSty() {
   $('#styBody').innerHTML = tabs + b;
 }
 function openSty() { buildSty(); openSheet('shSty'); }
+function insertField(code) { // put {{code}} into the title field at the caret (the field keeps working like any text)
+  const i = document.querySelector('#styBody [data-ptitle]'); if (!i) return; const tok = '{{' + code + '}}', v = i.value, pos = i.dataset.t === '1' && typeof i.selectionStart === 'number' ? i.selectionStart : v.length, a = v.slice(0, pos), z = v.slice(pos);
+  const ins = (a && !/\s$/.test(a) ? ' ' : '') + tok + (z && !/^\s/.test(z) ? ' ' : ''); i.value = a + ins + z; const np = (a + ins).length; try { i.setSelectionRange(np, np); } catch (_) {}
+  i.dispatchEvent(new Event('input', { bubbles: true })); toast('أُدرج الحقل');
+}
 function bindSty() {
   $('#ufIn').addEventListener('change', e => { const t = e.target, f = t.files && t.files[0]; t.value = ''; if (f) ufAdd(f).then(okk => { if (okk) { buildSty(); render(); } }); });
   $('#bSty').onclick = () => { styTab = 'text'; openSty(); }; $('#bBrush').onclick = () => { closeMorePop(); closeColorPop(); styTab = 'text'; openSty(); };
@@ -3146,6 +3181,9 @@ function bindSty() {
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
     if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
+    if ((b = q('[data-fmode]'))) { fldMode = b.dataset.fmode; buildSty(); return; }
+    if ((b = q('[data-fin]'))) { let c = b.dataset.fin; const now = new Date(); if (fldMode === 'f') c = c === 'now' ? 't:' + p2(now.getHours()) + ':' + p2(now.getMinutes()) : 'd:' + isoOf(now) + c.slice(5); insertField(c); return; }
+    if ((b = q('[data-fin2]'))) { const k = b.dataset.fin2, dd = (($('[data-fdate]') || {}).value || isoOf(new Date())), tt = ($('[data-ftime]') || {}).value || ''; if (k === 't') { if (!/^\d{2}:\d{2}/.test(tt)) { toast('اختر الوقت أولاً'); return; } insertField('t:' + tt.slice(0, 5)); } else if (k === 'in') insertField('in:' + dd); else insertField('d:' + dd + k.slice(1)); return; }
     if ((b = q('[data-stkc]'))) { stkCat = b.dataset.stkc; buildSty(); return; }
     if ((b = q('[data-stkp]'))) { upd(n => { n.stk = b.dataset.stkp; delete n.img; delete n.iw; delete n.ih; }); buildSty(); return; }
     if ((b = q('[data-ss]'))) { upd(n => { if (b.dataset.ss) n.ss = b.dataset.ss; else delete n.ss; }); buildSty(); return; }
@@ -3208,8 +3246,11 @@ function bindSty() {
     if (e.target.matches('[data-ptitle]') && n && !n.text.trim()) { n.text = 'بدون عنوان'; e.target.value = n.text; save(); render(); }
     if (stySnap) { if (snapshot() !== stySnap) { pushHist(stySnap); save(); } stySnap = null; }
   });
+  body.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('[data-ptitle]')) e.target.dataset.t = '1'; }); // once you click inside the title, fields go where the caret is; otherwise at the end
   body.addEventListener('input', e => { // text fields: live save; sliders: live preview, one undo step per gesture
     const t = e.target, n = node();
+    if (t.matches('[data-fdate]')) { fldDate = t.value; return; }
+    if (t.matches('[data-ftime]')) { fldTime = t.value; return; }
     if (t.matches('[data-ptitle]') && n) { n.text = oneLine(t.value).slice(0, 500); save(); render(); return; }
     if (t.matches('[data-ptime]') && n) { n.time = t.value.slice(0, 80); save(); render(); return; }
     if (t.matches('[data-pdesc]') && n) { n.desc = t.value.slice(0, 2000); save(); render(); return; }
@@ -4241,7 +4282,7 @@ async function makePdf(kind) {
 
 /* text outlines */
 function toMarkdown(tree) {
-  const one = t => String(t || '').replace(/\s*\n\s*/g, ' ').trim() || '—', L = [`# ${(tree.emoji ? tree.emoji + ' ' : '') + one(tree.text)}`];
+  const one = t => fieldsPlain(t).replace(/\s*\n\s*/g, ' ').trim() || '—', L = [`# ${(tree.emoji ? tree.emoji + ' ' : '') + one(tree.text)}`];
   const extras = (n, ind) => { if (n.time) L.push(`${ind}- الزمن: ${one(n.time)}`); if (n.desc) L.push(`${ind}- الوصف: ${one(n.desc)}`); if (n.note) L.push(`${ind}- ملاحظة: ${one(n.note)}`); if (n.link) L.push(`${ind}- الرابط: ${n.link}`); };
   const walkMd = (n, d) => n.children.forEach(c => {
     if (d === 1) { L.push('', `## ${(c.emoji ? c.emoji + ' ' : '') + one(c.text)}`); extras(c, ''); } else { const ind = '  '.repeat(d - 2); L.push(`${ind}- ${(c.emoji ? c.emoji + ' ' : '') + one(c.text)}`); extras(c, ind + '  '); }
@@ -4255,8 +4296,8 @@ function toMarkdown(tree) {
 }
 function toCsv(tree) {
   const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`, rows = [['المستوى', 'العنوان', 'الزمن', 'الوصف', 'المسار', 'ملاحظة', 'رابط', 'رموز'].map(q).join(',')];
-  const go = (n, d, path) => { const p = path.concat(one2(n.text)); rows.push([d, n.text, n.time, n.desc, p.join(' / '), n.note || '', n.link || '', (n.icons || []).map(i => (ICO[i] || [i])[0]).join('، ')].map(q).join(',')); n.children.forEach(c => go(c, d + 1, p)); };
-  const one2 = t => String(t || '').replace(/\s*\n\s*/g, ' ').trim();
+  const go = (n, d, path) => { const p = path.concat(one2(n.text)); rows.push([d, fieldsPlain(n.text), n.time, n.desc, p.join(' / '), n.note || '', n.link || '', (n.icons || []).map(i => (ICO[i] || [i])[0]).join('، ')].map(q).join(',')); n.children.forEach(c => go(c, d + 1, p)); };
+  const one2 = t => fieldsPlain(t).replace(/\s*\n\s*/g, ' ').trim();
   go(tree, 0, []);
   return '﻿' + rows.join('\r\n') + '\r\n';
 }
