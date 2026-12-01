@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="0c022b03">
+<meta name="app-build" content="48c36f02">
 <meta name="app-built" content="2026-12-01">
-<meta name="app-version" content="69">
+<meta name="app-version" content="70">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -762,6 +762,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .lgbar{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.lgbar .lvseg{margin-inline-start:0}.lgbar .cact{margin-inline-start:auto}
 .lgrp{margin:6px 0 10px}.lgh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);padding:8px 2px;font:700 14.5px var(--font);cursor:pointer;text-align:start;border-bottom:1px solid var(--line);margin-bottom:10px}.lgh span{margin-inline-start:auto;font-weight:600;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
 .lgc{width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;flex:none}.lgrp.off .lgc{transform:rotate(135deg) translate(-2px,-2px)}
+.hm .lgb.nbgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.hm-hb{display:flex;gap:8px;margin-inline-start:auto}.hm-hb button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px;font:600 12.5px var(--font);cursor:pointer}.hm .hm-h span{white-space:nowrap}.hm-groups .lgh{font-size:15.5px}.hm-groups .hm-fbar{margin:0 0 10px}.hm-groups .cact:disabled{opacity:.35}
 .lgb.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
 .ocols{display:flex;flex-wrap:wrap;gap:9px}.ocol{width:36px;height:36px;border-radius:50%;border:2px solid rgba(0,0,0,.12);background:var(--c);cursor:pointer;padding:0}.ocol.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}.ocol.auto{width:auto;border-radius:999px;padding:0 14px;background:var(--surface);color:var(--ink);font:600 12.5px var(--font);border-style:dashed}
 .chips .chip[draggable]{cursor:grab}
@@ -4425,10 +4426,10 @@ function libSnippet(m) {
   return `<div class="mhits">` + h.list.map(x => `<button type="button" class="hitchip" data-hitmap="${esc(m.id)}" data-hitnode="${esc(x.id)}">${x.inNote ? '📝 ' : ''}${esc(String(x.text || '…').slice(0, 30))}</button>`).join('') + (h.total > h.list.length ? `<span class="hitmore">+${h.total - h.list.length}</span>` : '') + `</div>`;
 }
 let libView = 'list'; try { libView = localStorage.getItem('zakerati.libview') === 'grid' ? 'grid' : 'list'; } catch (_) {}
-function libGridHtml(recs, noSlots) { // the notebook index: a card per map, empty slots to start a new one
+function libGridHtml(recs, noSlots, hm) { // the notebook index: a card per map, empty slots to start a new one
   const hash = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h; }, fol = allFolders();
   const cards = recs.map(m => { const nodes = 1 + countAll(m.id === lib.current ? state.tree : m.tree), ci = m.folder && fol.includes(m.folder) ? fol.indexOf(m.folder) : hash(m.id), th = (TEMPLATES[m.template] || TEMPLATES.radial).thumb;
-    return `<div class="nbk" role="button" tabindex="0" data-open="${esc(m.id)}" style="--nb:${m.nc || NBK[ci % NBK.length]}"><b>${esc(m.title || 'بدون عنوان')}</b><span class="nbm"><span>${nodes} عقدة${m.folder ? ' · ' + esc(m.folder) : ''}</span></span><svg class="nbt" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${th}</svg><button type="button" class="nbo" data-org="${esc(m.id)}" aria-label="تنظيم وخيارات">${ic('dots', 16)}</button></div>`; });
+    return `<div class="nbk" role="button" tabindex="0" ${hm ? 'data-hmap' : 'data-open'}="${esc(m.id)}" style="--nb:${m.nc || NBK[ci % NBK.length]}"><b>${esc(m.title || 'بدون عنوان')}</b><span class="nbm"><span>${nodes} عقدة${m.folder ? ' · ' + esc(m.folder) : ''}</span></span><svg class="nbt" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${th}</svg><button type="button" class="nbo" ${hm ? 'data-horg' : 'data-org'}="${esc(m.id)}" aria-label="تنظيم وخيارات">${ic('dots', 16)}</button></div>`; });
   const empties = noSlots ? 0 : 4 + (4 - recs.length % 4) % 4; for (let i = 0; i < empties; i++) cards.push('<button type="button" class="nbk nbe" data-newslot aria-label="خريطة جديدة">＋</button>');
   return cards.join('');
 }
@@ -4591,7 +4592,7 @@ const isBlankTree = t => !!t && !(t.children || []).length && (!t.text || !t.tex
 const hsv = (p, s = 22, w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const H_FOLDER = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.4h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>';
 const HOME_BLOCKS = [['count', 'عدد الخرائط ونموّها'], ['tiles', 'بطاقات الأرقام (عقد، مجلدات، روابط، مهام)'], ['activity', 'نشاط الأسبوع'], ['templates', 'القوالب المفضلة'], ['folders', 'المجلدات'], ['recent', 'أحدث الخرائط'], ['foot', 'شريط النسخة الاحتياطية']];
-let homeHide = new Set(), homeNewF = false, homeRen = false, homeFDel = false;
+let homeHide = new Set(), homeNewF = false, homeRen = false, homeFDel = false, homeOpen = new Set(); // homeOpen: folder groups opened on the home screen (all closed when you arrive)
 const homeShow = k => !homeHide.has(k);
 function homeData() {
   const maps = byRecent(), now = Date.now(), DAY = 864e5, treeOf = m => m.id === lib.current ? state.tree : m.tree;
@@ -4632,16 +4633,15 @@ function renderHome() {
   const donut = D.tpl.map((x, i) => { const L = CC * x.c / tsum, s = `<circle cx="50" cy="50" r="37" stroke="var(--b${i})" stroke-dasharray="${L.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += L; return s; }).join('');
   const bk = bkGet(BK_KEY), cloudOn = !!cloud.uid;
   const art = `<svg class="hm-art" viewBox="0 0 400 260" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M170 130C220 130 220 66 270 66" stroke="var(--b0)"/><path d="M170 130C220 130 220 130 280 130" stroke="var(--b1)"/><path d="M170 130C220 130 220 196 270 196" stroke="var(--b2)"/><path d="M270 66C305 66 305 36 340 36M270 66C305 66 305 96 340 96" stroke="var(--b0)"/><path d="M280 130C315 130 315 166 350 166" stroke="var(--b1)"/><path d="M270 196C305 196 305 228 340 228" stroke="var(--b2)"/></g><rect x="110" y="112" width="76" height="36" rx="18" fill="var(--hero-ink)"/><rect x="254" y="54" width="48" height="24" rx="12" fill="var(--b0)"/><rect x="264" y="118" width="52" height="24" rx="12" fill="var(--b1)"/><rect x="254" y="184" width="48" height="24" rx="12" fill="var(--b2)"/><g fill="none" stroke-width="2.4"><rect x="334" y="26" width="44" height="20" rx="10" stroke="var(--b0)"/><rect x="334" y="86" width="44" height="20" rx="10" stroke="var(--b0)"/><rect x="342" y="156" width="40" height="20" rx="10" stroke="var(--b1)"/><rect x="334" y="218" width="44" height="20" rx="10" stroke="var(--b2)"/></g></svg>`;
-  /* folders: cards, create / rename / delete from here */
-  const isReal = homeFolder && homeFolder !== '__none';
-  const newCard = homeNewF ? `<div class="hm-fold hm-fnew"><input id="hmFN" type="text" maxlength="40" placeholder="اسم المجلد" aria-label="اسم المجلد الجديد" autocomplete="off"><button type="button" class="cact" data-hfnok>إضافة</button><button type="button" class="cact" data-hfncancel aria-label="إلغاء">✕</button></div>` : `<button type="button" class="hm-fold hm-fadd" data-hfnew>${hsv('<path d="M12 5v14M5 12h14"/>', 22, 2.2)}<span class="fm"><b>مجلد جديد</b></span></button>`;
-  const folderHtml = '<div class="hm-folders">' + fol.map((f, i) => `<button type="button" class="hm-fold${homeFolder === f ? ' on' : ''}" data-hfolder="${esc(f)}" style="--c:var(--b${i % 6})"><span class="fi">${hsv(H_FOLDER, 24)}</span><span class="fm"><b>${esc(f)}</b><small>${cnt(f)} خريطة</small></span></button>`).join('')
-    + (fol.length && none ? `<button type="button" class="hm-fold${homeFolder === '__none' ? ' on' : ''}" data-hfolder="__none" style="--c:var(--muted)"><span class="fi">${hsv(H_FOLDER, 24)}</span><span class="fm"><b>بدون مجلد</b><small>${none} خريطة</small></span></button>` : '') + newCard + '</div>';
-  let folderMaps = '';
-  if (homeFolder) { const list = maps.filter(m => homeFolder === '__none' ? !m.folder : m.folder === homeFolder);
-    const bar = isReal ? (homeRen ? `<div class="hm-fbar"><input id="hmFR" type="text" maxlength="40" value="${esc(homeFolder)}" aria-label="الاسم الجديد" autocomplete="off"><button type="button" class="cact" data-hfrok>حفظ</button><button type="button" class="cact" data-hfrcancel>إلغاء</button></div>`
-      : `<div class="hm-fbar"><button type="button" class="cact" data-hfren>إعادة تسمية</button><button type="button" class="cact danger" data-hfdel>${homeFDel ? 'تأكيد الحذف (تبقى الخرائط)' : 'حذف المجلد'}</button></div>`) : '';
-    folderMaps = `<div class="hm-h"><h2>${homeFolder === '__none' ? 'بدون مجلد' : '📁 ' + esc(homeFolder)}</h2><span>${list.length} خريطة</span></div>${bar}` + (list.length ? `<div class="hm-list">${list.map(m => homeMapCard(m, D)).join('')}</div>` : '<div class="hm-empty">لا توجد خرائط في هذا المجلد. افتح خريطة واختر لها هذا المجلد من زر المجلد على بطاقتها.</div>'); }
+  /* folders: the notebook cards of «خرائطي», grouped by folder and folded away until opened */
+  const newRow = homeNewF ? `<div class="hm-fold hm-fnew" style="margin-bottom:12px"><input id="hmFN" type="text" maxlength="40" placeholder="اسم المجلد" aria-label="اسم المجلد الجديد" autocomplete="off"><button type="button" class="cact" data-hfnok>إضافة</button><button type="button" class="cact" data-hfncancel aria-label="إلغاء">✕</button></div>` : '';
+  const hgroups = fol.map(f => ({ key: 'f:' + f, name: f, real: true, recs: maps.filter(m => m.folder === f) }));
+  { const rest = maps.filter(m => !m.folder || !fol.includes(m.folder)); if (rest.length) hgroups.push({ key: 'f:', name: 'بدون مجلد', real: false, recs: rest }); }
+  const anyClosed = hgroups.some(g => !homeOpen.has(g.key));
+  const groupHtml = hgroups.map(g => { const on = homeOpen.has(g.key), fi = fol.indexOf(g.name);
+    const bar = !on || !g.real ? '' : (homeRen && homeFolder === g.name ? `<div class="hm-fbar"><input id="hmFR" type="text" maxlength="40" value="${esc(g.name)}" aria-label="الاسم الجديد" autocomplete="off"><button type="button" class="cact" data-hfrok>حفظ</button><button type="button" class="cact" data-hfrcancel>إلغاء</button></div>`
+      : `<div class="hm-fbar"><button type="button" class="cact" data-hgmv="${esc(g.name)}" data-d="-1"${fi <= 0 ? ' disabled' : ''}>⟶ تقديم</button><button type="button" class="cact" data-hgmv="${esc(g.name)}" data-d="1"${fi >= fol.length - 1 ? ' disabled' : ''}>تأخير ⟵</button><button type="button" class="cact" data-hgren="${esc(g.name)}">إعادة تسمية</button><button type="button" class="cact danger" data-hgdel="${esc(g.name)}">${homeFDel && homeFolder === g.name ? 'تأكيد الحذف (تبقى الخرائط)' : 'حذف المجلد'}</button></div>`);
+    return `<section class="lgrp${on ? '' : ' off'}"><button type="button" class="lgh" data-hg="${esc(g.key)}" aria-expanded="${on}"><i class="lgc" aria-hidden="true"></i><b>${g.real ? '📁 ' : ''}${esc(g.name)}</b><span>${g.recs.length}</span></button>${on ? bar + (g.recs.length ? `<div class="lgb nbgrid">${libGridHtml(g.recs, true, true)}</div>` : '<div class="hm-empty">لا توجد خرائط في هذا المجلد. من زر ⋯ على أي بطاقة اختر لها هذا المجلد.</div>') : ''}</section>`; }).join('');
   const heroRow = `<div class="hm-row"><section class="hm-hero">${art}<div class="hm-hi"><small>${hi} · ${esc(dt)}</small><h1>ماذا ترسم اليوم؟</h1></div>
       <div class="hm-act"><div class="hm-btns"><button type="button" class="hm-b1" data-hnew>${hsv('<path d="M12 5v14M5 12h14"/>', 22, 2.3)}خريطة جديدة</button><button type="button" class="hm-b2" data-hopen>${hsv(H_FOLDER, 22)}فتح خريطة</button></div>
       ${last ? `<button type="button" class="hm-cont" data-hmap="${esc(last.id)}">متابعة آخر خريطة: <b>«${esc((last.title || 'بدون عنوان').slice(0, 40))}»</b> · ${esc(ago(usedAt(last)))} ‹</button>` : ''}</div></section>
@@ -4657,14 +4657,15 @@ function renderHome() {
   const actCard = `<section class="hm-card" style="flex:1.7 1 0"><div class="hm-h"><h2>نشاطك هذا الأسبوع</h2><span>عقد أضفتَها أو عدّلتَها كل يوم</span></div><div class="hm-bars">${D.days.map(d => `<div class="${d.today ? 'today' : ''}"><i style="height:${Math.max(4, Math.round(100 * d.c / dmax))}%;opacity:${d.today ? 1 : .55}"></i><span>${d.c ? d.c + ' · ' : ''}${esc(d.name)}</span></div>`).join('')}</div></section>`;
   const tplCard = `<section class="hm-card" style="flex:1 1 0"><div class="hm-h"><h2>قوالبك المفضلة</h2></div><div class="hm-donut" style="margin-top:14px"><svg width="118" height="118" viewBox="0 0 100 100" role="img" aria-label="القوالب الأكثر استخداماً" style="flex:none"><g fill="none" stroke-width="15" transform="rotate(-90 50 50)">${donut}</g></svg><div class="hm-leg">${D.tpl.map((x, i) => `<div><i style="background:var(--b${i})"></i><span>${esc(x.name)}</span><b>${Math.round(100 * x.c / tsum)}%</b></div>`).join('')}</div></div></section>`;
   const chartsRow = homeShow('activity') || homeShow('templates') ? `<div class="hm-row">${homeShow('activity') ? actCard : ''}${homeShow('templates') ? tplCard : ''}</div>` : '';
-  const recent = homeFolder ? '' : `<div class="hm-h" style="margin-top:4px"><h2>أحدث خرائطك</h2><button type="button" class="hm-cont" data-hopen style="color:var(--accent);font-weight:600">عرض كل الخرائط ‹</button></div>` + (maps.length ? `<div class="hm-list">${maps.slice(0, 3).map(m => homeMapCard(m, D)).join('')}</div>` : '<div class="hm-empty">لا خرائط بعد. اضغط «خريطة جديدة» لتبدأ.</div>');
+  const recent = `<div class="hm-h" style="margin-top:4px"><h2>أحدث خرائطك</h2><button type="button" class="hm-cont" data-hopen style="color:var(--accent);font-weight:600">عرض كل الخرائط ‹</button></div>` + (maps.length ? `<div class="lgb nbgrid">${libGridHtml(maps.slice(0, 4), true, true)}</div>` : '<div class="hm-empty">لا خرائط بعد. اضغط «خريطة جديدة» لتبدأ.</div>');
   const foot = `<div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button><button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>`;
   el.innerHTML = `<div class="hm">
     <div class="hm-top"><div class="hm-logo"><svg width="38" height="38" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="var(--ink)"/><g fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="var(--bg)"/><circle cx="8" cy="8.5" r="2" fill="var(--bg)"/><circle cx="22" cy="8.5" r="2" fill="var(--bg)"/><circle cx="15" cy="23" r="2" fill="var(--bg)"/></svg>ذاكرتي<small class="hm-ver" title="رقم النسخة: للتأكد أن التحديث وصل">${esc(verText())}</small></div>
       <div class="hm-r"><span class="hm-pill"><i class="${cloudOn ? 'on' : ''}"></i>${esc(cloudOn ? statusText() || 'متزامن' : 'على هذا الجهاز فقط')}</span><button type="button" class="hm-ib" id="hmOpt" aria-label="تخصيص الصفحة الرئيسية" title="تخصيص الصفحة الرئيسية">${hsv('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', 20, 1.9)}</button><button type="button" class="hm-ib" id="hmMenu" aria-label="المزيد" aria-haspopup="menu">${ic('dots', 20)}</button></div></div>
     ${heroRow}${homeShow('tiles') ? tiles : ''}${chartsRow}
-    ${homeShow('folders') ? `<div class="hm-h" style="margin-top:4px"><h2>المجلدات</h2><span>${fol.length} مجلد</span></div>${folderHtml}${folderMaps}` : ''}
-    ${homeShow('recent') ? recent : ''}${homeShow('foot') ? foot : ''}
+    ${homeShow('recent') ? recent : ''}
+    ${homeShow('folders') ? `<div class="hm-h" style="margin-top:14px"><h2>المجلدات</h2><span>${fol.length} مجلد · ${maps.length} خريطة</span><div class="hm-hb">${hgroups.length ? `<button type="button" data-hgall>${anyClosed ? 'توسيع الكل' : 'طيّ الكل'}</button>` : ''}<button type="button" data-hfnew>+ مجلد</button></div></div>${newRow}<div class="hm-groups">${groupHtml}</div>` : ''}
+    ${homeShow('foot') ? foot : ''}
   </div>`;
   if (homeNewF) { const i = $('#hmFN'); if (i) i.focus(); } if (homeRen) { const i = $('#hmFR'); if (i) { i.focus(); i.select(); } }
 }
@@ -4673,7 +4674,7 @@ const homeFlag = v => { try { if (v) sessionStorage.setItem('zakerati.view', 'ho
 function showHome() {
   closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
   const c = lib.maps[lib.current]; if (c && c.tmp) { const other = byRecent()[0]; if (other) openMap(other.id, false, true, true); } // an untouched new map is simply dropped (openMap removes it)
-  homeOn = true; homeFlag(true); homeFolder = null; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = 0; persistLib();
+  homeOn = true; homeFlag(true); homeFolder = null; homeOpen.clear(); homeRen = homeFDel = homeNewF = false; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = 0; persistLib();
 }
 function hideHome() { if (!homeOn) return; homeOn = false; homeFlag(false); $('#home').hidden = true; $('#app').classList.remove('homeon'); }
 function newBlankMap(folder) { // the new map is temporary: it is kept only once something is written in it
@@ -4685,8 +4686,8 @@ function purgeMaps(ids) {
   if (!lib.maps[lib.current]) { const n = byRecent()[0]; if (n) openMap(n.id, false, true, true); else { const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; openMap(r.id, false, true, true); } }
   persistLib(); schedulePush(200); renderHome();
 }
-function homeAddFolder() { const i = $('#hmFN'), name = cleanName(i && i.value); if (!name) { toast('اكتب اسماً للمجلد'); return; } if (!allFolders().includes(name)) setFolderList((lib.folders || []).concat(name)); homeNewF = false; homeFolder = name; renderHome(); }
-function homeRenameFolder() { const i = $('#hmFR'), name = cleanName(i && i.value), old = homeFolder; if (!name) { toast('اكتب اسماً للمجلد'); return; } if (name !== old) { Object.values(lib.maps).forEach(m => { if (m.folder === old) { m.folder = name; touchMap(m); } }); setFolderList(allFolders().map(f => f === old ? name : f)); } homeFolder = name; homeRen = false; renderHome(); }
+function homeAddFolder() { const i = $('#hmFN'), name = cleanName(i && i.value); if (!name) { toast('اكتب اسماً للمجلد'); return; } if (!allFolders().includes(name)) setFolderList((lib.folders || []).concat(name)); homeNewF = false; homeFolder = name; homeOpen.add('f:' + name); renderHome(); }
+function homeRenameFolder() { const i = $('#hmFR'), name = cleanName(i && i.value), old = homeFolder; if (!name) { toast('اكتب اسماً للمجلد'); return; } if (name !== old) { Object.values(lib.maps).forEach(m => { if (m.folder === old) { m.folder = name; touchMap(m); } }); setFolderList(allFolders().map(f => f === old ? name : f)); } if (homeOpen.delete('f:' + old)) homeOpen.add('f:' + name); homeFolder = name; homeRen = false; renderHome(); }
 function homeDeleteFolder() { const name = homeFolder; Object.values(lib.maps).forEach(m => { if (m.folder === name) { m.folder = ''; touchMap(m); } }); setFolderList((lib.folders || []).filter(f => f !== name)); homeFolder = null; homeFDel = false; renderHome(); toast('حُذف المجلد وبقيت خرائطه'); }
 /* choose which blocks the home screen shows */
 function openHomeOpt() {
@@ -4697,11 +4698,16 @@ function saveHomeOpt() { savePref(); renderHome(); }
 function bindHome() {
   $('#hoBody').addEventListener('click', e => { const b = e.target.closest('[data-hok]'); if (b) { const k = b.dataset.hok; if (homeHide.has(k)) homeHide.delete(k); else homeHide.add(k); saveHomeOpt(); openHomeOpt(); return; } if (e.target.closest('#hoReset')) { homeHide.clear(); saveHomeOpt(); openHomeOpt(); } });
   $('#xHo').onclick = closeSheets;
-  $('#home').addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.target.id === 'hmFN') { e.preventDefault(); homeAddFolder(); } else if (e.target.id === 'hmFR') { e.preventDefault(); homeRenameFolder(); } else if (e.target.matches('.hm-map')) { e.preventDefault(); openMap(e.target.dataset.hmap, true); } } else if (e.key === 'Escape' && (homeNewF || homeRen)) { homeNewF = homeRen = false; renderHome(); } });
+  $('#home').addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.target.id === 'hmFN') { e.preventDefault(); homeAddFolder(); } else if (e.target.id === 'hmFR') { e.preventDefault(); homeRenameFolder(); } else if (e.target.matches('.hm-map,.nbk[data-hmap]')) { e.preventDefault(); openMap(e.target.dataset.hmap, true); } } else if (e.key === 'Escape' && (homeNewF || homeRen)) { homeNewF = homeRen = false; renderHome(); } });
   $('#bClose').onclick = showHome;
   $('#home').addEventListener('click', e => {
     const q = a => e.target.closest(a); let b;
     if ((b = q('[data-horg]'))) { e.stopPropagation(); openOrg(b.dataset.horg); return; }
+    if ((b = q('[data-hg]'))) { const k = b.dataset.hg; if (homeOpen.has(k)) homeOpen.delete(k); else homeOpen.add(k); homeRen = homeFDel = false; renderHome(); return; }
+    if (q('[data-hgall]')) { const ks = [...allFolders().map(f => 'f:' + f), 'f:']; if (ks.some(k => !homeOpen.has(k))) ks.forEach(k => homeOpen.add(k)); else homeOpen.clear(); homeRen = homeFDel = false; renderHome(); return; }
+    if ((b = q('[data-hgmv]'))) { const fs = allFolders(), i = fs.indexOf(b.dataset.hgmv), j = i + (+b.dataset.d); if (i >= 0 && j >= 0 && j < fs.length) { [fs[i], fs[j]] = [fs[j], fs[i]]; setFolderList(fs); renderHome(); } return; }
+    if ((b = q('[data-hgren]'))) { homeFolder = b.dataset.hgren; homeRen = true; homeFDel = false; renderHome(); return; }
+    if ((b = q('[data-hgdel]'))) { homeFolder = b.dataset.hgdel; homeRen = false; if (!homeFDel) { homeFDel = true; renderHome(); setTimeout(() => { if (homeFDel) { homeFDel = false; scheduleHome(); } }, 6000); return; } homeDeleteFolder(); return; }
     if (q('[data-hfnew]')) { homeNewF = true; homeRen = false; renderHome(); return; }
     if (q('[data-hfncancel]')) { homeNewF = false; renderHome(); return; }
     if (q('[data-hfnok]')) { homeAddFolder(); return; }

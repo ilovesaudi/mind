@@ -13,11 +13,11 @@ const { chromium, devices } = require('playwright');
   await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const ms = Object.values(l.maps); ms[0].folder = 'العمل'; ms[1].folder = 'العمل'; ms[2].folder = 'الدراسة'; l.folders = ['العمل', 'الدراسة', 'فارغ']; localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); });
   await p.close(); p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(url); await p.waitForTimeout(2500); // a new tab = a cold start
   const txt = await p.locator('#home').innerText(); console.log(txt.replace(/\s+/g, ' ').slice(0, 420));
-  ok(/المجلدات/.test(txt) && /العمل/.test(txt) && /2 خريطة/.test(txt), 'folders list shows names and map counts');
+  ok(/المجلدات/.test(txt) && /العمل/.test(txt) && await p.locator('.hm-groups .lgrp.off').count() >= 3 && await p.locator('.hm-groups .nbk').count() === 0, 'folders listed collapsed (names + counts), no cards shown');
   await p.screenshot({ path: 'shots/home-light.png', fullPage: false });
-  await p.locator('[data-hfolder="العمل"]').click(); await p.waitForTimeout(300);
-  ok(await p.locator('.hm-list .hm-map').count() === 2, 'tapping a folder lists its maps');
-  await p.locator('.hm-list .hm-map').first().click(); await p.waitForTimeout(1200);
+  await p.locator('[data-hg="f:العمل"]').click(); await p.waitForTimeout(300);
+  ok(await p.locator('.hm-groups .nbk[data-hmap]').count() === 2, 'tapping a folder opens its maps');
+  await p.locator('.hm-groups .nbk[data-hmap]').first().click(); await p.waitForTimeout(1200);
   ok(!(await p.locator('#home').isVisible()), 'opening a map leaves the home screen');
   // close map -> home
   ok(await p.locator('#bClose').isVisible(), 'close-map button is in the header');
