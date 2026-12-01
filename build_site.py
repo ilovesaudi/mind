@@ -81,6 +81,8 @@ FCSS = ''
 if os.path.isdir('src/fonts'):
     shutil.rmtree(os.path.join(OUT, 'fonts'), ignore_errors=True); shutil.copytree('src/fonts', os.path.join(OUT, 'fonts'))
     FCSS = open('src/fonts/fonts.css', encoding='utf-8').read()
+if os.path.isdir('src/stickers'):  # node stickers (Fluent Emoji, MIT): small svg files loaded on demand
+    shutil.rmtree(os.path.join(OUT, 'stickers'), ignore_errors=True); shutil.copytree('src/stickers', os.path.join(OUT, 'stickers'))
 
 ver = hashlib.sha256((index + FCSS + (open('site/fb.js', 'rb').read().hex()[:2000] if FB and os.path.exists('site/fb.js') else '')).encode()).hexdigest()[:10]
 FB_ASSET = ", '/fb.js'" if FB else ''

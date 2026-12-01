@@ -240,6 +240,9 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .callout{max-width:240px;padding:6px 13px;border-radius:10px;background:var(--cc,var(--ink));color:#fff;font-size:calc(14px*var(--fz,1));font-weight:600;line-height:1.45;text-align:center;overflow-wrap:anywhere;cursor:pointer;z-index:4}
 :root:not([data-theme="light"]) .callout:not([style*="--cc"]){color:var(--bg)}
 .callout .cop{position:absolute;left:50%;margin-left:-7px;width:14px;height:8px;background:inherit}.callout.up .cop{top:100%;clip-path:polygon(0 0,100% 0,50% 100%)}.callout.dn .cop{bottom:100%;clip-path:polygon(50% 0,0 100%,100% 100%)}
+.nimg.nstk{object-fit:contain;border-radius:0;box-shadow:none!important}.nimg.mini.nstk{box-shadow:none}
+.stkcats{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px}.stkcats .chip{flex:none}
+.stkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:2px 0 10px}.stkb{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1.5px solid transparent;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:14px;padding:6px;cursor:pointer}.stkb:hover{border-color:var(--line)}.stkb.on{border-color:var(--accent);background:var(--accent-soft)}.stkb img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .sdesc{font-size:12.5px;color:var(--mute,#656A76);line-height:1.7;padding:0 2px 8px}
 .cres{display:inline-flex;align-items:baseline;gap:5px;padding:0 9px;border-radius:8px;background:color-mix(in srgb,currentColor 16%,transparent);border-bottom:2px dashed currentColor;font-variant-numeric:tabular-nums}.cres i{font:italic 700 .85em Georgia,serif;opacity:.75}.fx{unicode-bidi:isolate}
 .bdg.calcb{white-space:nowrap;direction:ltr}
@@ -1172,7 +1175,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, (n.children || []).length]);
 function mutate(fn) { const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -1227,6 +1230,10 @@ const ICO = {
 };
 const icoSvg = id => `<svg class="ic" data-ico="${id}" viewBox="0 0 16 16" role="img" aria-label="${ICO[id][0]}">${ICO[id][1]}</svg>`;
 const TASK_RE = /^(todo|doing|done)$/;
+/* stickers: colourful illustrations for nodes. Fluent Emoji (Microsoft, MIT licence — see stickers/LICENSE-fluentui-emoji.txt). A node only stores the sticker id (n.stk) and a size (n.ss), the picture is a small file loaded on demand */
+const STK = [["briefcase","biz","حقيبة أعمال","briefcase"],["money-bag","biz","كيس مال","money bag"],["dollar-banknote","biz","ورقة نقدية","dollar banknote"],["money-with-wings","biz","مال يطير","money with wings"],["bar-chart","biz","رسم أعمدة","bar chart"],["chart-increasing","biz","منحنى صاعد","chart increasing"],["chart-decreasing","biz","منحنى هابط","chart decreasing"],["credit-card","biz","بطاقة ائتمان","credit card"],["handshake","biz","مصافحة","handshake"],["bank","biz","بنك","bank"],["office-building","biz","مبنى مكاتب","office building"],["package","biz","طرد","package"],["shopping-cart","biz","عربة تسوق","shopping cart"],["receipt","biz","فاتورة","receipt"],["calendar","biz","تقويم","calendar"],["pushpin","biz","دبوس","pushpin"],["paperclip","biz","مشبك ورق","paperclip"],["memo","biz","مذكرة","memo"],["file-folder","biz","مجلد","file folder"],["clipboard","biz","لوح ملاحظات","clipboard"],["bell","biz","جرس","bell"],["alarm-clock","biz","منبه","alarm clock"],["hourglass-not-done","biz","ساعة رملية","hourglass not done"],["envelope","biz","رسالة","envelope"],["gem-stone","biz","جوهرة","gem stone"],["trophy","biz","كأس","trophy"],["chequered-flag","biz","علم السباق","chequered flag"],["label","biz","بطاقة وسم","label"],["bookmark","biz","علامة مرجعية","bookmark"],["newspaper","biz","صحيفة","newspaper"],["telephone-receiver","biz","هاتف","telephone receiver"],["wrapped-gift","biz","هدية","wrapped gift"],["identification-card","biz","بطاقة هوية","identification card"],["card-index-dividers","biz","فهرس","card index dividers"],["pen","biz","قلم حبر","pen"],["graduation-cap","edu","قبعة التخرج","graduation cap"],["books","edu","كتب","books"],["open-book","edu","كتاب مفتوح","open book"],["pencil","edu","قلم رصاص","pencil"],["straight-ruler","edu","مسطرة","straight ruler"],["triangular-ruler","edu","مثلث رسم","triangular ruler"],["microscope","edu","مجهر","microscope"],["telescope","edu","تلسكوب","telescope"],["atom-symbol","edu","ذرة","atom symbol"],["light-bulb","edu","مصباح فكرة","light bulb"],["brain","edu","دماغ","brain"],["puzzle-piece","edu","قطعة أحجية","puzzle piece"],["magnifying-glass-tilted-left","edu","عدسة مكبرة","magnifying glass tilted left"],["test-tube","edu","أنبوب اختبار","test tube"],["dna","edu","حمض نووي","dna"],["school","edu","مدرسة","school"],["abacus","edu","عداد","abacus"],["notebook","edu","دفتر","notebook"],["notebook-with-decorative-cover","edu","دفتر مزخرف","notebook with decorative cover"],["musical-note","edu","نوتة موسيقية","musical note"],["scroll","edu","لفافة","scroll"],["laptop","tech","حاسوب محمول","laptop"],["mobile-phone","tech","جوال","mobile phone"],["desktop-computer","tech","حاسوب مكتبي","desktop computer"],["keyboard","tech","لوحة مفاتيح","keyboard"],["gear","tech","ترس","gear"],["wrench","tech","مفتاح ربط","wrench"],["hammer","tech","مطرقة","hammer"],["electric-plug","tech","قابس","electric plug"],["battery","tech","بطارية","battery"],["robot","tech","روبوت","robot"],["locked","tech","قفل","locked"],["key","tech","مفتاح","key"],["shield","tech","درع حماية","shield"],["link","tech","رابط","link"],["bug","tech","حشرة برمجية","bug"],["rocket","tech","صاروخ","rocket"],["camera","tech","كاميرا","camera"],["headphone","tech","سماعات","headphone"],["microphone","tech","ميكروفون","microphone"],["satellite-antenna","tech","طبق استقبال","satellite antenna"],["floppy-disk","tech","قرص مرن","floppy disk"],["joystick","tech","عصا تحكم","joystick"],["computer-mouse","tech","فأرة","computer mouse"],["printer","tech","طابعة","printer"],["television","tech","تلفاز","television"],["satellite","tech","قمر صناعي","satellite"],["magnet","tech","مغناطيس","magnet"],["toolbox","tech","صندوق عدة","toolbox"],["nut-and-bolt","tech","صامولة ومسمار","nut and bolt"],["hammer-and-wrench","tech","أدوات","hammer and wrench"],["optical-disk","tech","قرص ليزري","optical disk"],["grinning-face","mood","وجه مبتسم","grinning face"],["smiling-face-with-heart-eyes","mood","عيون قلوب","smiling face with heart-eyes"],["thinking-face","mood","وجه يفكر","thinking face"],["face-with-tears-of-joy","mood","يضحك بالدموع","face with tears of joy"],["star-struck","mood","منبهر","star-struck"],["nerd-face","mood","مهووس بالعلم","nerd face"],["sleeping-face","mood","نائم","sleeping face"],["worried-face","mood","قلق","worried face"],["exploding-head","mood","رأس ينفجر","exploding head"],["partying-face","mood","احتفال","partying face"],["fire","mood","نار","fire"],["sparkles","mood","بريق","sparkles"],["red-heart","mood","قلب","red heart"],["check-mark-button","mood","صح","check mark button"],["cross-mark","mood","خطأ","cross mark"],["warning","mood","تحذير","warning"],["red-question-mark","mood","علامة استفهام","red question mark"],["red-exclamation-mark","mood","علامة تعجب","red exclamation mark"],["star","mood","نجمة","star"],["crown","mood","تاج","crown"],["smiling-face-with-sunglasses","mood","نظارة شمسية","smiling face with sunglasses"],["winking-face","mood","غمزة","winking face"],["loudly-crying-face","mood","يبكي","loudly crying face"],["angry-face","mood","غاضب","angry face"],["face-with-monocle","mood","عدسة واحدة","face with monocle"],["hugging-face","mood","عناق","hugging face"],["hundred-points","mood","مئة بالمئة","hundred points"],["collision","mood","اصطدام","collision"],["house","life","بيت","house"],["hot-beverage","life","مشروب ساخن","hot beverage"],["pizza","life","بيتزا","pizza"],["red-apple","life","تفاحة","red apple"],["umbrella","life","مظلة","umbrella"],["sun","life","شمس","sun"],["cloud","life","سحابة","cloud"],["cooking","life","طبخ","cooking"],["shopping-bags","life","أكياس تسوق","shopping bags"],["birthday-cake","life","كعكة","birthday cake"],["baby-bottle","life","رضاعة","baby bottle"],["couch-and-lamp","life","أريكة","couch and lamp"],["bed","life","سرير","bed"],["soap","life","صابون","soap"],["broom","life","مكنسة","broom"],["hamburger","life","برغر","hamburger"],["bread","life","خبز","bread"],["cup-with-straw","life","كوب","cup with straw"],["fork-and-knife-with-plate","life","وجبة","fork and knife with plate"],["banana","life","موز","banana"],["watermelon","life","بطيخ","watermelon"],["teddy-bear","life","دب","teddy bear"],["balloon","life","بالون","balloon"],["party-popper","life","مفرقعات","party popper"],["airplane","trav","طائرة","airplane"],["automobile","trav","سيارة","automobile"],["compass","trav","بوصلة","compass"],["world-map","trav","خريطة العالم","world map"],["luggage","trav","حقيبة سفر","luggage"],["mountain","trav","جبل","mountain"],["camping","trav","تخييم","camping"],["tent","trav","خيمة","tent"],["beach-with-umbrella","trav","شاطئ","beach with umbrella"],["bus","trav","حافلة","bus"],["train","trav","قطار","train"],["ship","trav","سفينة","ship"],["bicycle","trav","دراجة","bicycle"],["statue-of-liberty","trav","تمثال","statue of liberty"],["kaaba","trav","الكعبة","kaaba"],["mosque","trav","مسجد","mosque"],["sunrise","trav","شروق","sunrise"],["snowflake","trav","ثلج","snowflake"],["palm-tree","trav","نخلة","palm tree"],["evergreen-tree","trav","شجرة","evergreen tree"],["cactus","trav","صبار","cactus"],["leaf-fluttering-in-wind","trav","ورقة شجر","leaf fluttering in wind"],["sunflower","trav","دوار الشمس","sunflower"],["cloud-with-rain","trav","مطر","cloud with rain"],["rainbow","trav","قوس قزح","rainbow"],["crescent-moon","trav","هلال","crescent moon"],["fuel-pump","trav","وقود","fuel pump"],["hotel","trav","فندق","hotel"],["pill","health","دواء","pill"],["stethoscope","health","سماعة طبيب","stethoscope"],["syringe","health","حقنة","syringe"],["soccer-ball","health","كرة قدم","soccer ball"],["sports-medal","health","ميدالية","sports medal"],["beating-heart","health","قلب نابض","beating heart"],["anatomical-heart","health","قلب تشريحي","anatomical heart"],["tooth","health","سن","tooth"],["eyes","health","عيون","eyes"],["droplet","health","قطرة","droplet"],["carrot","health","جزرة","carrot"],["avocado","health","أفوكادو","avocado"],["adhesive-bandage","health","لاصق طبي","adhesive bandage"],["hospital","health","مستشفى","hospital"],["ambulance","health","إسعاف","ambulance"],["chess-pawn","health","شطرنج","chess pawn"],["video-game","health","ألعاب","video game"]];
+const STKI = new Set(STK.map(x => x[0])), STK_CATS = [['biz', 'الأعمال'], ['edu', 'التعليم'], ['tech', 'التقنية'], ['mood', 'المشاعر'], ['life', 'الحياة'], ['trav', 'السفر والطبيعة'], ['health', 'الصحة والرياضة']];
+const stkOf = n => n && n.stk && STKI.has(n.stk) ? n.stk : '', stkSrc = id => 'stickers/' + id + '.svg';
 const COCOL = ['', '#1F6FEB', '#2B8A3E', '#C2255C', '#E8590C', '#7048E8']; // colours of the explanation bubble (the first = the default ink)
 let PROG = new Map(), TOT = new Map();
 const AR_DIG = t => String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٬،]/g, ',').replace(/٫/g, '.');
@@ -1278,8 +1285,10 @@ const badgesHtml = (n, noImg) => calcBadge(n) + totBadge(n) + dueBadge(n) + (n.m
   + (!noImg && n.img && !isImg(n.img) ? `<span class="bdg" data-badge="img" title="صورة">${bdg('img')}</span>` : '');
 const isImg = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
 /* compact thumbnail beside the title, for labels that cannot hold a full picture (pills, tags, cards, diagram shapes, outline rows) */
-const miniImg = (n, h) => { if (!isImg(n.img)) return ''; const r = (n.iw || 4) / (n.ih || 3), w = Math.max(h * .8, Math.min(h * 2, Math.round(h * r))); return `<img class="nimg mini" src="${n.img}" style="width:${w}px;height:${h}px" alt="" draggable="false">`; };
-const imgTag = n => isImg(n.img) ? `<img class="nimg" src="${n.img}" width="${n.iw || 160}" height="${n.ih || 120}" alt="" draggable="false">` : '';
+const photoMini = (n, h) => { const r = (n.iw || 4) / (n.ih || 3), w = Math.max(h * .8, Math.min(h * 2, Math.round(h * r))); return `<img class="nimg mini" src="${n.img}" style="width:${w}px;height:${h}px" alt="" draggable="false">`; };
+const hasPic = n => isImg(n.img) || !!stkOf(n), bigPic = n => isImg(n.img) || (!!stkOf(n) && n.ss !== 's'); // a sticker sits above the title (medium / large) or beside it (small)
+const miniImg = (n, h) => { if (isImg(n.img)) return photoMini(n, h); const id = stkOf(n); if (!id) return ''; const px = Math.round(({ s: .85, l: 2.1 }[n.ss] || 1.45) * h); return `<img class="nimg mini nstk" data-stkr="${id}" src="${stkSrc(id)}" style="width:${px}px;height:${px}px" alt="" draggable="false">`; };
+const imgTag = n => { if (isImg(n.img)) return `<img class="nimg" src="${n.img}" width="${n.iw || 160}" height="${n.ih || 120}" alt="" draggable="false">`; const id = stkOf(n); if (!id) return ''; const px = { s: 28, l: 68 }[n.ss] || 48; return `<img class="nimg nstk" data-stkr="${id}" src="${stkSrc(id)}" width="${px}" height="${px}" alt="" draggable="false">`; };
 function rowsHtml(list, d) {
   return list.map(k => {
     const kids = kidsOf(k), st = k.color != null ? ` style="--c:${cv(k.color)}"` : '';
@@ -1354,7 +1363,7 @@ const txtHtml = n => n.sty && isHex(n.sty.hl) ? `<mark class="hlm" style="--hl:$
 const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${txtHtml(n)}</span>` + badgesHtml(n, noImg);
 
 function treeNode(n, depth, ci, side, deep) {
-  const hi = isImg(n.img), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (dh ? ' has-outl' : ''), n.id, (hi ? imgTag(n) + `<span class="trow">${tSpan(n, true)}</span>` : dh ? `<span class="trow">${tSpan(n)}</span>` : tSpan(n)) + dh);
+  const hi = bigPic(n), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (dh ? ' has-outl' : ''), n.id, (hi ? imgTag(n) + `<span class="trow">${tSpan(n, true)}</span>` : dh ? `<span class="trow">${tSpan(n)}</span>` : tSpan(n)) + dh);
   e.style.setProperty('--c', depth === 0 ? 'var(--ink)' : cv(ci)); if (depth > 0) e.style.setProperty('--on-c', onc(ci));
   if (n.sty && SHAPE_SVG[n.sty.sh]) e.insertAdjacentHTML('afterbegin', shapeSvg(n.sty.sh));
   if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none')) { e.dataset.bg = '1'; e.style.setProperty('--fill', n.sty.bg === 'none' ? 'transparent' : n.sty.bg); e.style.color = n.sty.bg === 'none' ? 'var(--ink)' : onc(n.sty.bg); }
@@ -2973,7 +2982,15 @@ let styTab = 'text', stySnap = null, styImgId = null;
 const STY_BG = ['#FFF3BF', '#D3F9D8', '#D0EBFF', '#E5DBFF', '#FFD8E8', '#FFE8CC', '#E9ECEF', '#FFD43B', '#69DB7C', '#74C0FC', '#B197FC', '#F783AC', '#FFA94D', '#343A40'];
 const STY_HL = ['#FFE27A', '#FFB950', '#FF9CB8', '#7FE6B8', '#DDF27A', '#9FD8FF', '#D6C6FF'];
 const STY_TC = ['#0F1115', '#FFFFFF', '#E03131', '#F76707', '#F59F00', '#2F9E44', '#1C7ED6', '#7048E8', '#D6336C', '#495057'];
-const STY_TABS = [['text', 'النص'], ['items', 'عناصر'], ['content', 'محتوى'], ['map', 'الخريطة']];
+const STY_TABS = [['text', 'النص'], ['items', 'عناصر'], ['stk', 'ملصقات'], ['content', 'محتوى'], ['map', 'الخريطة']];
+let stkQ = '', stkCat = '';
+const stkGridHtml = n => { const q = norm(stkQ).trim(), cur = stkOf(n), L = STK.filter(([, c, ar, en]) => (!stkCat || c === stkCat) && (!q || norm(ar).includes(q) || en.includes(q))); return L.length ? L.map(([id, , ar]) => `<button type="button" class="stkb${cur === id ? ' on' : ''}" data-stkp="${id}" title="${ar}" aria-label="${ar}"><img loading="lazy" src="${stkSrc(id)}" alt=""></button>`).join('') : '<div class="sdesc" style="grid-column:1/-1">لا توجد ملصقات مطابقة.</div>'; };
+function styStk(n) {
+  return `<div class="srow"><input class="fsel" id="stkQ" data-stkq type="search" placeholder="ابحث: صاروخ أو rocket…" value="${esc(stkQ)}" autocomplete="off" aria-label="بحث في الملصقات"></div>
+  <div class="stkcats">${[['', 'الكل']].concat(STK_CATS).map(([k, t]) => `<button type="button" class="chip${stkCat === k ? ' on' : ''}" data-stkc="${k}">${t}</button>`).join('')}</div>
+  <div class="stkgrid" id="stkGrid">${stkGridHtml(n)}</div>
+  ${stkOf(n) ? `<div class="srow"><label>الحجم</label>${seg([['s', 'صغير'], ['', 'متوسط'], ['l', 'كبير']], n.ss || '', 'data-ss')}</div><div class="srow"><button type="button" class="cact danger" data-stkdel>إزالة الملصق</button></div>` : '<div class="sdesc">اختر ملصقاً ليظهر مع عنوان العقدة. يظهر فوق العنوان بالحجم المتوسط، وبجانبه بالحجم الصغير.</div>'}`;
+}
 const seg = (items, cur, attr) => `<div class="segr">${items.map(([k, t]) => `<button type="button" class="seg${cur === k ? ' on' : ''}" ${attr}="${k}">${t}</button>`).join('')}</div>`;
 /* ---------- fonts from the user's own device (e.g. FF Malmoom): kept on this device only ---------- */
 const UF = { db: null };
@@ -3057,7 +3074,7 @@ function buildSty() {
   const f = state.sel && find(state.sel); let b;
   if (styTab === 'map') b = styMap(mst());
   else if (!f) b = '<p class="note">اختر عقدة أولاً لتعديل هذا القسم.</p>';
-  else b = styTab === 'text' ? styText(f.n) : styTab === 'items' ? styItems(f.n) : styContent(f.n, !f.p);
+  else b = styTab === 'text' ? styText(f.n) : styTab === 'items' ? styItems(f.n) : styTab === 'stk' ? styStk(f.n) : styContent(f.n, !f.p);
   $('#styBody').innerHTML = tabs + b;
 }
 function openSty() { buildSty(); openSheet('shSty'); }
@@ -3074,6 +3091,10 @@ function bindSty() {
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
     if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
+    if ((b = q('[data-stkc]'))) { stkCat = b.dataset.stkc; buildSty(); return; }
+    if ((b = q('[data-stkp]'))) { upd(n => { n.stk = b.dataset.stkp; delete n.img; delete n.iw; delete n.ih; }); buildSty(); return; }
+    if ((b = q('[data-ss]'))) { upd(n => { if (b.dataset.ss) n.ss = b.dataset.ss; else delete n.ss; }); buildSty(); return; }
+    if (q('[data-stkdel]')) { upd(n => { delete n.stk; delete n.ss; }); buildSty(); return; }
     if ((b = q('[data-cm]'))) { setM(m => { if (b.dataset.cm) m.cm = b.dataset.cm; else delete m.cm; }); buildSty(); return; }
     if ((b = q('[data-cc]'))) { upd(n => { if (b.dataset.cc) n.cc = b.dataset.cc; else delete n.cc; }); buildSty(); return; }
     if ((b = q('[data-cp]'))) { upd(n => { if (b.dataset.cp) n.cp = b.dataset.cp; else delete n.cp; }); buildSty(); return; }
@@ -3138,6 +3159,7 @@ function bindSty() {
     if (t.matches('[data-ptime]') && n) { n.time = t.value.slice(0, 80); save(); render(); return; }
     if (t.matches('[data-pdesc]') && n) { n.desc = t.value.slice(0, 2000); save(); render(); return; }
     if (t.matches('[data-pnote]') && n) { const v = t.value.slice(0, 5000); if (v.trim()) n.note = v; else delete n.note; save(); render(); return; }
+    if (t.matches('[data-stkq]')) { stkQ = t.value; const g = $('#stkGrid'); if (g) g.innerHTML = stkGridHtml(n); return; }
     if (t.matches('[data-pco]') && n) { const v = oneLine(t.value).slice(0, 160); if (v.trim()) n.co = v; else { delete n.co; delete n.cc; delete n.cp; } save(); render(); return; }
     if (t.matches('[data-pemo]') && n) { const v = Array.from(t.value.trim()).slice(0, 6).join(''); if (v) n.emoji = v; else delete n.emoji; save(); render(); return; }
     if (t.matches('[data-plink]') && n) { const v = normLink(t.value); if (v) n.link = v; else if (!t.value.trim()) delete n.link; save(); render(); return; }
@@ -3589,6 +3611,7 @@ function cleanNode(n, d, ctx) {
   if (NOTE_COL[n.nc] && n.nc !== 'y' && o.note !== undefined) o.nc = n.nc;
   if (n.nr === 1 && d > 0) o.nr = 1;
   if (n.tot === 1) o.tot = 1;
+  if (typeof n.stk === 'string' && STKI.has(n.stk)) { o.stk = n.stk; if (n.ss === 's' || n.ss === 'l') o.ss = n.ss; }
   if (typeof n.co === 'string' && n.co.trim()) { o.co = n.co.trim().slice(0, 160); if (COCOL.includes(n.cc) && n.cc) o.cc = n.cc; if (n.cp === 'b') o.cp = 'b'; }
   if (Number.isFinite(+n.mt) && +n.mt > 1e12) o.mt = Math.round(+n.mt);
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(n.due || ''))) o.due = n.due;
@@ -3906,7 +3929,7 @@ function errText(e) {
   return m === 'big' ? 'الملف كبير جداً (أكثر من 100 ميغابايت)' : m === 'enc' ? 'الملف محمي بكلمة مرور وهذا غير مدعوم' : m === 'empty' ? 'لا توجد خريطة داخل الملف'
     : m === 'format' ? 'ليس ملف «ذاكرتي» صالحاً' : m === 'notxmind' ? 'لا يبدو ملف XMind أو FreeMind أو OPML أو «ذاكرتي»' : 'الملف تالف أو غير مقروء';
 }
-const treeFp = n => { let h = 5381; const go = x => { const sS = [x.text, x.time || '', x.desc || '', x.note || '', x.color == null ? '' : x.color, (x.icons || []).join(','), x.emoji || '', x.link || '', x.img ? x.img.length : 0, (x.children || []).length].join('\u0001') + '\u0002'; for (let i = 0; i < sS.length; i++) h = ((h << 5) + h + sS.charCodeAt(i)) | 0; (x.children || []).forEach(go); }; go(n); return h + ':' + countNodes(n); };
+const treeFp = n => { let h = 5381; const go = x => { const sS = [x.text, x.time || '', x.desc || '', x.note || '', x.color == null ? '' : x.color, (x.icons || []).join(','), x.emoji || '', x.link || '', x.img ? x.img.length : 0, x.stk || '', x.ss || '', (x.children || []).length].join('\u0001') + '\u0002'; for (let i = 0; i < sS.length; i++) h = ((h << 5) + h + sS.charCodeAt(i)) | 0; (x.children || []).forEach(go); }; go(n); return h + ':' + countNodes(n); };
 const mapFp = (title, tree) => String(title || '').trim() + '|' + treeFp(tree);
 async function importFiles(files) {
   const report = [], added = []; let skippedAny = false, dupAll = 0;
@@ -3955,6 +3978,9 @@ function showReport(rep, count) {
 /* ---------- exports: PNG, PDF, Markdown, CSV (downloads capability) ---------- */
 let dl = null;
 const LIGHT = { '--bg': '#FFFFFF', '--surface': '#FFFFFF', '--ink': '#0F1115', '--muted': '#656A76', '--line': '#DADDE4', '--accent': '#2F6BFF', '--accent-soft': 'rgba(47,107,255,.18)', '--rel': '#7048E8', '--b0': '#0F8B8D', '--b1': '#D9480F', '--b2': '#C2255C', '--b3': '#5F3DC4', '--b4': '#2B8A3E', '--b5': '#946200' };
+const stkCache = new Map();
+async function stkData(id) { if (stkCache.has(id)) return stkCache.get(id); let u = ''; try { const r = await fetch(stkSrc(id)); if (r.ok) u = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(await r.text()))); } catch (_) {} stkCache.set(id, u); return u; }
+async function inlineStk(root) { await Promise.all([...root.querySelectorAll('img[data-stkr]')].map(async e => { const u = await stkData(e.dataset.stkr); if (u) e.setAttribute('src', u); })); }
 async function renderCanvas(o) { // o.light: white print palette, o.longest: target size of the longest side in pixels
   const b = layout.bb, pad = layout.page ? 0 : 56, W = Math.ceil(b.x1 - b.x0 + pad * 2), H = Math.ceil(b.y1 - b.y0 + pad * 2);
   const cs = getComputedStyle(document.documentElement), lp = palCols(state.palette, false), V = n => o.light ? (/^--b\d$/.test(n) ? lp[+n[3]] : LIGHT[n]) : cs.getPropertyValue(n).trim();
@@ -3966,7 +3992,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   clone.querySelectorAll('.sel,.lifted,.dropt').forEach(e => e.classList.remove('sel', 'lifted', 'dropt'));
   clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
   clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
-  clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+  clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); await inlineStk(clone); // stickers are files: embed them so the picture / vector export carries them
   // blurred shadows turn into hard grey blocks in some browsers' picture export (Safari), so the picture gets crisp, zero-blur shadows instead
   const EXP_CSS = '.stk{box-shadow:0 2px 0 rgba(0,0,0,.16),1px 4px 0 rgba(0,0,0,.07)!important}.stk::before{box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.corkbd{box-shadow:none!important}.part,.tn,.gcell{text-shadow:none}';
   const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n') + '\n' + EXP_CSS + '\n' + await gfEmbedCss();
@@ -4024,7 +4050,7 @@ async function buildSvg() {
   clone.querySelectorAll('.sel,.lifted,.dropt,.hit,.hitc').forEach(e => e.classList.remove('sel', 'lifted', 'dropt', 'hit', 'hitc'));
   clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
   clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.otg,.dropline').forEach(e => e.remove());
-  clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+  clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); await inlineStk(clone); // stickers are files: embed them so the picture / vector export carries them
   host.append(clone); document.body.append(host);
   try {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -4590,7 +4616,7 @@ function deleteMap(id) {
 /* ---------- home screen: stats, folders and recent maps; the app opens here and «close map» comes back here ---------- */
 let homeOn = false, homeFolder = null, homeRaf = 0, homeConfirm = false;
 const BLANK_TEXT = blankTree().text;
-const isBlankTree = t => !!t && !(t.children || []).length && (!t.text || !t.text.trim() || t.text === BLANK_TEXT) && !t.note && !t.link && !t.img && !(t.icons || []).length && !t.emoji && !(t.ml || []).length;
+const isBlankTree = t => !!t && !(t.children || []).length && (!t.text || !t.text.trim() || t.text === BLANK_TEXT) && !t.note && !t.link && !t.img && !t.stk && !(t.icons || []).length && !t.emoji && !(t.ml || []).length;
 const hsv = (p, s = 22, w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const H_FOLDER = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.4h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>';
 const HOME_BLOCKS = [['count', 'عدد الخرائط ونموّها'], ['tiles', 'بطاقات الأرقام (عقد، مجلدات، روابط، مهام)'], ['activity', 'نشاط الأسبوع'], ['templates', 'القوالب المفضلة'], ['folders', 'المجلدات'], ['recent', 'أحدث الخرائط'], ['foot', 'شريط النسخة الاحتياطية']];
