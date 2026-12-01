@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   await p.click('[data-stab="map"]'); await p.waitForTimeout(300); await p.click('[data-cr]'); await p.waitForTimeout(500);
   await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(400);
   const res = await p.locator('.cres').allInnerTexts(); console.log(res.map(x => x.replace(/\n/g, '')));
-  ok(res.length === 2 && /150/.test(res[0]) && /1,?610/.test(res[1]), 'on: results shown with ƒ marker');
+  ok(res.length === 2 && /150/.test(res[0]) && /1,?610/.test(res[1]) && !/ƒ/.test(res[0]), 'on: results shown, ƒ hidden by default');
   ok(await p.locator('.calcb').count() === 0, 'result badge hidden when the result is shown');
   const t1 = await p.locator('#nodes .tn[data-id="a"] .t').innerText(); console.log('node a shows:', t1.replace(/\n/g, ''));
   await p.screenshot({ path: '/tmp/cres.png' });

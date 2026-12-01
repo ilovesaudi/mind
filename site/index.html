@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="f5b9ec5f">
+<meta name="app-build" content="40e91dff">
 <meta name="app-built" content="2026-12-01">
-<meta name="app-version" content="62">
+<meta name="app-version" content="63">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -271,7 +271,7 @@ button.brand:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 a.bdg:hover{background:rgba(127,127,127,.28)}
 .bdg.dueb{width:auto;height:20px;padding:0 8px;border-radius:999px;font:700 11px/1 var(--font);background:var(--surface);color:var(--ink);border:1px solid var(--line);opacity:1}.bdg.dueb.late{color:var(--danger);border-color:var(--danger)}.bdg.dueb.soon{color:#C2410C;border-color:#E8590C}
 .sdesc{font-size:12.5px;color:var(--mute,#656A76);line-height:1.7;padding:0 2px 8px}
-.cres{display:inline-flex;align-items:baseline;gap:5px;padding:0 9px;border-radius:8px;background:color-mix(in srgb,currentColor 16%,transparent);border-bottom:2px dashed currentColor;font-variant-numeric:tabular-nums}.cres i{font:italic 700 .85em Georgia,serif;opacity:.75}
+.cres{display:inline-flex;align-items:baseline;gap:5px;padding:0 9px;border-radius:8px;background:color-mix(in srgb,currentColor 16%,transparent);border-bottom:2px dashed currentColor;font-variant-numeric:tabular-nums}.cres i{font:italic 700 .85em Georgia,serif;opacity:.75}.fx{unicode-bidi:isolate}
 .bdg.calcb{white-space:nowrap;direction:ltr}
 .bdg.totb{color:var(--accent);border-color:var(--accent);white-space:nowrap}
 .bdg svg{width:16px;height:16px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1359,9 +1359,13 @@ function styCss(s) { // text style of one node -> inline css
 const stAttr = n => { const c = styCss(n.sty); return c ? ` style="${esc(c)}"` : ''; };
 const calcShown = n => { if (!(state.tree.mst && state.tree.mst.cr) || !n.text || !n.text.includes('=')) return null; const r = amountInfo(n.text); return r && r.calc ? r : null; };
 const fmtNum = v => (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
-function bodyHtml(n) { // with the map option «عرض ناتج المعادلة فقط» a formula shows its result (marked ƒ) and the typed text comes back when editing
-  const r = calcShown(n); if (!r) return esc(n.text);
-  return esc(n.text.slice(0, r.k).trimEnd()) + (r.k > 0 && n.text.slice(0, r.k).trim() ? ' ' : '') + `<span class="cres" dir="ltr" title="ناتج المعادلة: ${esc(n.text.slice(r.k + 1, r.end).trim())}"><i>ƒ</i>${esc(fmtNum(r.v))}</span>` + esc(n.text.slice(r.end));
+function bodyHtml(n) { // with the map option «عرض ناتج المعادلة فقط» a formula shows its result (dashed chip, optional ƒ); the typed text comes back when editing
+  if (!n.text || !n.text.includes('=')) return esc(n.text);
+  const r = amountInfo(n.text); if (!r || r.k == null) return esc(n.text);
+  const pre = n.text.slice(0, r.k), tail = n.text.slice(r.end), expr = n.text.slice(r.k + 1, r.end).trim();
+  if (calcShown(n)) return esc(pre.trimEnd()) + (pre.trim() ? ' ' : '') + `<span class="cres" dir="ltr" title="ناتج المعادلة: ${esc(expr)}">${esc(fmtNum(r.v))}${state.tree.mst.cf ? '<i>ƒ</i>' : ''}</span>` + esc(tail);
+  if (pre.trim()) return esc(n.text); // with a label the line keeps its natural Arabic order: "مصروف = 460+575"
+  return esc(pre) + `<bdi class="fx" dir="ltr">${esc(n.text.slice(r.k, r.end))}</bdi>` + esc(tail); // a bare "=120+30" reads left to right as typed
 }
 const txtHtml = n => n.sty && isHex(n.sty.hl) ? `<mark class="hlm" style="--hl:${n.sty.hl}">${bodyHtml(n)}</mark>` : bodyHtml(n); // marker-pen highlight behind the words
 const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${txtHtml(n)}</span>` + badgesHtml(n, noImg);
@@ -2724,7 +2728,7 @@ function startEdit(id, fresh) {
   endSheetsForEdit();
   const t = nodesEl.querySelector(`[data-title="${CSS.escape(id)}"]`); if (!t) return;
   if (coarse) { appEl.classList.add('kb'); setTimeout(() => focusKb(id), 140); }
-  const rawN = find(id), shownHtml = t.querySelector('.cres') ? t.innerHTML : ''; if (shownHtml && rawN) t.textContent = rawN.n.text; // the formula itself is edited, not its result
+  const rawN = find(id), shownHtml = t.querySelector('.cres,.fx') ? t.innerHTML : ''; if (shownHtml && rawN) { t.textContent = rawN.n.text; if (/^\s*=/.test(rawN.n.text)) t.dir = 'ltr'; } // the formula itself is edited, not its result
   const ed = { id, before: t.textContent, t, cancel: false, tab: false, fresh: !!fresh, shownHtml }; editing = ed; userMoved = true;
   t.setAttribute('contenteditable', 'plaintext-only'); if (t.contentEditable !== 'plaintext-only') t.setAttribute('contenteditable', 'true');
   t.classList.add('editing'); t.focus();
@@ -2739,7 +2743,7 @@ function startEdit(id, fresh) {
   t.addEventListener('blur', () => {
     if (editing !== ed) return; editing = null; appEl.classList.remove('kb');
     const v = t.textContent.replace(/\s+/g, ' ').trim();
-    t.removeAttribute('contenteditable'); t.classList.remove('editing');
+    t.removeAttribute('contenteditable'); t.removeAttribute('dir'); t.classList.remove('editing');
     if (ed.cancel || !v || v === ed.before) { if (ed.shownHtml) t.innerHTML = ed.shownHtml; else t.textContent = ed.before; }
     else if (ed.fresh) { find(id).n.text = v; save(); render(); } // same undo step as the add
     else mutate(() => { find(id).n.text = v; });
@@ -3020,6 +3024,7 @@ function styItems(n) {
   <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
   <div class="sgrp">المبالغ</div><div class="srow"><label>جمع مبالغ الفروع</label>${seg([['', 'إيقاف'], ['1', 'تفعيل']], n.tot ? '1' : '', 'data-tot')}</div><div class="sdesc">اكتب في الفروع «اسم = 500» ويظهر المجموع بجانب هذه العقدة (بالريال) دون تغيير نصها.</div>
   <div class="srow"><label>عرض ناتج المعادلة فقط <small style="display:block;font-weight:400;color:var(--muted)">للخريطة كلها</small></label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cr ? ' on' : ''}" data-cr aria-pressed="${state.tree.mst && state.tree.mst.cr ? 'true' : 'false'}"><i></i></button></div><div class="sdesc">المعادلة مثل <b>=120+30</b> تظهر <b>ƒ150</b> بدل نصها، ويعود النص عند التعديل.</div>
+  <div class="srow"><label>إظهار الرمز ƒ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cf ? ' on' : ''}" data-cf aria-pressed="${state.tree.mst && state.tree.mst.cf ? 'true' : 'false'}"><i></i></button></div>
   <div class="srow"><label>الاستحقاق</label><input class="fsel" data-due type="date" value="${esc(n.due || '')}" aria-label="تاريخ استحقاق المهمة">${n.due ? '<button type="button" class="cact" data-duex>مسح</button>' : ''}</div>
   <div class="sgrp">الرموز</div><div class="icogrid">${Object.keys(ICO).filter(k => !TASK_RE.test(k)).map(k => `<button type="button" class="icb${(n.icons || []).includes(k) ? ' on' : ''}" data-pi="${k}" title="${ICO[k][0]}" aria-label="${ICO[k][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICO[k][1]}</svg></button>`).join('')}</div>
   <div class="sgrp">إيموجي</div><div class="emorow">${EMOJIS.map(em => `<button type="button" data-pe="${em}" class="${n.emoji === em ? 'on' : ''}" aria-label="${em}">${em}</button>`).join('')}</div>
@@ -3052,6 +3057,7 @@ function styMap(m) {
   ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
   <div class="sgrp">المبالغ</div>
   <div class="srow"><label>عرض ناتج المعادلة فقط</label><button type="button" class="tgl${m.cr ? ' on' : ''}" data-cr aria-pressed="${m.cr ? 'true' : 'false'}"><i></i></button></div><div class="sdesc">تظهر المعادلة مثل <b>=120+30</b> بناتجها <b>ƒ150</b> بدل نصها، وتعود للنص عند التعديل.</div>
+  <div class="srow"><label>إظهار الرمز ƒ</label><button type="button" class="tgl${m.cf ? ' on' : ''}" data-cf aria-pressed="${m.cf ? 'true' : 'false'}"><i></i></button></div>
   <div class="sgrp">المهام</div>
   <div class="srow"><label>تصل النسبة إلى</label>${seg([['', 'المركز'], ['1', 'الفروع الرئيسية'], ['2', 'المستوى 2'], ['3', 'المستوى 3']], String(m.pl || ''), 'data-pl')}</div>
   <div class="sgrp">مقياس الخطوط</div>` + sl('g', m.fg || 100, 'كل النصوص') + sl('0', fl[0], 'المركز') + sl('1', fl[1], 'المستوى 1') + sl('2', fl[2], 'المستوى 2') + sl('3', fl[3], 'المستوى 3+') + `<div class="srow"><button type="button" class="cact" data-mreset>إعادة ضبط نمط الخريطة</button></div>`;
@@ -3108,6 +3114,7 @@ function bindSty() {
     if ((b = q('[data-ls]'))) { setM(m => { if (b.dataset.ls) m.ls = b.dataset.ls; else delete m.ls; }); buildSty(); return; }
     if ((b = q('[data-ld]'))) { setM(m => { if (b.dataset.ld) m.ld = b.dataset.ld; else delete m.ld; }); buildSty(); return; }
     if ((b = q('[data-lw]'))) { setM(m => { if (b.dataset.lw) m.lw = b.dataset.lw; else delete m.lw; }); buildSty(); return; }
+    if (q('[data-cf]')) { setM(m => { if (m.cf) delete m.cf; else m.cf = 1; }); buildSty(); return; }
     if (q('[data-cr]')) { setM(m => { if (m.cr) delete m.cr; else m.cr = 1; }); buildSty(); return; }
     if (q('[data-cb]')) { setM(m => { if (m.cb === 0) delete m.cb; else m.cb = 0; }); buildSty(); return; }
     if (q('[data-mreset]')) { mutate(() => { delete state.tree.mst; }); buildSty(); return; }
@@ -3570,7 +3577,7 @@ function cleanNode(n, d, ctx) {
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if ((FONTS[m.ff] || /^u_[a-z0-9]{1,24}$/.test(m.ff)) && m.ff !== 'plex') q.ff = m.ff; if (['g', 'k', 'w'].includes(m.pb)) q.pb = m.pb; if ((FONTS[m.nf] || /^u_[a-z0-9]{1,24}$/.test(m.nf)) && m.nf !== 'plex') q.nf = m.nf; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
-    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr);
+    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if (m.cf === 1) q.cf = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr);
     if (Object.keys(q).length) o.mst = q;
   }
   const idmap = {};
