@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   await p.goto('file://' + require('path').resolve(__dirname, '../site/index.html') + '#edit'); await p.waitForTimeout(2300);
   const T0 = Date.now(), D = 864e5;
   await p.evaluate(({ T0, D }) => { let l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const k = (id, text) => ({ id, text, time: '', desc: '', children: [] });
-    l.maps = {}; [['m1', 'جديدة', 0], ['m2', 'وسط', 5], ['m3', 'قديمة', 40]].forEach(([id, t, age]) => { const u = T0 - age * D; l.maps[id] = { id, title: t, template: 'radial', palette: 'default', tree: k('root', t), folder: '', tags: [], nc: '', updatedAt: u, ct: u, dirty: false, synced: false }; }); l.current = 'm1'; l.folders = []; localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); }, { T0, D });
+    l.maps = {}; [['m1', 'جديدة', 0], ['m2', 'وسط', 5], ['m3', 'قديمة', 40]].forEach(([id, t, age]) => { const u = T0 - age * D; l.maps[id] = { id, title: t, template: 'radial', palette: 'default', tree: k('root', t), folder: '', tags: [], nc: '', updatedAt: u, dirty: false, synced: false }; }); l.current = 'm1'; l.folders = []; localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); }, { T0, D });
   await p.reload(); await p.waitForTimeout(2500); await p.click('#bBrand'); await p.waitForTimeout(500);
   const order = async () => (await p.locator('.mrow b, .mrow .mmeta b').allInnerTexts()).map(x => x.trim());
   console.log(await order());
