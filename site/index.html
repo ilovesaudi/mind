@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="e5e0b6a1">
+<meta name="app-build" content="95b9c26a">
 <meta name="app-built" content="2026-12-01">
-<meta name="app-version" content="73">
+<meta name="app-version" content="74">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -272,6 +272,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .bdg.dueb{width:auto;height:20px;padding:0 8px;border-radius:999px;font:700 11px/1 var(--font);background:var(--surface);color:var(--ink);border:1px solid var(--line);opacity:1}.bdg.dueb.late{color:var(--danger);border-color:var(--danger)}.bdg.dueb.soon{color:#C2410C;border-color:#E8590C}
 .callout{max-width:240px;padding:6px 13px;border-radius:10px;background:var(--cc,var(--ink));color:#fff;font-size:calc(14px*var(--fz,1));font-weight:600;line-height:1.45;text-align:center;overflow-wrap:anywhere;cursor:pointer;z-index:4}
 :root:not([data-theme="light"]) .callout:not([style*="--cc"]){color:var(--bg)}
+.callout.inl{position:relative;flex:0 0 100%;max-width:100%;margin-top:9px;box-sizing:border-box;text-align:start;font-size:calc(13px*var(--fz,1))}.callout.inl .cop{top:auto;bottom:100%;left:16px;margin-left:0;clip-path:polygon(50% 0,0 100%,100% 100%)}
 .callout .cop{position:absolute;left:50%;margin-left:-7px;width:14px;height:8px;background:inherit}.callout.up .cop{top:100%;clip-path:polygon(0 0,100% 0,50% 100%)}.callout.dn .cop{bottom:100%;clip-path:polygon(50% 0,0 100%,100% 100%)}
 .nimg.nstk{object-fit:contain;border-radius:0;box-shadow:none!important}.nimg.mini.nstk{box-shadow:none}
 .stkcats{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px}.stkcats .chip{flex:none}
@@ -383,7 +384,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .outl{margin-top:8px;text-align:start;font-size:14px;line-height:1.5;font-weight:500;color:var(--ink);width:100%;box-sizing:border-box}
 .otg{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border:1.5px solid var(--c,var(--muted));border-radius:999px;background:var(--surface);color:var(--ink);font:600 12px var(--font);cursor:pointer;flex:none;margin-inline-start:6px;box-sizing:border-box}
 .outl>.otg{margin:0 0 4px}
-.orow{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 2px;border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none;white-space:normal}
+.orow{flex-wrap:wrap;display:flex;align-items:center;gap:6px;padding:3px 6px 3px 2px;border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none;white-space:normal}
 .orow::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--c,var(--muted))}
 .orow .t{display:block;overflow-wrap:anywhere}
 .okids{margin-inline-start:7px;padding-inline-start:10px;border-inline-start:2px solid color-mix(in srgb,var(--c,var(--muted)) 50%,transparent)}
@@ -1324,11 +1325,13 @@ const photoMini = (n, h) => { const r = (n.iw || 4) / (n.ih || 3), w = Math.max(
 const hasPic = n => isImg(n.img) || !!stkOf(n), bigPic = n => isImg(n.img) || (!!stkOf(n) && n.ss !== 's'); // a sticker sits above the title (medium / large) or beside it (small)
 const miniImg = (n, h) => { if (isImg(n.img)) return photoMini(n, h); const id = stkOf(n); if (!id) return ''; const px = Math.round(({ s: .85, l: 2.1 }[n.ss] || 1.45) * h); return `<img class="nimg mini nstk" data-stkr="${id}" src="${stkSrc(id)}" style="width:${px}px;height:${px}px" alt="" draggable="false">`; };
 const imgTag = n => { if (isImg(n.img)) return `<img class="nimg" src="${n.img}" width="${n.iw || 160}" height="${n.ih || 120}" alt="" draggable="false">`; const id = stkOf(n); if (!id) return ''; const px = { s: 28, l: 68 }[n.ss] || 48; return `<img class="nimg nstk" data-stkr="${id}" src="${stkSrc(id)}" width="${px}" height="${px}" alt="" draggable="false">`; };
+const coMode = () => (state.tree.mst && state.tree.mst.cm) || '';
+const inlCo = k => k.co && coMode() === '' ? `<div class="callout inl" data-co="${k.id}"${k.cc ? ` style="--cc:${k.cc}"` : ''}>${esc(k.co)}<i class="cop"></i></div>` : ''; // a bubble on a row inside a card flows under the row text, so the rows below it simply move down
 function rowsHtml(list, d) {
   return list.map(k => {
     const kids = kidsOf(k), st = k.color != null ? ` style="--c:${cv(k.color)}"` : '';
     const tg = k.children.length ? `<button class="otg" data-toggle="${k.id}" aria-label="${k.collapsed ? 'توسيع' : 'طيّ'}">${k.collapsed ? countAll(k) : '−'}</button>` : '';
-    return `<div class="orow"${st} data-id="${k.id}" data-d="${d}">${miniImg(k, 22)}${iconsHtml(k)}<span class="t" data-title="${k.id}"${stAttr(k)}>${txtHtml(k)}</span>${badgesHtml(k, false)}${tg}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
+    return `<div class="orow"${st} data-id="${k.id}" data-d="${d}">${miniImg(k, 22)}${iconsHtml(k)}<span class="t" data-title="${k.id}"${stAttr(k)}>${txtHtml(k)}</span>${badgesHtml(k, false)}${tg}${inlCo(k)}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
   }).join('');
 }
 function deepHtml(n, inv) { // every level below a step, as a nested list
@@ -1399,6 +1402,7 @@ const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<spa
 
 function treeNode(n, depth, ci, side, deep) {
   const hi = bigPic(n), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (dh ? ' has-outl' : ''), n.id, (hi ? imgTag(n) + `<span class="trow">${tSpan(n, true)}</span>` : dh ? `<span class="trow">${tSpan(n)}</span>` : tSpan(n)) + dh);
+  { const rv = CO_R.get(n.id); if (rv) { e.style.marginTop = e.style.marginBottom = rv + 'px'; e._mv = rv; } }
   e.style.setProperty('--c', depth === 0 ? 'var(--ink)' : cv(ci)); if (depth > 0) e.style.setProperty('--on-c', onc(ci));
   if (n.sty && SHAPE_SVG[n.sty.sh]) e.insertAdjacentHTML('afterbegin', shapeSvg(n.sty.sh));
   if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none')) { e.dataset.bg = '1'; e.style.setProperty('--fill', n.sty.bg === 'none' ? 'transparent' : n.sty.bg); e.style.color = n.sty.bg === 'none' ? 'var(--ink)' : onc(n.sty.bg); }
@@ -1414,6 +1418,7 @@ function treeNode(n, depth, ci, side, deep) {
 const titleEl = r => part('bigtitle', r.id, tSpan(r));
 function lblEl(n, o = {}) {
   const e = colorize(part('lbl' + (o.center ? ' c' : '') + (o.cls ? ' ' + o.cls : ''), n.id, ''), n);
+  { const rv = CO_R.get(n.id); if (rv) { e.style.marginTop = e.style.marginBottom = rv + 'px'; e._mv = rv; } }
   e.innerHTML = imgTag(n) + (o.time && n.time ? `<div class="tw"><span class="pill time sm">${esc(n.time)}</span></div>` : '')
     + `<div class="ttl">${tSpan(n, true)}</div>` + (o.desc !== false && n.desc ? `<div class="dsc">${esc(n.desc)}</div>` : '') + (o.deep === false ? '' : deepHtml(n));
   return e;
@@ -1442,15 +1447,15 @@ function ctxNew() {
 }
 function mountAll(els) {
   const f = document.createDocumentFragment(); els.forEach(e => f.append(e)); nodesEl.append(f);
-  els.forEach(e => { e._w = e.offsetWidth; e._h = e.offsetHeight; });
+  els.forEach(e => { e._w = e.offsetWidth; e._h = e.offsetHeight + 2 * (e._mv || 0); });
 }
 function put(C, e, cx, cy) {
   const w = e._w, h = e._h, x = cx - w / 2, y = cy - h / 2;
   e.style.left = x + 'px'; e.style.top = y + 'px';
   C.ext(x, y); C.ext(x + w, y + h);
-  const id = e.dataset.id, b = C.bounds[id];
-  if (!b) C.bounds[id] = { x0: x, y0: y, x1: x + w, y1: y + h };
-  else { b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x + w); b.y1 = Math.max(b.y1, y + h); }
+  const id = e.dataset.id, b = C.bounds[id], mv = e._mv || 0; // the visible box leaves out the room kept for an explanation bubble
+  if (!b) C.bounds[id] = { x0: x, y0: y + mv, x1: x + w, y1: y + h - mv };
+  else { b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y + mv); b.x1 = Math.max(b.x1, x + w); b.y1 = Math.max(b.y1, y + h - mv); }
 }
 const curve = (ax, ay, bx, by) => { const m = (ax + bx) / 2; return `M${ax} ${ay}C${m} ${ay} ${m} ${by} ${bx} ${by}`; };
 function elbow(ax, ay, bx, by) {
@@ -2254,7 +2259,7 @@ const plainEl = (cls, html) => { const e = document.createElement('div'); e.clas
 function putp(C, e, cx, cy) { const x = cx - e._w / 2, y = cy - e._h / 2; e.style.left = x + 'px'; e.style.top = y + 'px'; C.ext(x, y); C.ext(x + e._w, y + e._h); }
 const arrowHd = (x, y, dx, dy, s = 9) => { const bx = x - dx * s, by = y - dy * s, p = s * .55, f = v => v.toFixed(1); return `M${f(x)} ${f(y)}L${f(bx - dy * p)} ${f(by + dx * p)}L${f(bx + dy * p)} ${f(by - dx * p)}Z`; };
 const arrowLn = (C, x, y, dx, dy, c) => C.lines.push({ d: arrowHd(x, y, dx, dy), w: 1.5, c, f: c });
-const setW = (e, w) => { e.style.width = w + 'px'; e._w = w; e._h = e.offsetHeight; };
+const setW = (e, w) => { e.style.width = w + 'px'; e._w = w; e._h = e.offsetHeight + 2 * (e._mv || 0); };
 const mixc = (c, p) => `color-mix(in srgb, ${c} ${p}%, var(--bg))`;
 
 /* flowchart: a vertical spine of steps; a step whose text ends with a question mark is a decision and its children branch off to the sides */
@@ -2641,16 +2646,19 @@ function styleLines(lines) { // branch lines: width, dash and neutral colour (th
   lines.forEach(l => { if (l.f) return; if (wm !== 1) l.w = Math.max(1, l.w * wm); if (dash && !l.dash) l.dash = dash; if (neutral && l.c && l.c !== 'transparent') l.c = 'var(--muted)'; });
 }
 function render() {
+  if (!coRedo) CO_R = new Map();
   const fr = focusId ? find(focusId) : null; viewRoot = fr && fr.n.id !== 'root' ? fr.n : null; if (focusId && !viewRoot) focusId = null;
   nodesEl.textContent = ''; linksEl.textContent = ''; applyMapStyle(); PROG = computeProg(); TOT = computeTot();
   layout = TEMPLATES[state.template].layout(); registerNested(); styleLines(layout.lines);
   linksEl.innerHTML = layout.lines.map(l => `<path d="${l.d}" stroke-width="${l.w}" style="stroke:${l.c};fill:${l.f || 'none'}"${l.dash ? ` stroke-dasharray="${l.dash === 'dot' ? '1 7' : '4 5'}"` : ''}/>`).join('');
   if (state.selRel && !relsOf().some(r => r.id === state.selRel)) { state.selRel = null; $('#rpop').hidden = true; syncPop(); }
   if (state.selSum && !findSum(state.selSum)) { state.selSum = null; $('#spop').hidden = true; syncPop(); }
-  drawRels(); applySel(); updateUI(); refreshNoteCard(); if (!$('#sbar').hidden) runSearch(SR.q, true);
+  drawRels();
+  if (!coRedo && COLL.length) { CO_R = new Map(COLL.map(id => [id, Math.ceil((COH.get(id) || 40) + 16)])); coRedo = true; try { render(); } finally { coRedo = false; } return; } // a bubble is in the way: lay the map out again with room around its node
+  applySel(); updateUI(); refreshNoteCard(); if (!$('#sbar').hidden) runSearch(SR.q, true);
 }
 function applySel() {
-  if (state.tree.mst && state.tree.mst.cm === 's' && layout) { nodesEl.querySelectorAll('.callout').forEach(e => e.remove()); drawCallouts(); }
+  if (state.tree.mst && state.tree.mst.cm === 's' && layout) { nodesEl.querySelectorAll('.callout:not(.inl)').forEach(e => e.remove()); drawCallouts(); }
   nodesEl.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
   if (state.sel) nodesEl.querySelectorAll(`[data-id="${CSS.escape(state.sel)}"]`).forEach(e => e.classList.add('sel'));
 }
@@ -2906,7 +2914,7 @@ function relGeom(A, B, i, m, an) {
   return { sm: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 }, p1, p2, head0: `M${f(p1.x)} ${f(p1.y)}L${f(bx0 - vy * 6.5)} ${f(by0 + vx * 6.5)}L${f(bx0 + vy * 6.5)} ${f(by0 - vx * 6.5)}Z`, d: `M${f(p1.x)} ${f(p1.y)}Q${f(c.x)} ${f(c.y)} ${f(p2.x)} ${f(p2.y)}`, head: `M${f(p2.x)} ${f(p2.y)}L${f(ax - uy * 6.5)} ${f(ay + ux * 6.5)}L${f(ax + uy * 6.5)} ${f(ay - ux * 6.5)}Z`, mx: .25 * p1.x + .5 * c.x + .25 * p2.x, my: .25 * p1.y + .5 * c.y + .25 * p2.y, pts: [p1, p2, c] };
 }
 function drawRels() {
-  const svg = $('#relsvg'), top = $('#relh'); svg.innerHTML = ''; top.innerHTML = ''; nodesEl.querySelectorAll('.rlabel,.sumn,.callout').forEach(e => e.remove());
+  const svg = $('#relsvg'), top = $('#relh'); svg.innerHTML = ''; top.innerHTML = ''; nodesEl.querySelectorAll('.rlabel,.sumn,.callout:not(.inl)').forEach(e => e.remove());
   const sh = drawSums(); drawCallouts();
   const list = relsOf(); if (!list.length) { svg.innerHTML = sh; return; }
   const labels = [], bb = layout.bb; let h = '', hh = ''; // hh: the grab handles, drawn above the nodes so a finger reaches them
@@ -3211,16 +3219,19 @@ let sumSnap = null;
 function findSum(id) { let r = null; walk(state.tree, n => { (n.sums || []).forEach(q => { if (q.id === id) r = { n, s: q }; }); }); return r; }
 function sumRange(n, q) { let ia = n.children.findIndex(c => c.id === q.a), ib = n.children.findIndex(c => c.id === q.b); if (ia < 0 || ib < 0) return null; if (ia > ib) { const t = ia; ia = ib; ib = t; } return [ia, ib]; }
 function pruneSums() { walk(state.tree, n => { if (!n.sums) return; const k = n.sums.filter(q => sumRange(n, q)); if (!k.length) delete n.sums; else if (k.length !== n.sums.length) n.sums = k; }); }
+let CO_R = new Map(), COLL = [], coRedo = false; const COH = new Map(); // CO_R: nodes that get breathing room above and below so their explanation bubble does not cover the neighbours (second layout pass)
 function drawCallouts() { // «وسيلة الشرح»: a short bubble with a pointer above (or below) a node; shown always, only for the selected node, or never (map option)
-  const mode = (state.tree.mst && state.tree.mst.cm) || ''; if (mode === 'h') return;
+  const mode = (state.tree.mst && state.tree.mst.cm) || ''; COLL = []; if (mode === 'h') return;
   const B = layout.bounds, bb = layout.bb, placed = [];
   walk(state.tree, n => {
     if (!n.co || !B[n.id] || (mode === 's' && state.sel !== n.id)) return;
+    if (mode === '' && nodesEl.querySelector(`.orow[data-id="${CSS.escape(n.id)}"] > .callout.inl`)) return; // already inside its row
     const b = B[n.id], dn = n.cp === 'b', e = document.createElement('div'); e.className = 'part callout ' + (dn ? 'dn' : 'up'); e.dataset.co = n.id; e.textContent = n.co; if (n.cc) e.style.setProperty('--cc', n.cc);
     const i = document.createElement('i'); i.className = 'cop'; e.append(i); nodesEl.append(e);
     const w = e.offsetWidth, h = e.offsetHeight, lx = (b.x0 + b.x1) / 2 - w / 2, hits = y => { const t = (o, m) => lx < o.x1 + m && lx + w > o.x0 - m && y < o.y1 + m && y + h > o.y0 - m; return placed.some(q => t(q, 2)) || Object.keys(B).some(id => id !== n.id && B[id] && t(B[id], 2)); };
     let ly = dn ? b.y1 + 12 : b.y0 - h - 12; // the preferred side first; when it is covered by another node or bubble the other side is tried, so a bubble does not hide its neighbours
-    if (hits(ly)) { const alt = dn ? b.y0 - h - 12 : b.y1 + 12; if (!hits(alt)) { ly = alt; e.classList.toggle('up', dn); e.classList.toggle('dn', !dn); } }
+    COH.set(n.id, h);
+    if (hits(ly)) { const alt = dn ? b.y0 - h - 12 : b.y1 + 12; if (!hits(alt)) { ly = alt; e.classList.toggle('up', dn); e.classList.toggle('dn', !dn); } else if (mode === '') COLL.push(n.id); }
     e.style.left = lx + 'px'; e.style.top = ly + 'px'; placed.push({ x0: lx, y0: ly, x1: lx + w, y1: ly + h });
     bb.x0 = Math.min(bb.x0, lx); bb.x1 = Math.max(bb.x1, lx + w); bb.y0 = Math.min(bb.y0, ly); bb.y1 = Math.max(bb.y1, ly + h);
   });
