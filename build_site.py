@@ -26,6 +26,7 @@ HEAD = f"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
 <meta name="app-build" content="@@BUILD@@">
+<meta name="app-built" content="@@BUILT@@">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -56,8 +57,11 @@ OLD = "محفوظة على هذا الجهاز فقط. افتح الصفحة م�
 assert OLD in body
 body = body.replace(OLD, "محفوظة على هذا الجهاز فقط. سجّل الدخول بحساب Google لتتزامن خرائطك بين أجهزتك." if FB else "محفوظة على هذا الجهاز فقط. احتفظ بنسخة احتياطية من قائمة التصدير (ملف «ذاكرتي»).")
 index = HEAD + head + "</head>\n<body>\n" + body.rstrip() + "\n" + TAIL
-BUILD = hashlib.sha256(index.replace('@@BUILD@@', '').encode()).hexdigest()[:8]  # id of this build, visible in the page head
-index = index.replace('@@BUILD@@', BUILD)
+BUILD = hashlib.sha256(index.replace('@@BUILD@@', '').replace('@@BUILT@@', '').encode()).hexdigest()[:8]  # id of this build, visible in the page head
+import subprocess, datetime
+try: BUILT = subprocess.run(['git', 'log', '-1', '--format=%cs'], capture_output=True, text=True, timeout=10).stdout.strip() or datetime.date.today().isoformat()
+except Exception: BUILT = datetime.date.today().isoformat()
+index = index.replace('@@BUILD@@', BUILD).replace('@@BUILT@@', BUILT)
 os.makedirs(OUT, exist_ok=True)
 w = lambda n, t: open(os.path.join(OUT, n), 'w', encoding='utf-8').write(t)
 w('index.html', index)

@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="43c521dd">
+<meta name="app-build" content="e062cda6">
+<meta name="app-built" content="2026-12-01">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -352,7 +353,8 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .tagwrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 #shOrg{z-index:57}
 
-#relsvg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#relsvg,#relh{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#relh{z-index:5}
 .rel .relp{fill:none;stroke:var(--rc,var(--rel,#7048E8));stroke-width:2.2;stroke-dasharray:7 5;stroke-linecap:round}
 .rel .relhead{fill:var(--rc,var(--rel,#7048E8));stroke:none}
 .rel.rsolid .relp{stroke-dasharray:none}
@@ -620,6 +622,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 .hm{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 .hm button,.hm a{font-family:inherit}
 .hm-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hm-ver{font-size:11.5px;font-weight:500;color:var(--muted);margin-inline-start:2px;align-self:flex-end;padding-bottom:5px}
+.menuver{padding:8px 12px 4px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:4px}
 .hm-logo{display:flex;align-items:center;gap:11px;font-size:23px;font-weight:700}
 .hm-r{display:flex;align-items:center;gap:10px}
 .hm-pill{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:500;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -784,6 +788,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
       <svg id="links" aria-hidden="true"></svg>
       <svg id="relsvg" aria-hidden="false"></svg>
       <div id="nodes"></div>
+      <svg id="relh" aria-hidden="true"></svg>
     </div>
   </div>
 
@@ -880,6 +885,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <button id="mExp" role="menuitem" hidden></button>
     <button id="mStart" role="menuitem"></button>
     <button id="mTheme" role="menuitem"></button>
+    <div class="menuver" id="menuVer"></div>
   </div>
 
   <input type="file" id="fileIn" multiple hidden>
@@ -2633,7 +2639,7 @@ function initChrome() {
   $('#sPrev').innerHTML = ic('up', 20); $('#sNext').innerHTML = ic('down', 20); $('#sClose').innerHTML = ic('x', 20); $('#sAll').innerHTML = ic('grid', 20);
   $('#mFind').innerHTML = ic('search', 20) + '<span>بحث في الخريطة</span>'; btn($('#bDet'), 'det', 'محتوى'); btn($('#bDel'), 'trash', 'حذف');
   $('#xOrg').innerHTML = ic('x'); $('#xRep').innerHTML = ic('x'); $('#xExp').innerHTML = ic('x'); $('#xTpl').innerHTML = ic('x'); $('#xDet').innerHTML = ic('x'); $('#xLib').innerHTML = ic('x');
-  $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>'; $('#mTasks').innerHTML = ic('check', 20) + '<span>المهام</span>'; $('#mText').innerHTML = ic('list', 20) + '<span>تحرير كنص</span>'; $('#xTxt').innerHTML = ic('x'); $('#xHo').innerHTML = ic('x'); btn($('#aText'), 'list', 'تحرير كنص');
+  $('#menuVer').textContent = 'ذاكرتي · ' + (verText() || 'نسخة تطوير'); $('#mLib').innerHTML = ic('grid', 20) + '<span>خرائطي</span>'; $('#mTasks').innerHTML = ic('check', 20) + '<span>المهام</span>'; $('#mText').innerHTML = ic('list', 20) + '<span>تحرير كنص</span>'; $('#xTxt').innerHTML = ic('x'); $('#xHo').innerHTML = ic('x'); btn($('#aText'), 'list', 'تحرير كنص');
   $('#mHelp').innerHTML = ic('idea', 20) + '<span>تلميحات الاستخدام</span>';
   $('#mNew').innerHTML = ic('filePlus', 20) + '<span>خريطة جديدة</span>';
   $('#mSample').innerHTML = ic('spark', 20) + '<span>إضافة خريطة المثال</span>';
@@ -2822,20 +2828,20 @@ function relGeom(A, B, i, m) {
   return { sm: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 }, p1, p2, head0: `M${f(p1.x)} ${f(p1.y)}L${f(bx0 - vy * 6.5)} ${f(by0 + vx * 6.5)}L${f(bx0 + vy * 6.5)} ${f(by0 - vx * 6.5)}Z`, d: `M${f(p1.x)} ${f(p1.y)}Q${f(c.x)} ${f(c.y)} ${f(p2.x)} ${f(p2.y)}`, head: `M${f(p2.x)} ${f(p2.y)}L${f(ax - uy * 6.5)} ${f(ay + ux * 6.5)}L${f(ax + uy * 6.5)} ${f(ay - ux * 6.5)}Z`, mx: .25 * p1.x + .5 * c.x + .25 * p2.x, my: .25 * p1.y + .5 * c.y + .25 * p2.y, pts: [p1, p2, c] };
 }
 function drawRels() {
-  const svg = $('#relsvg'); svg.innerHTML = ''; nodesEl.querySelectorAll('.rlabel,.sumn').forEach(e => e.remove());
+  const svg = $('#relsvg'), top = $('#relh'); svg.innerHTML = ''; top.innerHTML = ''; nodesEl.querySelectorAll('.rlabel,.sumn').forEach(e => e.remove());
   const sh = drawSums();
   const list = relsOf(); if (!list.length) { svg.innerHTML = sh; return; }
-  const labels = [], bb = layout.bb; let h = '';
+  const labels = [], bb = layout.bb; let h = '', hh = ''; // hh: the grab handles, drawn above the nodes so a finger reaches them
   list.forEach((r, i) => {
     const A = visBounds(r.a), B = visBounds(r.b); if (!A || !B || A === B) return;
     const g = relGeom(A, B, i, r.m), sel = state.selRel === r.id;
     const rc = r.c != null ? cv(r.c) : '', hs = r.h || 'e';
     h += `<g class="rel${sel ? ' sel' : ''}${r.s === 's' ? ' rsolid' : ''}" data-rel="${esc(r.id)}"${rc ? ` style="--rc:${rc}"` : ''}><path class="relhit" d="${g.d}"/><path class="relp" d="${g.d}"/>${hs !== 'n' ? `<path class="relhead" d="${g.head}"/>` : ''}${hs === 'b' ? `<path class="relhead" d="${g.head0}"/>` : ''}</g>`;
-    if (sel) h += `<g class="rhs">${[['a', g.p1], ['b', g.p2], ['m', { x: g.mx, y: g.my }]].map(([w, pt]) => `<circle class="rhhit" data-rh="${w}" data-rel="${esc(r.id)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 38 : 30}"/><circle class="rh${w === 'm' ? ' rhm' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 14 : 9}"/>`).join('')}</g>`;
+    if (sel) hh += `<g class="rhs">${[['a', g.p1], ['b', g.p2], ['m', { x: g.mx, y: g.my }]].map(([w, pt]) => `<circle class="rhhit" data-rh="${w}" data-rel="${esc(r.id)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 38 : 30}"/><circle class="rh${w === 'm' ? ' rhm' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 14 : 9}"/>`).join('')}</g>`;
     g.pts.forEach(pt => { bb.x0 = Math.min(bb.x0, pt.x); bb.y0 = Math.min(bb.y0, pt.y); bb.x1 = Math.max(bb.x1, pt.x); bb.y1 = Math.max(bb.y1, pt.y); });
     if (r.t) labels.push({ r, g, sel });
   });
-  svg.innerHTML = sh + h;
+  svg.innerHTML = sh + h; top.innerHTML = hh;
   labels.forEach(({ r, g, sel }) => { const e = document.createElement('div'); e.className = 'part rlabel' + (sel ? ' sel rsel' : ''); e.dataset.rel = r.id; e.textContent = r.t; if (r.c != null) e.style.setProperty('--rc', cv(r.c)); nodesEl.append(e); e.style.left = (g.mx - e.offsetWidth / 2) + 'px'; e.style.top = (g.my - e.offsetHeight / 2) + 'px'; });
 }
 function relNodeAt(wx, wy, skip) { // smallest node whose box contains the point
@@ -2844,7 +2850,7 @@ function relNodeAt(wx, wy, skip) { // smallest node whose box contains the point
 function updateRelDom(r) { // move the curve without rebuilding the svg, so the handle under the finger is never replaced mid-gesture (iPad)
   const list = relsOf(), A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return; const g2 = relGeom(A, B, list.indexOf(r), r.m), svg = $('#relsvg'), el = svg.querySelector(`.rel[data-rel="${CSS.escape(r.id)}"]`); if (!el) { drawRels(); return; }
   el.querySelectorAll('.relhit,.relp').forEach(x => x.setAttribute('d', g2.d)); const hs = el.querySelectorAll('.relhead'); if (hs[0]) hs[0].setAttribute('d', g2.head); if (hs[1]) hs[1].setAttribute('d', g2.head0);
-  const cs = svg.querySelectorAll('.rhs circle'); [4, 5].forEach(i => { if (cs[i]) { cs[i].setAttribute('cx', g2.mx.toFixed(1)); cs[i].setAttribute('cy', g2.my.toFixed(1)); } });
+  const cs = $('#relh').querySelectorAll('.rhs circle'); [4, 5].forEach(i => { if (cs[i]) { cs[i].setAttribute('cx', g2.mx.toFixed(1)); cs[i].setAttribute('cy', g2.my.toFixed(1)); } });
   const lb = nodesEl.querySelector(`.rlabel[data-rel="${CSS.escape(r.id)}"]`); if (lb) { lb.style.left = (g2.mx - lb.offsetWidth / 2) + 'px'; lb.style.top = (g2.my - lb.offsetHeight / 2) + 'px'; }
 }
 function relBase(r) { const list = relsOf(), A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return { x: 0, y: 0 }; if (r.m) return { x: r.m.x, y: r.m.y }; const g0 = relGeom(A, B, list.indexOf(r), null); return { x: g0.mx - g0.sm.x, y: g0.my - g0.sm.y }; }
@@ -2856,7 +2862,7 @@ function relDrag(e) { // move the curve by its middle handle, or re-attach an en
   nodesEl.querySelectorAll('.dropt').forEach(x => x.classList.remove('dropt'));
   const t = relNodeAt(wx, wy, g.which === 'a' ? r.b : r.a); g.target = t; g.pt = { x: wx, y: wy };
   if (t) nodesEl.querySelectorAll(`[data-id="${CSS.escape(t)}"]`).forEach(x => x.classList.add('dropt'));
-  let gh = $('#relghost'); if (!gh) { gh = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); gh.id = 'relghost'; gh.setAttribute('class', 'rh'); gh.setAttribute('r', '8'); $('#relsvg').append(gh); }
+  let gh = $('#relghost'); if (!gh) { gh = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); gh.id = 'relghost'; gh.setAttribute('class', 'rh'); gh.setAttribute('r', '8'); $('#relh').append(gh); }
   gh.setAttribute('cx', wx.toFixed(1)); gh.setAttribute('cy', wy.toFixed(1));
 }
 function relDrop() {
@@ -3875,7 +3881,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt').forEach(e => e.classList.remove('sel', 'lifted', 'dropt'));
   clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
-  clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
+  clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
   // blurred shadows turn into hard grey blocks in some browsers' picture export (Safari), so the picture gets crisp, zero-blur shadows instead
   const EXP_CSS = '.stk{box-shadow:0 2px 0 rgba(0,0,0,.16),1px 4px 0 rgba(0,0,0,.07)!important}.stk::before{box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.corkbd{box-shadow:none!important}.part,.tn,.gcell{text-shadow:none}';
@@ -3933,7 +3939,7 @@ async function buildSvg() {
   mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt,.hit,.hitc').forEach(e => e.classList.remove('sel', 'lifted', 'dropt', 'hit', 'hitc'));
   clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
-  clone.querySelectorAll('.tg,.otg,.dropline').forEach(e => e.remove());
+  clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.otg,.dropline').forEach(e => e.remove());
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
   host.append(clone); document.body.append(host);
   try {
@@ -4505,6 +4511,8 @@ function homeMapCard(m, D) {
   return `<div class="hm-map" role="button" tabindex="0" data-hmap="${esc(m.id)}"><span class="hm-th"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg><button type="button" class="hm-org" data-horg="${esc(m.id)}" aria-label="المجلد والوسوم">${hsv(H_FOLDER, 18)}</button></span>`
     + `<span class="hm-mm"><span class="a"><b>${esc(m.title || 'بدون عنوان')}</b>${homeRing(p.a)}</span><small>${esc(t.name)} · ${p.n} عقدة · ${esc(ago(m.updatedAt))}</small>${m.folder ? `<em>📁 ${esc(m.folder)}</em>` : ''}</span></div>`;
 }
+const appBuild = () => { const m = document.querySelector('meta[name="app-build"]'), d = document.querySelector('meta[name="app-built"]'); return m ? { id: m.content, date: d ? d.content : '' } : null; };
+const verText = () => { const v = appBuild(); if (!v) return ''; let dt = ''; try { if (v.date) dt = new Date(v.date + 'T00:00:00').toLocaleDateString('ar', { day: 'numeric', month: 'long' }); } catch (_) {} return 'نسخة ' + v.id.slice(0, 6) + (dt ? ' · ' + dt : ''); };
 function renderHome() {
   const el = $('#home'); if (!el) return; const D = homeData(), maps = D.maps, last = maps[0], now = new Date();
   const hr = now.getHours(), hi = hr < 12 ? 'صباح الخير' : 'مساء الخير', dt = now.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -4543,7 +4551,7 @@ function renderHome() {
   const recent = homeFolder ? '' : `<div class="hm-h" style="margin-top:4px"><h2>أحدث خرائطك</h2><button type="button" class="hm-cont" data-hopen style="color:var(--accent);font-weight:600">عرض كل الخرائط ‹</button></div>` + (maps.length ? `<div class="hm-list">${maps.slice(0, 3).map(m => homeMapCard(m, D)).join('')}</div>` : '<div class="hm-empty">لا خرائط بعد. اضغط «خريطة جديدة» لتبدأ.</div>');
   const foot = `<div class="hm-foot"><span>${bk ? 'آخر نسخة احتياطية: <b>' + esc(new Date(bk).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</b>' : 'لم تأخذ نسخة احتياطية بعد'}</span><span class="bt"><button type="button" data-hbackup>نسخة احتياطية الآن</button><button type="button" data-himport>استيراد ملفات</button>${D.empty.length ? `<button type="button" class="warn" data-hclean>${homeConfirm ? 'تأكيد حذف ' + D.empty.length + ' خريطة فارغة' : 'حذف ' + D.empty.length + ' خريطة فارغة'}</button>` : ''}</span></div>`;
   el.innerHTML = `<div class="hm">
-    <div class="hm-top"><div class="hm-logo"><svg width="38" height="38" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="var(--ink)"/><g fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="var(--bg)"/><circle cx="8" cy="8.5" r="2" fill="var(--bg)"/><circle cx="22" cy="8.5" r="2" fill="var(--bg)"/><circle cx="15" cy="23" r="2" fill="var(--bg)"/></svg>ذاكرتي</div>
+    <div class="hm-top"><div class="hm-logo"><svg width="38" height="38" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="var(--ink)"/><g fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round"><path d="M15 15 8.5 9M15 15l6.5-6M15 15v7.5"/></g><circle cx="15" cy="15" r="3.4" fill="var(--bg)"/><circle cx="8" cy="8.5" r="2" fill="var(--bg)"/><circle cx="22" cy="8.5" r="2" fill="var(--bg)"/><circle cx="15" cy="23" r="2" fill="var(--bg)"/></svg>ذاكرتي<small class="hm-ver" title="رقم النسخة: للتأكد أن التحديث وصل">${esc(verText())}</small></div>
       <div class="hm-r"><span class="hm-pill"><i class="${cloudOn ? 'on' : ''}"></i>${esc(cloudOn ? statusText() || 'متزامن' : 'على هذا الجهاز فقط')}</span><button type="button" class="hm-ib" id="hmOpt" aria-label="تخصيص الصفحة الرئيسية" title="تخصيص الصفحة الرئيسية">${hsv('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', 20, 1.9)}</button><button type="button" class="hm-ib" id="hmMenu" aria-label="المزيد" aria-haspopup="menu">${ic('dots', 20)}</button></div></div>
     ${heroRow}${homeShow('tiles') ? tiles : ''}${chartsRow}
     ${homeShow('folders') ? `<div class="hm-h" style="margin-top:4px"><h2>المجلدات</h2><span>${fol.length} مجلد</span></div>${folderHtml}${folderMaps}` : ''}
