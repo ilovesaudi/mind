@@ -238,6 +238,7 @@ button.brand:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 a.bdg:hover{background:rgba(127,127,127,.28)}
 .bdg.dueb{width:auto;height:20px;padding:0 8px;border-radius:999px;font:700 11px/1 var(--font);background:var(--surface);color:var(--ink);border:1px solid var(--line);opacity:1}.bdg.dueb.late{color:var(--danger);border-color:var(--danger)}.bdg.dueb.soon{color:#C2410C;border-color:#E8590C}
 .sdesc{font-size:12.5px;color:var(--mute,#656A76);line-height:1.7;padding:0 2px 8px}
+.cres{display:inline-flex;align-items:baseline;gap:5px;padding:0 9px;border-radius:8px;background:color-mix(in srgb,currentColor 16%,transparent);border-bottom:2px dashed currentColor;font-variant-numeric:tabular-nums}.cres i{font:italic 700 .85em Georgia,serif;opacity:.75}
 .bdg.calcb{white-space:nowrap;direction:ltr}
 .bdg.totb{color:var(--accent);border-color:var(--accent);white-space:nowrap}
 .bdg svg{width:16px;height:16px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1221,11 +1222,11 @@ function calcExpr(src) { // arithmetic after "=": + - × ÷ ( ) and %, no eval; 
     if (t[i] === '%') { i++; ops = true; return { v: v / 100, pct: true }; } return { v, pct: false }; };
   const term = () => { let l = factor(); if (!l) return null; for (;;) { ws(); const o = t[i]; if (o !== '*' && o !== '/') break; const j = i; i++; const r = factor(); if (!r || (o === '/' && r.v === 0)) { i = j; break; } ops = true; l = { v: o === '*' ? l.v * r.v : l.v / r.v, pct: false }; } return l; };
   const expr = () => { let l = term(); if (!l) return null; for (;;) { ws(); const o = t[i]; if (o !== '+' && o !== '-') break; const j = i; i++; const r = term(); if (!r) { i = j; break; } ops = true; const rv = r.pct ? l.v * r.v : r.v; l = { v: o === '+' ? l.v + rv : l.v - rv, pct: false }; } return l; };
-  const e = expr(); return e && isFinite(e.v) ? { v: e.v, ops } : null;
+  const e = expr(); return e && isFinite(e.v) ? { v: e.v, ops, end: i } : null;
 }
 function amountInfo(text) { // { v, calc }: "فرع = 500" -> 500; "= 460+575*2" -> 1610 (calc: true); a number followed by ريال; a node holding only a number
   const t = AR_DIG(text || ''), num = x => { const v = parseFloat(x.replace(/,/g, '')); return isFinite(v) ? v : null; };
-  const k = t.lastIndexOf('='); if (k >= 0) { const e = calcExpr(t.slice(k + 1)); if (e) return { v: e.v, calc: e.ops }; }
+  const k = t.lastIndexOf('='); if (k >= 0) { const e = calcExpr(t.slice(k + 1)); if (e) return { v: e.v, calc: e.ops, k, end: k + 1 + e.end }; }
   const bare = t.match(/^\s*(-?\d[\d,]*(?:\.\d+)?)\s*$/); if (bare) return { v: num(bare[1]), calc: false }; // a node that holds only a number
   if (/\d\s*[-–—]\s*\d/.test(t)) return null; // a range like 1500-3000 is ambiguous
   const m = t.match(/(?<![\d.,])(-?\d[\d,]*(?:\.\d+)?)\s*(?:ريال|ر\.?\s?س|SAR|SR|﷼)/i); return m ? { v: num(m[1]), calc: false } : null;
@@ -1236,7 +1237,7 @@ function computeTot() { // id -> sum of the amounts below every node that has th
   (function go(n) { if (n.tot) m.set(n.id, sub(n)); (n.children || []).forEach(go); })(state.tree); return m;
 }
 const fmtMoney = v => (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ريال';
-const calcBadge = n => { const r = n.text && n.text.includes('=') ? amountInfo(n.text) : null; return r && r.calc ? `<span class="bdg dueb calcb" title="ناتج المعادلة">= ${esc(fmtMoney(r.v).replace(' ريال', ''))}</span>` : ''; };
+const calcBadge = n => { if (calcShown(n)) return ''; const r = n.text && n.text.includes('=') ? amountInfo(n.text) : null; return r && r.calc ? `<span class="bdg dueb calcb" title="ناتج المعادلة">= ${esc(fmtMoney(r.v).replace(' ريال', ''))}</span>` : ''; };
 const totBadge = n => { const r = TOT.get(n.id); return r ? `<span class="bdg dueb totb" title="مجموع المبالغ تحت هذه العقدة (${r.k} بنداً)"><bdi>Σ</bdi>&nbsp;<bdi>${fmtMoney(r.s).replace(' ريال', '')}</bdi>&nbsp;ريال</span>` : ''; };
 function computeProg() { // id -> { p, t }: share of finished leaf tasks below each node (done = 1, in progress = half)
   // a node marked n.nr keeps its own ring but is not counted in its parent's; the map option mst.pl hides rings above that level
@@ -1321,7 +1322,13 @@ function styCss(s) { // text style of one node -> inline css
   return o;
 }
 const stAttr = n => { const c = styCss(n.sty); return c ? ` style="${esc(c)}"` : ''; };
-const txtHtml = n => n.sty && isHex(n.sty.hl) ? `<mark class="hlm" style="--hl:${n.sty.hl}">${esc(n.text)}</mark>` : esc(n.text); // marker-pen highlight behind the words
+const calcShown = n => { if (!(state.tree.mst && state.tree.mst.cr) || !n.text || !n.text.includes('=')) return null; const r = amountInfo(n.text); return r && r.calc ? r : null; };
+const fmtNum = v => (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+function bodyHtml(n) { // with the map option «عرض ناتج المعادلة فقط» a formula shows its result (marked ƒ) and the typed text comes back when editing
+  const r = calcShown(n); if (!r) return esc(n.text);
+  return esc(n.text.slice(0, r.k).trimEnd()) + (r.k > 0 && n.text.slice(0, r.k).trim() ? ' ' : '') + `<span class="cres" dir="ltr" title="ناتج المعادلة: ${esc(n.text.slice(r.k + 1, r.end).trim())}"><i>ƒ</i>${esc(fmtNum(r.v))}</span>` + esc(n.text.slice(r.end));
+}
+const txtHtml = n => n.sty && isHex(n.sty.hl) ? `<mark class="hlm" style="--hl:${n.sty.hl}">${bodyHtml(n)}</mark>` : bodyHtml(n); // marker-pen highlight behind the words
 const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${txtHtml(n)}</span>` + badgesHtml(n, noImg);
 
 function treeNode(n, depth, ci, side, deep) {
@@ -2682,7 +2689,8 @@ function startEdit(id, fresh) {
   endSheetsForEdit();
   const t = nodesEl.querySelector(`[data-title="${CSS.escape(id)}"]`); if (!t) return;
   if (coarse) { appEl.classList.add('kb'); setTimeout(() => focusKb(id), 140); }
-  const ed = { id, before: t.textContent, t, cancel: false, tab: false, fresh: !!fresh }; editing = ed; userMoved = true;
+  const rawN = find(id), shownHtml = t.querySelector('.cres') ? t.innerHTML : ''; if (shownHtml && rawN) t.textContent = rawN.n.text; // the formula itself is edited, not its result
+  const ed = { id, before: t.textContent, t, cancel: false, tab: false, fresh: !!fresh, shownHtml }; editing = ed; userMoved = true;
   t.setAttribute('contenteditable', 'plaintext-only'); if (t.contentEditable !== 'plaintext-only') t.setAttribute('contenteditable', 'true');
   t.classList.add('editing'); t.focus();
   const rg = document.createRange(); rg.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(rg);
@@ -2697,7 +2705,7 @@ function startEdit(id, fresh) {
     if (editing !== ed) return; editing = null; appEl.classList.remove('kb');
     const v = t.textContent.replace(/\s+/g, ' ').trim();
     t.removeAttribute('contenteditable'); t.classList.remove('editing');
-    if (ed.cancel || !v || v === ed.before) { t.textContent = ed.before; }
+    if (ed.cancel || !v || v === ed.before) { if (ed.shownHtml) t.innerHTML = ed.shownHtml; else t.textContent = ed.before; }
     else if (ed.fresh) { find(id).n.text = v; save(); render(); } // same undo step as the add
     else mutate(() => { find(id).n.text = v; });
     if (ed.tab) addChild();
@@ -3006,6 +3014,8 @@ function styMap(m) {
   <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>
   ${state.template === 'grid' ? `<div class="sgrp">شبكة الصناديق</div><div class="srow"><label>عدد الأعمدة</label>${seg([['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7']], String(m.gc || 5), 'data-gc')}</div><div class="srow"><label>أقل عدد صفوف</label>${seg([['', 'تلقائي'], ['4', '4'], ['6', '6'], ['8', '8'], ['10', '10']], String(m.gr || ''), 'data-gr')}</div><div class="srow"><label>صفحة A4</label>${seg([['', 'بلا'], ['l', 'عرضية'], ['p', 'طولية']], m.po || '', 'data-po')}</div>` : ''}
   ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
+  <div class="sgrp">المبالغ</div>
+  <div class="srow"><label>عرض ناتج المعادلة فقط</label><button type="button" class="tgl${m.cr ? ' on' : ''}" data-cr aria-pressed="${m.cr ? 'true' : 'false'}"><i></i></button></div><div class="sdesc">تظهر المعادلة مثل <b>=120+30</b> بناتجها <b>ƒ150</b> بدل نصها، وتعود للنص عند التعديل.</div>
   <div class="sgrp">المهام</div>
   <div class="srow"><label>تصل النسبة إلى</label>${seg([['', 'المركز'], ['1', 'الفروع الرئيسية'], ['2', 'المستوى 2'], ['3', 'المستوى 3']], String(m.pl || ''), 'data-pl')}</div>
   <div class="sgrp">مقياس الخطوط</div>` + sl('g', m.fg || 100, 'كل النصوص') + sl('0', fl[0], 'المركز') + sl('1', fl[1], 'المستوى 1') + sl('2', fl[2], 'المستوى 2') + sl('3', fl[3], 'المستوى 3+') + `<div class="srow"><button type="button" class="cact" data-mreset>إعادة ضبط نمط الخريطة</button></div>`;
@@ -3062,6 +3072,7 @@ function bindSty() {
     if ((b = q('[data-ls]'))) { setM(m => { if (b.dataset.ls) m.ls = b.dataset.ls; else delete m.ls; }); buildSty(); return; }
     if ((b = q('[data-ld]'))) { setM(m => { if (b.dataset.ld) m.ld = b.dataset.ld; else delete m.ld; }); buildSty(); return; }
     if ((b = q('[data-lw]'))) { setM(m => { if (b.dataset.lw) m.lw = b.dataset.lw; else delete m.lw; }); buildSty(); return; }
+    if (q('[data-cr]')) { setM(m => { if (m.cr) delete m.cr; else m.cr = 1; }); buildSty(); return; }
     if (q('[data-cb]')) { setM(m => { if (m.cb === 0) delete m.cb; else m.cb = 0; }); buildSty(); return; }
     if (q('[data-mreset]')) { mutate(() => { delete state.tree.mst; }); buildSty(); return; }
   });
@@ -3523,7 +3534,7 @@ function cleanNode(n, d, ctx) {
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if ((FONTS[m.ff] || /^u_[a-z0-9]{1,24}$/.test(m.ff)) && m.ff !== 'plex') q.ff = m.ff; if (['g', 'k', 'w'].includes(m.pb)) q.pb = m.pb; if ((FONTS[m.nf] || /^u_[a-z0-9]{1,24}$/.test(m.nf)) && m.nf !== 'plex') q.nf = m.nf; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
-    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr);
+    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr);
     if (Object.keys(q).length) o.mst = q;
   }
   const idmap = {};
