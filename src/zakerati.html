@@ -1213,6 +1213,7 @@ const AR_DIG = t => String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.in
 function amountOf(text) { // "فرع = 500" -> 500 (the number after the last "="); else a number followed by ريال; otherwise this node carries no amount
   const t = AR_DIG(text || ''), num = x => { const v = parseFloat(x.replace(/,/g, '')); return isFinite(v) ? v : null; };
   const eq = [...t.matchAll(/=\s*(-?\d[\d,]*(?:\.\d+)?)/g)]; if (eq.length) return num(eq[eq.length - 1][1]);
+  const bare = t.match(/^\s*(-?\d[\d,]*(?:\.\d+)?)\s*$/); if (bare) return num(bare[1]); // a node that holds only a number
   if (/\d\s*[-–—]\s*\d/.test(t)) return null; // a range like 1500-3000 is ambiguous
   const m = t.match(/(?<![\d.,])(-?\d[\d,]*(?:\.\d+)?)\s*(?:ريال|ر\.?\s?س|SAR|SR|﷼)/i); return m ? num(m[1]) : null;
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="97c1e86c">
+<meta name="app-build" content="ca663f40">
 <meta name="app-built" content="2026-12-01">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
@@ -1247,6 +1247,7 @@ const AR_DIG = t => String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.in
 function amountOf(text) { // "فرع = 500" -> 500 (the number after the last "="); else a number followed by ريال; otherwise this node carries no amount
   const t = AR_DIG(text || ''), num = x => { const v = parseFloat(x.replace(/,/g, '')); return isFinite(v) ? v : null; };
   const eq = [...t.matchAll(/=\s*(-?\d[\d,]*(?:\.\d+)?)/g)]; if (eq.length) return num(eq[eq.length - 1][1]);
+  const bare = t.match(/^\s*(-?\d[\d,]*(?:\.\d+)?)\s*$/); if (bare) return num(bare[1]); // a node that holds only a number
   if (/\d\s*[-–—]\s*\d/.test(t)) return null; // a range like 1500-3000 is ambiguous
   const m = t.match(/(?<![\d.,])(-?\d[\d,]*(?:\.\d+)?)\s*(?:ريال|ر\.?\s?س|SAR|SR|﷼)/i); return m ? num(m[1]) : null;
 }
