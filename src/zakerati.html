@@ -524,6 +524,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .tgl.on{background:var(--accent)}.tgl.on i{transform:translateX(-22px)}
 .rh{fill:var(--accent);stroke:#fff;stroke-width:2.5;pointer-events:none}
 .rh.rhm{fill:#fff;stroke:var(--accent)}
+.rpad{display:grid;grid-template-columns:repeat(4,1fr) ;gap:6px;padding:2px 0 8px}.rpad button{min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font:600 16px var(--font);cursor:pointer}.rpad button:active{background:var(--accent-soft)}.rpad .wide{grid-column:span 2;font-size:13.5px;color:var(--accent)}
 .rhhit{fill:transparent;pointer-events:all;cursor:grab;touch-action:none}
 @media (min-width:760px){
   #shSty{left:auto;right:12px;top:64px;bottom:12px;width:380px;max-height:none;border:1px solid var(--line);border-radius:20px;transform:translateX(110%);padding-bottom:0}
@@ -796,6 +797,8 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <div class="plab">علاقة بين عقدتين</div>
     <div class="addrow"><input id="rLabel" type="text" maxlength="60" placeholder="وصف العلاقة (اختياري)" autocomplete="off"></div>
     <div class="sws" id="rCol"></div>
+    <div class="plab" style="margin-top:8px">تحريك السهم (اضغط للتحريك، أو المس مكاناً)</div>
+    <div class="rpad"><button type="button" id="rR" aria-label="يمين">▶</button><button type="button" id="rU" aria-label="أعلى">▲</button><button type="button" id="rD" aria-label="أسفل">▼</button><button type="button" id="rL" aria-label="يسار">◀</button><button type="button" id="rPlace" class="wide">المس مكان مروره</button><button type="button" id="rReset" class="wide">إعادة</button></div>
     <div class="cacts" style="border-top:0;padding-top:0"><button class="cact" id="rSty" type="button"></button><button class="cact" id="rArr" type="button"></button></div>
     <div class="cacts"><button class="cact" id="rRev" type="button">عكس الاتجاه</button><button class="cact danger" id="rDel" type="button">حذف العلاقة</button><button class="cact" id="rDone" type="button">تم</button></div>
   </div>
@@ -2795,7 +2798,7 @@ function drawRels() {
     const g = relGeom(A, B, i, r.m), sel = state.selRel === r.id;
     const rc = r.c != null ? cv(r.c) : '', hs = r.h || 'e';
     h += `<g class="rel${sel ? ' sel' : ''}${r.s === 's' ? ' rsolid' : ''}" data-rel="${esc(r.id)}"${rc ? ` style="--rc:${rc}"` : ''}><path class="relhit" d="${g.d}"/><path class="relp" d="${g.d}"/>${hs !== 'n' ? `<path class="relhead" d="${g.head}"/>` : ''}${hs === 'b' ? `<path class="relhead" d="${g.head0}"/>` : ''}</g>`;
-    if (sel) h += `<g class="rhs">${[['a', g.p1], ['b', g.p2], ['m', { x: g.mx, y: g.my }]].map(([w, pt]) => `<circle class="rhhit" data-rh="${w}" data-rel="${esc(r.id)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="30"/><circle class="rh${w === 'm' ? ' rhm' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 11 : 9}"/>`).join('')}</g>`;
+    if (sel) h += `<g class="rhs">${[['a', g.p1], ['b', g.p2], ['m', { x: g.mx, y: g.my }]].map(([w, pt]) => `<circle class="rhhit" data-rh="${w}" data-rel="${esc(r.id)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 38 : 30}"/><circle class="rh${w === 'm' ? ' rhm' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 14 : 9}"/>`).join('')}</g>`;
     g.pts.forEach(pt => { bb.x0 = Math.min(bb.x0, pt.x); bb.y0 = Math.min(bb.y0, pt.y); bb.x1 = Math.max(bb.x1, pt.x); bb.y1 = Math.max(bb.y1, pt.y); });
     if (r.t) labels.push({ r, g, sel });
   });
@@ -2805,9 +2808,18 @@ function drawRels() {
 function relNodeAt(wx, wy, skip) { // smallest node whose box contains the point
   let best = null, ba = 1e18; for (const id in layout.bounds) { if (id === skip) continue; const b = layout.bounds[id]; if (wx >= b.x0 && wx <= b.x1 && wy >= b.y0 && wy <= b.y1) { const a = (b.x1 - b.x0) * (b.y1 - b.y0); if (a < ba) { ba = a; best = id; } } } return best;
 }
+function updateRelDom(r) { // move the curve without rebuilding the svg, so the handle under the finger is never replaced mid-gesture (iPad)
+  const list = relsOf(), A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return; const g2 = relGeom(A, B, list.indexOf(r), r.m), svg = $('#relsvg'), el = svg.querySelector(`.rel[data-rel="${CSS.escape(r.id)}"]`); if (!el) { drawRels(); return; }
+  el.querySelectorAll('.relhit,.relp').forEach(x => x.setAttribute('d', g2.d)); const hs = el.querySelectorAll('.relhead'); if (hs[0]) hs[0].setAttribute('d', g2.head); if (hs[1]) hs[1].setAttribute('d', g2.head0);
+  const cs = svg.querySelectorAll('.rhs circle'); [4, 5].forEach(i => { if (cs[i]) { cs[i].setAttribute('cx', g2.mx.toFixed(1)); cs[i].setAttribute('cy', g2.my.toFixed(1)); } });
+  const lb = nodesEl.querySelector(`.rlabel[data-rel="${CSS.escape(r.id)}"]`); if (lb) { lb.style.left = (g2.mx - lb.offsetWidth / 2) + 'px'; lb.style.top = (g2.my - lb.offsetHeight / 2) + 'px'; }
+}
+function relBase(r) { const list = relsOf(), A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return { x: 0, y: 0 }; if (r.m) return { x: r.m.x, y: r.m.y }; const g0 = relGeom(A, B, list.indexOf(r), null); return { x: g0.mx - g0.sm.x, y: g0.my - g0.sm.y }; }
+function nudgeRel(dx, dy) { const r = relsOf().find(x => x.id === state.selRel); if (!r) return; const m = relBase(r), k = 1 / Math.max(.4, view.k); r.m = { x: Math.round(m.x + dx * k), y: Math.round(m.y + dy * k) }; drawRels(); }
+let relPlace = false;
 function relDrag(e) { // move the curve by its middle handle, or re-attach an end to another node
   const list = relsOf(), r = list.find(x => x.id === g.rel); if (!r) return; const vr = vp.getBoundingClientRect(), wx = (e.clientX - vr.left - view.x) / view.k, wy = (e.clientY - vr.top - view.y) / view.k;
-  if (g.which === 'm') { const A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return; const mid = relGeom(A, B, list.indexOf(r), null).sm; r.m = { x: Math.round(wx - mid.x), y: Math.round(wy - mid.y) }; drawRels(); return; }
+  if (g.which === 'm') { const A = visBounds(r.a), B = visBounds(r.b); if (!A || !B) return; const mid = relGeom(A, B, list.indexOf(r), null).sm; r.m = { x: Math.round(wx - mid.x), y: Math.round(wy - mid.y) }; updateRelDom(r); return; }
   nodesEl.querySelectorAll('.dropt').forEach(x => x.classList.remove('dropt'));
   const t = relNodeAt(wx, wy, g.which === 'a' ? r.b : r.a); g.target = t; g.pt = { x: wx, y: wy };
   if (t) nodesEl.querySelectorAll(`[data-id="${CSS.escape(t)}"]`).forEach(x => x.classList.add('dropt'));
@@ -2831,7 +2843,7 @@ function startRel() {
   const f = state.sel && find(state.sel); if (!f) return; relMode = { from: f.n.id };
   $('#rbT').textContent = `اضغط العقدة التي تريد ربط «${(f.n.text || '').slice(0, 24)}» بها`; $('#rbanner').hidden = false; closeMorePop();
 }
-function cancelRel() { relMode = null; $('#rbanner').hidden = true; }
+function cancelRel() { relMode = null; relPlace = false; $('#rbanner').hidden = true; }
 function addRel(a, b) {
   const ex = relsOf().find(r => r.a === a && r.b === b);
   if (ex) { selectRel(ex.id); return; }
@@ -2866,7 +2878,10 @@ function closeRelPop(keepSel) {
 function bindRels() {
   $('#aMaps').onclick = () => { closeMorePop(); if (!state.sel) { toast('اختر عقدة لربطها بخريطة'); return; } styTab = 'content'; openSty(); };
   $('#nbBack').onclick = navBack;
-  $('#aRel').onclick = startRel; $('#rbX').onclick = cancelRel; $('#aSum').onclick = () => { closeMorePop(); addSum(); }; $('#aTask').onclick = () => { closeMorePop(); cycleTask(); }; $('#aFocus').onclick = () => { closeMorePop(); const f = state.sel && find(state.sel); if (f && f.n.children.length) setFocus(f.n.id); };
+  $('#rL').onclick = () => nudgeRel(-34, 0); $('#rR').onclick = () => nudgeRel(34, 0); $('#rU').onclick = () => nudgeRel(0, -34); $('#rD').onclick = () => nudgeRel(0, 34);
+  $('#rReset').onclick = () => { const r = relsOf().find(x => x.id === state.selRel); if (r) { delete r.m; drawRels(); } };
+  $('#rPlace').onclick = () => { if (!state.selRel) return; relPlace = true; $('#rbT').textContent = 'المس المكان الذي تريد أن يمرّ منه السهم'; $('#rbanner').hidden = false; $('#rpop').hidden = true; syncPop(); };
+  $('#aRel').onclick = startRel; $('#rbX').onclick = () => { cancelRel(); if (state.selRel) { $('#rpop').hidden = false; syncPop(); } }; $('#aSum').onclick = () => { closeMorePop(); addSum(); }; $('#aTask').onclick = () => { closeMorePop(); cycleTask(); }; $('#aFocus').onclick = () => { closeMorePop(); const f = state.sel && find(state.sel); if (f && f.n.children.length) setFocus(f.n.id); };
   $('#fbX').onclick = () => setFocus(null); $('#fbUp').onclick = () => { const f = focusId && find(focusId); if (f) setFocus(f.p && f.p.id !== 'root' ? f.p.id : null); };
   $('#rLabel').addEventListener('input', e => { const r = relsOf().find(x => x.id === state.selRel); if (!r) return; r.t = e.target.value.slice(0, 60); drawRels(); });
   $('#rLabel').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#rLabel').blur(); closeRelPop(); } });
@@ -3351,7 +3366,7 @@ vp.addEventListener('pointerdown', e => {
     let el = e.target.closest('[data-id]'); const tg = e.target.closest('[data-toggle]');
     if (el && !el.isConnected) el = nodesEl.querySelector(`[data-id="${CSS.escape(el.dataset.id)}"]`); // the map was redrawn by the commit
     const bd = e.target.closest('[data-badge]'), rl = e.target.closest('[data-rel]'), sm = e.target.closest('[data-sum]');
-    const rhh = e.target.closest('[data-rh]'); if (rhh) { g = { type: 'relh', rel: rhh.dataset.rel, which: rhh.dataset.rh, pid: e.pointerId, sx: e.clientX, sy: e.clientY }; try { vp.setPointerCapture(e.pointerId); } catch (_) {} return; }
+    const rhh = e.target.closest('[data-rh]'); if (rhh) { e.preventDefault(); g = { type: 'relh', rel: rhh.dataset.rel, which: rhh.dataset.rh, pid: e.pointerId, sx: e.clientX, sy: e.clientY }; try { vp.setPointerCapture(e.pointerId); } catch (_) {} return; }
     const slotEl = e.target.closest('[data-slot]');
     g = { type: 'tap', slot: !!slotEl, id: el ? el.dataset.id : null, rel: rl ? rl.dataset.rel : null, sum: sm ? sm.dataset.sum : null, ico: (e.target.closest('[data-ico]') || {}).dataset ? e.target.closest('[data-ico]').dataset.ico : null, el, badge: bd ? bd.dataset.badge : null, tg: tg ? tg.dataset.toggle : null, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, pid: e.pointerId, mouse: e.pointerType === 'mouse' };
     if (canDrag(g.id) && !g.tg && !g.mouse) lpT = setTimeout(() => { if (g && g.type === 'tap') beginDrag(); }, 380); // long-press to pick up
@@ -3407,6 +3422,7 @@ let nTouch = 0; ['touchstart', 'touchmove'].forEach(t => document.addEventListen
 vp.addEventListener('contextmenu', e => e.preventDefault());
 let tipShown = false; try { tipShown = !!localStorage.getItem('zakerati.tip'); } catch (_) {}
 function handleTap(t) {
+  if (relPlace) { const r = relsOf().find(x => x.id === state.selRel), A = r && visBounds(r.a), B = r && visBounds(r.b); if (r && A && B) { const vr = vp.getBoundingClientRect(), wx = (t.sx - vr.left - view.x) / view.k, wy = (t.sy - vr.top - view.y) / view.k, sm = relGeom(A, B, relsOf().indexOf(r), null).sm; r.m = { x: Math.round(wx - sm.x), y: Math.round(wy - sm.y) }; } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relMode) { if (t.id && t.id !== relMode.from) { const a = relMode.from; cancelRel(); addRel(a, t.id); } else cancelRel(); return; }
   if (t.slot) { addGridCell(); return; }
   if (t.rel) { selectRel(t.rel); return; }
