@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="70c52b45">
+<meta name="app-build" content="9bda8492">
 <meta name="app-built" content="2026-12-01">
-<meta name="app-version" content="66">
+<meta name="app-version" content="67">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -758,6 +758,13 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .nbk{position:relative;box-sizing:border-box;min-height:112px;border-radius:12px;padding:12px 12px 10px;background:var(--nb,#eee);color:#1d1a10;border:1.5px solid rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:space-between;gap:8px;cursor:pointer;text-align:start;font-family:inherit}
 .nbk b{font-size:15.5px;line-height:1.5;font-weight:700;padding-inline-end:26px;overflow-wrap:anywhere}.nbk .nbm{font-size:11.5px;color:#3a3a3a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nbk:hover{box-shadow:0 0 0 2px var(--accent)}.nbo{position:absolute;top:6px;inset-inline-end:6px;width:30px;height:30px;border:0;border-radius:9px;background:rgba(255,255,255,.55);color:#1d1a10;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nbk .nbt{position:absolute;bottom:8px;inset-inline-end:8px;width:36px;height:24px;opacity:.55;pointer-events:none}.nbk .nbm{padding-inline-end:44px}
+.lgbar{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.lgbar .lvseg{margin-inline-start:0}.lgbar .cact{margin-inline-start:auto}
+.lgrp{margin:6px 0 10px}.lgh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);padding:8px 2px;font:700 14.5px var(--font);cursor:pointer;text-align:start;border-bottom:1px solid var(--line);margin-bottom:10px}.lgh span{margin-inline-start:auto;font-weight:600;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.lgc{width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;flex:none}.lgrp.off .lgc{transform:rotate(135deg) translate(-2px,-2px)}
+.lgb.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.ocols{display:flex;flex-wrap:wrap;gap:9px}.ocol{width:36px;height:36px;border-radius:50%;border:2px solid rgba(0,0,0,.12);background:var(--c);cursor:pointer;padding:0}.ocol.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}.ocol.auto{width:auto;border-radius:999px;padding:0 14px;background:var(--surface);color:var(--ink);font:600 12.5px var(--font);border-style:dashed}
+.chips .chip[draggable]{cursor:grab}
 .nbk.nbe{background:transparent;border:2px dashed var(--line);color:var(--muted);font-size:26px;font-weight:300;align-items:center;justify-content:center}.nbk.nbe:hover{border-color:var(--accent);color:var(--accent)}
 .fbar[hidden]{display:none}.fbar span{opacity:.7}.fbar b{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px var(--font);cursor:pointer}
@@ -921,7 +928,9 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <div class="grab"></div>
     <div class="sh-h"><h2 id="orgT">تنظيم الخريطة</h2><button class="ib" aria-label="إغلاق" id="xOrg"></button></div>
     <div class="sh-b">
-      <div class="lab" style="margin-bottom:8px">المجلد</div>
+      <div class="lab" style="margin-bottom:8px">لون البطاقة</div>
+      <div class="ocols" id="orgColors"></div>
+      <div class="lab" style="margin:14px 0 8px">المجلد</div>
       <div id="orgFolders"></div>
       <div class="addrow"><input id="orgNewF" type="text" placeholder="مجلد جديد…" maxlength="40" autocomplete="off"><button class="btn-s" id="orgNewFok" type="button">إضافة</button></div>
       <div class="lab" style="margin:14px 0 8px">الوسوم</div>
@@ -1081,6 +1090,8 @@ function sanitize(n) {
 /* ---------- library of maps (local-first, synced when an account is present) ---------- */
 const cleanName = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40);
 const cleanTags = a => [...new Set((Array.isArray(a) ? a : []).map(t => cleanName(t).replace(/^#+/, '').slice(0, 24)).filter(Boolean))].slice(0, 10);
+const NBK = ['#FFC9C9', '#BFF2FF', '#F7FF9C', '#D9D3FF', '#B9F0CE', '#FFD6A8', '#FFC9E6', '#D2F5A8']; // the sticky-note colours of the notebook cards
+const cleanNc = v => { const x = String(v || '').toUpperCase(); return NBK.includes(x) ? x : ''; };
 const cleanFolders = a => [...new Set((Array.isArray(a) ? a : []).map(cleanName).filter(Boolean))].slice(0, 100);
 let lib = { maps: {}, current: null, tomb: [], folders: [], foldersT: 0, metaDirty: false }, LKEY = 'zakerati.v2.local';
 const PREF = 'zakerati.pref', clone = o => JSON.parse(JSON.stringify(o));
@@ -1101,7 +1112,7 @@ function readLib(key) {
     const s = JSON.parse(localStorage.getItem(key) || 'null');
     if (!s || !s.maps) return null;
     const out = { maps: {}, current: s.current, tomb: Array.isArray(s.tomb) ? s.tomb : [], folders: cleanFolders(s.folders), foldersT: +s.foldersT || 0, metaDirty: !!s.metaDirty };
-    Object.values(s.maps).forEach(m => { const t = sanitize(m && m.tree); if (t) { t.id = 'root'; out.maps[m.id] = { id: String(m.id), title: String(m.title || t.text || ''), template: TEMPLATES[m.template] ? m.template : 'radial', tree: t, palette: PALETTES[m.palette] ? m.palette : 'default', folder: cleanName(m.folder), tags: cleanTags(m.tags), updatedAt: +m.updatedAt || 0, dirty: !!m.dirty, synced: !!m.synced, auto: !!m.auto }; } });
+    Object.values(s.maps).forEach(m => { const t = sanitize(m && m.tree); if (t) { t.id = 'root'; out.maps[m.id] = { id: String(m.id), title: String(m.title || t.text || ''), template: TEMPLATES[m.template] ? m.template : 'radial', tree: t, palette: PALETTES[m.palette] ? m.palette : 'default', folder: cleanName(m.folder), nc: cleanNc(m.nc), tags: cleanTags(m.tags), updatedAt: +m.updatedAt || 0, dirty: !!m.dirty, synced: !!m.synced, auto: !!m.auto }; } });
     return out;
   } catch (e) { return null; }
 }
@@ -1118,7 +1129,7 @@ function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || '
 function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false, hh: [...homeHide] })); } catch (e) {} }
 function touchMap(m) { m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; persistLib(); schedulePush(); updateSyncUI(); }
 function setFolderList(list) { lib.folders = cleanFolders(list); lib.foldersT = Date.now(); lib.metaDirty = true; persistLib(); schedulePush(); }
-const allFolders = () => [...new Set([...(lib.folders || []), ...Object.values(lib.maps).map(m => m.folder).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'ar'));
+const allFolders = () => { const ord = lib.folders || [], ex = [...new Set(Object.values(lib.maps).map(m => m.folder).filter(f => f && !ord.includes(f)))].sort((a, b) => a.localeCompare(b, 'ar')); return [...new Set([...ord, ...ex])]; }; // the order the user arranged, then folders that only maps mention
 function allTags() { const c = new Map(); Object.values(lib.maps).forEach(m => (m.tags || []).forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ar')); }
 function save() { // the open map changed
   const m = lib.maps[lib.current]; if (!m) return;
@@ -3603,7 +3614,7 @@ async function exportMaps(recs, single) {
   if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
   recs = recs.filter(Boolean); if (!recs.length) return;
   const cur = lib.maps[lib.current];
-  const maps = recs.map(m => ({ title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree }));
+  const maps = recs.map(m => ({ title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree }));
   const payload = { format: FORMAT, version: FORMAT_VERSION, app: 'ذاكرتي', exportedAt: new Date().toISOString(), maps };
   const day = new Date().toISOString().slice(0, 10), name = single ? fileNm(recs[0].title, 'json') : fileNm('مكتبة ذاكرتي', 'json');
   try { await dl.save({ filename: name, data: JSON.stringify(payload, null, 2) }); toast(single ? 'تم حفظ ملف الخريطة' : `تم حفظ ${maps.length} خرائط في ملف واحد`); if (!single) bkMark(); return true; }
@@ -3640,7 +3651,7 @@ async function exportZip(recs) {
   recs = recs.filter(Boolean); if (!recs.length) return;
   const cur = lib.maps[lib.current], te = new TextEncoder(), used = new Set(), files = [];
   recs.forEach((m, i) => {
-    const one = { title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree };
+    const one = { title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree };
     const payload = { format: FORMAT, version: FORMAT_VERSION, app: 'ذاكرتي', exportedAt: new Date().toISOString(), maps: [one] };
     let nm = `${String(i + 1).padStart(2, '0')}-${fileSlug(m.title)}.json`; while (used.has(nm)) nm = '_' + nm; used.add(nm);
     files.push({ name: nm, data: te.encode(JSON.stringify(payload, null, 2)) });
@@ -3669,7 +3680,7 @@ function parseProjectFile(text) {
   const out = [];
   for (const m of list.slice(0, 200)) {
     const tree = cleanTree(m && m.tree); if (!tree) continue;
-    out.push({ title: String((m && m.title) || tree.text || '').slice(0, 200), template: TEMPLATES[m && m.template] ? m.template : 'radial', palette: PALETTES[m && m.palette] ? m.palette : 'default', folder: cleanName(m && m.folder), tags: cleanTags(m && m.tags), tree });
+    out.push({ title: String((m && m.title) || tree.text || '').slice(0, 200), template: TEMPLATES[m && m.template] ? m.template : 'radial', palette: PALETTES[m && m.palette] ? m.palette : 'default', folder: cleanName(m && m.folder), nc: cleanNc(m && m.nc), tags: cleanTags(m && m.tags), tree });
   }
   return out.length ? { maps: out, newer: version > FORMAT_VERSION } : { error: 'empty' };
 }
@@ -3908,7 +3919,7 @@ async function importFiles(files) {
         if (!sr.own && m.raw && countNodes(tree) < m.raw) cut = true;
         if (!sr.own && GENERIC_ROOT.test(tree.text.trim())) tree.text = baseName(sr.name).slice(0, 80) || tree.text || 'خريطة';
         const title0 = (sr.own && m.title) ? m.title : tree.text, fp = mapFp(title0, tree); if (have.has(fp)) { dup++; dupAll++; return; } have.add(fp);
-        const rec = newRec(tree, m.template, m.palette); rec.updatedAt = Date.now() + added.length; if (m.folder) rec.folder = m.folder; if (m.tags && m.tags.length) rec.tags = m.tags;
+        const rec = newRec(tree, m.template, m.palette); rec.updatedAt = Date.now() + added.length; if (m.folder) rec.folder = m.folder; if (m.nc) rec.nc = m.nc; if (m.tags && m.tags.length) rec.tags = m.tags;
         rec.title = (sr.own && m.title) ? m.title : tree.text; if (sr.maps.length > 1 && !sr.own && m.sheet && m.sheet !== tree.text) rec.title = `${tree.text} (${m.sheet})`;
         added.push(rec); nodes += countNodes(tree);
       });
@@ -4336,7 +4347,7 @@ function onSnap(snap) {
     if (lib.tomb.includes(id)) return;
     const t = parseRemote(r); if (!t) return;
     const ru = +r.updatedAt || 0, m = lib.maps[id];
-    if (!m) { lib.maps[id] = { id, title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', tree: t, palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), tags: cleanTags(r.tags), updatedAt: ru, dirty: false, synced: true }; return; }
+    if (!m) { lib.maps[id] = { id, title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', tree: t, palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), updatedAt: ru, dirty: false, synced: true }; return; }
     if (ru === m.updatedAt) { if (!m.dirty) m.synced = true; return; }
     if (ru < m.updatedAt) { m.dirty = true; return; }
     // the copy in the account is newer
@@ -4344,7 +4355,7 @@ function onSnap(snap) {
     if (m.dirty && JSON.stringify(m.tree) !== JSON.stringify(t)) { // both sides changed: keep this device's version as a copy
       const cp = newRec(clone(m.tree), m.template); cp.tree.text = (m.title || 'خريطة') + ' (نسخة من هذا الجهاز)'; cp.title = cp.tree.text; conflict = true;
     }
-    m.folder = cleanName(r.folder); m.tags = cleanTags(r.tags); m.palette = PALETTES[r.palette] ? r.palette : 'default'; m.tree = t; m.template = TEMPLATES[r.template] ? r.template : 'radial'; m.title = String(r.title || t.text || ''); m.updatedAt = ru; m.dirty = false; m.synced = true;
+    m.folder = cleanName(r.folder); m.nc = cleanNc(r.nc); m.tags = cleanTags(r.tags); m.palette = PALETTES[r.palette] ? r.palette : 'default'; m.tree = t; m.template = TEMPLATES[r.template] ? r.template : 'radial'; m.title = String(r.title || t.text || ''); m.updatedAt = ru; m.dirty = false; m.synced = true;
     if (id === lib.current) { state.tree = t; state.template = m.template; state.palette = m.palette; applyPalette(); hist = []; redoSt = []; curChanged = true; }
   });
   if (definitive) {
@@ -4374,7 +4385,7 @@ async function pushAll() {
     for (const m of todo) {
       const ver = m.updatedAt, tree = JSON.stringify(m.tree, compactReplacer);
       if (tree.length > 230000) { m.tooLarge = true; toast('خريطة «' + m.title + '» كبيرة جداً للمزامنة وستبقى على هذا الجهاز'); continue; }
-      await cloud.col.doc(m.id).set({ title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', tags: m.tags || [], tree, updatedAt: ver });
+      await cloud.col.doc(m.id).set({ title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, updatedAt: ver });
       if (m.updatedAt === ver) { m.dirty = false; m.synced = true; } else again = true;
     }
     persistLib(); cloud.lastSync = Date.now(); setStatus(dirtyCount() || lib.metaDirty ? 'syncing' : 'synced');
@@ -4413,15 +4424,25 @@ function libSnippet(m) {
   return `<div class="mhits">` + h.list.map(x => `<button type="button" class="hitchip" data-hitmap="${esc(m.id)}" data-hitnode="${esc(x.id)}">${x.inNote ? '📝 ' : ''}${esc(String(x.text || '…').slice(0, 30))}</button>`).join('') + (h.total > h.list.length ? `<span class="hitmore">+${h.total - h.list.length}</span>` : '') + `</div>`;
 }
 let libView = 'list'; try { libView = localStorage.getItem('zakerati.libview') === 'grid' ? 'grid' : 'list'; } catch (_) {}
-const NBK = ['#FFC9C9', '#BFF2FF', '#F7FF9C', '#D9D3FF', '#B9F0CE', '#FFD6A8', '#FFC9E6', '#D2F5A8'];
-function libGridHtml(recs) { // the notebook index: a card per map, empty slots to start a new one
+function libGridHtml(recs, noSlots) { // the notebook index: a card per map, empty slots to start a new one
   const hash = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h; }, fol = allFolders();
-  const cards = recs.map(m => { const nodes = 1 + countAll(m.id === lib.current ? state.tree : m.tree), ci = m.folder && fol.includes(m.folder) ? fol.indexOf(m.folder) : hash(m.id);
-    return `<div class="nbk" role="button" tabindex="0" data-open="${esc(m.id)}" style="--nb:${NBK[ci % NBK.length]}"><b>${esc(m.title || 'بدون عنوان')}</b><span class="nbm"><span>${nodes} عقدة${m.folder ? ' · ' + esc(m.folder) : ''}</span></span><button type="button" class="nbo" data-org="${esc(m.id)}" aria-label="تنظيم وخيارات">${ic('dots', 16)}</button></div>`; });
-  const empties = 4 + (4 - recs.length % 4) % 4; for (let i = 0; i < empties; i++) cards.push('<button type="button" class="nbk nbe" data-newslot aria-label="خريطة جديدة">＋</button>');
+  const cards = recs.map(m => { const nodes = 1 + countAll(m.id === lib.current ? state.tree : m.tree), ci = m.folder && fol.includes(m.folder) ? fol.indexOf(m.folder) : hash(m.id), th = (TEMPLATES[m.template] || TEMPLATES.radial).thumb;
+    return `<div class="nbk" role="button" tabindex="0" data-open="${esc(m.id)}" style="--nb:${m.nc || NBK[ci % NBK.length]}"><b>${esc(m.title || 'بدون عنوان')}</b><span class="nbm"><span>${nodes} عقدة${m.folder ? ' · ' + esc(m.folder) : ''}</span></span><svg class="nbt" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${th}</svg><button type="button" class="nbo" data-org="${esc(m.id)}" aria-label="تنظيم وخيارات">${ic('dots', 16)}</button></div>`; });
+  const empties = noSlots ? 0 : 4 + (4 - recs.length % 4) % 4; for (let i = 0; i < empties; i++) cards.push('<button type="button" class="nbk nbe" data-newslot aria-label="خريطة جديدة">＋</button>');
   return cards.join('');
 }
+let libGroup = 'all', libCol = new Set(); try { libGroup = ['all', 'folder', 'recent'].includes(localStorage.getItem('zakerati.libgroup')) ? localStorage.getItem('zakerati.libgroup') : 'all'; libCol = new Set(JSON.parse(localStorage.getItem('zakerati.libcol') || '[]')); } catch (_) {}
+const saveLibGrp = () => { try { localStorage.setItem('zakerati.libgroup', libGroup); localStorage.setItem('zakerati.libcol', JSON.stringify([...libCol])); } catch (_) {} };
+function libGroups(recs) { // [{ key, title, recs }] — by folder (in the arranged order) or by how recently a map was touched
+  if (libGroup === 'folder') { const fs = allFolders(), g = fs.map(f => ({ key: 'f:' + f, title: '📁 ' + f, recs: recs.filter(m => m.folder === f) })); g.push({ key: 'f:', title: 'بدون مجلد', recs: recs.filter(m => !m.folder || !fs.includes(m.folder)) }); return g.filter(x => x.recs.length); }
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const day = 864e5, d0 = t0.getTime(), B = [['r:today', 'اليوم', d0], ['r:week', 'هذا الأسبوع', d0 - 6 * day], ['r:month', 'هذا الشهر', d0 - 29 * day], ['r:old', 'أقدم', -1]];
+  return B.map(([key, title, from], i) => ({ key, title, recs: recs.filter(m => { const u = m.updatedAt || 0, up = i ? B[i - 1][2] : Infinity; return u >= from && u < up; }) })).filter(x => x.recs.length);
+}
 function libRowsHtml(recs) {
+  if (libGroup !== 'all' && recs.length) return libGroups(recs).map(g => { const off = libCol.has(g.key); return `<section class="lgrp${off ? ' off' : ''}"><button type="button" class="lgh" data-lg="${esc(g.key)}" aria-expanded="${off ? 'false' : 'true'}"><i class="lgc" aria-hidden="true"></i><b>${esc(g.title)}</b><span>${g.recs.length}</span></button>${off ? '' : `<div class="lgb ${libView === 'grid' ? 'nbgrid' : 'mlist'}">${libView === 'grid' ? libGridHtml(g.recs, true) : libRowsHtml0(g.recs)}</div>`}</section>`; }).join('');
+  return libRowsHtml0(recs);
+}
+function libRowsHtml0(recs) {
   if (libView === 'grid') return libGridHtml(recs);
   const rows = recs.map(m => {
     const n = 1 + countAll(m.tree), t = TEMPLATES[m.template] || TEMPLATES.radial, wait = cloud.col && !cloud.readonly && m.dirty && !m.tooLarge;
@@ -4430,16 +4451,20 @@ function libRowsHtml(recs) {
   }).join('');
   return rows || '<div class="emptylib">لا توجد خرائط مطابقة</div>';
 }
-function refreshLibList() { const recs = libFilter(byRecent()); const l = $('#libList'); if (l) { l.innerHTML = libRowsHtml(recs); l.classList.toggle('nbgrid', libView === 'grid'); } const c = $('#libCount'); if (c) c.textContent = `خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})`; }
+function refreshLibList() { const recs = libFilter(byRecent()); const l = $('#libList'); if (l) { l.innerHTML = libRowsHtml(recs); l.classList.toggle('nbgrid', libView === 'grid' && libGroup === 'all'); } const c = $('#libCount'); if (c) c.textContent = `خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})`; }
+function libGroupBar() {
+  const gs = [['folder', 'حسب المجلد'], ['all', 'الجميع'], ['recent', 'الأحدث']], anyOpen = libGroup !== 'all' && libGroups(libFilter(byRecent())).some(g => !libCol.has(g.key));
+  return `<div class="lgbar"><div class="lvseg" role="group" aria-label="تصنيف الخرائط">${gs.map(([k, t]) => `<button type="button" data-lgm="${k}" class="${libGroup === k ? 'on' : ''}">${t}</button>`).join('')}</div>${libGroup !== 'all' ? `<button type="button" class="cact" id="lgAll">${anyOpen ? 'طيّ الكل' : 'توسيع الكل'}</button>` : ''}</div>`;
+}
 function libOrgHtml() {
   const folders = allFolders(), maps = Object.values(lib.maps), none = maps.filter(m => !m.folder).length;
   const cnt = f => maps.filter(m => m.folder === f).length;
   let h = '<div class="chips" id="libFolders">' + `<button class="chip${libFolder === '' ? ' on' : ''}" data-fold="">الكل <i>${maps.length}</i></button>`
-    + folders.map(f => `<button class="chip${libFolder === f ? ' on' : ''}" data-fold="${esc(f)}">📁 ${esc(f)} <i>${cnt(f)}</i></button>`).join('')
+    + folders.map(f => `<button class="chip${libFolder === f ? ' on' : ''}" data-fold="${esc(f)}" draggable="true">📁 ${esc(f)} <i>${cnt(f)}</i></button>`).join('')
     + (folders.length ? `<button class="chip${libFolder === '__none' ? ' on' : ''}" data-fold="__none">بدون مجلد <i>${none}</i></button>` : '')
     + '<button class="chip add" id="libAddF">+ مجلد</button></div>';
   if (libAdding || libRenaming) h += `<div class="addrow"><input id="libFN" type="text" maxlength="40" autocomplete="off" placeholder="${libRenaming ? 'الاسم الجديد' : 'اسم المجلد'}" value="${libRenaming ? esc(libFolder) : ''}"><button class="btn-s" id="libFNok" type="button">${libRenaming ? 'حفظ' : 'إضافة'}</button><button class="btn-s" id="libFNx" type="button">إلغاء</button></div>`;
-  if (libFolder && libFolder !== '__none' && !libAdding && !libRenaming) h += `<div class="folderbar"><b>📁 ${esc(libFolder)}</b><button class="cact" id="libFRen">إعادة تسمية</button><button class="cact danger" id="libFDel">${libFDel ? 'تأكيد حذف المجلد' : 'حذف المجلد'}</button></div>`;
+  if (libFolder && libFolder !== '__none' && !libAdding && !libRenaming) h += `<div class="folderbar"><b>📁 ${esc(libFolder)}</b><button class="cact" id="libFUp" aria-label="تقديم المجلد">⟶ تقديم</button><button class="cact" id="libFDn" aria-label="تأخير المجلد">تأخير ⟵</button><button class="cact" id="libFRen">إعادة تسمية</button><button class="cact danger" id="libFDel">${libFDel ? 'تأكيد حذف المجلد' : 'حذف المجلد'}</button></div>`;
   const tags = allTags(); if (tags.length) h += '<div class="chips">' + tags.map(([t, n]) => `<button class="chip tg2${libTags.has(t) ? ' on' : ''}" data-tag="${esc(t)}">#${esc(t)} <i>${n}</i></button>`).join('') + '</div>';
   return h;
 }
@@ -4452,7 +4477,7 @@ function renderLib() {
     ? `<div class="acct">${av}<div><b>${esc(name || 'حسابك')}</b><span class="st-${cloud.status}">${esc(statusText())}</span></div></div>` + (fbOn ? '<button class="btn outline signbtn" id="libSignOut" type="button">تسجيل الخروج</button>' : '')
     : `<div class="acct"><span class="ph">${ic('dots', 20)}</span><div><b>بلا حساب</b><span>${esc(STATUS_TEXT.local)}</span></div></div>` + (fbOn ? `<button class="btn signbtn" id="libSignIn" type="button">${G}<span>الدخول بحساب Google</span></button>` : '');
 
-  $('#libBody').innerHTML = head + `<div class="libbar"><button class="btn libnew" id="libNew">خريطة جديدة</button><button class="btn outline" id="libImp">${ic('upload', 18)}استيراد</button></div><div class="libsearch"><input id="libQ" type="search" placeholder="ابحث في عناوين الخرائط ومحتواها" autocomplete="off" value="${esc(libQ)}"><select id="libSort" aria-label="الترتيب"><option value="recent"${libSort === 'recent' ? ' selected' : ''}>الأحدث</option><option value="name"${libSort === 'name' ? ' selected' : ''}>الاسم</option><option value="size"${libSort === 'size' ? ' selected' : ''}>الأكبر</option></select></div>${libOrgHtml()}<div class="grprow"><div class="grp" id="libCount">خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})</div><div class="lvseg" role="group" aria-label="طريقة العرض"><button type="button" data-lv="grid" class="${libView === 'grid' ? 'on' : ''}">شبكة الدفتر</button><button type="button" data-lv="list" class="${libView === 'list' ? 'on' : ''}">قائمة</button></div>${dl ? '<button class="cact" id="libExpAll">تصدير الكل</button>' : ''}</div><div class="mlist${libView === 'grid' ? ' nbgrid' : ''}" id="libList">${libRowsHtml(recs)}</div>`;
+  $('#libBody').innerHTML = head + `<div class="libbar"><button class="btn libnew" id="libNew">خريطة جديدة</button><button class="btn outline" id="libImp">${ic('upload', 18)}استيراد</button></div><div class="libsearch"><input id="libQ" type="search" placeholder="ابحث في عناوين الخرائط ومحتواها" autocomplete="off" value="${esc(libQ)}"><select id="libSort" aria-label="الترتيب"><option value="recent"${libSort === 'recent' ? ' selected' : ''}>الأحدث</option><option value="name"${libSort === 'name' ? ' selected' : ''}>الاسم</option><option value="size"${libSort === 'size' ? ' selected' : ''}>الأكبر</option></select></div>${libOrgHtml()}<div class="grprow"><div class="grp" id="libCount">خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})</div><div class="lvseg" role="group" aria-label="طريقة العرض"><button type="button" data-lv="grid" class="${libView === 'grid' ? 'on' : ''}">شبكة الدفتر</button><button type="button" data-lv="list" class="${libView === 'list' ? 'on' : ''}">قائمة</button></div>${dl ? '<button class="cact" id="libExpAll">تصدير الكل</button>' : ''}</div>${libGroupBar()}<div class="mlist${libView === 'grid' && libGroup === 'all' ? ' nbgrid' : ''}" id="libList">${libRowsHtml(recs)}</div>`;
 }
 function openLib() { renderLib(); openSheet('shLib'); }
 async function doSignIn() { // Google sign-in (standalone site only); the page reloads so the account library loads and local maps join it
@@ -4466,6 +4491,7 @@ async function doSignOut() {
   try { await window.__fb.signOut(); } catch (e) {} location.reload();
 }
 function bindLib() {
+  bindFolderDrag();
   $('#libBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.nbk[data-open]')) { e.preventDefault(); closeSheets(); openMap(e.target.dataset.open, true); return; } },true);
   $('#libBody').addEventListener('keydown', e => { if (e.target.id === 'libFN' && e.key === 'Enter') { e.preventDefault(); commitFolderName(); } });
   $('#libBody').addEventListener('input', e => { if (e.target.id === 'libQ') { libQ = e.target.value; refreshLibList(); } });
@@ -4475,12 +4501,16 @@ function bindLib() {
     if (q('#libSignIn')) { doSignIn(); return; }
     if (q('#libSignOut')) { doSignOut(); return; }
     if (q('#libNew') || q('[data-newslot]')) { closeSheets(); newBlank(); return; }
+    { const gm = q('[data-lgm]'); if (gm) { libGroup = gm.dataset.lgm; saveLibGrp(); renderLib(); return; } }
+    { const lg = q('[data-lg]'); if (lg) { const k = lg.dataset.lg; if (libCol.has(k)) libCol.delete(k); else libCol.add(k); saveLibGrp(); renderLib(); return; } }
+    if (q('#lgAll')) { const gs = libGroups(libFilter(byRecent())); if (gs.some(g => !libCol.has(g.key))) gs.forEach(g => libCol.add(g.key)); else libCol.clear(); saveLibGrp(); renderLib(); return; }
     { const lv = q('[data-lv]'); if (lv) { libView = lv.dataset.lv; try { localStorage.setItem('zakerati.libview', libView); } catch (_) {} renderLib(); return; } }
     if (q('#libImp')) { $('#fileIn').click(); return; }
     if (q('#libExpAll')) { exportMaps(byRecent(), false); return; }
     const fo = q('[data-fold]'); if (fo) { libFolder = fo.dataset.fold; libAdding = libRenaming = libFDel = false; renderLib(); return; }
     const tg = q('[data-tag]'); if (tg) { const t = tg.dataset.tag; if (libTags.has(t)) libTags.delete(t); else libTags.add(t); renderLib(); return; }
     if (q('#libAddF')) { libAdding = true; libRenaming = false; renderLib(); setTimeout(() => { const i = $('#libFN'); i && i.focus(); }, 30); return; }
+    if (q('#libFUp') || q('#libFDn')) { const fs = allFolders(), i = fs.indexOf(libFolder), j = q('#libFUp') ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < fs.length) { [fs[i], fs[j]] = [fs[j], fs[i]]; setFolderList(fs); renderLib(); } return; }
     if (q('#libFRen')) { libRenaming = true; libAdding = false; renderLib(); setTimeout(() => { const i = $('#libFN'); i && i.select(); }, 30); return; }
     if (q('#libFNx')) { libAdding = libRenaming = false; renderLib(); return; }
     if (q('#libFNok')) { commitFolderName(); return; }
@@ -4497,10 +4527,17 @@ function bindLib() {
     }
   });
 }
+function bindFolderDrag() { // mouse: drag one folder chip onto another to put it in that place (touch uses the move buttons)
+  const root = $('#libBody'); let from = null;
+  root.addEventListener('dragstart', e => { const c = e.target.closest('[data-fold][draggable]'); if (!c || !c.dataset.fold || c.dataset.fold === '__none') return; from = c.dataset.fold; try { e.dataTransfer.setData('text/plain', from); } catch (_) {} });
+  root.addEventListener('dragover', e => { if (from && e.target.closest('[data-fold][draggable]')) e.preventDefault(); });
+  root.addEventListener('drop', e => { const c = e.target.closest('[data-fold][draggable]'); if (!from || !c) return; e.preventDefault(); const to = c.dataset.fold; if (!to || to === '__none' || to === from) { from = null; return; } const fs = allFolders().filter(f => f !== from); fs.splice(fs.indexOf(to), 0, from); from = null; setFolderList(fs); renderLib(); });
+  root.addEventListener('dragend', () => { from = null; });
+}
 function commitFolderName() {
   const name = cleanName($('#libFN') && $('#libFN').value); if (!name) { toast('اكتب اسماً للمجلد'); return; }
   if (libRenaming) {
-    const old = libFolder; if (name !== old) { Object.values(lib.maps).forEach(m => { if (m.folder === old) { m.folder = name; touchMap(m); } }); setFolderList((lib.folders || []).filter(f => f !== old).concat(name)); }
+    const old = libFolder; if (name !== old) { Object.values(lib.maps).forEach(m => { if (m.folder === old) { m.folder = name; touchMap(m); } }); setFolderList(allFolders().map(f => f === old ? name : f)); }
     libFolder = name;
   } else { if (!allFolders().includes(name)) setFolderList((lib.folders || []).concat(name)); libFolder = name; }
   libAdding = libRenaming = false; renderLib();
@@ -4515,6 +4552,7 @@ function openOrg(id) { orgId = id; const m = lib.maps[id]; if (!m) return; $('#o
 function renderOrg() {
   const m = lib.maps[orgId]; if (!m) return;
   const fs = allFolders();
+  $('#orgColors').innerHTML = `<button type="button" class="ocol auto${m.nc ? '' : ' on'}" data-onc="" aria-label="تلقائي">تلقائي</button>` + NBK.map(c => `<button type="button" class="ocol${m.nc === c ? ' on' : ''}" data-onc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('');
   $('#orgFolders').innerHTML = [['', 'بدون مجلد']].concat(fs.map(f => [f, '📁 ' + f])).map(([v, l]) => `<button class="fopt${(m.folder || '') === v ? ' on' : ''}" data-ofold="${esc(v)}" type="button">${esc(l)}${(m.folder || '') === v ? '<span class="ck">✓</span>' : ''}</button>`).join('');
   $('#orgTags').innerHTML = (m.tags || []).map(t => `<span class="tagchip">#${esc(t)}<button data-rmtag="${esc(t)}" type="button" aria-label="إزالة">×</button></span>`).join('') || '<span style="color:var(--muted);font-size:13px">لا توجد وسوم</span>';
   const sug = allTags().map(x => x[0]).filter(t => !(m.tags || []).includes(t)).slice(0, 12);
@@ -4526,6 +4564,7 @@ function orgAddTag(raw) {
   const next = cleanTags((m.tags || []).concat(parts)); if (next.length === (m.tags || []).length && (m.tags || []).length >= 10) toast('الحد الأقصى 10 وسوم'); m.tags = next; touchMap(m); renderOrg();
 }
 function bindOrg() {
+  $('#orgColors').addEventListener('click', e => { const b = e.target.closest('[data-onc]'); if (!b) return; const m = lib.maps[orgId]; if (!m) return; m.nc = cleanNc(b.dataset.onc); touchMap(m); renderOrg(); });
   $('#orgFolders').addEventListener('click', e => { const b = e.target.closest('[data-ofold]'); if (b) orgSetFolder(b.dataset.ofold); });
   $('#orgTags').addEventListener('click', e => { const b = e.target.closest('[data-rmtag]'); if (!b) return; const m = lib.maps[orgId]; if (m) { m.tags = (m.tags || []).filter(t => t !== b.dataset.rmtag); touchMap(m); renderOrg(); } });
   $('#orgSug').addEventListener('click', e => { const b = e.target.closest('[data-addtag]'); if (b) orgAddTag(b.dataset.addtag); });
@@ -4534,7 +4573,7 @@ function bindOrg() {
   const addFolder = () => { const i = $('#orgNewF'), name = cleanName(i.value); if (!name) return; if (!allFolders().includes(name)) setFolderList((lib.folders || []).concat(name)); i.value = ''; orgSetFolder(name); };
   $('#orgNewFok').onclick = addFolder; $('#orgNewF').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFolder(); } });
   $('#orgExp').onclick = () => { const m = lib.maps[orgId]; if (m) { exportMaps([m], true); } };
-  $('#orgDup').onclick = () => { const m = lib.maps[orgId]; if (!m) return; const t = clone(m.tree); t.text = (t.text || '') + ' (نسخة)'; const r = newRec(t, m.template, m.palette); r.folder = m.folder || ''; r.tags = (m.tags || []).slice(); persistLib(); schedulePush(300); toast('تم نسخ الخريطة'); closeOrg(); };
+  $('#orgDup').onclick = () => { const m = lib.maps[orgId]; if (!m) return; const t = clone(m.tree); t.text = (t.text || '') + ' (نسخة)'; const r = newRec(t, m.template, m.palette); r.folder = m.folder || ''; r.nc = m.nc || ''; r.tags = (m.tags || []).slice(); persistLib(); schedulePush(300); toast('تم نسخ الخريطة'); closeOrg(); };
   $('#orgDone').onclick = closeOrg; $('#xOrg').onclick = closeOrg;
 }
 function deleteMap(id) {
@@ -4646,7 +4685,7 @@ function purgeMaps(ids) {
   persistLib(); schedulePush(200); renderHome();
 }
 function homeAddFolder() { const i = $('#hmFN'), name = cleanName(i && i.value); if (!name) { toast('اكتب اسماً للمجلد'); return; } if (!allFolders().includes(name)) setFolderList((lib.folders || []).concat(name)); homeNewF = false; homeFolder = name; renderHome(); }
-function homeRenameFolder() { const i = $('#hmFR'), name = cleanName(i && i.value), old = homeFolder; if (!name) { toast('اكتب اسماً للمجلد'); return; } if (name !== old) { Object.values(lib.maps).forEach(m => { if (m.folder === old) { m.folder = name; touchMap(m); } }); setFolderList((lib.folders || []).filter(f => f !== old).concat(name)); } homeFolder = name; homeRen = false; renderHome(); }
+function homeRenameFolder() { const i = $('#hmFR'), name = cleanName(i && i.value), old = homeFolder; if (!name) { toast('اكتب اسماً للمجلد'); return; } if (name !== old) { Object.values(lib.maps).forEach(m => { if (m.folder === old) { m.folder = name; touchMap(m); } }); setFolderList(allFolders().map(f => f === old ? name : f)); } homeFolder = name; homeRen = false; renderHome(); }
 function homeDeleteFolder() { const name = homeFolder; Object.values(lib.maps).forEach(m => { if (m.folder === name) { m.folder = ''; touchMap(m); } }); setFolderList((lib.folders || []).filter(f => f !== name)); homeFolder = null; homeFDel = false; renderHome(); toast('حُذف المجلد وبقيت خرائطه'); }
 /* choose which blocks the home screen shows */
 function openHomeOpt() {
