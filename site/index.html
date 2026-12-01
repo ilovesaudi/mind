@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="2f359208">
+<meta name="app-build" content="93357e3b">
 <meta name="app-built" content="2026-12-01">
-<meta name="app-version" content="75">
+<meta name="app-version" content="76">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -552,6 +552,21 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .tn .shp path{fill:var(--fill);stroke:var(--c);stroke-width:2.2;stroke-linejoin:round}
 .tn.lv3 .shp path{fill:transparent}
 .tn.sh-dia{padding:16px 40px}.tn.sh-hex{padding:10px 30px}.tn.sh-oct{padding:11px 28px}.tn.sh-para{padding:8px 34px}.tn.sh-doc{padding:10px 24px 10px 30px}.tn.sh-tag{padding:8px 24px 8px 34px}.tn.sh-chev{padding:8px 34px}.tn.sh-cloud{padding:18px 36px}
+
+/* more node shapes: outlines in an SVG layer (like the older ones), plain CSS ones, and marks around the text */
+.tn.sh-trap,.tn.sh-trapi,.tn.sh-snip,.tn.sh-ribbon,.tn.sh-gem,.tn.sh-shield,.tn.sh-heart,.tn.sh-star,.tn.sh-rarr,.tn.sh-larr,.tn.sh-drop,.tn.sh-cyl,.tn.sh-docs,.tn.sh-wave,.tn.sh-sub,.tn.sh-delay,.tn.sh-mrg,.tn.sh-ext{background:transparent!important;border:0!important;isolation:isolate;border-radius:0}
+.tn.sh-trap,.tn.sh-trapi{padding:8px 34px}.tn.sh-snip{padding:9px 26px 12px}.tn.sh-ribbon{padding:8px 36px}.tn.sh-gem{padding:12px 36px 22px}.tn.sh-shield{padding:16px 34px 24px;min-width:82px}.tn.sh-heart{padding:20px 38px 32px;min-width:96px;aspect-ratio:1.12}
+.tn.sh-star{padding:26px 36px 30px;min-width:104px;aspect-ratio:1.05}.tn.sh-rarr{padding:14px 40px 14px 26px}.tn.sh-larr{padding:14px 26px 14px 40px}.tn.sh-drop{padding:30px 30px 18px;min-width:84px;aspect-ratio:.95}.tn.sh-cyl{padding:24px 26px 14px}.tn.sh-docs{padding:14px 24px 20px 32px}.tn.sh-wave{padding:10px 24px 22px}.tn.sh-sub{padding:8px 32px}.tn.sh-delay{padding:8px 32px 8px 22px}.tn.sh-mrg{padding:12px 40px 34px}.tn.sh-ext{padding:30px 40px 12px}
+.tn.sh-circ{border-radius:50%;aspect-ratio:1;padding:12px 16px;min-width:58px}
+.tn.sh-dline{background:transparent!important;color:var(--ink)!important;border:0;border-bottom:6px double var(--c);border-radius:0;padding:5px 10px}
+.tn.sh-barR,.tn.sh-barL{border-radius:8px;--bar:color-mix(in srgb,var(--c) 58%,#000)}.tn.sh-barR{border-right:8px solid var(--bar)}.tn.sh-barL{border-left:8px solid var(--bar)}
+.tn.sh-qt,.tn.sh-br,.tn.sh-sq,.tn.sh-pa,.tn.sh-an,.tn.sh-gu,.tn.sh-cn,.tn[data-bg].sh-qt,.tn[data-bg].sh-br,.tn[data-bg].sh-sq,.tn[data-bg].sh-pa,.tn[data-bg].sh-an,.tn[data-bg].sh-gu,.tn[data-bg].sh-cn{background:transparent!important;border:0!important;color:var(--ink)!important;padding:5px 34px;border-radius:0}
+.tn.sh-cn{padding:12px 26px}
+.tn .dco{position:absolute;top:50%;transform:translateY(-50%);font-size:2.4em;line-height:1;font-weight:300;color:var(--c);direction:ltr;unicode-bidi:isolate-override;pointer-events:none}.tn .dco.l{left:3px}.tn .dco.r{right:3px}
+.tn.sh-qt .dco{font-size:3em;top:60%}
+.tn .dco.cn{width:14px;height:14px;font-size:0;transform:none;border:0 solid var(--c)}.tn .dco.cn.tl{left:0;top:0;border-top-width:3px;border-left-width:3px}.tn .dco.cn.br{right:0;top:auto;bottom:0;border-bottom-width:3px;border-right-width:3px}
+.shgrp{font-size:12.5px;font-weight:700;color:var(--muted);margin:12px 2px 6px}.shgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:7px}
+.shb{aspect-ratio:1.3;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:7px;cursor:pointer}.shb svg{width:100%;height:100%;overflow:visible}.shb:hover{border-color:var(--muted)}.shb.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .tn.sh-line{background:transparent!important;color:var(--ink)!important;border:0;border-bottom:3px solid var(--c);border-radius:0;padding:5px 10px}
 .sgrp{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 6px}
 .srow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -1384,11 +1399,28 @@ const FONTS = { plex: ['الافتراضي', ''], tahoma: ['Tahoma', "Tahoma,'Se
   inter: ['Inter (للأرقام واللاتينية)', "'Inter','IBM Plex Sans Arabic',sans-serif"],
   manrope: ['Manrope (للأرقام واللاتينية)', "'Manrope','IBM Plex Sans Arabic',sans-serif"] };
 const NOTE_COL = { y: '#FFE98A', p: '#FFC4D4', b: '#BDE3FF', g: '#C6F0BE', o: '#FFD2A0', v: '#DCCBFF' };
-const SHAPES = { pill: 'كبسولة', round: 'مستطيل مدوّر', rect: 'مستطيل', ell: 'بيضاوي', line: 'خط سفلي', dia: 'معيّن', hex: 'سداسي', oct: 'مثمّن', para: 'متوازي أضلاع', doc: 'مستند', tag: 'وسم', chev: 'سهم', cloud: 'سحابة' };
+const SHAPES = { pill: 'كبسولة', round: 'مستطيل مدوّر', rect: 'مستطيل', ell: 'بيضاوي', circ: 'دائرة', line: 'خط سفلي', dline: 'خط مزدوج', dia: 'معيّن', hex: 'سداسي', oct: 'مثمّن', para: 'متوازي أضلاع', trap: 'شبه منحرف', trapi: 'منحرف معكوس',
+  snip: 'زاوية مقصوصة', doc: 'مستند', tag: 'وسم', chev: 'سهم', cloud: 'سحابة', ribbon: 'شريط', gem: 'جوهرة', shield: 'درع', heart: 'قلب', star: 'نجمة', rarr: 'سهم يمين', larr: 'سهم يسار', drop: 'قطرة', barR: 'شريط يمين', barL: 'شريط يسار',
+  qt: 'اقتباس', br: 'أقواس معقوفة', sq: 'أقواس مربعة', pa: 'أقواس', an: 'أقواس زاوية', gu: 'علامتا تنصيص', cn: 'زوايا',
+  sub: 'عملية جاهزة', cyl: 'قاعدة بيانات', docs: 'مستندات', wave: 'مستند متموج', delay: 'تأخير', mrg: 'دمج', ext: 'استخراج' };
+const SHAPE_GROUPS = [['أساسي', ['pill', 'round', 'rect', 'ell', 'circ', 'line', 'dline', 'dia', 'hex', 'oct', 'para', 'trap', 'trapi']], ['متقدم', ['snip', 'doc', 'tag', 'chev', 'cloud', 'ribbon', 'gem', 'shield', 'heart', 'star', 'rarr', 'larr', 'drop', 'barR', 'barL']], ['تأكيد', ['qt', 'br', 'sq', 'pa', 'an', 'gu', 'cn']], ['مخطط تدفق', ['sub', 'cyl', 'docs', 'wave', 'delay', 'mrg', 'ext']]];
 const SHAPE_SVG = { // outline of the shapes the CSS box cannot draw (a stretched 100x100 box, so they fit any text)
   dia: 'M50 1 99 50 50 99 1 50Z', hex: 'M14 1H86L99 50 86 99H14L1 50Z', oct: 'M24 1H76L99 24V76L76 99H24L1 76V24Z', para: 'M16 1H99L84 99H1Z',
   doc: 'M1 1H76L99 24V99H1Z M76 1V24H99', tag: 'M18 1H99V99H18L1 50Z', chev: 'M99 1H22L1 50 22 99H99L78 50Z',
-  cloud: 'M24 82C8 82 2 62 14 52 4 36 22 18 38 26 46 6 76 6 82 28 100 28 104 54 90 62 98 80 78 90 66 82 56 94 36 94 24 82Z' };
+  cloud: 'M24 82C8 82 2 62 14 52 4 36 22 18 38 26 46 6 76 6 82 28 100 28 104 54 90 62 98 80 78 90 66 82 56 94 36 94 24 82Z',
+  trap: 'M16 1H84L99 99H1Z', trapi: 'M1 1H99L84 99H16Z', snip: 'M1 1H99V76L76 99H1Z', ribbon: 'M1 1H99L84 50 99 99H1L16 50Z', gem: 'M24 1H76L99 34 50 99 1 34Z M1 34H99',
+  shield: 'M50 1 99 12V48C99 76 78 92 50 99 22 92 1 76 1 48V12Z',
+  heart: 'M50 94C14 66 3 46 3 30 3 14 15 5 29 5 39 5 47 11 50 20 53 11 61 5 71 5 85 5 97 14 97 30 97 46 86 66 50 94Z',
+  star: 'M50 3 62 36 97 38 70 60 79 95 50 75 21 95 30 60 3 38 38 36Z',
+  rarr: 'M1 28H66V4L99 50 66 96V72H1Z', larr: 'M99 28H34V4L1 50 34 96V72H99Z',
+  drop: 'M50 2C62 20 94 44 94 66 94 86 74 98 50 98 26 98 6 86 6 66 6 44 38 20 50 2Z',
+  cyl: 'M1 14C1 -2 99 -2 99 14V86C99 102 1 102 1 86Z M1 14C1 30 99 30 99 14',
+  docs: 'M14 1H99V78H86V99H1V14H14Z M14 14H86V78H14Z', wave: 'M1 1H99V84C82 74 66 74 50 84 34 94 17 94 1 84Z', sub: 'M1 1H99V99H1Z M12 1V99 M88 1V99',
+  delay: 'M1 1H58C82 1 99 22 99 50 99 78 82 99 58 99H1Z', mrg: 'M1 1H99L50 99Z', ext: 'M50 1 99 99H1Z' };
+const SHAPE_DECO = { qt: ['“', '”'], br: ['{', '}'], sq: ['[', ']'], pa: ['(', ')'], an: ['‹', '›'], gu: ['«', '»'] }; // marks around the text, no box: drawn as real text so the picture and vector exports keep them
+const SHAPE_PV = { pill: '<rect x="4" y="26" width="92" height="48" rx="24"/>', round: '<rect x="4" y="26" width="92" height="48" rx="12"/>', rect: '<rect x="4" y="26" width="92" height="48" rx="2"/>', ell: '<ellipse cx="50" cy="50" rx="46" ry="26"/>', circ: '<circle cx="50" cy="50" r="36"/>',
+  line: '<path d="M6 72H94"/>', dline: '<path d="M6 64H94M6 76H94"/>', barR: '<rect x="4" y="26" width="92" height="48" rx="6"/><path d="M90 26V74" stroke-width="9"/>', barL: '<rect x="4" y="26" width="92" height="48" rx="6"/><path d="M10 26V74" stroke-width="9"/>', cn: '<path d="M6 36V16H26M94 64V84H74"/>' };
+const shapeDeco = sh => SHAPE_DECO[sh] ? `<span class="dco l" aria-hidden="true">${SHAPE_DECO[sh][0]}</span><span class="dco r" aria-hidden="true">${SHAPE_DECO[sh][1]}</span>` : sh === 'cn' ? '<span class="dco cn tl" aria-hidden="true"></span><span class="dco cn br" aria-hidden="true"></span>' : '';
 const shapeSvg = sh => SHAPE_SVG[sh] ? `<svg class="shp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${SHAPE_SVG[sh]}" vector-effect="non-scaling-stroke"/></svg>` : '';
 function styCss(s) { // text style of one node -> inline css
   if (!s) return ''; let o = '';
@@ -1417,6 +1449,7 @@ function treeNode(n, depth, ci, side, deep) {
   { const rv = CO_R.get(n.id); if (rv) { e.style.marginTop = e.style.marginBottom = rv + 'px'; e._mv = rv; } }
   e.style.setProperty('--c', depth === 0 ? 'var(--ink)' : cv(ci)); if (depth > 0) e.style.setProperty('--on-c', onc(ci));
   if (n.sty && SHAPE_SVG[n.sty.sh]) e.insertAdjacentHTML('afterbegin', shapeSvg(n.sty.sh));
+  if (n.sty && (SHAPE_DECO[n.sty.sh] || n.sty.sh === 'cn')) e.insertAdjacentHTML('afterbegin', shapeDeco(n.sty.sh));
   if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none')) { e.dataset.bg = '1'; e.style.setProperty('--fill', n.sty.bg === 'none' ? 'transparent' : n.sty.bg); e.style.color = n.sty.bg === 'none' ? 'var(--ink)' : onc(n.sty.bg); }
   e.dataset.side = side;
   if (depth > 0 && n.children.length) {
@@ -3062,6 +3095,8 @@ async function ufAdd(file) {
 async function ufDel(key) { await ufTx('readwrite', st => st.delete(key)); delete FONTS[key]; }
 const ufKeys = () => Object.keys(FONTS).filter(k => /^u_/.test(k));
 const fontSel = (cur, attr, first) => `<select class="fsel" ${attr} aria-label="الخط"><option value=""${!cur || cur === 'plex' ? ' selected' : ''}>${first}</option>${Object.keys(FONTS).filter(k => k !== 'plex').map(k => `<option value="${k}"${cur === k ? ' selected' : ''}>${FONTS[k][0]}</option>`).join('')}</select>`;
+const shapePv = id => `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${SHAPE_PV[id] || (SHAPE_SVG[id] ? `<path d="${SHAPE_SVG[id]}"/>` : SHAPE_DECO[id] ? `<text x="4" y="78" font-size="80" fill="currentColor" stroke="none" style="direction:ltr">${SHAPE_DECO[id][0]}</text><text x="52" y="78" font-size="80" fill="currentColor" stroke="none" style="direction:ltr">${SHAPE_DECO[id][1]}</text>` : '')}</svg>`;
+const shapePicker = cur => SHAPE_GROUPS.map(([g, ids]) => `<div class="shgrp">${g}</div><div class="shgrid">${ids.map(id => `<button type="button" class="shb${cur === id ? ' on' : ''}" data-sh="${id}" title="${SHAPES[id]}" aria-label="${SHAPES[id]}" aria-pressed="${cur === id}">${shapePv(id)}</button>`).join('')}</div>`).join('');
 function styText(n) {
   const s = n.sty || {}, te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cs = te && getComputedStyle(te), size = s.fs || (cs ? Math.round(parseFloat(cs.fontSize)) : 16), bold = s.b === 1 || (s.b == null && cs && parseInt(cs.fontWeight, 10) >= 600);
   return `<div class="srow"><label>الخط</label>${fontSel(s.ff, 'data-nff', 'كما الخريطة')}</div>
@@ -3071,7 +3106,7 @@ function styText(n) {
   <div class="srow"><label>تظليل النص</label><div class="sws"><button type="button" class="sw auto${!s.hl ? ' on' : ''}" data-hl="">بلا</button>${STY_HL.map(c => `<button type="button" class="sw${(s.hl || '').toUpperCase() === c ? ' on' : ''}" data-hl="${c}" style="--c:${c}" aria-label="تظليل ${c}"></button>`).join('')}<label class="sw custom" aria-label="لون تظليل مخصص"><input type="color" data-hlc value="${isHex(s.hl) ? s.hl : '#FFE27A'}"></label></div></div>
   <div class="srow"><label>خلفية العقدة</label><div class="sws">${STY_BG.map(c => `<button type="button" class="sw${(s.bg || '').toUpperCase() === c ? ' on' : ''}" data-bg="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<label class="sw custom" aria-label="لون مخصص"><input type="color" data-bgc value="${isHex(s.bg) ? s.bg : '#FFF3BF'}"></label><button type="button" class="sw auto${s.bg === 'none' ? ' on' : ''}" data-bg="none">شفافة</button><button type="button" class="sw auto${!s.bg ? ' on' : ''}" data-bg="">تلقائية</button></div></div>
   <div class="srow"><label>المحاذاة</label>${seg([['r', 'يمين'], ['c', 'وسط'], ['l', 'يسار']], s.al || 'c', 'data-al')}</div>
-  <div class="srow"><label>الشكل</label>${seg(Object.entries(SHAPES), s.sh || '', 'data-sh')}</div>
+  <div class="sgrp">الشكل</div>${shapePicker(s.sh || '')}
   <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>
   <div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>`;
 }
