@@ -4776,9 +4776,10 @@ const homeFlag = v => { try { if (v) sessionStorage.setItem('zakerati.view', 'ho
 function showHome() {
   closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
   const c = lib.maps[lib.current]; if (c && c.tmp) { const other = byRecent()[0]; if (other) openMap(other.id, false, true, true); } // an untouched new map is simply dropped (openMap removes it)
-  homeOn = true; homeFlag(true); homeFolder = null; homeOpen.clear(); homeRen = homeFDel = homeNewF = false; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = 0; persistLib();
+  homeOn = true; homeFlag(true); homeFolder = null; homeRen = homeFDel = homeNewF = false; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = homeScroll; homeScroll = 0; persistLib(); // the folder groups keep the state they had when you left (they start folded only when the site is opened)
 }
-function hideHome() { if (!homeOn) return; homeOn = false; homeFlag(false); $('#home').hidden = true; $('#app').classList.remove('homeon'); }
+let homeScroll = 0;
+function hideHome() { if (!homeOn) return; homeScroll = $('#home').scrollTop; homeOn = false; homeFlag(false); $('#home').hidden = true; $('#app').classList.remove('homeon'); }
 function newBlankMap(folder) { // the new map is temporary: it is kept only once something is written in it
   const c = lib.maps[lib.current]; if (c && !c.tmp) lib.lastReal = c.id;
   const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; if (folder) r.folder = folder; openMap(r.id, true); select('root'); setTimeout(() => startEdit('root', true), 120);

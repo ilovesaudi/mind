@@ -23,6 +23,10 @@ const { chromium } = require('playwright');
   // open a card and the ⋯ organiser
   await p2.click('.hm-groups .nbk[data-hmap] .nbo >> nth=0'); await p2.waitForTimeout(400); ok(await p2.locator('#shOrg.on').count() === 1, '⋯ on a card opens the organiser'); await p2.click('#orgDone'); await p2.waitForTimeout(300);
   await p2.click('.hm-groups .nbk[data-hmap] >> nth=0'); await p2.waitForTimeout(1200); ok(!(await p2.locator('#home').isVisible()), 'a card opens the map');
-  await p2.click('#bClose'); await p2.waitForTimeout(600); ok(await p2.locator('.hm-groups .lgrp.off').count() === 4, 'back on home everything is collapsed again');
+  await p2.click('#bClose'); await p2.waitForTimeout(600); ok(await p2.locator('.hm-groups .lgrp:not(.off)').count() === 1 && await p2.locator('.hm-groups .nbk[data-hmap]').count() === 2, 'back on home the opened folder is still open (state kept)');
+  await p2.click('[data-hgall]'); await p2.waitForTimeout(300); await p2.locator('.hm-groups .nbk[data-hmap]').last().scrollIntoViewIfNeeded(); const y0 = await p2.evaluate(() => document.querySelector('#home').scrollTop);
+  await p2.locator('.hm-groups .nbk[data-hmap]').first().click(); await p2.waitForTimeout(1000); await p2.click('#bClose'); await p2.waitForTimeout(700);
+  ok(await p2.locator('.hm-groups .lgrp.off').count() === 0, 'after «expand all» it comes back expanded'); const y1 = await p2.evaluate(() => document.querySelector('#home').scrollTop); ok(Math.abs(y1 - y0) < 6, 'and at the same scroll position (' + y0 + ' → ' + y1 + ')');
+  await p2.reload(); await p2.waitForTimeout(3000); ok(await p2.locator('.hm-groups .lgrp.off').count() === 4, 'a fresh visit starts folded');
   console.log(errs.join('\n') || 'no errors'); await b.close();
 })();
