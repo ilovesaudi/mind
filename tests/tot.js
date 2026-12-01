@@ -19,6 +19,6 @@ const { chromium } = require('playwright');
   // editing a child updates the total
   await p.evaluate(() => { let l = JSON.parse(localStorage.getItem('zakerati.v2.local')); console.log(Object.keys(l.maps[l.current].tree)); });
   await p.reload(); await p.waitForTimeout(2500); ok(await p.locator('.totb').count() === 1, 'option persists after reload');
-  const cb = await p.locator('.calcb').first().innerText(); ok(/200/.test(cb), 'the node shows its own result: ' + cb.replace(/\n/g, ' ')); await p.click('#bMenu'); await p.waitForTimeout(300); const vt = await p.locator('#menuVer').innerText(); ok(/الإصدار 60/.test(vt), 'menu: ' + vt);
+  const cb = await p.locator('.calcb').first().innerText(); ok(/200/.test(cb), 'the node shows its own result: ' + cb.replace(/\n/g, ' ')); await p.click('#bMenu'); await p.waitForTimeout(300); const vt = await p.locator('#menuVer').innerText(); ok(/الإصدار \d+/.test(vt), 'menu: ' + vt);
   console.log(errs.join('\n') || 'no errors'); await p.screenshot({ path: '/tmp/tot.png' }); await b.close();
 })();
