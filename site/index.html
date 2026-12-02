@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="96578762">
+<meta name="app-build" content="f6e10876">
 <meta name="app-built" content="2026-12-02">
-<meta name="app-version" content="81">
+<meta name="app-version" content="82">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -4723,9 +4723,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && clo
 
 /* ---------- sharing a map by link: view-only, a fixed copy or a live one, an optional password (the text is encrypted in this browser) ---------- */
 const SH_ID_RE = /^[A-Za-z0-9_-]{10,64}$/;
-function cleanSh(o) { if (!o || typeof o !== 'object' || !SH_ID_RE.test(String(o.id || ''))) return undefined; return { id: String(o.id), live: o.live ? 1 : 0, ex: +o.ex > 0 ? Math.round(+o.ex) : 0, pw: o.pw ? 1 : 0, hn: o.hn ? 1 : 0, hl: o.hl ? 1 : 0, hi: o.hi ? 1 : 0, at: +o.at || 0 }; }
+function cleanSh(o) { if (!o || typeof o !== 'object' || !SH_ID_RE.test(String(o.id || ''))) return undefined; return { id: String(o.id), live: o.live ? 1 : 0, ex: +o.ex > 0 ? Math.round(+o.ex) : 0, pw: o.pw ? 1 : 0, hn: o.hn ? 1 : 0, hl: o.hl ? 1 : 0, hi: o.hi ? 1 : 0, nm: o.nm ? 1 : 0, th: o.th ? 1 : 0, at: +o.at || 0 }; }
 const shRand = () => { const u = crypto.getRandomValues(new Uint8Array(12)); let t = ''; u.forEach(c => t += String.fromCharCode(c)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_'); };
-const shLink = id => location.origin === 'null' || location.protocol === 'file:' ? location.href.split('#')[0] + '#s/' + id : location.origin + location.pathname + '#s/' + id;
+const SHARE_HOST = ''; // set to 'https://s.qatif.link' once the Worker is deployed. A small Cloudflare Worker (tools/share-worker) answers here with a preview card carrying the map's name, then sends the visitor on to the app
+const shSlug = t => encodeURIComponent(String(t || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/, ''));
+function shLink(o, title) {
+  if (SHARE_HOST && location.hostname === 'mind.qatif.link') { const sl = o.nm && !o.pw ? shSlug(fieldsPlain(title || '')) : ''; return SHARE_HOST + '/' + o.id + (sl ? '/' + sl : ''); }
+  return location.protocol === 'file:' ? location.href.split('#')[0] + '#s/' + o.id : location.origin + location.pathname + '#s/' + o.id;
+}
 const shB64 = u => { let t = ''; u.forEach(c => t += String.fromCharCode(c)); return btoa(t); };
 const shUnb = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 async function shKey(pw, salt) { const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
@@ -4739,16 +4744,34 @@ function shBody(m) { // what the viewer receives: the map, minus whatever the ow
   walk(tree, n => { if (o.hn) { delete n.note; delete n.desc; delete n.nc; } if (o.hl) { delete n.link; delete n.ml; } if (o.hi) { delete n.img; delete n.iw; delete n.ih; } });
   return JSON.stringify({ title: m.title, template: m.template, palette: m.id === lib.current ? state.palette : (m.palette || 'default'), tree }, compactReplacer);
 }
-async function shPublish(m) { // → 'ok' | 'nouser' | 'nopw' | 'big' | 'fail'
+const shThC = {}; // the last thumbnail made for each link (kept in memory only)
+async function shThumb(m, force) { // a 1200x630 picture of the open map for the link's preview card; '' when it cannot be made
+  const c = shThC[m.id];
+  if (m.id !== lib.current || !layout) { if (c) return c.b; try { const old = await window.__fb.shareGet(m.sh.id); return old && old.th ? old.th : ''; } catch (_) { return ''; } }
+  if (!force && c && Date.now() - c.at < 6e5) return c.b;
+  try {
+    const { cv } = await renderCanvas({ light: true, longest: 1800 }), W = 1200, H = 630, o = document.createElement('canvas'); o.width = W; o.height = H;
+    const x = o.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+    const k = Math.min((W - 90) / cv.width, (H - 70) / cv.height, 1.6), w = cv.width * k, h = cv.height * k; x.drawImage(cv, (W - w) / 2, (H - h) / 2, w, h);
+    const b = o.toDataURL('image/jpeg', .8).split(',')[1] || ''; shThC[m.id] = { b, at: Date.now() }; return b;
+  } catch (_) { return c ? c.b : ''; }
+}
+async function shPublish(m, live) { // → 'ok' | 'nouser' | 'nopw' | 'big' | 'fail'
   const fb = window.__fb, u = fb && fb.user && fb.user(); if (!fb || !fb.shareSet || !u) return 'nouser';
-  const o = m.sh; let body = { p: shBody(m), enc: null };
+  const o = m.sh; let body = { p: shBody(m), enc: null }, ti = '', ds = '', th = '';
   if (o.pw) { const pw = shPwGet(o.id); if (!pw) return 'nopw'; try { body = await shEnc(body.p, pw); } catch (_) { return 'fail'; } }
-  if (new TextEncoder().encode(body.p).length > 900000) return 'big';
-  try { await fb.shareSet(o.id, { owner: u.uid, p: body.p, enc: body.enc || null, live: o.live ? 1 : 0, exp: o.ex || 0, t: Date.now(), v: 1 }); } catch (e) { return 'fail'; }
+  else { // what the preview card may show (never for a protected link)
+    if (o.nm) { ti = (fieldsPlain(m.title || '').trim() || 'خريطة').slice(0, 80); ds = 'خريطة ذهنية · ' + (1 + countAll(m.id === lib.current ? state.tree : m.tree)) + ' عقدة'; }
+    if (o.th && !o.hn && !o.hi) th = await shThumb(m, !live);
+  }
+  const size = x => new TextEncoder().encode(x).length;
+  if (th && size(body.p) + th.length > 900000) th = '';
+  if (size(body.p) > 900000) return 'big';
+  try { await fb.shareSet(o.id, { owner: u.uid, p: body.p, enc: body.enc || null, live: o.live ? 1 : 0, exp: o.ex || 0, t: Date.now(), v: 1, ti, ds, th }); } catch (e) { return 'fail'; }
   o.at = Date.now(); persistLib(); return 'ok';
 }
 let shLiveT = 0;
-function shLiveSoon(id) { clearTimeout(shLiveT); shLiveT = setTimeout(async () => { const m = lib.maps[id]; if (m && m.sh && m.sh.live) { const r = await shPublish(m); if (r === 'ok' && shMapId === id && $('#shShare').classList.contains('on')) renderShare(); } }, 5000); }
+function shLiveSoon(id) { clearTimeout(shLiveT); shLiveT = setTimeout(async () => { const m = lib.maps[id]; if (m && m.sh && m.sh.live) { const r = await shPublish(m, true); if (r === 'ok' && shMapId === id && $('#shShare').classList.contains('on')) renderShare(); } }, 5000); }
 function shDrop(m) { const fb = window.__fb; if (fb && fb.shareDelete && m.sh) fb.shareDelete(m.sh.id).catch(() => {}); shPwSet(m.sh.id, ''); }
 let shMapId = null, shBusy = false, shConf = false, shConfT = 0;
 function openShare(id) { const m = lib.maps[id || lib.current]; if (!m) return; closeMenu(); closeSheets(); shMapId = m.id; shBusy = false; shConf = false; renderShare(); openSheet('shShare'); }
@@ -4759,14 +4782,17 @@ function renderShare() {
   if (!fb || !fb.shareSet) { b.innerHTML = '<p class="shnote">المشاركة بالرابط متاحة في الموقع الكامل (mind.qatif.link) بعد تسجيل الدخول.</p>'; return; }
   if (!u) { b.innerHTML = '<p class="shnote">لإنشاء رابط مشاركة سجّل الدخول بحساب Google أولاً (من شعار «ذاكرتي» في الأعلى). الرابط يبقى مرتبطاً بحسابك فتتحكم به وتوقفه متى شئت.</p>'; return; }
   if (!o) { b.innerHTML = '<p class="shnote">أنشئ رابطاً يستطيع أي شخص معه الرابط أن يشاهد هذه الخريطة <b>للعرض فقط</b>، دون حساب. لا يستطيع التعديل، ويمكنك لاحقاً إيقاف الرابط أو حمايته بكلمة مرور.</p><button class="btn" id="shOn" type="button">إنشاء رابط للمشاركة</button>'; return; }
-  const link = shLink(o.id), sw = (k, on) => `<button type="button" class="shsw${on ? ' on' : ''}" data-shh="${k}" role="switch" aria-checked="${on ? 'true' : 'false'}"></button>`;
+  const link = shLink(o, m.title), sp = (k, on, dis) => `<button type="button" class="shsw${on && !dis ? ' on' : ''}" data-shp="${k}" role="switch" aria-checked="${on && !dis ? 'true' : 'false'}"${dis ? ' disabled style="opacity:.45"' : ''}></button>`, sw = (k, on) => `<button type="button" class="shsw${on ? ' on' : ''}" data-shh="${k}" role="switch" aria-checked="${on ? 'true' : 'false'}"></button>`;
   const days = o.ex ? Math.max(1, Math.ceil((o.ex - Date.now()) / 864e5)) : 0, expTxt = o.ex ? (o.ex < Date.now() ? 'انتهى الرابط' : 'ينتهي بعد ' + days + (days === 1 ? ' يوم' : ' أيام')) : 'لا ينتهي';
-  b.innerHTML = `<div class="shl"><input id="shLink" readonly value="${esc(link)}" aria-label="رابط المشاركة"><button type="button" data-shcopy>نسخ</button>${navigator.share ? '<button type="button" class="o" data-shshare>مشاركة…</button>' : ''}</div>
+  b.innerHTML = `<div class="shl"><input id="shLink" readonly value="${esc(decodeURI(link))}" aria-label="رابط المشاركة"><button type="button" data-shcopy>نسخ</button>${navigator.share ? '<button type="button" class="o" data-shshare>مشاركة…</button>' : ''}</div>
     <div class="shnote">${o.live ? 'الرابط «حيّ»: يتحدّث عند كل تعديل تجريه.' : (o.at ? 'نسخة ثابتة من ' + new Date(o.at).toLocaleString('ar', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) + '. لن يرى المشاهد تعديلاتك اللاحقة حتى تضغط «تحديث الرابط».' : '')}</div>
     <div class="shk">نوع المشاركة</div><div class="shseg"><button type="button" data-shmode="0" class="${o.live ? '' : 'on'}">نسخة ثابتة<small>كما هي الآن</small></button><button type="button" data-shmode="1" class="${o.live ? 'on' : ''}">حيّة<small>تتحدث مع كل تعديل</small></button></div>
     ${o.live ? '' : '<button type="button" class="btn-s" data-shre style="width:100%;margin-top:10px">تحديث الرابط بآخر تعديلاتي</button>'}
     <div class="shk">ما يظهر للمشاهد</div>
     <div class="shr"><span>الملاحظات والوصف</span>${sw('n', !o.hn)}</div><div class="shr"><span>الروابط</span>${sw('l', !o.hl)}</div><div class="shr"><span>الصور</span>${sw('i', !o.hi)}</div>
+    <div class="shk">معاينة الرابط عند إرساله (واتساب، آيمسج…)</div>
+    <div class="shr"><span>إظهار اسم الخريطة</span>${sp('nm', o.nm, o.pw)}</div><div class="shr"><span>إظهار صورة مصغرة للخريطة${o.hn || o.hi ? '<small>تتعطل مع إخفاء الوصف أو الصور</small>' : ''}</span>${sp('th', o.th, o.pw || o.hn || o.hi)}</div>
+    ${o.pw ? '<div class="shnote">الرابط المحمي بكلمة مرور تظهر معاينته عامة 🔒 دون اسم أو صورة.</div>' : ''}
     <div class="shk">كلمة المرور (اختيارية)</div>
     <div class="shnote${o.pw && !shPwGet(o.id) ? ' w' : ''}">${o.pw ? (shPwGet(o.id) ? 'الرابط محمي. النص مشفّر على جهازك قبل الرفع، ولا نعرف كلمة المرور ولا نستطيع استرجاعها.' : 'الرابط محمي، لكن كلمة المرور غير محفوظة على هذا الجهاز، فأعد تعيينها هنا لتحديث الرابط.') : 'اتركها فارغة ليفتح الرابط مباشرة. ومع كلمة المرور يُشفَّر محتوى الخريطة قبل رفعه.'}</div>
     <div class="shpw"><input id="shPw" type="text" autocomplete="off" placeholder="${o.pw ? 'كلمة مرور جديدة' : 'كلمة المرور'}" maxlength="64"><button type="button" class="btn-s" data-shpw>${o.pw ? 'تغيير' : 'تعيين'}</button>${o.pw ? '<button type="button" class="btn-s" data-shpwx>إزالة</button>' : ''}</div>
@@ -4783,15 +4809,16 @@ function bindShare() {
   $('#shBody').addEventListener('click', async e => {
     const q = a => e.target.closest(a), m = lib.maps[shMapId]; if (!m) return;
     if (q('#shOn')) {
-      if (shBusy) return; shBusy = true; m.sh = { id: shRand(), live: 0, ex: 0, pw: 0, hn: 0, hl: 0, hi: 0, at: 0 }; const r = await shPublish(m); shBusy = false;
+      if (shBusy) return; shBusy = true; m.sh = { id: shRand(), live: 0, ex: 0, pw: 0, hn: 0, hl: 0, hi: 0, nm: 1, th: 1, at: 0 }; const r = await shPublish(m); shBusy = false;
       if (r === 'ok') { touchMap(m); toast('أُنشئ الرابط'); } else { delete m.sh; toast(SH_MSG[r] || SH_MSG.fail); } renderShare(); return;
     }
     if (!m.sh) return;
-    if (q('[data-shcopy]')) { const l = shLink(m.sh.id); try { await navigator.clipboard.writeText(l); toast('نُسخ الرابط'); } catch (_) { const i = $('#shLink'); i.focus(); i.select(); toast('حدّد الرابط وانسخه'); } return; }
-    if (q('[data-shshare]')) { try { await navigator.share({ title: m.title, url: shLink(m.sh.id) }); } catch (_) {} return; }
+    if (q('[data-shcopy]')) { const l = shLink(m.sh, m.title); try { await navigator.clipboard.writeText(l); toast('نُسخ الرابط'); } catch (_) { const i = $('#shLink'); i.focus(); i.select(); toast('حدّد الرابط وانسخه'); } return; }
+    if (q('[data-shshare]')) { try { await navigator.share({ title: m.title, url: shLink(m.sh, m.title) }); } catch (_) {} return; }
     const md = q('[data-shmode]'); if (md) { const v = md.dataset.shmode === '1' ? 1 : 0; if (v !== m.sh.live) shApply(o => { o.live = v; }, v ? 'صار الرابط حيّاً' : 'صار الرابط نسخة ثابتة'); return; }
     if (q('[data-shre]')) { shApply(() => {}, 'حُدّث الرابط'); return; }
     const h = q('[data-shh]'); if (h) { const k = { n: 'hn', l: 'hl', i: 'hi' }[h.dataset.shh]; shApply(o => { o[k] = o[k] ? 0 : 1; }); return; }
+    const sq = q('[data-shp]'); if (sq) { const k = sq.dataset.shp; shApply(o => { o[k] = o[k] ? 0 : 1; }); return; }
     if (q('[data-shpw]')) { const v = $('#shPw').value.trim(); if (v.length < 4) { toast('كلمة المرور أقصر من 4 أحرف'); return; } shApply(o => { o.pw = 1; shPwSet(o.id, v); }, 'حُمي الرابط بكلمة مرور'); return; }
     if (q('[data-shpwx]')) { shApply(o => { o.pw = 0; shPwSet(o.id, ''); }, 'أُزيلت كلمة المرور'); return; }
     if (q('#shOff')) {
