@@ -245,6 +245,12 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .stkcats{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px}.stkcats .chip{flex:none}
 .stkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:2px 0 10px}.stkb{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1.5px solid transparent;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:14px;padding:6px;cursor:pointer}.stkb:hover{border-color:var(--line)}.stkb.on{border-color:var(--accent);background:var(--accent-soft)}.stkb img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .fld{border-bottom:1.5px dotted currentColor;white-space:nowrap}.fbtns{display:flex;flex-wrap:wrap;gap:7px;padding:4px 0 8px}
+.ichip{gap:7px}.ichip .icnt{font:700 11px var(--font);background:color-mix(in srgb,var(--c) 18%,transparent);color:inherit;border-radius:999px;padding:1px 7px;flex:none}.ilab{font-weight:800}
+#tkcard{position:fixed;z-index:26;width:300px;max-height:70vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+#tkcard .tkh{display:flex;align-items:center;gap:8px}#tkcard .tkh b{flex:1;font-size:16px;font-weight:800}#tkcard .tkh span{font-size:12px;font-weight:700;color:var(--muted)}#tkcard .tkh button{border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px}
+#tkcard .tkbar{height:6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:10px 0 6px}#tkcard .tkbar i{display:block;height:100%;border-radius:6px;background:#2B8A3E}
+.tkr{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line)}.tkc{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0;flex:none;display:flex;align-items:center;justify-content:center}.tkr.dn .tkc{background:#2B8A3E;border-color:#2B8A3E}.tkt{font-size:14.5px;font-weight:600;flex:1;cursor:pointer}.tkr.dn .tkt{text-decoration:line-through;color:var(--muted)}
+.tkadd input{width:100%;box-sizing:border-box;margin-top:8px;border:1.5px dashed var(--line);border-radius:12px;padding:9px 12px;font:500 14px var(--font);background:transparent;color:var(--ink)}.tkact{display:flex;gap:8px;margin-top:10px}.tkact select{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:7px;background:var(--surface);color:var(--ink);font:600 12.5px var(--font)}
 .sdesc{font-size:12.5px;color:var(--mute,#656A76);line-height:1.7;padding:0 2px 8px}
 .cres{display:inline-flex;align-items:baseline;gap:5px;padding:0 9px;border-radius:8px;background:color-mix(in srgb,currentColor 16%,transparent);border-bottom:2px dashed currentColor;font-variant-numeric:tabular-nums}.cres i{font:italic 700 .85em Georgia,serif;opacity:.75}.fx{unicode-bidi:isolate}
 .bdg.calcb{white-space:nowrap;direction:ltr}
@@ -1168,7 +1174,7 @@ function navBack() {
   closePops(); closeSheets(); openMap(e.id, false, true); view.x = e.x; view.y = e.y; view.k = e.k; userMoved = true; applyView();
   if (e.sel && find(e.sel)) select(e.sel); syncNav();
 }
-function closePops() { const p = $('#mlpop'); if (p) p.hidden = true; }
+function closePops() { const p = $('#mlpop'); if (p) p.hidden = true; closeTk(); }
 function openMlFor(id) {
   const f = find(id); if (!f) return; const ts = (f.n.ml || []).map(mapRec).filter(Boolean);
   if (!ts.length) { toast('الخريطة المرتبطة غير موجودة (ربما حُذفت)'); return; }
@@ -1860,6 +1866,51 @@ function layoutCircles() {
   put(C, title, 0, C.bb.y0 - 44 - title._h / 2);
   return C;
 }
+/* interest circles: the level-1 nodes are rings (their title carries the percentage, the highest in the centre), their children are the things on your mind placed on that ring, and each one's children are its tasks (shown in a card on tap) */
+const parsePct = t => { const m = /(\d{1,3}(?:\.\d+)?)\s*%/.exec(AR_DIG(t || '')); return m ? parseFloat(m[1]) : null; };
+function layoutInterest() {
+  const C = ctxNew(), root = rootNode(), all = [], title = titleEl(root); all.push(title);
+  let rings = kidsOf(root).map((n, i) => ({ n, i, pct: parsePct(n.text) }));
+  if (rings.some(r => r.pct != null)) rings = rings.slice().sort((a, b) => (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || a.i - b.i);
+  rings.forEach((r, k) => {
+    r.ci = r.n.color != null ? r.n.color : k % 6; r.lab = treeNode(r.n, 1, r.ci, 'x'); r.lab.classList.add('ilab'); all.push(r.lab);
+    r.items = kidsOf(r.n).map(n => { const e = treeNode(n, 2, r.ci, 'x'); e.classList.add('ichip'); e.style.maxWidth = '132px'; const ch = n.children, dn = ch.filter(c => (c.icons || []).includes('done')).length, tk = ch.some(c => (c.icons || []).some(x => TASK_RE.test(x)));
+      if (ch.length) e.insertAdjacentHTML('beforeend', `<span class="icnt" title="المهام">${tk ? dn + '/' + ch.length : ch.length}</span>`); all.push(e); return { n, e }; });
+  });
+  mountAll(all);
+  const GAP = 10, TAU = 2 * Math.PI, geo = []; let inner = 0;
+  rings.forEach((r, k) => {
+    const n = r.items.length, hmax = Math.max(34, ...r.items.map(x => x.e._h)), wl = r.lab._w + 18, hl = r.lab._h;
+    let g;
+    if (!n) { const T = hl + 40; g = { inner, out: inner + T, pos: [] }; }
+    else if (k === 0 && n === 1) { const w = r.items[0].e._w, h = r.items[0].e._h, out = Math.max(Math.hypot(w, h) / 2 + 26, h / 2 + hl + 34, w / 2 + 24); g = { inner: 0, out, pos: [{ x: 0, y: hl / 2 + 6 }] }; }
+    else {
+      const in0 = k === 0 ? 30 : inner; let best = null; // the thinnest band that holds the chips: 1-4 lanes, starting as close to the inner ring as they fit
+      for (let L = 1; L <= 4; L++) for (let base = in0; base <= in0 + 420; base += 6) {
+        const T = L * (hmax + 8) + 50, rl = j => base + 25 + (hmax + 8) * (j + .5), fr = Array(L).fill(0), asg = [];
+        r.items.forEach((it, i) => { let j = 0; for (let q = 1; q < L; q++) if (fr[q] < fr[j]) j = q; asg.push(j); fr[j] += (it.e._w + GAP) / (TAU * rl(j)); });
+        const avail = j => 1 - Math.min(.35, wl / (TAU * rl(j)));
+        if (fr.every((f, j) => f <= avail(j) * .94) && (!best || base + T < best.out)) { best = { T, rl, asg, L, out: base + T, base }; break; }
+      }
+      if (!best) { const T = 4 * (hmax + 8) + 36; best = { T, rl: j => in0 + 18 + (hmax + 8) * (j + .5), asg: r.items.map((_, i) => i % 4), L: 4, out: in0 + T, base: in0 }; }
+      const lanePos = Array.from({ length: best.L }, () => []);
+      r.items.forEach((it, i) => lanePos[best.asg[i]].push(i));
+      const pos = Array(n);
+      lanePos.forEach((idx, j) => { const rr = best.rl(j), gapA = Math.min(.35, wl / (TAU * rr)) * 360, span = 360 - gapA, tot = idx.reduce((a, i) => a + (r.items[i].e._w + GAP), 0); let cum = 0;
+        idx.forEach(i => { const f = (r.items[i].e._w + GAP), a = (-90 + gapA / 2 + span * (cum + f / 2) / tot) * Math.PI / 180; cum += f; pos[i] = { x: rr * Math.cos(a), y: rr * Math.sin(a) }; }); });
+      g = { inner: best.base, out: best.out, pos };
+    }
+    geo.push(g); inner = g.out;
+  });
+  const R = geo.length ? geo[geo.length - 1].out : 120;
+  for (let k = rings.length - 1; k >= 0; k--) { const col = cv(rings[k].ci), r = geo[k].out; C.lines.push({ d: `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`, w: 2.4, c: col, f: `color-mix(in srgb, ${col} ${k === 0 ? 18 : 8}%, var(--bg))`, dash: k === rings.length - 1 && rings.length > 1 ? 'dot' : 0 }); }
+  rings.forEach((r, k) => { const g = geo[k], one = k === 0 && r.items.length === 1, ly = one ? -g.out + r.lab._h / 2 + 10 : k === 0 ? -(g.out - r.lab._h / 2 - 8) : -(g.inner + 18 + r.lab._h / 2);
+    put(C, r.lab, 0, ly); r.items.forEach((it, i) => { if (g.pos[i]) put(C, it.e, g.pos[i].x, g.pos[i].y); }); });
+  C.ext(-R, -R); C.ext(R, R);
+  put(C, title, 0, C.bb.y0 - 40 - title._h / 2);
+  C.dropAt = (id, wx, wy) => { const f = find(id); if (!f || !f.p || f.p === state.tree || !rings.length) return undefined; const d = Math.hypot(wx, wy), k = geo.findIndex(g => d <= g.out); if (k < 0) return null; const tr = rings[k].n; return tr.id === f.p.id ? null : { id: tr.id, pos: 'child' }; };
+  return C;
+}
 function layoutStairs() {
   const C = ctxNew(), root = rootNode(), st = root.children, N = st.length, all = [];
   const title = titleEl(root); all.push(title);
@@ -2473,7 +2524,7 @@ function layoutRadial(mode) {
   const leaves = n => { const ks = kidsOf(n); return ks.length ? ks.reduce((a, k) => a + leaves(k), 0) : 1; };
   const build = (n, d, ci, a0, a1, parent) => {
     const info = { n, d, ci, a0, a1, am: (a0 + a1) / 2, parent }; I.push(info);
-    if (d === 0) info.e = rootEl; else { const e = treeNode(n, Math.min(d, 2), ci, 'x'); e.classList.add('rad'); all.push(e); info.e = e; }
+    if (d === 0) info.e = rootEl; else { const e = treeNode(n, Math.min(d, 2), ci, n.children.length ? 'b' : 'x'); e.classList.add('rad'); all.push(e); info.e = e; } // 'b': the fold button sits under a node that has branches
     const ks = kidsOf(n), tot = ks.reduce((a, k) => a + leaves(k), 0); let a = a0;
     ks.forEach((k, i) => { const wd = (a1 - a0) * leaves(k) / tot; build(k, d + 1, k.color != null ? k.color : (d === 0 ? i % 6 : ci), a, a + wd, info); a += wd; });
   };
@@ -2571,6 +2622,7 @@ const TEMPLATES = {
   diag: { group: 'curve', name: 'خط زمني صاعد', tl: true, layout: layoutDiag, thumb:
     `<path d="M112 66L8 26" stroke-width="2.4"/><circle cx="92" cy="58" r="3.6" ${DOT}/><circle cx="60" cy="46" r="3.6" ${DOT}/><circle cx="28" cy="34" r="3.6" ${DOT}/><circle cx="92" cy="40" r="9" fill="currentColor" stroke="none"/><circle cx="60" cy="28" r="9" fill="currentColor" stroke="none"/><circle cx="28" cy="16" r="9" fill="currentColor" stroke="none"/><path d="M84 68h16M84 74h10M52 56h16M52 62h10M20 44h16M20 50h10"/>` },
   pyramid: { group: 'diagram', name: 'هرم', tl: true, layout: layoutPyramid, thumb: `<path d="M50 8H70L90 68H30Z"/><path d="M46 27H74M40 47H80"/><path d="M36 17H8M32 37H8M26 57H8" stroke-dasharray="3 3"/>` },
+  interest: { group: 'diagram', name: 'دوائر الاهتمام', layout: layoutInterest, thumb: `<circle cx="60" cy="40" r="36"/><circle cx="60" cy="40" r="26"/><circle cx="60" cy="40" r="16"/><circle cx="60" cy="40" r="6" fill="currentColor"/><rect x="42" y="20" width="22" height="7" rx="3.5"/><rect x="74" y="34" width="20" height="7" rx="3.5"/><rect x="22" y="44" width="20" height="7" rx="3.5"/><rect x="60" y="62" width="22" height="7" rx="3.5"/>` },
   circles: { group: 'diagram', name: 'دوائر متداخلة', tl: true, layout: layoutCircles, thumb: `<circle cx="70" cy="40" r="32"/><circle cx="70" cy="49" r="23"/><circle cx="70" cy="58" r="13"/><path d="M40 18H8M46 40H8M60 58H8" stroke-dasharray="3 3"/>` },
   stairs: { group: 'diagram', name: 'سلّم', tl: true, layout: layoutStairs, thumb: `<path d="M8 70H112"/><rect x="84" y="46" width="26" height="24" rx="3"/><rect x="56" y="32" width="26" height="38" rx="3"/><rect x="28" y="18" width="26" height="52" rx="3"/><path d="M88 52h18M60 38h18M32 24h18"/>` },
   matrixC: { group: 'diagram', name: 'مصفوفة أعمدة', levels: 2, layout: () => layoutMatrix('cols'), thumb: `<rect x="76" y="8" width="34" height="64" rx="5"/><rect x="43" y="8" width="30" height="64" rx="5"/><rect x="10" y="8" width="30" height="64" rx="5"/><path d="M82 24h22M82 38h22M82 52h22M48 24h20M48 38h20M15 24h20M15 38h20M15 52h20"/>` },
@@ -2690,7 +2742,7 @@ function render() {
   if (state.selSum && !findSum(state.selSum)) { state.selSum = null; $('#spop').hidden = true; syncPop(); }
   drawRels();
   if (!coRedo && COLL.length) { CO_R = new Map(COLL.map(id => [id, Math.ceil((COH.get(id) || 40) + 16)])); coRedo = true; try { render(); } finally { coRedo = false; } return; } // a bubble is in the way: lay the map out again with room around its node
-  applySel(); updateUI(); refreshNoteCard(); if (!$('#sbar').hidden) runSearch(SR.q, true);
+  applySel(); updateUI(); refreshNoteCard(); refreshTk(); if (!$('#sbar').hidden) runSearch(SR.q, true);
 }
 function applySel() {
   if (state.tree.mst && state.tree.mst.cm === 's' && layout) { nodesEl.querySelectorAll('.callout:not(.inl)').forEach(e => e.remove()); drawCallouts(); }
@@ -3514,6 +3566,7 @@ function startPinch() {
 
 /* drag a node to move or reorder it */
 function findDrop(id, wx, wy) {
+  if (layout.dropAt) { const r = layout.dropAt(id, wx, wy); if (r !== undefined) return r; } // a template can decide the target from the place itself (interest circles: the ring under the finger)
   const B = layout.bounds, tl = isTL(), bad = subtreeIds(id), dep = new Map(); walk(state.tree, (n, p, i, d) => dep.set(n.id, d));
   const swap = tl && dep.get(id) === 1; let best = null, bd = 1e9;
   for (const tid in B) {
@@ -3660,11 +3713,40 @@ function touchSweep(e) { // the touch list is the ground truth for how many fing
 let nTouch = 0; ['touchstart', 'touchmove'].forEach(t => document.addEventListener(t, e => { nTouch = e.touches.length; }, { passive: true, capture: true }));
 vp.addEventListener('contextmenu', e => e.preventDefault());
 let tipShown = false; try { tipShown = !!localStorage.getItem('zakerati.tip'); } catch (_) {}
+/* the tasks card of an item on the interest circles */
+let tkId = null;
+const closeTk = () => { tkId = null; const c = $('#tkcard'); if (c) c.hidden = true; };
+function tkState(n) { const ic = n.icons || []; return ic.includes('done') ? 'done' : ic.includes('doing') ? 'doing' : ic.includes('todo') ? 'todo' : ''; }
+function tkHtml(f) {
+  const n = f.n, ch = n.children, dn = ch.filter(c => tkState(c) === 'done').length, ringsL = state.tree.children;
+  return `<div class="tkh"><b>${esc(fieldsPlain(n.text))}</b><span>${dn} من ${ch.length}</span><button type="button" data-tkx aria-label="إغلاق">✕</button></div><div class="tkbar"><i style="width:${ch.length ? Math.round(100 * dn / ch.length) : 0}%"></i></div>`
+    + ch.map(c => `<div class="tkr${tkState(c) === 'done' ? ' dn' : ''}"><button type="button" class="tkc" data-tkt="${esc(c.id)}" aria-label="تبديل الإنجاز">${tkState(c) === 'done' ? '✓' : ''}</button><span class="tkt" data-tkn="${esc(c.id)}">${esc(fieldsPlain(c.text))}</span></div>`).join('')
+    + `<div class="tkadd"><input id="tkIn" type="text" placeholder="＋ أضف مهمة…" autocomplete="off" maxlength="200"></div><div class="tkact"><select id="tkMv" aria-label="نقل إلى دائرة"><option value="">نقل إلى دائرة…</option>${ringsL.filter(r => r.id !== f.p.id).map(r => `<option value="${esc(r.id)}">${esc(fieldsPlain(r.text))}</option>`).join('')}</select><button type="button" class="cact" data-tked>تعديل</button></div>`;
+}
+function openTkCard(id) {
+  const f = find(id); if (!f) return; let c = $('#tkcard'); if (!c) { c = document.createElement('div'); c.id = 'tkcard'; c.hidden = true; appEl.append(c); bindTk(c); }
+  tkId = id; c.innerHTML = tkHtml(f); c.hidden = false;
+  const el = nodesEl.querySelector(`[data-id="${CSS.escape(id)}"]`), r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, right: innerWidth / 2, top: innerHeight / 3, bottom: innerHeight / 3 }, w = c.offsetWidth, h = c.offsetHeight;
+  let x = r.right + 12; if (x + w > innerWidth - 8) x = r.left - w - 12; x = Math.max(8, Math.min(x, innerWidth - w - 8)); const y = Math.max(64, Math.min(r.top - 20, innerHeight - h - 96)); c.style.left = x + 'px'; c.style.top = y + 'px';
+}
+function refreshTk() { if (!tkId) return; const f = find(tkId), c = $('#tkcard'); if (!f || !c) { closeTk(); return; } const keep = (c.querySelector('#tkIn') || {}).value || ''; c.innerHTML = tkHtml(f); const i = c.querySelector('#tkIn'); if (i) i.value = keep; }
+function bindTk(c) {
+  c.addEventListener('click', e => {
+    const q = a => e.target.closest(a), f = tkId && find(tkId); if (q('[data-tkx]')) { closeTk(); return; } if (!f) return;
+    const t = q('[data-tkt]'); if (t) { const cn = f.n.children.find(x => x.id === t.dataset.tkt); if (cn) { setTask(cn.id, tkState(cn) === 'done' ? 'todo' : 'done'); refreshTk(); } return; }
+    if (q('[data-tked]')) { const id = tkId; closeTk(); select(id); styTab = 'text'; openSty(); return; }
+    const nn = q('[data-tkn]'); if (nn) { const id = nn.dataset.tkn; closeTk(); select(id); }
+  });
+  c.addEventListener('keydown', e => { if (e.target.id === 'tkIn' && e.key === 'Enter') { e.preventDefault(); const v = oneLine(e.target.value).slice(0, 200), f = tkId && find(tkId); if (!v || !f) return; mutate(() => { f.n.collapsed = false; f.n.children.push(mkN(v)); }); e.target.value = ''; refreshTk(); const i = $('#tkIn'); if (i) i.focus(); } else if (e.key === 'Escape') closeTk(); });
+  c.addEventListener('change', e => { if (e.target.id === 'tkMv' && e.target.value && tkId) { const id = tkId, to = e.target.value; closeTk(); applyDrop(id, { id: to, pos: 'child' }); } });
+  document.addEventListener('pointerdown', e => { if (!$('#tkcard').hidden && !e.target.closest('#tkcard') && !e.target.closest('.ichip')) closeTk(); }, true);
+}
 function handleTap(t) {
   if (relPlace === 'a' || relPlace === 'b') { const r = relsOf().find(x => x.id === state.selRel), w = relPlace; if (r && t.id && t.id !== (w === 'a' ? r.b : r.a)) { r[w] = t.id; delete r.m; if (r.an) { delete r.an[w]; if (!r.an.a && !r.an.b) delete r.an; } save(); } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relPlace) { const r = relsOf().find(x => x.id === state.selRel), A = r && visBounds(r.a), B = r && visBounds(r.b); if (r && A && B) { const vr = vp.getBoundingClientRect(), wx = (t.sx - vr.left - view.x) / view.k, wy = (t.sy - vr.top - view.y) / view.k, sm = relGeom(A, B, relsOf().indexOf(r), null, r.an).sm; r.m = { x: Math.round(wx - sm.x), y: Math.round(wy - sm.y) }; } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relMode) { if (t.id && t.id !== relMode.from) { const a = relMode.from; cancelRel(); addRel(a, t.id); } else cancelRel(); return; }
   if (t.co) { select(t.co); styTab = 'items'; openSty(); setTimeout(() => { const i = $('#coIn'); if (i) i.focus(); }, 380); return; }
+  if (state.template === 'interest' && t.id) { const f = find(t.id); if (f && f.p && f.p !== state.tree) { select(t.id); openTkCard(t.id); return; } }
   if (t.slot) { addGridCell(); return; }
   if (t.rel) { selectRel(t.rel); return; }
   if (t.sum) { selectSum(t.sum); return; }
