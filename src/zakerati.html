@@ -770,6 +770,26 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .resume[hidden]{display:none}.resume::-webkit-scrollbar{display:none}.resume span{color:var(--muted);white-space:nowrap}
 .resume button{flex:none;border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
 .resume button:hover{background:var(--accent-soft)}
+.vbar{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:10px;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 14px calc(10px) 14px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.vbar[hidden]{display:none}.vbar .vt{flex:1;min-width:0}.vbar .vt b{display:block;font-size:15.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .vt small{display:block;font-size:11.5px;color:var(--muted)}
+.vcp{flex:none;border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 15px;font:700 13px var(--font);cursor:pointer}
+.vgate{position:fixed;inset:0;z-index:400;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}.vgate[hidden]{display:none}
+.vg{width:min(100%,380px);display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:center}.vg h2{margin:0;font-size:19px}.vg p{margin:0;color:var(--muted);line-height:1.8;font-size:15px}
+.vg input{box-sizing:border-box;width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0 14px;font:600 16px var(--font);text-align:center}
+.verr{min-height:20px;color:var(--danger);font-size:13.5px;font-weight:600}.vlock{font-size:38px;line-height:1}
+.vsp{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);margin:0 auto;animation:vspin .8s linear infinite}@keyframes vspin{to{transform:rotate(360deg)}}
+.app.viewer .top,.app.viewer .dock,.app.viewer .hint,.app.viewer .resume,.app.viewer #bFull{display:none!important}
+.app.viewer #ncEdit,.app.viewer #ncC{display:none!important}.app.viewer .ncard .nb{cursor:default}
+.app.viewer .vp{top:0}
+.shl{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 8px;background:var(--bg);margin:6px 0 4px}
+.shl input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);direction:ltr;text-align:left;font:600 13.5px ui-monospace,monospace;outline:0}
+.shl button{flex:none;border:0;border-radius:10px;padding:9px 14px;font:700 13.5px var(--font);cursor:pointer;background:var(--ink);color:var(--bg)}.shl button.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.shk{font:700 13px var(--font);color:var(--muted);margin:14px 0 6px}
+.shr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font:600 14.5px var(--font)}.shr>span{flex:1}.shr small{display:block;font:500 12px var(--font);color:var(--muted);margin-top:2px}
+.shsw{flex:none;width:46px;height:28px;border-radius:999px;border:0;background:var(--line);position:relative;cursor:pointer;padding:0}.shsw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .18s}.shsw.on{background:var(--accent)}.shsw.on::after{transform:translateX(-18px)}
+.shseg{display:flex;gap:8px}.shseg button{flex:1;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 6px;font:700 14px var(--font);cursor:pointer}.shseg button small{display:block;font:500 11.5px var(--font);opacity:.8;margin-top:2px}.shseg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.shpw{display:flex;gap:8px;margin-top:6px}.shpw input{flex:1;min-width:0;height:42px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font:600 15px var(--font)}
+.shnote{font:500 13px/1.8 var(--font);color:var(--muted);margin:6px 0}.shnote.w{color:var(--danger)}
 </style>
 
 <div class="app" dir="rtl" lang="ar" id="app">
@@ -807,6 +827,9 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <button class="ib" id="bFold" aria-label="طي كل الفروع"></button>
     <button class="ib" id="bFull" aria-label="وضع ملء الشاشة"></button>
   </div>
+
+  <div class="vbar" id="vbar" hidden><div class="vt"><b id="vTitle"></b><small>عرض فقط · مشاركة من ذاكرتي</small></div><button class="vcp" id="vCopy" type="button">نسخ إلى خرائطي</button></div>
+  <div class="vgate" id="vgate" hidden></div>
 
   <div class="hint" id="hint">المس عقدة لتحديدها · مرتين للكتابة</div>
 
@@ -892,6 +915,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <button id="mBackup" role="menuitem" hidden></button>
     <button id="mDrive" role="menuitem" hidden></button>
     <button id="mExp" role="menuitem" hidden></button>
+    <button id="mShare" role="menuitem"></button>
     <button id="mStart" role="menuitem"></button>
     <button id="mTheme" role="menuitem"></button>
     <div class="menuver" id="menuVer"></div>
@@ -934,9 +958,16 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
       <div class="addrow"><input id="orgTagIn" type="text" placeholder="أضف وسماً ثم اضغط Enter" maxlength="24" autocomplete="off"><button class="btn-s" id="orgTagOk" type="button">إضافة</button></div>
       <div class="tagwrap" id="orgSug"></div>
       <div class="btnrow" style="margin-top:14px"><button class="btn-s" id="orgExp" type="button" style="flex:1">تصدير كملف</button><button class="btn-s" id="orgDup" type="button" style="flex:1">نسخ الخريطة</button></div>
+      <button class="btn-s" id="orgShare" type="button" style="width:100%;margin-top:10px">مشاركة بالرابط (عرض فقط)</button>
       <button class="btn-s" id="orgDel" type="button" style="width:100%;margin-top:10px;color:var(--danger);border-color:var(--danger)">حذف الخريطة</button>
       <button class="btn" id="orgDone" style="margin-top:14px">تم</button>
     </div>
+  </section>
+
+  <section class="sheet" id="shShare" role="dialog" aria-label="مشاركة الخريطة" inert>
+    <div class="grab"></div>
+    <div class="sh-h"><h2 id="shT">مشاركة الخريطة</h2><button class="ib" aria-label="إغلاق" id="xShare"></button></div>
+    <div class="sh-b" id="shBody"></div>
   </section>
 
   <section class="sheet" id="shRep" role="dialog" aria-label="نتيجة الاستيراد" inert>
@@ -1025,6 +1056,7 @@ const IC = {
   check:'<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/>',
   tools:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/>',
   brush:'<path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12.4 14.2l-3.6-.2-.2-3.6Z"/><path d="M8.6 14.2C6.6 14.2 5 15.8 5 17.8c0 1.4-.8 2.4-2 3 3.6.5 8.2-.6 8.2-4.4"/>',
+  share:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/>',
   link:'<path d="M5 19c0-8 5-4 7-8s2-6 7-6"/><path d="M16 3l3 2-2 3"/><circle cx="5" cy="19" r="1.6"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   up:'<path d="m6 15 6-6 6 6"/>',
@@ -1091,6 +1123,7 @@ const NBK = ['#FFC9C9', '#BFF2FF', '#F7FF9C', '#D9D3FF', '#B9F0CE', '#FFD6A8', '
 const cleanNc = v => { const x = String(v || '').toUpperCase(); return NBK.includes(x) ? x : ''; };
 const cleanFolders = a => [...new Set((Array.isArray(a) ? a : []).map(cleanName).filter(Boolean))].slice(0, 100);
 let lib = { maps: {}, current: null, tomb: [], trash: [], folders: [], foldersT: 0, metaDirty: false }, LKEY = 'zakerati.v2.local';
+let viewing = false; const SHARE_ID = ((/^#s\/([A-Za-z0-9_-]{10,64})$/.exec(location.hash) || [])[1]) || ''; // a link shared by someone opens read-only
 const PREF = 'zakerati.pref', clone = o => JSON.parse(JSON.stringify(o));
 const newId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const usedAt = m => m.ct || m.updatedAt || 0; // when the map was last really worked on — colour, tag and folder changes do not count
@@ -1102,6 +1135,7 @@ function newRec(tree, template, palette) {
 const compactReplacer = (k, v) => ((k === 'time' || k === 'desc') && v === '') || ((k === 'children' || k === 'tags' || k === 'rels' || k === 'sums') && Array.isArray(v) && !v.length) || (k === 'folder' && v === '') ? undefined : v;
 let quotaWarned = false;
 function persistLib() {
+  if (viewing) return;
   try {
     const keep = Object.values(lib.maps).filter(m => !m.tmp), cur = lib.maps[lib.current], snap = Object.assign({}, lib, { maps: Object.fromEntries(keep.map(m => [m.id, m])), current: cur && cur.tmp ? (lib.lastReal && lib.maps[lib.lastReal] ? lib.lastReal : (keep[0] && keep[0].id)) : lib.current }); delete snap.lastReal;
     localStorage.setItem(LKEY, JSON.stringify(snap, compactReplacer)); } catch (e) { if (!quotaWarned) { quotaWarned = true; setTimeout(() => toast('مساحة التخزين على هذا الجهاز ممتلئة. صدّر نسخة احتياطية واحذف خرائط قديمة'), 300); } } }
@@ -1121,7 +1155,7 @@ function readLib(key) {
     const s = JSON.parse(localStorage.getItem(key) || 'null');
     if (!s || !s.maps) return null;
     const out = { maps: {}, current: s.current, tomb: Array.isArray(s.tomb) ? s.tomb : [], trash: trashLoad(s.trash), folders: cleanFolders(s.folders), foldersT: +s.foldersT || 0, metaDirty: !!s.metaDirty };
-    Object.values(s.maps).forEach(m => { const t = sanitize(m && m.tree); if (t) { t.id = 'root'; out.maps[m.id] = { id: String(m.id), title: String(m.title || t.text || ''), template: TEMPLATES[m.template] ? m.template : 'radial', tree: t, palette: PALETTES[m.palette] ? m.palette : 'default', folder: cleanName(m.folder), nc: cleanNc(m.nc), tags: cleanTags(m.tags), updatedAt: +m.updatedAt || 0, ct: +m.ct || +m.updatedAt || 0, dirty: !!m.dirty, synced: !!m.synced, auto: !!m.auto }; } });
+    Object.values(s.maps).forEach(m => { const t = sanitize(m && m.tree); if (t) { t.id = 'root'; out.maps[m.id] = { id: String(m.id), title: String(m.title || t.text || ''), template: TEMPLATES[m.template] ? m.template : 'radial', tree: t, palette: PALETTES[m.palette] ? m.palette : 'default', folder: cleanName(m.folder), nc: cleanNc(m.nc), tags: cleanTags(m.tags), updatedAt: +m.updatedAt || 0, ct: +m.ct || +m.updatedAt || 0, dirty: !!m.dirty, synced: !!m.synced, auto: !!m.auto, sh: cleanSh(m.sh) }; } });
     return out;
   } catch (e) { return null; }
 }
@@ -1136,17 +1170,17 @@ function migrateOld() { // the single map saved by the earlier prototype
 }
 function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; if (p && Array.isArray(p.hh)) homeHide = new Set(p.hh.filter(k => typeof k === 'string').slice(0, 20)); } catch (e) {} }
 function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false, hh: [...homeHide] })); } catch (e) {} }
-function touchMap(m) { if (!m.ct) m.ct = m.updatedAt || Date.now(); m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; persistLib(); schedulePush(); updateSyncUI(); }
+function touchMap(m) { if (viewing) return; if (!m.ct) m.ct = m.updatedAt || Date.now(); m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; persistLib(); schedulePush(); updateSyncUI(); }
 function setFolderList(list) { lib.folders = cleanFolders(list); lib.foldersT = Date.now(); lib.metaDirty = true; persistLib(); schedulePush(); }
 const allFolders = () => { const ord = lib.folders || [], ex = [...new Set(Object.values(lib.maps).map(m => m.folder).filter(f => f && !ord.includes(f)))].sort((a, b) => a.localeCompare(b, 'ar')); return [...new Set([...ord, ...ex])]; }; // the order the user arranged, then folders that only maps mention
 function allTags() { const c = new Map(); Object.values(lib.maps).forEach(m => (m.tags || []).forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ar')); }
 function save() { // the open map changed
-  const m = lib.maps[lib.current]; if (!m) return;
+  const m = lib.maps[lib.current]; if (!m || viewing) return;
   if (m.tmp && isBlankTree(state.tree)) { m.tree = state.tree; return; } // a new map stays temporary (not saved, not synced) until something is written in it
   delete m.tmp;
   pruneRels(); pruneSums(); m.tree = state.tree; m.template = state.template; m.palette = state.palette; m.title = fieldsPlain(state.tree.text || '').trim() || 'بدون عنوان';
   m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.ct = m.updatedAt; m.dirty = true; m.tooLarge = false; m.auto = false;
-  persistLib(); schedulePush(); updateSyncUI();
+  persistLib(); schedulePush(); updateSyncUI(); if (m.sh && m.sh.live) shLiveSoon(m.id);
 }
 let navStack = []; // trail of maps visited through map links, for the way back
 function openMap(id, animate, keepNav, keepHome) {
@@ -1212,7 +1246,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
   } catch (_) {}
 }
 const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, (n.children || []).length]);
-function mutate(fn) { const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
+function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
   const f = find(state.sel);
@@ -2752,6 +2786,7 @@ function applySel() {
 let noteHide = null;
 let noteSnap = null;
 function beginNoteEdit() { // tap the sticky note to type in it
+  if (viewing) return;
   const f = state.sel && find(state.sel); if (!f || !f.n.note) return; const t = $('#ncT'); noteSnap = snapshot(); t.value = f.n.note; t.hidden = false; $('#ncB').hidden = true; t.style.height = 'auto'; t.style.height = Math.min(260, t.scrollHeight + 4) + 'px'; t.focus();
   t.oninput = () => { t.style.height = 'auto'; t.style.height = Math.min(260, t.scrollHeight + 4) + 'px'; };
 }
@@ -2810,7 +2845,7 @@ function initChrome() {
   $('#mNew').innerHTML = ic('filePlus', 20) + '<span>خريطة جديدة</span>';
   $('#mSample').innerHTML = ic('spark', 20) + '<span>إضافة خريطة المثال</span>';
   $('#mImport').innerHTML = ic('upload', 20) + '<span>استيراد ملفات (XMind وغيرها)</span>';
-  $('#mExp').innerHTML = ic('download', 20) + '<span>تصدير الخريطة…</span>';
+  $('#mExp').innerHTML = ic('download', 20) + '<span>تصدير الخريطة…</span>'; $('#mShare').innerHTML = ic('share', 20) + '<span>مشاركة بالرابط (عرض فقط)</span>'; $('#xShare').innerHTML = ic('x');
   $('#mDrive').innerHTML = ic('upload', 20) + '<span>نسخة احتياطية إلى Google Drive</span>';
   $('#mBackup').innerHTML = ic('download', 20) + '<span>نسخة احتياطية (zip، ملف لكل خريطة)<small id="bkWhen"></small></span>';
   $hint.textContent = coarse ? 'المس عقدة لتحديدها · اضغط مطولاً لتحريكها' : 'انقر عقدة لتحديدها · اسحبها لتغيير مكانها';
@@ -2849,6 +2884,7 @@ function toggleCollapse(id) { const f = find(id); if (!f) return; mutate(() => {
 /* inline editing */
 let editing = null;
 function startEdit(id, fresh) {
+  if (viewing) return;
   endSheetsForEdit();
   const t = nodesEl.querySelector(`[data-title="${CSS.escape(id)}"]`); if (!t) return;
   if (coarse) { appEl.classList.add('kb'); setTimeout(() => focusKb(id), 140); }
@@ -2886,9 +2922,9 @@ function endSheetsForEdit() { if (document.querySelector('.sheet.on')) closeShee
 
 /* ---------- sheets ---------- */
 const scrim = $('#scrim'); let detId = null, detSnap = null;
-function openSheet(id) { $('#ncard').hidden = true; closeMenu(); const s = $('#' + id); s.inert = false; s.classList.add('on'); if (!(id === 'shSty' && matchMedia('(min-width:760px)').matches)) scrim.classList.add('on'); } // on wide screens the style panel is a side panel and leaves the map usable
+function openSheet(id) { if (viewing) return; $('#ncard').hidden = true; closeMenu(); const s = $('#' + id); s.inert = false; s.classList.add('on'); if (!(id === 'shSty' && matchMedia('(min-width:760px)').matches)) scrim.classList.add('on'); } // on wide screens the style panel is a side panel and leaves the map usable
 function closeSheets() {
-  ['shTpl', 'shDet', 'shLib', 'shExp', 'shRep', 'shOrg', 'shSty', 'shTxt', 'shHomeOpt'].forEach(id => { const s = $('#' + id); s.classList.remove('on'); s.inert = true; });
+  ['shTpl', 'shDet', 'shLib', 'shExp', 'shRep', 'shOrg', 'shSty', 'shTxt', 'shHomeOpt', 'shShare'].forEach(id => { const s = $('#' + id); s.classList.remove('on'); s.inert = true; });
   scrim.classList.remove('on');
   if (detId) { const s = detSnap; detId = null; const f = find(state.sel); if (f && !f.n.text.trim()) f.n.text = 'بدون عنوان'; if (snapshot() !== s) { pushHist(s); save(); } render(); }
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -3553,7 +3589,7 @@ function closeMenu() { menu.hidden = true; }
 const appEl = $('#app');
 const ptrs = new Map(); let g = null, lastTap = { id: null, t: 0 }, lpT = 0, ghostW = null, autoRaf = 0;
 const idFrom = t => { const e = t.closest && t.closest('[data-id]'); return e ? e.dataset.id : null; };
-const canDrag = id => !!id && !isRootId(id);
+const canDrag = id => !viewing && !!id && !isRootId(id);
 const subtreeIds = id => { const f = find(id), set = new Set(); if (f) walk(f.n, n => set.add(n.id)); return set; };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
 
@@ -3742,6 +3778,7 @@ function bindTk(c) {
   document.addEventListener('pointerdown', e => { if (!$('#tkcard').hidden && !e.target.closest('#tkcard') && !e.target.closest('.ichip')) closeTk(); }, true);
 }
 function handleTap(t) {
+  if (viewing) { if (t.tg) toggleCollapse(t.tg); else if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); } else if (t.id) select(t.id); else select(null); return; }
   if (relPlace === 'a' || relPlace === 'b') { const r = relsOf().find(x => x.id === state.selRel), w = relPlace; if (r && t.id && t.id !== (w === 'a' ? r.b : r.a)) { r[w] = t.id; delete r.m; if (r.an) { delete r.an[w]; if (!r.an.a && !r.an.b) delete r.an; } save(); } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relPlace) { const r = relsOf().find(x => x.id === state.selRel), A = r && visBounds(r.a), B = r && visBounds(r.b); if (r && A && B) { const vr = vp.getBoundingClientRect(), wx = (t.sx - vr.left - view.x) / view.k, wy = (t.sy - vr.top - view.y) / view.k, sm = relGeom(A, B, relsOf().indexOf(r), null, r.an).sm; r.m = { x: Math.round(wx - sm.x), y: Math.round(wy - sm.y) }; } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relMode) { if (t.id && t.id !== relMode.from) { const a = relMode.from; cancelRel(); addRel(a, t.id); } else cancelRel(); return; }
@@ -4499,7 +4536,7 @@ function wire() {
   $('#mLib').onclick = openLib; $('#bBrand').onclick = openLib;
   $('#mNew').onclick = () => { closeMenu(); newBlank(); };
   $('#mSample').onclick = () => { closeMenu(); createMap(sampleTree(), 'radial'); toast('أُضيفت خريطة المثال إلى خرائطك'); };
-  $('#mExp').onclick = openExport;
+  $('#mExp').onclick = openExport; $('#mShare').onclick = () => openShare(lib.current);
   $('#expBody').addEventListener('click', e => { const r = e.target.closest('[data-exp]'); if (r) runExport(r.dataset.exp, r); });
   $('#mImport').onclick = () => { closeMenu(); $('#fileIn').click(); }; $('#mBackup').onclick = backupAll; $('#mDrive').onclick = () => { closeMenu(); driveBackup(byRecent()); };
   $('#repBody').addEventListener('click', e => { if (e.target.closest('#repLib')) { closeSheets(); openLib(); } });
@@ -4517,6 +4554,7 @@ function wire() {
   $('#mTheme').onclick = () => { closeMenu(); state.theme = effectiveDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = state.theme; savePref(); refreshThemeItem(); applyPalette(); };
   bindDet();
   document.addEventListener('keydown', e => {
+    if (viewing) return;
     if (e.key === 'Escape') { if (tasksOn) { hideTasks(); return; } if (relMode) cancelRel(); closeSheets(); closeMenu(); return; }
     if (editing || e.target.closest('input,textarea,select,[contenteditable]') || (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) || document.querySelector('.sheet.on:not(#shSty)') || homeOn) return; // shortcuts keep working after tapping a toolbar button
     const mod = e.ctrlKey || e.metaKey;
@@ -4594,7 +4632,7 @@ function onSnap(snap) {
     if (lib.tomb.includes(id)) return;
     const t = parseRemote(r); if (!t) return;
     const ru = +r.updatedAt || 0, m = lib.maps[id];
-    if (!m) { lib.maps[id] = { id, title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', tree: t, palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), updatedAt: ru, ct: +r.ct || ru, dirty: false, synced: true }; return; }
+    if (!m) { lib.maps[id] = { id, title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', tree: t, palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), updatedAt: ru, ct: +r.ct || ru, dirty: false, synced: true, sh: cleanSh(r.sh) }; return; }
     if (ru === m.updatedAt) { if (!m.dirty) m.synced = true; return; }
     if (ru < m.updatedAt) { m.dirty = true; return; }
     // the copy in the account is newer
@@ -4602,7 +4640,7 @@ function onSnap(snap) {
     if (m.dirty && JSON.stringify(m.tree) !== JSON.stringify(t)) { // both sides changed: keep this device's version as a copy
       const cp = newRec(clone(m.tree), m.template); cp.tree.text = (m.title || 'خريطة') + ' (نسخة من هذا الجهاز)'; cp.title = cp.tree.text; conflict = true;
     }
-    m.folder = cleanName(r.folder); m.nc = cleanNc(r.nc); m.ct = +r.ct || ru; m.tags = cleanTags(r.tags); m.palette = PALETTES[r.palette] ? r.palette : 'default'; m.tree = t; m.template = TEMPLATES[r.template] ? r.template : 'radial'; m.title = String(r.title || t.text || ''); m.updatedAt = ru; m.dirty = false; m.synced = true;
+    m.folder = cleanName(r.folder); m.nc = cleanNc(r.nc); m.sh = cleanSh(r.sh); m.ct = +r.ct || ru; m.tags = cleanTags(r.tags); m.palette = PALETTES[r.palette] ? r.palette : 'default'; m.tree = t; m.template = TEMPLATES[r.template] ? r.template : 'radial'; m.title = String(r.title || t.text || ''); m.updatedAt = ru; m.dirty = false; m.synced = true;
     if (id === lib.current) { state.tree = t; state.template = m.template; state.palette = m.palette; applyPalette(); hist = []; redoSt = []; curChanged = true; }
   });
   if (definitive) {
@@ -4632,7 +4670,7 @@ async function pushAll() {
     for (const m of todo) {
       const ver = m.updatedAt, tree = JSON.stringify(m.tree, compactReplacer);
       if (tree.length > 230000) { m.tooLarge = true; toast('خريطة «' + m.title + '» كبيرة جداً للمزامنة وستبقى على هذا الجهاز'); continue; }
-      await cloud.col.doc(m.id).set({ title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, updatedAt: ver, ct: m.ct || ver });
+      await cloud.col.doc(m.id).set({ title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, updatedAt: ver, ct: m.ct || ver, sh: m.sh || null });
       if (m.updatedAt === ver) { m.dirty = false; m.synced = true; } else again = true;
     }
     persistLib(); cloud.lastSync = Date.now(); setStatus(dirtyCount() || lib.metaDirty ? 'syncing' : 'synced');
@@ -4647,6 +4685,121 @@ async function pushAll() {
 window.addEventListener('online', () => { if (cloud.col) { setStatus(cloud.definitive ? 'syncing' : 'loading'); schedulePush(200); } });
 window.addEventListener('offline', () => { if (cloud.col) setStatus('error', 'لا يوجد اتصال بالإنترنت. تُحفظ تعديلاتك على الجهاز وتتزامن لاحقاً.'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && cloud.col) pushAll(); });
+
+/* ---------- sharing a map by link: view-only, a fixed copy or a live one, an optional password (the text is encrypted in this browser) ---------- */
+const SH_ID_RE = /^[A-Za-z0-9_-]{10,64}$/;
+function cleanSh(o) { if (!o || typeof o !== 'object' || !SH_ID_RE.test(String(o.id || ''))) return undefined; return { id: String(o.id), live: o.live ? 1 : 0, ex: +o.ex > 0 ? Math.round(+o.ex) : 0, pw: o.pw ? 1 : 0, hn: o.hn ? 1 : 0, hl: o.hl ? 1 : 0, hi: o.hi ? 1 : 0, at: +o.at || 0 }; }
+const shRand = () => { const u = crypto.getRandomValues(new Uint8Array(12)); let t = ''; u.forEach(c => t += String.fromCharCode(c)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_'); };
+const shLink = id => location.origin === 'null' || location.protocol === 'file:' ? location.href.split('#')[0] + '#s/' + id : location.origin + location.pathname + '#s/' + id;
+const shB64 = u => { let t = ''; u.forEach(c => t += String.fromCharCode(c)); return btoa(t); };
+const shUnb = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function shKey(pw, salt) { const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+async function shEnc(text, pw) { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), k = await shKey(pw, salt); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(text))); return { p: shB64(ct), enc: { s: shB64(salt), i: shB64(iv) } }; }
+async function shDec(d, pw) { const k = await shKey(pw, shUnb(d.enc.s)); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: shUnb(d.enc.i) }, k, shUnb(d.p))); }
+const shPwKey = id => 'zakerati.shpw.' + id; // the password lives only on the device that set it (a live link needs it to re-encrypt)
+const shPwGet = id => { try { return localStorage.getItem(shPwKey(id)) || ''; } catch (_) { return ''; } };
+const shPwSet = (id, v) => { try { v ? localStorage.setItem(shPwKey(id), v) : localStorage.removeItem(shPwKey(id)); } catch (_) {} };
+function shBody(m) { // what the viewer receives: the map, minus whatever the owner chose to hide
+  const o = m.sh, tree = clone(m.id === lib.current ? state.tree : m.tree);
+  walk(tree, n => { if (o.hn) { delete n.note; delete n.desc; delete n.nc; } if (o.hl) { delete n.link; delete n.ml; } if (o.hi) { delete n.img; delete n.iw; delete n.ih; } });
+  return JSON.stringify({ title: m.title, template: m.template, palette: m.id === lib.current ? state.palette : (m.palette || 'default'), tree }, compactReplacer);
+}
+async function shPublish(m) { // → 'ok' | 'nouser' | 'nopw' | 'big' | 'fail'
+  const fb = window.__fb, u = fb && fb.user && fb.user(); if (!fb || !fb.shareSet || !u) return 'nouser';
+  const o = m.sh; let body = { p: shBody(m), enc: null };
+  if (o.pw) { const pw = shPwGet(o.id); if (!pw) return 'nopw'; try { body = await shEnc(body.p, pw); } catch (_) { return 'fail'; } }
+  if (new TextEncoder().encode(body.p).length > 900000) return 'big';
+  try { await fb.shareSet(o.id, { owner: u.uid, p: body.p, enc: body.enc || null, live: o.live ? 1 : 0, exp: o.ex || 0, t: Date.now(), v: 1 }); } catch (e) { return 'fail'; }
+  o.at = Date.now(); persistLib(); return 'ok';
+}
+let shLiveT = 0;
+function shLiveSoon(id) { clearTimeout(shLiveT); shLiveT = setTimeout(async () => { const m = lib.maps[id]; if (m && m.sh && m.sh.live) { const r = await shPublish(m); if (r === 'ok' && shMapId === id && $('#shShare').classList.contains('on')) renderShare(); } }, 5000); }
+function shDrop(m) { const fb = window.__fb; if (fb && fb.shareDelete && m.sh) fb.shareDelete(m.sh.id).catch(() => {}); shPwSet(m.sh.id, ''); }
+let shMapId = null, shBusy = false, shConf = false, shConfT = 0;
+function openShare(id) { const m = lib.maps[id || lib.current]; if (!m) return; closeMenu(); closeSheets(); shMapId = m.id; shBusy = false; shConf = false; renderShare(); openSheet('shShare'); }
+const SH_MSG = { nouser: 'سجّل الدخول بحساب Google أولاً', nopw: 'كلمة المرور غير محفوظة على هذا الجهاز، أعد تعيينها', big: 'الخريطة كبيرة جداً للمشاركة، أخفِ الصور أو قلّل حجمها', fail: 'تعذّر تحديث الرابط. تحقق من الاتصال ثم أعد المحاولة' };
+function renderShare() {
+  const m = lib.maps[shMapId], b = $('#shBody'); if (!m || !b) return; $('#shT').textContent = 'مشاركة «' + (m.title || 'بدون عنوان') + '»';
+  const fb = window.__fb, u = fb && fb.user && fb.user(), o = m.sh;
+  if (!fb || !fb.shareSet) { b.innerHTML = '<p class="shnote">المشاركة بالرابط متاحة في الموقع الكامل (mind.qatif.link) بعد تسجيل الدخول.</p>'; return; }
+  if (!u) { b.innerHTML = '<p class="shnote">لإنشاء رابط مشاركة سجّل الدخول بحساب Google أولاً (من شعار «ذاكرتي» في الأعلى). الرابط يبقى مرتبطاً بحسابك فتتحكم به وتوقفه متى شئت.</p>'; return; }
+  if (!o) { b.innerHTML = '<p class="shnote">أنشئ رابطاً يستطيع أي شخص معه الرابط أن يشاهد هذه الخريطة <b>للعرض فقط</b>، دون حساب. لا يستطيع التعديل، ويمكنك لاحقاً إيقاف الرابط أو حمايته بكلمة مرور.</p><button class="btn" id="shOn" type="button">إنشاء رابط للمشاركة</button>'; return; }
+  const link = shLink(o.id), sw = (k, on) => `<button type="button" class="shsw${on ? ' on' : ''}" data-shh="${k}" role="switch" aria-checked="${on ? 'true' : 'false'}"></button>`;
+  const days = o.ex ? Math.max(1, Math.ceil((o.ex - Date.now()) / 864e5)) : 0, expTxt = o.ex ? (o.ex < Date.now() ? 'انتهى الرابط' : 'ينتهي بعد ' + days + (days === 1 ? ' يوم' : ' أيام')) : 'لا ينتهي';
+  b.innerHTML = `<div class="shl"><input id="shLink" readonly value="${esc(link)}" aria-label="رابط المشاركة"><button type="button" data-shcopy>نسخ</button>${navigator.share ? '<button type="button" class="o" data-shshare>مشاركة…</button>' : ''}</div>
+    <div class="shnote">${o.live ? 'الرابط «حيّ»: يتحدّث عند كل تعديل تجريه.' : (o.at ? 'نسخة ثابتة من ' + new Date(o.at).toLocaleString('ar', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) + '. لن يرى المشاهد تعديلاتك اللاحقة حتى تضغط «تحديث الرابط».' : '')}</div>
+    <div class="shk">نوع المشاركة</div><div class="shseg"><button type="button" data-shmode="0" class="${o.live ? '' : 'on'}">نسخة ثابتة<small>كما هي الآن</small></button><button type="button" data-shmode="1" class="${o.live ? 'on' : ''}">حيّة<small>تتحدث مع كل تعديل</small></button></div>
+    ${o.live ? '' : '<button type="button" class="btn-s" data-shre style="width:100%;margin-top:10px">تحديث الرابط بآخر تعديلاتي</button>'}
+    <div class="shk">ما يظهر للمشاهد</div>
+    <div class="shr"><span>الملاحظات والوصف</span>${sw('n', !o.hn)}</div><div class="shr"><span>الروابط</span>${sw('l', !o.hl)}</div><div class="shr"><span>الصور</span>${sw('i', !o.hi)}</div>
+    <div class="shk">كلمة المرور (اختيارية)</div>
+    <div class="shnote${o.pw && !shPwGet(o.id) ? ' w' : ''}">${o.pw ? (shPwGet(o.id) ? 'الرابط محمي. النص مشفّر على جهازك قبل الرفع، ولا نعرف كلمة المرور ولا نستطيع استرجاعها.' : 'الرابط محمي، لكن كلمة المرور غير محفوظة على هذا الجهاز، فأعد تعيينها هنا لتحديث الرابط.') : 'اتركها فارغة ليفتح الرابط مباشرة. ومع كلمة المرور يُشفَّر محتوى الخريطة قبل رفعه.'}</div>
+    <div class="shpw"><input id="shPw" type="text" autocomplete="off" placeholder="${o.pw ? 'كلمة مرور جديدة' : 'كلمة المرور'}" maxlength="64"><button type="button" class="btn-s" data-shpw>${o.pw ? 'تغيير' : 'تعيين'}</button>${o.pw ? '<button type="button" class="btn-s" data-shpwx>إزالة</button>' : ''}</div>
+    <div class="shk">مدة الرابط</div><div class="shr" style="border-top:0;padding-top:0"><span>${expTxt}</span><select id="shEx" aria-label="مدة الرابط" style="height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0 10px;font:600 14px var(--font)"><option value="keep">تغيير…</option><option value="0">لا ينتهي</option><option value="1">يوم واحد</option><option value="7">أسبوع</option><option value="30">شهر</option></select></div>
+    <button class="btn-s" id="shOff" type="button" style="width:100%;margin-top:14px;color:var(--danger);border-color:var(--danger)">${shConf ? 'اضغط مرة أخرى لإيقاف المشاركة نهائياً' : 'إيقاف المشاركة'}</button>`;
+}
+async function shApply(fn, okMsg) { // change the options, publish, and roll back if the link could not be updated
+  const m = lib.maps[shMapId]; if (!m || !m.sh || shBusy) return; shBusy = true; const prev = Object.assign({}, m.sh), prevPw = shPwGet(m.sh.id);
+  try { fn(m.sh); const r = await shPublish(m); if (r === 'ok') { touchMap(m); if (okMsg) toast(okMsg); } else { m.sh = prev; shPwSet(prev.id, prevPw); toast(SH_MSG[r] || SH_MSG.fail); } }
+  finally { shBusy = false; renderShare(); }
+}
+function bindShare() {
+  $('#xShare').onclick = closeSheets;
+  $('#shBody').addEventListener('click', async e => {
+    const q = a => e.target.closest(a), m = lib.maps[shMapId]; if (!m) return;
+    if (q('#shOn')) {
+      if (shBusy) return; shBusy = true; m.sh = { id: shRand(), live: 0, ex: 0, pw: 0, hn: 0, hl: 0, hi: 0, at: 0 }; const r = await shPublish(m); shBusy = false;
+      if (r === 'ok') { touchMap(m); toast('أُنشئ الرابط'); } else { delete m.sh; toast(SH_MSG[r] || SH_MSG.fail); } renderShare(); return;
+    }
+    if (!m.sh) return;
+    if (q('[data-shcopy]')) { const l = shLink(m.sh.id); try { await navigator.clipboard.writeText(l); toast('نُسخ الرابط'); } catch (_) { const i = $('#shLink'); i.focus(); i.select(); toast('حدّد الرابط وانسخه'); } return; }
+    if (q('[data-shshare]')) { try { await navigator.share({ title: m.title, url: shLink(m.sh.id) }); } catch (_) {} return; }
+    const md = q('[data-shmode]'); if (md) { const v = md.dataset.shmode === '1' ? 1 : 0; if (v !== m.sh.live) shApply(o => { o.live = v; }, v ? 'صار الرابط حيّاً' : 'صار الرابط نسخة ثابتة'); return; }
+    if (q('[data-shre]')) { shApply(() => {}, 'حُدّث الرابط'); return; }
+    const h = q('[data-shh]'); if (h) { const k = { n: 'hn', l: 'hl', i: 'hi' }[h.dataset.shh]; shApply(o => { o[k] = o[k] ? 0 : 1; }); return; }
+    if (q('[data-shpw]')) { const v = $('#shPw').value.trim(); if (v.length < 4) { toast('كلمة المرور أقصر من 4 أحرف'); return; } shApply(o => { o.pw = 1; shPwSet(o.id, v); }, 'حُمي الرابط بكلمة مرور'); return; }
+    if (q('[data-shpwx]')) { shApply(o => { o.pw = 0; shPwSet(o.id, ''); }, 'أُزيلت كلمة المرور'); return; }
+    if (q('#shOff')) {
+      if (!shConf) { shConf = true; clearTimeout(shConfT); shConfT = setTimeout(() => { shConf = false; if ($('#shShare').classList.contains('on')) renderShare(); }, 4000); renderShare(); return; }
+      shConf = false; const fb = window.__fb; try { await fb.shareDelete(m.sh.id); } catch (_) { toast(SH_MSG.fail); renderShare(); return; }
+      shPwSet(m.sh.id, ''); delete m.sh; touchMap(m); toast('أُوقفت المشاركة، ولم يعد الرابط يعمل'); renderShare();
+    }
+  });
+  $('#shBody').addEventListener('change', e => { if (e.target.id !== 'shEx' || e.target.value === 'keep') return; const d = +e.target.value; shApply(o => { o.ex = d ? Date.now() + d * 864e5 : 0; }, d ? 'سينتهي الرابط تلقائياً' : 'لن ينتهي الرابط'); });
+}
+/* the person who opens a shared link: a read-only copy of the map, no account needed */
+let vPayload = null;
+const vSay = h => { const g = $('#vgate'); g.hidden = false; g.innerHTML = '<div class="vg">' + h + '</div>'; };
+async function bootViewer(id) {
+  viewing = true; appEl.classList.add('viewer'); { const mt = document.createElement('meta'); mt.name = 'robots'; mt.content = 'noindex,nofollow'; document.head.append(mt); }
+  vSay('<div class="vsp"></div><p>جارٍ فتح الخريطة…</p>');
+  const fb = window.__fb; let d = null, err = '';
+  try { if (!fb || !fb.shareGet) err = 'nofb'; else d = await fb.shareGet(id); } catch (e) { err = (e && e.code) || 'fail'; }
+  if (!d) {
+    if (err === 'nofb') vSay('<h2>تعذّر فتح الرابط</h2><p>روابط المشاركة تُفتح من الموقع الكامل mind.qatif.link.</p>');
+    else if (err && err !== 'permission-denied' && err !== 'not-found') vSay('<h2>تعذّر الاتصال</h2><p>تحقق من الإنترنت ثم أعد المحاولة.</p><button class="btn" id="vRetry" type="button">إعادة المحاولة</button>'), $('#vRetry').onclick = () => location.reload();
+    else vSay('<h2>الرابط غير متاح</h2><p>إما أن صاحب الخريطة أوقف المشاركة، أو انتهت مدة الرابط، أو أن الرابط غير صحيح.</p>');
+    return;
+  }
+  let json = null;
+  if (d.enc) {
+    json = await new Promise(res => {
+      vSay('<div class="vlock" aria-hidden="true">🔒</div><h2>هذه الخريطة محمية بكلمة مرور</h2><form id="vpf" style="display:flex;flex-direction:column;gap:12px"><input id="vpw" type="password" placeholder="كلمة المرور" autocomplete="off" aria-label="كلمة المرور"><div class="verr" id="vpe" role="alert"></div><button class="btn" type="submit">فتح</button></form>');
+      const f = $('#vpf'); setTimeout(() => $('#vpw').focus(), 50);
+      f.onsubmit = async e => { e.preventDefault(); const pw = $('#vpw').value; if (!pw) return; const bt = f.querySelector('button'); bt.disabled = true; try { res(await shDec(d, pw)); } catch (_) { $('#vpe').textContent = 'كلمة المرور غير صحيحة'; bt.disabled = false; $('#vpw').select(); } };
+    });
+  } else json = d.p;
+  let r = null; try { vPayload = JSON.parse(json); r = parseProjectFile(JSON.stringify({ format: FORMAT, version: FORMAT_VERSION, maps: [vPayload] })); } catch (_) {}
+  if (!r || !r.maps) { vSay('<h2>تعذّر قراءة الخريطة</h2><p>قد تكون من إصدار أحدث من التطبيق، حدّث الصفحة.</p>'); return; }
+  const x = r.maps[0]; vPayload = x;
+  lib = { maps: { v: { id: 'v', title: x.title || x.tree.text || '', template: x.template, palette: x.palette, tree: x.tree, folder: '', tags: [], updatedAt: 0, ct: 0, dirty: false, synced: true } }, current: 'v', tomb: [], trash: [], folders: [], foldersT: 0, metaDirty: false };
+  state.tree = x.tree; state.template = x.template; state.palette = PALETTES[x.palette] ? x.palette : 'default'; applyPalette();
+  const ttl = fieldsPlain(x.title || x.tree.text || '').trim() || 'خريطة'; $('#vTitle').textContent = ttl; document.title = ttl + ' · ذاكرتي'; $('#vbar').hidden = false;
+  await Promise.race([document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(), sleep(1800)]).catch(() => {});
+  render(); fitView(false); $('#vgate').hidden = true;
+  $('#vCopy').onclick = () => { try { localStorage.setItem('zakerati.share.import', JSON.stringify({ format: FORMAT, version: FORMAT_VERSION, maps: [{ title: x.title, template: x.template, palette: x.palette, tree: x.tree }] })); } catch (_) { toast('تعذّر الحفظ على هذا الجهاز'); return; } history.replaceState(null, '', location.pathname + location.search + '#edit'); location.reload(); };
+}
+window.addEventListener('hashchange', () => { if (/^#s\//.test(location.hash) || viewing) location.reload(); });
 
 /* ---------- library sheet ---------- */
 let libBusy = false, libConfirm = null, libConfirmT = 0;
@@ -4839,10 +4992,10 @@ function bindOrg() {
   $('#orgNewFok').onclick = addFolder; $('#orgNewF').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFolder(); } });
   $('#orgExp').onclick = () => { const m = lib.maps[orgId]; if (m) { exportMaps([m], true); } };
   $('#orgDup').onclick = () => { const m = lib.maps[orgId]; if (!m) return; const t = clone(m.tree); t.text = (t.text || '') + ' (نسخة)'; const r = newRec(t, m.template, m.palette); r.folder = m.folder || ''; r.nc = m.nc || ''; r.tags = (m.tags || []).slice(); persistLib(); schedulePush(300); toast('تم نسخ الخريطة'); closeOrg(); };
-  $('#orgDone').onclick = closeOrg; $('#xOrg').onclick = closeOrg;
+  $('#orgDone').onclick = closeOrg; $('#xOrg').onclick = closeOrg; $('#orgShare').onclick = () => { const id = orgId; closeSheets(); openShare(id); };
 }
 function deleteMap(id) {
-  const m = lib.maps[id]; if (!m) return; if (!m.tmp) trashAdd(m);
+  const m = lib.maps[id]; if (!m) return; if (m.sh) shDrop(m); if (!m.tmp) trashAdd(m);
   delete lib.maps[id]; if (m.synced && !lib.tomb.includes(id)) lib.tomb.push(id);
   if (lib.current === id) { const n = byRecent()[0]; if (n) openMap(n.id, true, false, homeOn); else { const r = newRec(blankTree(), 'radial'); openMap(r.id, true, false, homeOn); } }
   persistLib(); schedulePush(200); renderLib(); scheduleHome(); toast('نُقلت الخريطة إلى المحذوفات (تبقى 30 يوماً)');
@@ -5126,7 +5279,8 @@ function bindTxt() {
 (async () => {
   loadPref();
   if (state.theme) document.documentElement.dataset.theme = state.theme;
-  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); bindHome(); bindTasks(); bindTxt(); applyView();
+  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); bindHome(); bindTasks(); bindTxt(); bindShare(); applyView();
+  if (SHARE_ID) { await bootViewer(SHARE_ID); return; }
   const uid = await Promise.race([bootAccount(), sleep(3500).then(() => null)]);
   LKEY = 'zakerati.v2.' + (uid || 'local');
   let L = readLib(LKEY);
@@ -5137,6 +5291,8 @@ function bindTxt() {
     if (lo && Object.keys(lo.maps).length) { Object.values(lo.maps).forEach(m => { m.dirty = true; m.synced = false; lib.maps[m.id] = m; }); lib.current = lo.current; try { localStorage.removeItem('zakerati.v2.local'); } catch (e) {} } // work done before signing in comes along
     else if (!migrateOld()) { const r = newRec(sampleTree(), 'radial'); r.auto = true; lib.current = r.id; }
   }
+  let impMsg = '';
+  try { const raw = localStorage.getItem('zakerati.share.import'); if (raw) { localStorage.removeItem('zakerati.share.import'); const r = parseProjectFile(raw); if (r.maps) { const x = r.maps[0], rec = newRec(x.tree, x.template, x.palette); rec.title = x.title || rec.title; rec.dirty = true; rec.synced = false; lib.current = rec.id; impMsg = 'أُضيفت الخريطة المشاركة إلى خرائطك'; } } } catch (_) {}
   if (!lib.maps[lib.current]) lib.current = (byRecent()[0] || newRec(sampleTree(), 'radial')).id;
   let startFresh = false;
   try { const first = !sessionStorage.getItem('zakerati.sess'); sessionStorage.setItem('zakerati.sess', '1'); startFresh = first && state.startNew !== false && !/^#edit/.test(location.hash); } catch (e) {} // a link ending in #edit skips the home screen // only a cold start, never a reload or a return from the background
@@ -5150,7 +5306,7 @@ function bindTxt() {
   let wasHome = false; try { wasHome = sessionStorage.getItem('zakerati.view') === 'home'; } catch (_) {}
   if (startFresh || wasHome) showHome(); // the app opens on the home screen, and a reload there stays there
   if (uid) startCloud(); else setStatus('local');
-  setTimeout(bkRemind, 2500);
+  setTimeout(bkRemind, 2500); if (impMsg) setTimeout(() => toast(impMsg), 1400);
 })();
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (layout && !editing) { render(); if (!userMoved) fitView(false); } });
 })();

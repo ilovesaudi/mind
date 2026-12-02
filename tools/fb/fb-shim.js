@@ -3,7 +3,7 @@
    Until src/firebase-config.json holds a real config, `enabled` is false and the app stays local-only. */
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, signInWithRedirect, signInWithCredential, getRedirectResult, signOut as fbSignOut, connectAuthEmulator } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, collection, doc, setDoc, deleteDoc, onSnapshot, connectFirestoreEmulator } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot, connectFirestoreEmulator } from 'firebase/firestore';
 import fileCfg from '../../src/firebase-config.json';
 
 const cfg = window.__FB_CFG || fileCfg; // __FB_CFG is only set by automated tests (emulator)
@@ -60,6 +60,11 @@ if (enabled) {
       };
     }
   };
+  // sharing a map by link: a public document `shares/<random id>` that anyone holding the id can read (never list); only its owner writes it
+  api.shareGet = async id => { const s = await withTimeout(getDoc(doc(getDb(), 'shares', String(id))), 15000); return s.exists() ? s.data() : null; };
+  api.shareSet = (id, d) => withTimeout(setDoc(doc(getDb(), 'shares', String(id)), d), 20000);
+  api.shareDelete = id => withTimeout(deleteDoc(doc(getDb(), 'shares', String(id))), 20000);
+
   const base = window.claude && window.claude.use ? window.claude.use.bind(window.claude) : async () => null;
   window.claude = window.claude || {};
   window.claude.use = async n => n === 'user' ? userCap : n === 'db' ? dbCap : base(n);

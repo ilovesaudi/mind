@@ -41,3 +41,19 @@ cd tests && node fbsync.js
 2. **APIs & Services ثم Library ثم Google Drive API ثم Enable**.
 3. عند أول ضغطة تظهر نافذة Google تطلب الإذن؛ وافق. (إن ظهر تحذير «تطبيق غير موثّق» فمن «Advanced» اختر المتابعة، لأن الصلاحية محدودة بملفات التطبيق.)
 4. إن كانت شاشة الموافقة OAuth consent screen في وضع Testing فأضف بريدك ضمن Test users.
+
+## مشاركة الخرائط برابط (مرة واحدة)
+ميزة «مشاركة بالرابط» تحتاج قاعدة جديدة في Firestore. في Firebase Console ← Firestore Database ← Rules، انسخ محتوى ملف `firestore.rules` كاملاً (أو أضف الكتلة التالية قبل قاعدة المنع العامة) ثم اضغط Publish:
+
+```
+match /shares/{sid} {
+  allow get: if resource.data.exp == 0 || resource.data.exp > request.time.toMillis();
+  allow list: if false;
+  allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+  allow update: if request.auth != null && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
+  allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
+}
+```
+- كل رابط وثيقة `shares/<معرّف عشوائي 16 حرفاً>`؛ من يملك المعرّف فقط يقرؤها، ولا يمكن سرد الوثائق.
+- مع كلمة المرور يُرفع نص مشفّر فقط. بدونها يكون المحتوى مقروءاً لكل من يملك الرابط (وللمشرف على Firestore).
+- حجم الوثيقة الأقصى نحو 1MB، فالخرائط الكبيرة بالصور تحتاج إخفاء الصور.
