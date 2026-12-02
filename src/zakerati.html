@@ -790,6 +790,18 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .shseg{display:flex;gap:8px}.shseg button{flex:1;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 6px;font:700 14px var(--font);cursor:pointer}.shseg button small{display:block;font:500 11.5px var(--font);opacity:.8;margin-top:2px}.shseg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .shpw{display:flex;gap:8px;margin-top:6px}.shpw input{flex:1;min-width:0;height:42px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font:600 15px var(--font)}
 .shnote{font:500 13px/1.8 var(--font);color:var(--muted);margin:6px 0}.shnote.w{color:var(--danger)}
+.faqc{box-sizing:border-box;width:720px;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;text-align:right;--ac:var(--accent)}
+.faqc.open{border-color:var(--ac)}.faqc.sel{box-shadow:0 0 0 3px var(--accent-soft),0 0 0 2px var(--accent)}
+.faqh{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 20px;min-height:54px}
+.faqq{flex:1;min-width:0;font-size:19px;font-weight:700;line-height:1.7;overflow-wrap:anywhere;padding-block:4px}
+.faqt{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--muted);font:500 28px/1 var(--font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.faqc.open .faqt{background:var(--ac);color:#fff}
+.faqa{border-top:1px solid var(--line);padding:8px 20px 16px;font-size:17px;line-height:1.9;font-weight:500}
+.faqa .outl,.faqa .okids{font-size:inherit}.faqa .orow{padding:5px 4px}.faqd{margin:6px 0 4px;color:var(--ink)}
+.faqn{border:0;background:transparent;font-weight:500;color:var(--muted);font-size:14px}
+.faqtab{box-sizing:border-box;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 18px;font-size:15px;font-weight:700;white-space:nowrap}
+.faqtab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.faqtab.sel:not(.on){outline:2px solid var(--accent);outline-offset:1px}
+.faqsec{font-size:17px;font-weight:800;color:var(--muted);padding:4px 6px;white-space:nowrap}
 </style>
 
 <div class="app" dir="rtl" lang="ar" id="app">
@@ -2122,6 +2134,31 @@ function layoutWhys() {
   })(T);
   return C;
 }
+/* FAQ: every question is a card that opens to its answer (the nodes under it). When at least two first-level nodes hold questions of their own, they become sections shown as tabs. */
+let faqSel = '', faqTabs = new Set();
+const faqIsSec = n => n.children.some(c => c.children.length);
+function faqSplit(root) { const secs = root.children.filter(faqIsSec); return secs.length >= 2 ? { secs, loose: root.children.filter(n => !faqIsSec(n)) } : { secs: null, loose: root.children }; }
+function faqQuestionIds(root) { const q = faqSplit(root), ids = []; q.loose.forEach(n => ids.push(n.id)); if (q.secs) q.secs.forEach(sc => sc.children.forEach(n => ids.push(n.id))); return ids; }
+function layoutFaq() {
+  const C = ctxNew(), root = rootNode(), all = [], W = 720, Q = faqSplit(root);
+  if (!Q.secs || !Q.secs.some(x => x.id === faqSel)) faqSel = ''; faqTabs = new Set(Q.secs ? Q.secs.map(x => x.id) : []);
+  const card = n => { const open = !n.collapsed, has = !!(n.children.length || n.desc), on = open && has;
+    const e = part('faqc' + (on ? ' open' : ''), n.id, `<div class="faqh"><div class="faqq">${tSpan(n)}</div>${has ? `<button class="faqt" data-toggle="${n.id}" aria-label="${on ? 'طيّ' : 'فتح'}">${on ? '−' : '+'}</button>` : ''}</div>`
+      + (on ? `<div class="faqa">${n.desc ? `<p class="faqd">${esc(n.desc)}</p>` : ''}${rowsHtml(n.children, 1)}</div>` : ''));
+    if (n.color != null) e.style.setProperty('--ac', cv(n.color)); return e; };
+  const seq = []; // what is shown, top to bottom
+  const sh = Q.secs && faqSel ? Q.secs.find(x => x.id === faqSel) : null;
+  if (sh) sh.children.forEach(n => seq.push({ k: 'q', n })); else { Q.loose.forEach(n => seq.push({ k: 'q', n })); if (Q.secs) Q.secs.forEach(x => { seq.push({ k: 'h', n: x }); x.children.forEach(n => seq.push({ k: 'q', n })); }); }
+  const nq = seq.filter(x => x.k === 'q').length, title = titleEl(root); all.push(title);
+  const cnt = decorEl(nq ? `${nq} ${nq === 1 ? 'سؤال' : nq === 2 ? 'سؤالان' : nq < 11 ? 'أسئلة' : 'سؤالاً'} · المس + لفتح الجواب` : 'أضف سؤالاً كفرع من العقدة الرئيسية، وجوابه كفرع تحته', 'faqn'); all.push(cnt);
+  const tabs = Q.secs ? [part('faqtab' + (faqSel ? '' : ' on'), '__faqall', 'الكل')].concat(Q.secs.map(x => part('faqtab' + (faqSel === x.id ? ' on' : ''), x.id, tSpan(x, true)))) : []; all.push(...tabs);
+  seq.forEach(it => { it.e = it.k === 'q' ? card(it.n) : part('faqsec', it.n.id, tSpan(it.n, true)); all.push(it.e); });
+  mountAll(all);
+  let y = 0; put(C, title, W / 2 - title._w / 2, y + title._h / 2); y += title._h + 2; put(C, cnt, W / 2 - cnt._w / 2, y + cnt._h / 2); y += cnt._h + 14;
+  if (tabs.length) { let x = W / 2, rowH = 0; tabs.forEach(t => { if (x - t._w < -W / 2) { x = W / 2; y += rowH + 8; rowH = 0; } put(C, t, x - t._w / 2, y + t._h / 2); x -= t._w + 8; rowH = Math.max(rowH, t._h); }); y += rowH + 16; }
+  seq.forEach(it => { if (it.k === 'h') y += 8; put(C, it.e, 0, y + it.e._h / 2); y += it.e._h + (it.k === 'h' ? 8 : 12); });
+  return C;
+}
 function layoutTreemap() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); all.push(title);
   const W0 = 1000, H0 = 640, items = kids.map((n, i) => ({ n, w: 1 + countAll(n), ci: n.color != null ? n.color : i % 6, i })).sort((a, b) => b.w - a.w), R = [];
@@ -2667,6 +2704,7 @@ const TEMPLATES = {
   bmc: { group: 'plan', name: 'لوحة نموذج العمل', levels: 2, layout: layoutBMC, thumb: `<rect x="100" y="6" width="14" height="46" rx="3"/><rect x="82" y="6" width="14" height="22" rx="3"/><rect x="82" y="30" width="14" height="22" rx="3"/><rect x="52" y="6" width="26" height="46" rx="3" fill="currentColor" fill-opacity=".22"/><rect x="34" y="6" width="14" height="22" rx="3"/><rect x="34" y="30" width="14" height="22" rx="3"/><rect x="6" y="6" width="24" height="46" rx="3"/><rect x="62" y="56" width="52" height="20" rx="3"/><rect x="6" y="56" width="52" height="20" rx="3"/>` },
   swim: { group: 'plan', name: 'مسارات السباحة (Swimlane)', layout: layoutSwim, thumb: `<rect x="6" y="8" width="108" height="20" rx="4"/><rect x="6" y="32" width="108" height="20" rx="4"/><rect x="6" y="56" width="108" height="18" rx="4"/><rect x="84" y="12" width="24" height="12" rx="3" fill="currentColor" fill-opacity=".25"/><rect x="48" y="36" width="24" height="12" rx="3"/><rect x="14" y="60" width="24" height="10" rx="3"/><path d="M82 18H74M46 42H36M80 42H74"/>` },
   whys: { group: 'analysis', name: 'خمسة لماذا (السبب الجذري)', layout: layoutWhys, thumb: `<rect x="40" y="4" width="40" height="12" rx="6" fill="currentColor" fill-opacity=".3"/><path d="M60 16V26M30 26H90M30 26V32M90 26V32"/><rect x="14" y="32" width="32" height="10" rx="5"/><rect x="74" y="32" width="32" height="10" rx="5"/><path d="M30 42V50M90 42V50"/><rect x="14" y="52" width="32" height="10" rx="5"/><rect x="74" y="52" width="32" height="10" rx="5"/><path d="M30 62V68M90 62V68"/><rect x="14" y="68" width="32" height="8" rx="4"/><rect x="74" y="68" width="32" height="8" rx="4"/>` },
+  faq: { group: 'plan', name: 'أسئلة شائعة (FAQ)', layout: layoutFaq, thumb: `<rect x="10" y="6" width="100" height="15" rx="5"/><path d="M18 13.5h6M21 10.5v6M96 13.5H58" /><rect x="10" y="26" width="100" height="30" rx="5" stroke-width="2.4"/><path d="M18 33.5h6M96 33.5H50M92 43H44M92 50H64"/><rect x="10" y="61" width="100" height="15" rx="5"/><path d="M18 68.5h6M21 65.5v6M96 68.5H66"/>` },
   treemap: { group: 'diagram', name: 'المربعات المتناسبة (Treemap)', layout: layoutTreemap, thumb: `<rect x="6" y="6" width="62" height="40" rx="4" fill="currentColor" fill-opacity=".2"/><rect x="72" y="6" width="42" height="24" rx="4"/><rect x="72" y="34" width="42" height="12" rx="4"/><rect x="6" y="50" width="34" height="24" rx="4"/><rect x="44" y="50" width="38" height="24" rx="4"/><rect x="86" y="50" width="28" height="24" rx="4"/>` },
   iceberg: { group: 'analysis', name: 'جبل الجليد', layout: layoutIceberg, thumb: `<path d="M40 30L52 8L60 14L72 4L84 30Z" fill="currentColor" fill-opacity=".15"/><path d="M6 30Q15 26 24 30T42 30T60 30T78 30T96 30T114 30"/><path d="M26 30H94L104 50L88 72L60 78L30 70L16 50Z"/><path d="M40 44H80M44 56H76" stroke-width="2.4"/>` },
   story: { group: 'plan', name: 'لوح القصة (Storyboard)', layout: layoutStory, thumb: `<rect x="72" y="6" width="42" height="30" rx="4"/><rect x="39" y="6" width="30" height="30" rx="4"/><rect x="6" y="6" width="30" height="30" rx="4"/><path d="M76 28l10-10 8 8 6-5 10 9" /><circle cx="86" cy="14" r="3"/><path d="M72 44h42M72 50h28M39 44h30M39 50h20M6 44h30M6 50h20"/><rect x="72" y="58" width="42" height="18" rx="4"/><rect x="39" y="58" width="30" height="18" rx="4"/>` },
@@ -2726,6 +2764,7 @@ function zoomAt(cx, cy, f) {
   view.k = k; view.x = px - wx * k; view.y = py - wy * k; applyView(); userMoved = true;
 }
 function reveal(id) {
+  if (state.template === 'faq' && faqSel && layout && !layout.bounds[id]) { const sc = state.tree.children.find(x => faqTabs.has(x.id) && find2(x, id)); if (sc && sc.id !== faqSel) { faqSel = sc.id; render(); } }
   const b = layout && layout.bounds[id]; if (!b) return;
   const r = vp.getBoundingClientRect(), k = view.k;
   const x0 = b.x0 * k + view.x, x1 = b.x1 * k + view.x, y0 = b.y0 * k + view.y, y1 = b.y1 * k + view.y;
@@ -2944,6 +2983,7 @@ function buildTpl() {
     + TPL_GROUPS[tplTab].map(([g, t]) => grp(t, g)).join('') + `<p class="note">${note}</p><div class="grp">لوحة ألوان الخريطة</div>${palChips()}`;
 }
 function setTemplate(k) {
+  if (k === 'faq' && state.template !== 'faq') faqQuestionIds(rootNode()).forEach(id => { const f = find(id); if (f && (f.n.children.length || f.n.desc)) f.n.collapsed = true; }); // the questions start closed
   state.template = k; fixSel(); save(); render(); fitView(true); closeSheets();
 }
 const EXTRA_COLORS = ['#E03131', '#F76707', '#F59F00', '#FCC419', '#74B816', '#2F9E44', '#0CA678', '#1098AD', '#1C7ED6', '#4263EB', '#7048E8', '#AE3EC9', '#D6336C', '#495057', '#ADB5BD'];
@@ -3589,7 +3629,7 @@ function closeMenu() { menu.hidden = true; }
 const appEl = $('#app');
 const ptrs = new Map(); let g = null, lastTap = { id: null, t: 0 }, lpT = 0, ghostW = null, autoRaf = 0;
 const idFrom = t => { const e = t.closest && t.closest('[data-id]'); return e ? e.dataset.id : null; };
-const canDrag = id => !viewing && !!id && !isRootId(id);
+const canDrag = id => !viewing && !!id && id !== '__faqall' && !isRootId(id);
 const subtreeIds = id => { const f = find(id), set = new Set(); if (f) walk(f.n, n => set.add(n.id)); return set; };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
 
@@ -3778,6 +3818,7 @@ function bindTk(c) {
   document.addEventListener('pointerdown', e => { if (!$('#tkcard').hidden && !e.target.closest('#tkcard') && !e.target.closest('.ichip')) closeTk(); }, true);
 }
 function handleTap(t) {
+  if (state.template === 'faq') { if (t.id === '__faqall') { if (faqSel) { faqSel = ''; render(); } return; } if (t.id && faqTabs.has(t.id) && faqSel !== t.id) { faqSel = t.id; render(); } }
   if (viewing) { if (t.tg) toggleCollapse(t.tg); else if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); } else if (t.id) select(t.id); else select(null); return; }
   if (relPlace === 'a' || relPlace === 'b') { const r = relsOf().find(x => x.id === state.selRel), w = relPlace; if (r && t.id && t.id !== (w === 'a' ? r.b : r.a)) { r[w] = t.id; delete r.m; if (r.an) { delete r.an[w]; if (!r.an.a && !r.an.b) delete r.an; } save(); } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relPlace) { const r = relsOf().find(x => x.id === state.selRel), A = r && visBounds(r.a), B = r && visBounds(r.b); if (r && A && B) { const vr = vp.getBoundingClientRect(), wx = (t.sx - vr.left - view.x) / view.k, wy = (t.sy - vr.top - view.y) / view.k, sm = relGeom(A, B, relsOf().indexOf(r), null, r.an).sm; r.m = { x: Math.round(wx - sm.x), y: Math.round(wy - sm.y) }; } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
