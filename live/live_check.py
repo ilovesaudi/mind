@@ -34,7 +34,11 @@ def channel_live_page(arg: str) -> str:
 
 def get_live_info(arg: str):
     """يرجع معلومات البث أو None إذا لا يوجد بث."""
+    import os
     opts = {"quiet": True, "no_warnings": True, "skip_download": True}
+    # يوتيوب قد يحظر عناوين الخوادم؛ ملف الكوكيز يحل المشكلة (YT_COOKIES=/path/cookies.txt)
+    if os.environ.get("YT_COOKIES"):
+        opts["cookiefile"] = os.environ["YT_COOKIES"]
     with yt_dlp.YoutubeDL(opts) as ydl:
         try:
             info = ydl.extract_info(channel_live_page(arg), download=False)
