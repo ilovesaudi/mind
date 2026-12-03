@@ -1,6 +1,9 @@
 package link.qatif.live;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -13,6 +16,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -21,6 +26,7 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -33,6 +39,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -54,22 +61,32 @@ public class MainActivity extends Activity {
     static final int MUT = Color.parseColor("#9A968C");
 
     static final int CHECKING = 0, LIVE = 1, NONE = 2, ERROR = 3;
+    static final String DEFAULT_REGIONS =
+            "القطيف\nسيهات\nصفوى\nالعوامية\nتاروت\nالجش\nأم الحمام\nالدمام\nالخبر\nالأحساء\nأخرى";
 
     final ExecutorService pool = Executors.newFixedThreadPool(3);
+    final Handler handler = new Handler(Looper.getMainLooper());
     final List<Channel> channels = new ArrayList<>();
+    final List<String> regions = new ArrayList<>();
     SharedPreferences sp;
     float dp;
     int screenW;
     Typeface cairoB, cairoM, tjR, tjM, tjB;
 
-    LinearLayout listBox, gridBox;
-    ScrollView page1, page2;
+    LinearLayout listBox, gridBox, regionBox;
+    ScrollView pageLive, pageManage;
     EditText input;
-    TextView subtitle, tabLabel1, tabLabel2, tabIcon1, tabIcon2;
-    View tabBar1, tabBar2;
-    TextView[] modeBtns = new TextView[3];
+    TextView subtitle, countLabel;
+    TextView[] tabIcon = new TextView[2], tabLabel = new TextView[2];
+    View[] tabInd = new View[2];
+    Seg modeSeg;
     int tab = 0;
-    int mode = 1; // 0 صغيرة، 1 وسط، 2 كبيرة
+    int mode = 1;          // 0 صغيرة، 1 وسط، 2 كبيرة
+    boolean sortLive = true;
+    int autoMin = 0;       // 0 إيقاف، 3، 5
+    String selRegion = "";
+
+    interface IntCb { void on(int i); }
 
     /** نتيجة فحص قناة. */
     static class Result {
@@ -78,7 +95,8 @@ public class MainActivity extends Activity {
     }
 
     static class Channel {
-        String src, name = "", resolved = "";
+        String src, name = "", resolved = "", region = "";
+        boolean pinned, customName;
         int state = CHECKING;
         String err = "", title = "", url = "";
         Bitmap thumb;
@@ -87,12 +105,44 @@ public class MainActivity extends Activity {
         String label() { return name.isEmpty() ? src : name; }
     }
 
+    /** شريط خيارات (مقطعي). */
+    class Seg {
+        LinearLayout view;
+        TextView[] items;
+        IntCb cb;
+        Seg(String[] names, int sel, IntCb cb) {
+            this.cb = cb;
+            view = new LinearLayout(MainActivity.this);
+            view.setOrientation(LinearLayout.HORIZONTAL);
+            view.setBackground(box(BG, 12, LINE));
+            view.setPadding(px(3), px(3), px(3), px(3));
+            items = new TextView[names.length];
+            for (int i = 0; i < names.length; i++) {
+                final int idx = i;
+                TextView t = tv(names[i], 13, MUT, tjM);
+                t.setGravity(Gravity.CENTER);
+                t.setPadding(px(13), px(7), px(13), px(7));
+                t.setOnClickListener(v -> { select(idx); Seg.this.cb.on(idx); });
+                items[i] = t;
+                view.addView(t, new LinearLayout.LayoutParams(-2, -2));
+            }
+            select(sel);
+        }
+        void select(int sel) {
+            for (int i = 0; i < items.length; i++) {
+                boolean on = i == sel;
+                items[i].setTextColor(on ? Color.BLACK : MUT);
+                items[i].setBackground(on ? box(GOLD, 9, 0) : null);
+            }
+        }
+    }
+
     int px(float v) { return (int) (v * dp + 0.5f); }
 
-    TextView tv(String s, float sp, int color, Typeface tf) {
+    TextView tv(String s, float size, int color, Typeface tf) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         t.setTextColor(color);
         t.setTypeface(tf);
         t.setIncludeFontPadding(false);
@@ -119,6 +169,11 @@ public class MainActivity extends Activity {
         tjM = Typeface.createFromAsset(getAssets(), "fonts/Tajawal-500.ttf");
         tjB = Typeface.createFromAsset(getAssets(), "fonts/Tajawal-700.ttf");
         mode = sp.getInt("mode", 1);
+        sortLive = sp.getBoolean("sortLive", true);
+        autoMin = sp.getInt("auto", 0);
+        selRegion = sp.getString("selRegion", "");
+        for (String r : sp.getString("regions", DEFAULT_REGIONS).split("\n"))
+            if (!r.trim().isEmpty()) regions.add(r.trim());
         getWindow().setStatusBarColor(Color.parseColor("#2B050C"));
         getWindow().setNavigationBarColor(Color.parseColor("#101013"));
 
@@ -127,53 +182,51 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(BG);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
-        // الترويسة
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.VERTICAL);
         head.setPadding(px(18), px(14), px(18), px(14));
-        GradientDrawable hg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.parseColor("#2B050C"), BG});
-        head.setBackground(hg);
+        head.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.parseColor("#2B050C"), BG}));
         head.addView(tv("تطبيق البث الحسيني", 22, TXT, cairoB));
         subtitle = tv("", 12, GOLD, tjM);
         subtitle.setPadding(0, px(4), 0, 0);
         head.addView(subtitle);
         root.addView(head);
 
-        // المحتوى
         FrameLayout content = new FrameLayout(this);
-        page1 = new ScrollView(this);
-        page2 = new ScrollView(this);
-        page1.addView(buildTab1());
-        page2.addView(buildTab2());
-        content.addView(page1);
-        content.addView(page2);
+        pageLive = new ScrollView(this);
+        pageManage = new ScrollView(this);
+        pageLive.addView(buildLiveTab());
+        pageManage.addView(buildManageTab());
+        content.addView(pageLive);
+        content.addView(pageManage);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        // شريط التبويبات
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setBackgroundColor(Color.parseColor("#101013"));
-        bar.addView(makeTab(0, "＋", "القنوات"), new LinearLayout.LayoutParams(0, px(62), 1));
-        bar.addView(makeTab(1, "▶", "البث"), new LinearLayout.LayoutParams(0, px(62), 1));
+        bar.addView(makeTab(0, "▶", "البث"), new LinearLayout.LayoutParams(0, px(64), 1));
+        bar.addView(makeTab(1, "＋", "القنوات"), new LinearLayout.LayoutParams(0, px(64), 1));
         root.addView(bar);
 
         setContentView(root);
-
-        String saved = sp.getString("list2", "@aljazeera\t\t\n");
-        for (String line : saved.split("\n")) {
-            if (line.trim().isEmpty()) continue;
-            String[] f = line.split("\t", -1);
-            Channel c = new Channel(f[0]);
-            if (f.length > 1) c.name = f[1];
-            if (f.length > 2) c.resolved = f[2];
-            channels.add(c);
-        }
+        loadChannels();
         showTab(0);
-        refreshAll();
+        renderRegionChips();
+        refreshAll(false);
     }
 
-    // ---------- التبويبات ----------
+    @Override protected void onResume() { super.onResume(); scheduleAuto(); }
+    @Override protected void onPause() { super.onPause(); handler.removeCallbacksAndMessages(null); }
+
+    void scheduleAuto() {
+        handler.removeCallbacksAndMessages(null);
+        if (autoMin > 0) {
+            handler.postDelayed(() -> { refreshAll(true); scheduleAuto(); }, autoMin * 60000L);
+        }
+    }
+
+    // ---------- التبويبات السفلية ----------
 
     View makeTab(final int idx, String icon, String label) {
         FrameLayout f = new FrameLayout(this);
@@ -181,30 +234,31 @@ public class MainActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
         TextView ic = tv(icon, 19, MUT, tjB);
+        ic.setGravity(Gravity.CENTER);
         TextView lb = tv(label, 12, MUT, tjM);
-        lb.setPadding(0, px(3), 0, 0);
-        col.addView(ic);
-        col.addView(lb);
+        lb.setGravity(Gravity.CENTER);
+        lb.setPadding(0, px(4), 0, 0);
+        col.addView(ic, new LinearLayout.LayoutParams(-1, -2));
+        col.addView(lb, new LinearLayout.LayoutParams(-1, -2));
         f.addView(col, new FrameLayout.LayoutParams(-1, -1));
         View ind = new View(this);
         ind.setBackground(box(RED2, 2, 0));
-        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(px(44), px(3), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        f.addView(ind, ilp);
+        f.addView(ind, new FrameLayout.LayoutParams(px(44), px(3), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
         f.setOnClickListener(v -> showTab(idx));
-        if (idx == 0) { tabIcon1 = ic; tabLabel1 = lb; tabBar1 = ind; }
-        else { tabIcon2 = ic; tabLabel2 = lb; tabBar2 = ind; }
+        tabIcon[idx] = ic; tabLabel[idx] = lb; tabInd[idx] = ind;
         return f;
     }
 
     void showTab(int t) {
         tab = t;
-        page1.setVisibility(t == 0 ? View.VISIBLE : View.GONE);
-        page2.setVisibility(t == 1 ? View.VISIBLE : View.GONE);
-        int c1 = t == 0 ? GOLD : MUT, c2 = t == 1 ? GOLD : MUT;
-        tabIcon1.setTextColor(c1); tabLabel1.setTextColor(c1);
-        tabIcon2.setTextColor(c2); tabLabel2.setTextColor(c2);
-        tabBar1.setVisibility(t == 0 ? View.VISIBLE : View.INVISIBLE);
-        tabBar2.setVisibility(t == 1 ? View.VISIBLE : View.INVISIBLE);
+        pageLive.setVisibility(t == 0 ? View.VISIBLE : View.GONE);
+        pageManage.setVisibility(t == 1 ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < 2; i++) {
+            int c = i == t ? GOLD : MUT;
+            tabIcon[i].setTextColor(c);
+            tabLabel[i].setTextColor(c);
+            tabInd[i].setVisibility(i == t ? View.VISIBLE : View.INVISIBLE);
+        }
         updateSubtitle();
         if (t == 0) hideKeyboard();
     }
@@ -215,7 +269,7 @@ public class MainActivity extends Activity {
     }
 
     void updateSubtitle() {
-        if (tab == 0) {
+        if (tab == 1) {
             subtitle.setText("إدارة القنوات");
         } else {
             int live = 0;
@@ -224,143 +278,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ---------- التبويب الأول: إضافة القنوات ----------
+    // ---------- تبويب البث ----------
 
-    View buildTab1() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(px(16), px(14), px(16), px(24));
-
-        LinearLayout add = new LinearLayout(this);
-        add.setOrientation(LinearLayout.HORIZONTAL);
-        add.setGravity(Gravity.CENTER_VERTICAL);
-        add.setPadding(px(10), px(8), px(8), px(8));
-        add.setBackground(box(CARD, 14, LINE));
-
-        input = new EditText(this);
-        input.setHint("الصق أي رابط يوتيوب هنا…");
-        input.setHintTextColor(MUT);
-        input.setTextColor(TXT);
-        input.setTypeface(tjR);
-        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        input.setSingleLine(true);
-        input.setBackground(null);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        add.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
-
-        TextView btn = tv("إضافة", 14, Color.WHITE, tjB);
-        btn.setGravity(Gravity.CENTER);
-        btn.setPadding(px(18), px(10), px(18), px(10));
-        btn.setBackground(box(RED, 10, 0));
-        btn.setOnClickListener(v -> addFromInput());
-        add.addView(btn);
-        box.addView(add);
-
-        TextView lbl = tv("القنوات المضافة", 12, MUT, tjM);
-        lbl.setPadding(px(4), px(18), 0, px(8));
-        lbl.setTag("lbl");
-        box.addView(lbl);
-
-        listBox = new LinearLayout(this);
-        listBox.setOrientation(LinearLayout.VERTICAL);
-        box.addView(listBox);
-        return box;
-    }
-
-    void addFromInput() {
-        String q = input.getText().toString().trim();
-        if (q.isEmpty()) return;
-        for (Channel c : channels) {
-            if (c.src.equalsIgnoreCase(q)) {
-                Toast.makeText(this, "هذه القناة مضافة مسبقًا", Toast.LENGTH_SHORT).show();
-                return;
-            }
-        }
-        input.setText("");
-        hideKeyboard();
-        Channel c = new Channel(q);
-        channels.add(c);
-        save();
-        check(c);
-    }
-
-    void renderList() {
-        listBox.removeAllViews();
-        if (channels.isEmpty()) {
-            TextView e = tv("لم تُضف أي قناة بعد.\nالصق رابطًا في الخانة أعلاه.", 14, MUT, tjR);
-            e.setGravity(Gravity.CENTER);
-            e.setPadding(0, px(40), 0, 0);
-            listBox.addView(e, new LinearLayout.LayoutParams(-1, -2));
-            return;
-        }
-        for (final Channel c : channels) listBox.addView(makeRow(c));
-    }
-
-    View makeRow(final Channel c) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(px(12), px(12), px(12), px(12));
-        row.setBackground(box(CARD, 14, LINE));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.bottomMargin = px(10);
-        row.setLayoutParams(lp);
-
-        String name = c.label();
-        String letter = name.replaceAll("^[@\\s]+", "");
-        letter = letter.isEmpty() ? "؟" : letter.substring(0, letter.offsetByCodePoints(0, 1));
-        TextView av = tv(letter, 18, GOLD, cairoB);
-        av.setGravity(Gravity.CENTER);
-        GradientDrawable ag = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{RED, Color.parseColor("#4A0912")});
-        ag.setShape(GradientDrawable.OVAL);
-        av.setBackground(ag);
-        row.addView(av, new LinearLayout.LayoutParams(px(44), px(44)));
-
-        LinearLayout mid = new LinearLayout(this);
-        mid.setOrientation(LinearLayout.VERTICAL);
-        mid.setPadding(px(12), 0, px(8), 0);
-        TextView nm = tv(name, 15, TXT, cairoM);
-        nm.setSingleLine(true);
-        nm.setEllipsize(TextUtils.TruncateAt.END);
-        mid.addView(nm);
-        TextView sub;
-        if (c.state == LIVE) {
-            sub = tv("● " + c.url, 12, Color.parseColor("#6AA7FF"), tjR);
-            sub.setTextDirection(View.TEXT_DIRECTION_LTR);
-            sub.setOnClickListener(v -> open(c.url));
-        } else if (c.state == NONE) {
-            sub = tv("لا يوجد بث حاليا", 12, MUT, tjR);
-        } else if (c.state == ERROR) {
-            sub = tv("⚠ " + c.err, 12, Color.parseColor("#F59E0B"), tjR);
-        } else {
-            sub = tv("جارٍ الفحص…", 12, MUT, tjR);
-        }
-        sub.setSingleLine(true);
-        sub.setEllipsize(TextUtils.TruncateAt.END);
-        sub.setPadding(0, px(3), 0, 0);
-        mid.addView(sub);
-        row.addView(mid, new LinearLayout.LayoutParams(0, -2, 1));
-
-        TextView del = tv("✕", 18, Color.parseColor("#6B6B72"), tjB);
-        del.setPadding(px(10), px(6), px(6), px(6));
-        del.setOnClickListener(v -> {
-            c.token++;
-            channels.remove(c);
-            save();
-            render();
-        });
-        row.addView(del);
-        return row;
-    }
-
-    void open(String url) {
-        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-    }
-
-    // ---------- التبويب الثاني: شاشة البث ----------
-
-    View buildTab2() {
+    View buildLiveTab() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(px(16), px(12), px(16), px(24));
@@ -368,28 +288,17 @@ public class MainActivity extends Activity {
         LinearLayout opt = new LinearLayout(this);
         opt.setOrientation(LinearLayout.HORIZONTAL);
         opt.setGravity(Gravity.CENTER_VERTICAL);
-
-        LinearLayout seg = new LinearLayout(this);
-        seg.setOrientation(LinearLayout.HORIZONTAL);
-        seg.setBackground(box(CARD, 12, LINE));
-        seg.setPadding(px(3), px(3), px(3), px(3));
-        String[] names = {"صغيرة", "وسط", "كبيرة"};
-        for (int i = 0; i < 3; i++) {
-            final int m = i;
-            TextView t = tv(names[i], 13, MUT, tjM);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(px(14), px(7), px(14), px(7));
-            t.setOnClickListener(v -> { mode = m; sp.edit().putInt("mode", m).apply(); renderGrid(); });
-            modeBtns[i] = t;
-            seg.addView(t);
-        }
-        opt.addView(seg);
-        View sp1 = new View(this);
-        opt.addView(sp1, new LinearLayout.LayoutParams(0, 1, 1));
+        modeSeg = new Seg(new String[]{"صغيرة", "وسط", "كبيرة"}, mode, i -> {
+            mode = i;
+            sp.edit().putInt("mode", i).apply();
+            renderGrid();
+        });
+        opt.addView(modeSeg.view);
+        opt.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         TextView ref = tv("⟳ تحديث", 13, Color.WHITE, tjB);
         ref.setPadding(px(14), px(9), px(14), px(9));
         ref.setBackground(box(RED, 12, 0));
-        ref.setOnClickListener(v -> refreshAll());
+        ref.setOnClickListener(v -> refreshAll(false));
         opt.addView(ref);
         box.addView(opt);
 
@@ -400,12 +309,15 @@ public class MainActivity extends Activity {
         return box;
     }
 
+    /** ترتيب: المثبّتة أولًا مع الحفاظ على ترتيب الإضافة. */
+    List<Channel> pinnedFirst(List<Channel> in) {
+        List<Channel> out = new ArrayList<>();
+        for (Channel c : in) if (c.pinned) out.add(c);
+        for (Channel c : in) if (!c.pinned) out.add(c);
+        return out;
+    }
+
     void renderGrid() {
-        for (int i = 0; i < 3; i++) {
-            boolean on = i == mode;
-            modeBtns[i].setTextColor(on ? Color.BLACK : MUT);
-            modeBtns[i].setBackground(on ? box(GOLD, 9, 0) : null);
-        }
         gridBox.removeAllViews();
         if (channels.isEmpty()) {
             TextView e = tv("أضف قنوات من تبويب «القنوات» لتظهر هنا.", 14, MUT, tjR);
@@ -414,34 +326,80 @@ public class MainActivity extends Activity {
             gridBox.addView(e, new LinearLayout.LayoutParams(-1, -2));
             return;
         }
-        int cols = mode == 0 ? 3 : (mode == 1 ? 2 : 1);
-        int gap = px(10);
-        int avail = screenW - px(32);
-        int w = (avail - gap * (cols - 1)) / cols;
-        int h = w * 9 / 16;
-        LinearLayout row = null;
-        for (int i = 0; i < channels.size(); i++) {
-            if (i % cols == 0) {
-                row = new LinearLayout(this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
-                rl.bottomMargin = gap;
-                gridBox.addView(row, rl);
-            }
-            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(w, h);
-            tl.setMarginEnd(gap);
-            row.addView(makeTile(channels.get(i), w, h), tl);
+        if (sortLive) {
+            List<Channel> live = new ArrayList<>(), off = new ArrayList<>();
+            for (Channel c : channels) (c.state == LIVE ? live : off).add(c);
+            if (!live.isEmpty()) { addSection("مباشر الآن", RED2); addGrid(pinnedFirst(live)); }
+            if (!off.isEmpty()) { addSection("لا يوجد بث", Color.parseColor("#666670")); addGrid(pinnedFirst(off)); }
+        } else {
+            addGrid(pinnedFirst(channels));
         }
     }
 
-    /** أحجام الخط والأيقونة حسب نمط العرض. */
-    float nameSp() { return mode == 0 ? 10.5f : (mode == 1 ? 13 : 16); }
+    void addSection(String text, int dot) {
+        LinearLayout s = new LinearLayout(this);
+        s.setOrientation(LinearLayout.HORIZONTAL);
+        s.setGravity(Gravity.CENTER_VERTICAL);
+        s.setPadding(px(2), px(6), px(2), px(10));
+        View d = new View(this);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(dot);
+        d.setBackground(g);
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(px(7), px(7));
+        dl.setMarginEnd(px(8));
+        s.addView(d, dl);
+        s.addView(tv(text, 12, MUT, tjM));
+        View ln = new View(this);
+        ln.setBackground(new GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT,
+                new int[]{Color.parseColor("#1CFFFFFF"), Color.TRANSPARENT}));
+        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(0, px(1), 1);
+        ll.setMarginStart(px(10));
+        s.addView(ln, ll);
+        gridBox.addView(s);
+    }
 
-    View makeTile(final Channel c, int w, int h) {
+    float nameSp() { return mode == 0 ? 11 : (mode == 1 ? 13 : 16); }
+
+    void addGrid(List<Channel> list) {
+        int cols = mode == 0 ? 3 : (mode == 1 ? 2 : 1);
+        int gap = px(13);
+        int w = (screenW - px(32) - gap * (cols - 1)) / cols;
+        int h = w * 9 / 16;
+        for (int start = 0; start < list.size(); start += cols) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int k = 0; k < cols; k++) {
+                if (k > 0) {
+                    View sep = new View(this);
+                    sep.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                            new int[]{Color.TRANSPARENT, Color.parseColor("#18FFFFFF"), Color.TRANSPARENT}));
+                    LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(px(1), -1);
+                    sl.setMargins(px(6), px(4), px(6), px(4));
+                    row.addView(sep, sl);
+                }
+                int idx = start + k;
+                if (idx < list.size()) row.addView(makeCell(list.get(idx), w, h), new LinearLayout.LayoutParams(w, -2));
+                else row.addView(new View(this), new LinearLayout.LayoutParams(w, 1));
+            }
+            gridBox.addView(row, new LinearLayout.LayoutParams(-1, -2));
+            View ln = new View(this);
+            ln.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{Color.TRANSPARENT, Color.parseColor("#1EFFFFFF"), Color.TRANSPARENT}));
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, px(1));
+            ll.setMargins(0, px(10), 0, px(12));
+            gridBox.addView(ln, ll);
+        }
+    }
+
+    /** بطاقة قناة: الصورة ثم الاسم والمشاركة تحتها. */
+    View makeCell(final Channel c, int w, int h) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+
         FrameLayout f = new FrameLayout(this);
         f.setBackground(box(Color.BLACK, mode == 0 ? 10 : 14, LINE));
         f.setClipToOutline(true);
-
         boolean live = c.state == LIVE;
         if (live) {
             ImageView iv = new ImageView(this);
@@ -449,58 +407,76 @@ public class MainActivity extends Activity {
             if (c.thumb != null) iv.setImageBitmap(c.thumb);
             else iv.setBackgroundColor(Color.parseColor("#14233A"));
             f.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-
-            View shade = new View(this);
-            shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-                    new int[]{Color.parseColor("#E6000000"), Color.TRANSPARENT}));
-            f.addView(shade, new FrameLayout.LayoutParams(-1, h * 3 / 5, Gravity.BOTTOM));
-
             TextView badge = tv(mode == 0 ? "●" : "● مباشر", mode == 0 ? 9 : 11, Color.WHITE, tjB);
             badge.setPadding(px(mode == 0 ? 6 : 9), px(3), px(mode == 0 ? 6 : 9), px(3));
             badge.setBackground(box(RED2, 20, 0));
             FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
             bl.setMargins(px(7), px(7), px(7), px(7));
             f.addView(badge, bl);
-
-            LinearLayout cap = new LinearLayout(this);
-            cap.setOrientation(LinearLayout.VERTICAL);
-            cap.setPadding(px(9), 0, px(9), px(7));
-            TextView nm = tv(c.label(), nameSp(), Color.WHITE, cairoM);
-            nm.setSingleLine(true);
-            nm.setEllipsize(TextUtils.TruncateAt.END);
-            cap.addView(nm);
-            if (mode > 0 && !c.title.isEmpty()) {
-                TextView ti = tv(c.title, mode == 1 ? 10.5f : 12.5f, Color.parseColor("#D8D8D8"), tjR);
-                ti.setSingleLine(true);
-                ti.setEllipsize(TextUtils.TruncateAt.END);
-                cap.addView(ti);
-            }
-            f.addView(cap, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
             f.setOnClickListener(v -> open(c.url));
         } else {
             LinearLayout mid = new LinearLayout(this);
             mid.setOrientation(LinearLayout.VERTICAL);
             mid.setGravity(Gravity.CENTER);
-            int icon = mode == 0 ? 24 : (mode == 1 ? 38 : 52);
+            int icon = mode == 0 ? 24 : (mode == 1 ? 36 : 50);
             mid.addView(new NoSignalView(this), new LinearLayout.LayoutParams(px(icon), px(icon)));
             String msg = c.state == CHECKING ? "جارٍ الفحص…"
-                    : (c.state == ERROR ? "تعذر الفحص · اضغط للإعادة" : "لا يوجد بث");
-            if (mode == 0 && c.state == ERROR) msg = "تعذر الفحص";
+                    : (c.state == ERROR ? (mode == 0 ? "تعذر الفحص" : "تعذر الفحص · اضغط") : "لا يوجد بث");
             TextView m = tv(msg, mode == 0 ? 10 : (mode == 1 ? 12 : 14),
                     c.state == ERROR ? Color.parseColor("#F59E0B") : Color.parseColor("#8A8A92"), tjM);
             m.setGravity(Gravity.CENTER);
             m.setPadding(0, px(mode == 0 ? 3 : 6), 0, 0);
-            mid.addView(m);
+            mid.addView(m, new LinearLayout.LayoutParams(-1, -2));
             f.addView(mid, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
-
-            TextView nm = tv(c.label(), nameSp(), Color.parseColor("#B5B5BA"), cairoM);
-            nm.setSingleLine(true);
-            nm.setEllipsize(TextUtils.TruncateAt.END);
-            nm.setPadding(px(9), 0, px(9), px(7));
-            f.addView(nm, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
             if (c.state == ERROR) f.setOnClickListener(v -> check(c));
         }
-        return f;
+        cell.addView(f, new LinearLayout.LayoutParams(w, h));
+
+        // الاسم والمشاركة أسفل البطاقة
+        LinearLayout meta = new LinearLayout(this);
+        meta.setOrientation(LinearLayout.HORIZONTAL);
+        meta.setGravity(Gravity.CENTER_VERTICAL);
+        meta.setPadding(px(2), px(7), px(2), 0);
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        TextView nm = tv(c.label(), nameSp(), live ? TXT : Color.parseColor("#9C9CA3"), cairoM);
+        nm.setMaxLines(2);
+        nm.setEllipsize(TextUtils.TruncateAt.END);
+        nm.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
+        info.addView(nm, new LinearLayout.LayoutParams(-1, -2));
+        if (mode > 0 && !c.region.isEmpty()) {
+            TextView rg = tv("📍 " + c.region, mode == 1 ? 10.5f : 12, MUT, tjR);
+            rg.setSingleLine(true);
+            info.addView(rg, new LinearLayout.LayoutParams(-1, -2));
+        }
+        if (mode == 2 && live && !c.title.isEmpty()) {
+            TextView ti = tv(c.title, 12, MUT, tjR);
+            ti.setSingleLine(true);
+            ti.setEllipsize(TextUtils.TruncateAt.END);
+            info.addView(ti, new LinearLayout.LayoutParams(-1, -2));
+        }
+        meta.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
+        if (live) {
+            int s = px(mode == 0 ? 24 : 32);
+            ShareView sh = new ShareView(this);
+            sh.setOnClickListener(v -> share(c));
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(s, s);
+            sl.setMarginStart(px(6));
+            meta.addView(sh, sl);
+        }
+        cell.addView(meta, new LinearLayout.LayoutParams(-1, -2));
+        return cell;
+    }
+
+    void share(Channel c) {
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, c.label() + "\n" + c.url);
+        startActivity(Intent.createChooser(i, "مشاركة رابط البث"));
+    }
+
+    void open(String url) {
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
     }
 
     /** رمز «لا بث»: دائرة بخط مائل. */
@@ -524,29 +500,471 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** رمز المشاركة. */
+    static class ShareView extends View {
+        final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ShareView(Context c) {
+            super(c);
+            line.setStyle(Paint.Style.STROKE);
+            line.setColor(Color.parseColor("#D4A84B"));
+            line.setStrokeCap(Paint.Cap.ROUND);
+            bg.setColor(Color.parseColor("#14FFFFFF"));
+        }
+        @Override protected void onDraw(Canvas cv) {
+            float w = getWidth(), h = getHeight(), s = Math.min(w, h);
+            cv.drawCircle(w / 2, h / 2, s / 2, bg);
+            line.setStrokeWidth(Math.max(1.8f, s / 14f));
+            float r = s * 0.09f;
+            float ax = w / 2 + s * 0.17f, ay = h / 2 - s * 0.2f;
+            float bx = w / 2 - s * 0.17f, by = h / 2;
+            float dx = ax, dy = h / 2 + s * 0.2f;
+            cv.drawLine(bx, by, ax, ay, line);
+            cv.drawLine(bx, by, dx, dy, line);
+            cv.drawCircle(ax, ay, r, line);
+            cv.drawCircle(bx, by, r, line);
+            cv.drawCircle(dx, dy, r, line);
+        }
+    }
+
+    // ---------- تبويب القنوات ----------
+
+    View buildManageTab() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(px(16), px(14), px(16), px(24));
+
+        LinearLayout add = new LinearLayout(this);
+        add.setOrientation(LinearLayout.HORIZONTAL);
+        add.setGravity(Gravity.CENTER_VERTICAL);
+        add.setPadding(px(10), px(8), px(8), px(8));
+        add.setBackground(box(CARD, 14, LINE));
+        input = new EditText(this);
+        input.setHint("الصق رابطًا أو عدة روابط…");
+        input.setHintTextColor(MUT);
+        input.setTextColor(TXT);
+        input.setTypeface(tjR);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        input.setMaxLines(4);
+        input.setBackground(null);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | InputType.TYPE_TEXT_VARIATION_URI);
+        add.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView btn = tv("إضافة", 14, Color.WHITE, tjB);
+        btn.setGravity(Gravity.CENTER);
+        btn.setPadding(px(18), px(10), px(18), px(10));
+        btn.setBackground(box(RED, 10, 0));
+        btn.setOnClickListener(v -> addFromInput());
+        add.addView(btn);
+        box.addView(add);
+
+        // المنطقة
+        TextView rl = tv("المنطقة", 12, MUT, tjM);
+        rl.setPadding(px(4), px(14), 0, px(6));
+        box.addView(rl);
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        regionBox = new LinearLayout(this);
+        regionBox.setOrientation(LinearLayout.HORIZONTAL);
+        hs.addView(regionBox);
+        box.addView(hs);
+
+        // أدوات
+        LinearLayout tools = new LinearLayout(this);
+        tools.setOrientation(LinearLayout.HORIZONTAL);
+        tools.setPadding(0, px(12), 0, 0);
+        tools.addView(toolChip("📋 لصق", v -> pasteToInput()));
+        tools.addView(toolChip("⬆ استيراد", v -> importList()));
+        tools.addView(toolChip("⬇ تصدير", v -> exportList()));
+        HorizontalScrollView ths = new HorizontalScrollView(this);
+        ths.setHorizontalScrollBarEnabled(false);
+        ths.addView(tools);
+        box.addView(ths);
+
+        // خيارات
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackground(box(CARD, 14, LINE));
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2);
+        pl.topMargin = px(14);
+        panel.addView(optRow("المباشر أولًا", "رفع القنوات التي لديها بث للأعلى", makeToggle()), new LinearLayout.LayoutParams(-1, -2));
+        Seg autoSeg = new Seg(new String[]{"إيقاف", "3 د", "5 د"}, autoMin == 3 ? 1 : (autoMin == 5 ? 2 : 0), i -> {
+            autoMin = i == 1 ? 3 : (i == 2 ? 5 : 0);
+            sp.edit().putInt("auto", autoMin).apply();
+            scheduleAuto();
+        });
+        panel.addView(optRow("تحديث تلقائي", "أثناء فتح التطبيق", autoSeg.view), new LinearLayout.LayoutParams(-1, -2));
+        box.addView(panel, pl);
+
+        countLabel = tv("القنوات المضافة", 12, MUT, tjM);
+        countLabel.setPadding(px(4), px(18), 0, px(8));
+        box.addView(countLabel);
+        listBox = new LinearLayout(this);
+        listBox.setOrientation(LinearLayout.VERTICAL);
+        box.addView(listBox);
+        return box;
+    }
+
+    View toolChip(String text, View.OnClickListener l) {
+        TextView t = tv(text, 12, MUT, tjM);
+        t.setPadding(px(13), px(7), px(13), px(7));
+        t.setBackground(box(CARD, 20, LINE));
+        t.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.setMarginEnd(px(8));
+        t.setLayoutParams(lp);
+        return t;
+    }
+
+    View optRow(String title, String sub, View control) {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(px(14), px(12), px(14), px(12));
+        LinearLayout t = new LinearLayout(this);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.addView(tv(title, 14, TXT, tjM));
+        TextView s = tv(sub, 11, MUT, tjR);
+        s.setPadding(0, px(2), 0, 0);
+        t.addView(s);
+        r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        r.addView(control);
+        return r;
+    }
+
+    View makeToggle() {
+        final FrameLayout track = new FrameLayout(this);
+        final View knob = new View(this);
+        GradientDrawable kg = new GradientDrawable();
+        kg.setShape(GradientDrawable.OVAL);
+        kg.setColor(Color.WHITE);
+        knob.setBackground(kg);
+        FrameLayout.LayoutParams kl = new FrameLayout.LayoutParams(px(16), px(16), Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        kl.setMargins(px(3), 0, px(3), 0);
+        track.addView(knob, kl);
+        track.setLayoutParams(new LinearLayout.LayoutParams(px(40), px(22)));
+        final Runnable paint = () -> {
+            track.setBackground(box(sortLive ? RED : Color.parseColor("#33333A"), 12, 0));
+            FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) knob.getLayoutParams();
+            p.gravity = Gravity.CENTER_VERTICAL | (sortLive ? Gravity.RIGHT : Gravity.LEFT);
+            knob.setLayoutParams(p);
+        };
+        paint.run();
+        track.setOnClickListener(v -> {
+            sortLive = !sortLive;
+            sp.edit().putBoolean("sortLive", sortLive).apply();
+            paint.run();
+            renderGrid();
+        });
+        return track;
+    }
+
+    void renderRegionChips() {
+        regionBox.removeAllViews();
+        regionBox.addView(regionChip("غير محددة", ""));
+        for (String r : regions) regionBox.addView(regionChip(r, r));
+        TextView add = tv("＋ جديدة", 12, GOLD, tjB);
+        add.setPadding(px(13), px(7), px(13), px(7));
+        add.setBackground(box(BG, 20, GOLD));
+        add.setOnClickListener(v -> askNewRegion(null));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        add.setLayoutParams(lp);
+        regionBox.addView(add);
+    }
+
+    View regionChip(String label, final String value) {
+        boolean on = selRegion.equals(value);
+        TextView t = tv(label, 12, on ? Color.BLACK : MUT, tjM);
+        t.setPadding(px(13), px(7), px(13), px(7));
+        t.setBackground(on ? box(GOLD, 20, 0) : box(CARD, 20, LINE));
+        t.setOnClickListener(v -> {
+            selRegion = value;
+            sp.edit().putString("selRegion", value).apply();
+            renderRegionChips();
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.setMarginEnd(px(8));
+        t.setLayoutParams(lp);
+        return t;
+    }
+
+    void askNewRegion(final IntCb after) {
+        final EditText e = new EditText(this);
+        e.setHint("اسم المنطقة");
+        e.setSingleLine(true);
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("منطقة جديدة")
+                .setView(e)
+                .setPositiveButton("إضافة", (d, w) -> {
+                    String r = e.getText().toString().trim();
+                    if (r.isEmpty()) return;
+                    if (!regions.contains(r)) regions.add(r);
+                    saveRegions();
+                    selRegion = r;
+                    sp.edit().putString("selRegion", r).apply();
+                    renderRegionChips();
+                    if (after != null) after.on(regions.indexOf(r));
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    void saveRegions() {
+        sp.edit().putString("regions", TextUtils.join("\n", regions)).apply();
+    }
+
+    // ---------- إضافة واستيراد وتصدير ----------
+
+    boolean exists(String src) {
+        for (Channel c : channels) if (c.src.equalsIgnoreCase(src)) return true;
+        return false;
+    }
+
+    void addFromInput() {
+        String text = input.getText().toString().trim();
+        if (text.isEmpty()) return;
+        int added = 0, dup = 0;
+        for (String q : text.split("\\s+")) {
+            if (q.isEmpty()) continue;
+            if (exists(q)) { dup++; continue; }
+            Channel c = new Channel(q);
+            c.region = selRegion;
+            channels.add(c);
+            added++;
+        }
+        input.setText("");
+        hideKeyboard();
+        if (dup > 0) Toast.makeText(this, dup + " مضافة مسبقًا", Toast.LENGTH_SHORT).show();
+        save();
+        render();
+        for (Channel c : channels) if (c.state == CHECKING) startCheck(c, false);
+    }
+
+    void pasteToInput() {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
+            CharSequence t = cm.getPrimaryClip().getItemAt(0).coerceToText(this);
+            if (t != null && t.length() > 0) { input.setText(t); return; }
+        }
+        Toast.makeText(this, "الحافظة فارغة", Toast.LENGTH_SHORT).show();
+    }
+
+    void exportList() {
+        if (channels.isEmpty()) return;
+        StringBuilder sb = new StringBuilder();
+        for (Channel c : channels)
+            sb.append(c.region).append('\t').append(c.name.replace('\t', ' ')).append('\t').append(c.src).append('\n');
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, sb.toString());
+        startActivity(Intent.createChooser(i, "تصدير قائمة القنوات"));
+    }
+
+    void importList() {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        CharSequence t = null;
+        if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0)
+            t = cm.getPrimaryClip().getItemAt(0).coerceToText(this);
+        if (t == null || t.length() == 0) {
+            Toast.makeText(this, "انسخ القائمة المصدّرة أولًا ثم اضغط استيراد", Toast.LENGTH_LONG).show();
+            return;
+        }
+        int added = 0;
+        for (String line : t.toString().split("\n")) {
+            if (line.trim().isEmpty()) continue;
+            String[] f = line.split("\t", -1);
+            if (f.length >= 3) {
+                String src = f[2].trim();
+                if (src.isEmpty() || exists(src)) continue;
+                Channel c = new Channel(src);
+                c.region = f[0].trim();
+                if (!f[1].trim().isEmpty()) c.name = f[1].trim();
+                if (!c.region.isEmpty() && !regions.contains(c.region)) regions.add(c.region);
+                channels.add(c);
+                added++;
+            } else {
+                for (String q : line.trim().split("\\s+")) {
+                    if (q.isEmpty() || exists(q)) continue;
+                    Channel c = new Channel(q);
+                    c.region = selRegion;
+                    channels.add(c);
+                    added++;
+                }
+            }
+        }
+        saveRegions();
+        renderRegionChips();
+        save();
+        render();
+        for (Channel c : channels) if (c.state == CHECKING) startCheck(c, false);
+        Toast.makeText(this, "تمت إضافة " + added + " قناة", Toast.LENGTH_SHORT).show();
+    }
+
+    // ---------- قائمة القنوات ----------
+
+    void renderList() {
+        countLabel.setText("القنوات المضافة (" + channels.size() + ")");
+        listBox.removeAllViews();
+        if (channels.isEmpty()) {
+            TextView e = tv("لم تُضف أي قناة بعد.\nالصق رابطًا في الخانة أعلاه.", 14, MUT, tjR);
+            e.setGravity(Gravity.CENTER);
+            e.setPadding(0, px(30), 0, 0);
+            listBox.addView(e, new LinearLayout.LayoutParams(-1, -2));
+            return;
+        }
+        for (Channel c : channels) listBox.addView(makeRow(c));
+    }
+
+    View makeRow(final Channel c) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(px(12), px(10), px(8), px(10));
+        row.setBackground(box(CARD, 14, LINE));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = px(8);
+        row.setLayoutParams(lp);
+
+        String name = c.label();
+        String letter = name.replaceAll("^[@\\s]+", "");
+        letter = letter.isEmpty() ? "؟" : letter.substring(0, letter.offsetByCodePoints(0, 1));
+        TextView av = tv(letter, 17, GOLD, cairoB);
+        av.setGravity(Gravity.CENTER);
+        GradientDrawable ag = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{RED, Color.parseColor("#4A0912")});
+        ag.setShape(GradientDrawable.OVAL);
+        av.setBackground(ag);
+        row.addView(av, new LinearLayout.LayoutParams(px(42), px(42)));
+
+        LinearLayout mid = new LinearLayout(this);
+        mid.setOrientation(LinearLayout.VERTICAL);
+        mid.setPadding(px(12), 0, px(6), 0);
+        TextView nm = tv(name, 14.5f, TXT, cairoM);
+        nm.setMaxLines(2);
+        nm.setEllipsize(TextUtils.TruncateAt.END);
+        nm.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
+        mid.addView(nm, new LinearLayout.LayoutParams(-1, -2));
+        if (!c.region.isEmpty()) {
+            TextView rg = tv("📍 " + c.region, 11, GOLD, tjM);
+            rg.setPadding(0, px(2), 0, 0);
+            mid.addView(rg, new LinearLayout.LayoutParams(-1, -2));
+        }
+        TextView sub;
+        if (c.state == LIVE) {
+            sub = tv("● " + c.url, 11.5f, Color.parseColor("#6AA7FF"), tjR);
+            sub.setTextDirection(View.TEXT_DIRECTION_LTR);
+            sub.setOnClickListener(v -> open(c.url));
+        } else if (c.state == NONE) {
+            sub = tv("لا يوجد بث حاليا", 11.5f, MUT, tjR);
+        } else if (c.state == ERROR) {
+            sub = tv("⚠ " + c.err, 11.5f, Color.parseColor("#F59E0B"), tjR);
+        } else {
+            sub = tv("جارٍ الفحص…", 11.5f, MUT, tjR);
+        }
+        sub.setSingleLine(true);
+        sub.setEllipsize(TextUtils.TruncateAt.END);
+        sub.setPadding(0, px(3), 0, 0);
+        mid.addView(sub, new LinearLayout.LayoutParams(-1, -2));
+        row.addView(mid, new LinearLayout.LayoutParams(0, -2, 1));
+
+        TextView star = tv(c.pinned ? "★" : "☆", 19, c.pinned ? GOLD : Color.parseColor("#6B6B72"), tjB);
+        star.setPadding(px(8), px(6), px(8), px(6));
+        star.setOnClickListener(v -> { c.pinned = !c.pinned; save(); render(); });
+        row.addView(star);
+        TextView ed = tv("✎", 17, Color.parseColor("#7B7B83"), tjB);
+        ed.setPadding(px(8), px(6), px(8), px(6));
+        ed.setOnClickListener(v -> editChannel(c));
+        row.addView(ed);
+        TextView del = tv("✕", 17, Color.parseColor("#7B7B83"), tjB);
+        del.setPadding(px(8), px(6), px(8), px(6));
+        del.setOnClickListener(v -> confirmDelete(c));
+        row.addView(del);
+        return row;
+    }
+
+    void confirmDelete(final Channel c) {
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("حذف القناة؟")
+                .setMessage(c.label())
+                .setPositiveButton("حذف", (d, w) -> {
+                    c.token++;
+                    channels.remove(c);
+                    save();
+                    render();
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    void editChannel(final Channel c) {
+        LinearLayout lay = new LinearLayout(this);
+        lay.setOrientation(LinearLayout.VERTICAL);
+        lay.setPadding(px(20), px(8), px(20), 0);
+        lay.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        final EditText en = new EditText(this);
+        en.setText(c.label());
+        en.setSingleLine(true);
+        lay.addView(en, new LinearLayout.LayoutParams(-1, -2));
+        final String[] reg = {c.region};
+        final TextView rb = tv("", 14, GOLD, tjM);
+        rb.setPadding(0, px(14), 0, px(6));
+        final Runnable paint = () -> rb.setText("المنطقة: " + (reg[0].isEmpty() ? "غير محددة" : reg[0]) + " ▾");
+        paint.run();
+        rb.setOnClickListener(v -> pickRegion(r -> { reg[0] = r; paint.run(); }));
+        lay.addView(rb, new LinearLayout.LayoutParams(-1, -2));
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("تعديل القناة")
+                .setView(lay)
+                .setPositiveButton("حفظ", (d, w) -> {
+                    String nn = en.getText().toString().trim();
+                    if (nn.isEmpty() || nn.equals(c.src)) { c.customName = false; }
+                    else { c.name = nn; c.customName = true; }
+                    c.region = reg[0];
+                    save();
+                    render();
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    interface StrCb { void on(String s); }
+
+    void pickRegion(final StrCb cb) {
+        final List<String> items = new ArrayList<>();
+        items.add("غير محددة");
+        items.addAll(regions);
+        items.add("＋ منطقة جديدة…");
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("اختر المنطقة")
+                .setItems(items.toArray(new String[0]), (d, which) -> {
+                    if (which == 0) cb.on("");
+                    else if (which == items.size() - 1) askNewRegion(i -> cb.on(regions.get(i)));
+                    else cb.on(items.get(which));
+                })
+                .show();
+    }
+
     // ---------- الفحص والحفظ ----------
 
     void render() {
-        TextView lbl = (TextView) ((LinearLayout) listBox.getParent()).findViewWithTag("lbl");
-        if (lbl != null) lbl.setText("القنوات المضافة (" + channels.size() + ")");
         renderList();
         renderGrid();
         updateSubtitle();
     }
 
-    void refreshAll() {
-        for (Channel c : channels) { c.state = CHECKING; c.token++; }
+    void refreshAll(boolean soft) {
+        if (!soft) for (Channel c : channels) { c.state = CHECKING; c.token++; }
         render();
-        for (Channel c : new ArrayList<>(channels)) startCheck(c);
+        for (Channel c : new ArrayList<>(channels)) startCheck(c, soft);
     }
 
     void check(Channel c) {
         c.state = CHECKING;
         render();
-        startCheck(c);
+        startCheck(c, false);
     }
 
-    void startCheck(final Channel c) {
+    void startCheck(final Channel c, final boolean soft) {
         final int my = ++c.token;
         final String src = c.src, resolved = c.resolved;
         pool.execute(() -> {
@@ -572,16 +990,17 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (c.token != my || !channels.contains(c)) return;
                 if (fe != null) {
+                    if (soft && c.state != CHECKING && c.state != ERROR) return; // نُبقي آخر حالة معروفة
                     c.state = ERROR;
                     c.err = fe;
                 } else {
                     if (!fr.resolved.isEmpty()) c.resolved = fr.resolved;
-                    if (!fr.channel.isEmpty()) c.name = fr.channel;
+                    if (!fr.channel.isEmpty() && !c.customName) c.name = fr.channel;
                     if (fr.live) {
                         c.state = LIVE;
                         c.title = fr.title;
                         c.url = fr.url;
-                        c.thumb = fb;
+                        c.thumb = fb != null ? fb : c.thumb;
                     } else {
                         c.state = NONE;
                         c.thumb = null;
@@ -593,14 +1012,32 @@ public class MainActivity extends Activity {
         });
     }
 
+    void loadChannels() {
+        String saved = sp.getString("list3", null);
+        if (saved == null) saved = sp.getString("list2", "@aljazeera\t\t\n");
+        for (String line : saved.split("\n")) {
+            if (line.trim().isEmpty()) continue;
+            String[] f = line.split("\t", -1);
+            Channel c = new Channel(f[0]);
+            if (f.length > 1) c.name = f[1];
+            if (f.length > 2) c.resolved = f[2];
+            if (f.length > 3) c.region = f[3];
+            if (f.length > 4) c.pinned = f[4].equals("1");
+            if (f.length > 5) c.customName = f[5].equals("1");
+            channels.add(c);
+        }
+    }
+
+    static String clean(String s) { return s.replace('\t', ' ').replace('\n', ' '); }
+
     void save() {
         StringBuilder sb = new StringBuilder();
         for (Channel c : channels) {
-            sb.append(c.src.replace('\t', ' ').replace('\n', ' ')).append('\t')
-              .append(c.name.replace('\t', ' ').replace('\n', ' ')).append('\t')
-              .append(c.resolved).append('\n');
+            sb.append(clean(c.src)).append('\t').append(clean(c.name)).append('\t')
+              .append(c.resolved).append('\t').append(clean(c.region)).append('\t')
+              .append(c.pinned ? "1" : "0").append('\t').append(c.customName ? "1" : "0").append('\n');
         }
-        sp.edit().putString("list2", sb.toString()).apply();
+        sp.edit().putString("list3", sb.toString()).apply();
     }
 
     // ---------- الشبكة والتحليل ----------
