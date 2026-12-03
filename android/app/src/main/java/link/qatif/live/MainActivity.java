@@ -32,8 +32,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    static final String UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 "
-            + "(KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
+    // تعريف الحاسوب ضروري: نسخة الهاتف من الصفحة لا تحتوي حالة البث
+    static final String UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            + "(KHTML, like Gecko) Chrome/124.0 Safari/537.36";
     static final String NO_LIVE = "📴 لا يوجد بث";
 
     final ExecutorService pool = Executors.newFixedThreadPool(3);
@@ -47,7 +48,7 @@ public class MainActivity extends Activity {
     /** نتيجة فحص قناة. */
     static class Result {
         boolean live;
-        String channel = "", title = "", url = "", thumb = "";
+        String channel = "", title = "", url = "", thumb = "", resolved = "";
     }
 
     /** عناصر واجهة صف قناة واحدة. */
@@ -56,6 +57,7 @@ public class MainActivity extends Activity {
         LinearLayout card;
         TextView name, status, title, link;
         ImageView image;
+        String resolved = ""; // رابط القناة بعد استخراجه من أي رابط
         int token; // لتجاهل نتائج فحص قديمة
     }
 
@@ -78,7 +80,7 @@ public class MainActivity extends Activity {
         root.addView(head);
 
         input = new EditText(this);
-        input.setHint("الصق رابط القناة أو @اسم_القناة");
+        input.setHint("الصق أي رابط يوتيوب (قناة أو فيديو أو بث)");
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         root.addView(input);
@@ -103,16 +105,28 @@ public class MainActivity extends Activity {
         sv.addView(root);
         setContentView(sv);
 
-        String saved = sp.getString("list", "@aljazeera");
-        for (String s : saved.split("\n")) if (!s.trim().isEmpty()) sources.add(s.trim());
-        for (String s : sources) listBox.addView(makeRow(s).card);
+        String saved = sp.getString("list2", "@aljazeera\t\t\n");
+        for (String line : saved.split("\n")) {
+            if (line.trim().isEmpty()) continue;
+            String[] f = line.split("\t", -1);
+            sources.add(f[0]);
+            Row r = makeRow(f[0]);
+            if (f.length > 1 && !f[1].isEmpty()) r.name.setText(f[1]);
+            if (f.length > 2) r.resolved = f[2];
+            listBox.addView(r.card);
+        }
         checkAll();
     }
 
     void save() {
         StringBuilder sb = new StringBuilder();
-        for (String s : sources) sb.append(s).append('\n');
-        sp.edit().putString("list", sb.toString()).apply();
+        for (Row r : rows) {
+            String nm = r.name.getText().toString().equals(r.src) ? "" : r.name.getText().toString();
+            sb.append(r.src.replace('\t', ' ').replace('\n', ' ')).append('\t')
+              .append(nm.replace('\t', ' ').replace('\n', ' ')).append('\t')
+              .append(r.resolved).append('\n');
+        }
+        sp.edit().putString("list2", sb.toString()).apply();
     }
 
     void addFromInput() {
@@ -205,7 +219,7 @@ public class MainActivity extends Activity {
             Bitmap bmp = null;
             String err = null;
             try {
-                res = lookup(r.src);
+                res = lookup(r.src, r.resolved);
                 if (res.live) {
                     try {
                         byte[] raw = fetchBytes(res.thumb);
@@ -220,6 +234,11 @@ public class MainActivity extends Activity {
             final String fe = err;
             runOnUiThread(() -> {
                 if (r.token != my) return;
+                if (fr != null) {
+                    if (!fr.resolved.isEmpty()) r.resolved = fr.resolved;
+                    if (!fr.channel.isEmpty()) r.name.setText(fr.channel);
+                    save();
+                }
                 if (fe != null) {
                     r.status.setText("❌ " + fe);
                 } else if (!fr.live) {
@@ -271,6 +290,7 @@ public class MainActivity extends Activity {
         c.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
         c.setRequestProperty("Cookie", "CONSENT=YES+1; SOCS=CAI");
         int code = c.getResponseCode();
+        if (code == 429) throw new Exception("طلبات كثيرة على يوتيوب، انتظر قليلًا ثم حدّث.");
         if (code == 404) throw new Exception("القناة غير موجودة، تأكد من الرابط.");
         if (code >= 400) throw new Exception("خطأ من يوتيوب (HTTP " + code + ")");
         try (InputStream in = c.getInputStream()) {
@@ -293,18 +313,57 @@ public class MainActivity extends Activity {
         return m.find() ? unescapeHtml(m.group(1)) : null;
     }
 
-    static Result lookup(String q) throws Exception {
+    static final Pattern[] VIDEO_PATTERNS = {
+        Pattern.compile("[?&]v=([A-Za-z0-9_-]{11})"),
+        Pattern.compile("youtu\\.be/([A-Za-z0-9_-]{11})"),
+        Pattern.compile("youtube\\.com/(?:shorts|live|embed)/([A-Za-z0-9_-]{11})"),
+    };
+
+    static String videoId(String s) {
+        for (Pattern p : VIDEO_PATTERNS) {
+            Matcher m = p.matcher(s);
+            if (m.find()) return m.group(1);
+        }
+        return null;
+    }
+
+    /** يستخرج رابط القناة من رابط فيديو/بث. */
+    static String channelFromVideo(String vid) throws Exception {
+        Pattern id = Pattern.compile("\"channelId\"\\s*:\\s*\"(UC[A-Za-z0-9_-]{22})\"");
+        for (int i = 0; i < 4; i++) {
+            String page = new String(
+                    fetchBytes("https://www.youtube.com/watch?v=" + vid), StandardCharsets.UTF_8);
+            Matcher m = id.matcher(page);
+            if (m.find()) return "https://www.youtube.com/channel/" + m.group(1);
+            Thread.sleep(1200);
+        }
+        throw new Exception("تعذر استخراج القناة من هذا الرابط.");
+    }
+
+    static Result lookup(String q, String resolved) throws Exception {
+        String target = q;
+        if (resolved != null && !resolved.isEmpty()) {
+            target = resolved;
+        } else {
+            String vid = videoId(q);
+            if (vid != null) {
+                resolved = channelFromVideo(vid);
+                target = resolved;
+            }
+        }
         String page = null, url = "";
         Pattern canon = Pattern.compile("<link rel=\"canonical\" href=\"([^\"]+)\"");
         for (int i = 0; i < 6; i++) {
-            page = new String(fetchBytes(livePage(q)), StandardCharsets.UTF_8);
+            page = new String(fetchBytes(livePage(target)), StandardCharsets.UTF_8);
             Matcher m = canon.matcher(page);
             url = m.find() ? unescapeHtml(m.group(1)) : "";
             if (url.startsWith("http")) break;
             url = "";
+            Thread.sleep(1200);
         }
         if (url.isEmpty()) throw new Exception("تعذر التحقق الآن، حاول مرة أخرى.");
         Result r = new Result();
+        r.resolved = resolved == null ? "" : resolved;
         String ogTitle = meta(page, "og:title");
         boolean isWatch = url.contains("watch?v=");
         boolean liveNow = isWatch
