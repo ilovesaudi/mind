@@ -6,10 +6,21 @@ android {
         applicationId 'link.qatif.live'
         minSdk 24
         targetSdk 34
-        versionCode 5
-        versionName '5.0'
+        versionCode 6
+        versionName '5.1'
     }
-    buildTypes { release { minifyEnabled false } }
+    signingConfigs {
+        shared {
+            storeFile file('qatif.keystore')
+            storePassword 'qatif2026'
+            keyAlias 'qatif'
+            keyPassword 'qatif2026'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.shared }
+        release { minifyEnabled false; signingConfig signingConfigs.shared }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
