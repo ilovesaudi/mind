@@ -1,0 +1,26 @@
+# نشر live.qatif.link خلف Traefik على خادم studio.
+# عدّل 3 قيم حسب إعداد Traefik عندك (انظر docker inspect للحاوية الحالية mind):
+#   TRAEFIK_NETWORK  اسم شبكة Docker التي يقرأ منها Traefik
+#   entrypoints      اسم نقطة HTTPS (غالبا websecure)
+#   certresolver     اسم مُصدر الشهادات (مثل letsencrypt)
+services:
+  live:
+    build: .
+    container_name: qatif-live
+    restart: always
+    # environment:
+    #   YT_COOKIES: /cookies.txt
+    # volumes:
+    #   - ./cookies.txt:/cookies.txt:ro
+    networks: [traefik]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      - traefik.http.routers.qatif-live.rule=Host(`live.qatif.link`)
+      - traefik.http.routers.qatif-live.entrypoints=websecure
+      - traefik.http.routers.qatif-live.tls.certresolver=letsencrypt
+      - traefik.http.services.qatif-live.loadbalancer.server.port=8000
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}
