@@ -2,7 +2,7 @@
 import time
 from flask import Flask, jsonify, render_template_string, request
 
-from live_check import get_live_info
+from live_check import ChannelError, get_live_info
 
 app = Flask(__name__)
 _cache = {}          # key -> (time, result)
@@ -38,13 +38,9 @@ def lookup(channel):
         return hit[1]
     try:
         info = get_live_info(channel)
-        result = ({"channel": info.get("channel") or info.get("uploader"),
-                   "title": info.get("title"),
-                   "webpage_url": info.get("webpage_url"),
-                   "thumbnail": info.get("thumbnail"),
-                   "viewers": info.get("concurrent_view_count")} if info else None, None)
-    except SystemExit as e:
-        result = (None, str(e).lstrip("❌ ") or "حدث خطأ")
+        result = ({k: info[k] for k in ("channel", "title", "webpage_url", "thumbnail")} if info else None, None)
+    except ChannelError as e:
+        result = (None, str(e))
     _cache[key] = (time.time(), result)
     return result
 

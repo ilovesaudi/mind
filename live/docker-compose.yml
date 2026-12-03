@@ -9,9 +9,7 @@ services:
     container_name: qatif-live
     restart: always
     # environment:
-    #   YT_COOKIES: /cookies.txt
     # volumes:
-    #   - ./cookies.txt:/cookies.txt:ro
     networks: [traefik]
     labels:
       - traefik.enable=true
