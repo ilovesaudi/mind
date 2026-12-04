@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const A = require('./_acc');
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const p = await (await b.newContext({ viewport: { width: 1200, height: 800 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
@@ -10,10 +11,10 @@ const { chromium } = require('playwright');
   ok(await p.locator('.totb').count() === 0, 'no badge while the option is off');
   // turn the option on from the style panel (items tab) of the root
   await p.locator('#nodes .tn[data-id="root"]').first().click(); await p.waitForTimeout(300);
-  await p.click('#bSty'); await p.waitForTimeout(400);
+  await p.click('#bTools'); await p.waitForTimeout(400);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('.stabs button, .stab')].map(e => e.textContent.trim()));
   console.log('tabs', JSON.stringify(tabs));
-  await p.evaluate(() => { const t = document.querySelector('[data-stab="items"]'); if (t) t.click(); }); await p.waitForTimeout(300);
+  await A.tool(p, 'tot'); await p.waitForTimeout(300);
   await p.click('[data-tot="1"]'); await p.waitForTimeout(500);
   const t1 = await p.locator('.totb').first().innerText(); console.log('badge:', t1); ok(/2,550\.5/.test(t1), 'root total = 500 + 500 + 1,250.50 = 2,550.5 ريال');
   // editing a child updates the total

@@ -1,11 +1,12 @@
 const { chromium } = require('playwright');
+const A = require('./_acc');
 (async () => {
   const b = await chromium.launch(); const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const ctx = await b.newContext({ viewport: { width: 1100, height: 800 }, deviceScaleFactor: 2, acceptDownloads: true, locale: 'ar-SA' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + require('path').resolve(__dirname, '../site/index.html') + '#edit'); await p.waitForTimeout(2300);
   await p.evaluate(() => { let l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; const k = (id, text, ch = []) => ({ id, text, time: '', desc: '', children: ch }); m.template = 'radial'; m.tree = k('root', 'يوميات', [k('a', 'اجتماع'), k('b', 'مهمة'), k('c', 'موعد')]); localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); });
   await p.reload(); await p.waitForTimeout(2500);
-  const open = async id => { await p.locator(`#nodes .tn[data-id="${id}"]`).first().click(); await p.click('#bSty'); await p.waitForTimeout(250); await p.click('[data-stab="content"]'); await p.waitForTimeout(250); };
+  const open = async id => { await p.locator(`#nodes .tn[data-id="${id}"]`).first().click(); await p.click('#bTools'); await p.waitForTimeout(250); await A.tool(p, 'date'); await p.waitForTimeout(250); };
   const txt = id => p.locator(`#nodes .tn[data-id="${id}"] .t`).innerText();
   await open('a'); await p.click('[data-fin="today"]'); await p.waitForTimeout(300); await p.click('[data-fin="today:day"]'); await p.waitForTimeout(300); await p.click('[data-fin="today:hijri"]'); await p.waitForTimeout(300); await p.click('[data-fin="now"]'); await p.waitForTimeout(400);
   const t1 = (await txt('a')).replace(/\s+/g, ' '); console.log('a:', t1);
@@ -25,7 +26,7 @@ const { chromium } = require('playwright');
   await p.locator('#nodes .tn[data-id="a"]').first().dblclick(); await p.waitForTimeout(400); const ed = await p.locator('#nodes .tn[data-id="a"] .t').innerText(); ok(/\{\{today\}\}/.test(ed), 'editing shows the field codes'); await p.keyboard.press('Escape'); await p.waitForTimeout(400); ok(await p.locator('#nodes .tn[data-id="a"] .fld').count() >= 3, 'after cancel the values are back');
   // library title, markdown export
   await p.evaluate(() => { let l = JSON.parse(localStorage.getItem('zakerati.v2.local')); });
-  await p.locator('#nodes .tn[data-id="root"]').first().click(); await p.click('#bSty'); await p.waitForTimeout(250); await p.click('[data-stab="content"]'); await p.click('[data-fin="today"]'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(400);
+  await p.locator('#nodes .tn[data-id="root"]').first().click(); await p.click('#bTools'); await p.waitForTimeout(250); await A.tool(p, 'date'); await p.click('[data-fin="today"]'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(400);
   const title = await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); return l.maps[l.current].title; }); console.log('title:', title); ok(!/\{\{/.test(title) && /20\d\d/.test(title), 'map title in the library shows the value, not the code');
   const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), (async () => { await p.click('#bMenu'); await p.click('#mExp'); await p.waitForTimeout(300); await p.click('[data-exp="md"]'); })()]);
   const md = require('fs').readFileSync(await d.path(), 'utf8'); ok(!/\{\{/.test(md) && /20\d\d/.test(md), 'Markdown export has plain values');

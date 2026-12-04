@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const A = require('./_acc');
 (async () => {
   const b = await chromium.launch(); const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const ctx = await b.newContext({ viewport: { width: 1100, height: 760 }, deviceScaleFactor: 2, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -6,24 +7,24 @@ const { chromium } = require('playwright');
   await p.evaluate(() => { let l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; const k = (id, text, ch = []) => ({ id, text, time: '', desc: '', children: ch }); m.template = 'radial'; m.tree = k('root', 'الخريطة الذهبية', [k('a', 'الموضوع الرئيسي 1'), k('b', 'الموضوع الرئيسي 2'), k('c', 'الموضوع 3')]); localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); });
   await p.reload(); await p.waitForTimeout(2500);
   ok(await p.locator('.callout').count() === 0, 'no bubbles by default');
-  await p.locator('#nodes .tn[data-id="a"]').first().click(); await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="items"]'); await p.waitForTimeout(300);
+  await p.locator('#nodes .tn[data-id="a"]').first().click(); await p.click('#bTools'); await p.waitForTimeout(300); await A.tool(p, 'co');
   await p.fill('#coIn', 'وسيلة الشرح'); await p.waitForTimeout(500);
   ok(await p.locator('.callout').count() === 1 && (await p.locator('.callout').innerText()).trim() === 'وسيلة الشرح', 'typing creates the bubble');
   await p.click('[data-cc="#C2255C"]'); await p.waitForTimeout(300); const bg = await p.locator('.callout').evaluate(e => getComputedStyle(e).backgroundColor); ok(bg === 'rgb(194, 37, 92)', 'colour applied ' + bg);
-  await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300); await p.locator('#nodes .tn[data-id="c"]').first().click(); await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="items"]'); await p.fill('#coIn', 'تحت'); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300); await p.locator('#nodes .tn[data-id="c"]').first().click(); await p.click('#bTools'); await p.waitForTimeout(300); await A.tool(p, 'co'); await p.fill('#coIn', 'تحت'); await p.waitForTimeout(300);
   const y1 = await p.locator('.callout[data-co="c"]').evaluate(e => e.getBoundingClientRect().top); await p.click('[data-cp="b"]'); await p.waitForTimeout(300); const y2 = await p.locator('.callout[data-co="c"]').evaluate(e => e.getBoundingClientRect().top); ok(y2 > y1, 'position below the node moves it down');
   await p.click('[data-coclr]'); await p.waitForTimeout(300); ok(await p.locator('.callout[data-co="c"]').count() === 0, 'delete button removes it');
   // another node + map options
   await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300);
-  await p.locator('#nodes .tn[data-id="b"]').first().click(); await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="items"]'); await p.fill('#coIn', 'ملاحظة سريعة'); await p.waitForTimeout(400);
+  await p.locator('#nodes .tn[data-id="b"]').first().click(); await p.click('#bTools'); await p.waitForTimeout(300); await A.tool(p, 'co'); await p.fill('#coIn', 'ملاحظة سريعة'); await p.waitForTimeout(400);
   ok(await p.locator('.callout').count() === 2, 'two bubbles');
-  await p.click('[data-stab="map"]'); await p.waitForTimeout(300); await p.click('[data-cm="s"]'); await p.waitForTimeout(400);
+  await p.click('#bMap'); await A.openAll(p); await p.waitForTimeout(300); await p.click('[data-cm="s"]'); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300);
   ok(await p.locator('.callout').count() === 1, 'mode «عند التحديد»: only the selected node shows its bubble');
   await p.locator('#nodes .tn[data-id="a"]').first().click(); await p.waitForTimeout(300); ok(/وسيلة الشرح/.test(await p.locator('.callout').innerText()), 'selecting another node switches the bubble');
-  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="map"]'); await p.click('[data-cm="h"]'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300);
+  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('#bMap'); await A.openAll(p); await p.click('[data-cm="h"]'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300);
   ok(await p.locator('.callout').count() === 0, 'mode «مخفية»: none');
-  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="map"]'); await p.click('[data-cm=""]'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300);
+  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('#bMap'); await A.openAll(p); await p.click('[data-cm=""]'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300);
   ok(await p.locator('.callout').count() === 2, 'back to «دائماً»');
   await p.screenshot({ path: '/tmp/callout.png' });
   // tapping the bubble opens the editor on its text

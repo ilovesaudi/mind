@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const A = require('./_acc');
 // cork board: notes size to their content, board shape: fit / landscape A4 / portrait A4 (set from the map style tab)
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
@@ -14,7 +15,7 @@ const { chromium } = require('playwright');
   const board = () => p.evaluate(() => { const e = document.querySelector('#nodes .corkbd'); return +(e.offsetWidth / e.offsetHeight).toFixed(2); });
   const r0 = await board(); console.log('auto ratio', r0);
   for (const [k, want] of [['l', 1.41], ['p', 0.71]]) {
-    await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="map"]'); await p.click(`[data-po="${k}"]`); await p.waitForTimeout(700);
+    await p.click('#bSty'); await p.waitForTimeout(300); await p.click('#bMap'); await A.openAll(p); await p.click(`[data-po="${k}"]`); await p.waitForTimeout(700);
     const r = await board(); ok(Math.abs(r - want) < 0.03, `${k === 'l' ? 'landscape' : 'portrait'} board ratio ${r} ~ ${want}`);
     await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300); await p.screenshot({ path: `shots/cork-${k}.png` });
   }

@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const A = require('./_acc');
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const p = await (await b.newContext({ viewport: { width: 1100, height: 700 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
@@ -8,7 +9,7 @@ const { chromium } = require('playwright');
   await p.reload(); await p.waitForTimeout(2500);
   ok(await p.locator('.cres').count() === 0 && await p.locator('.calcb').count() === 2, 'off: formula text + result badge');
   await p.locator('#nodes .tn[data-id="root"]').first().click(); await p.click('#bSty'); await p.waitForTimeout(300);
-  await p.click('[data-stab="map"]'); await p.waitForTimeout(300); await p.click('[data-cr]'); await p.waitForTimeout(500);
+  await p.click('#bMap'); await A.openAll(p); await p.waitForTimeout(300); await p.click('[data-cr]'); await p.waitForTimeout(500);
   await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(400);
   const res = await p.locator('.cres').allInnerTexts(); console.log(res.map(x => x.replace(/\n/g, '')));
   ok(res.length === 2 && /150/.test(res[0]) && /1,?610/.test(res[1]) && !/ƒ/.test(res[0]), 'on: results shown, ƒ hidden by default');

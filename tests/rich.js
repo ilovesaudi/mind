@@ -1,4 +1,5 @@
 const { chromium } = require('playwright'); const fs=require('fs');
+const A = require('./_acc');
 (async () => {
   const b = await chromium.launch(); const errs=[];
   const ctx = await b.newContext({ viewport: { width: 1000, height: 720 } });
@@ -6,14 +7,14 @@ const { chromium } = require('playwright'); const fs=require('fs');
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('DIALOG'); d.dismiss(); });
   await p.goto('file://'+require('path').resolve(__dirname,'../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
   // open details of "البحث"
-  await p.locator('.tn.lv1:has-text("البحث")').first().click(); await p.click('#bDet'); await p.waitForTimeout(400);
+  await p.locator('.tn.lv1:has-text("البحث")').first().click(); await p.click('#bDet'); await p.waitForTimeout(400); await A.tool(p, 'note');
   await p.fill('[data-pnote]','ملاحظة طويلة عن البحث\nسطر ثانٍ');
-  await p.fill('[data-plink]','example.com/page'); console.log('link kept:', await p.evaluate(()=>{ const l=JSON.parse(localStorage.getItem('zakerati.v2.local')); return Object.values(l.maps)[0].tree.children[0].link; }));
+  await A.tool(p, 'link'); await p.fill('[data-plink]','example.com/page'); console.log('link kept:', await p.evaluate(()=>{ const l=JSON.parse(localStorage.getItem('zakerati.v2.local')); return Object.values(l.maps)[0].tree.children[0].link; }));
   await p.fill('[data-plink]','javascript:alert(1)'); console.log('bad link rejected, still:', await p.evaluate(()=>{ const l=JSON.parse(localStorage.getItem('zakerati.v2.local')); return Object.values(l.maps)[0].tree.children[0].link; }));
   await p.fill('[data-plink]','https://example.com/page');
-  await p.click('[data-imgadd]'); await p.setInputFiles('#imgIn','xm_test/photo.png'); await p.waitForTimeout(1200);
-  await p.click('[data-stab="items"]'); await p.waitForTimeout(200); await p.click('[data-pi="p1"]'); await p.click('[data-task="done"]'); await p.click('[data-pi="star"]');
-  await p.click('[data-stab="text"]'); await p.waitForTimeout(200); await p.click('#stySw .sw[data-c="#F59F00"]'); await p.waitForTimeout(300);
+  await A.tool(p, 'img'); await p.click('[data-imgadd]'); await p.setInputFiles('#imgIn','xm_test/photo.png'); await p.waitForTimeout(1200);
+  await A.tool(p, 'task'); await p.click('[data-task="done"]'); await p.click('#bSty'); await p.click('[data-stab="deco"]'); await A.openAll(p); await p.click('[data-pi="p1"]'); await p.click('[data-pi="star"]');
+  await p.click('[data-stab="text"]'); await A.openAll(p); await p.waitForTimeout(200); await p.click('#stySw .sw[data-c="#F59F00"]'); await p.waitForTimeout(300);
   await p.screenshot({ path:'shots/rich-details.png' });
   await p.keyboard.press('Escape'); await p.waitForTimeout(600);
   await p.screenshot({ path:'shots/rich-map.png' });

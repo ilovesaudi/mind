@@ -1,4 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs');
+const A = require('./_acc');
 // cork board colours (green / black / white), note font, and a font added from the user's own device
 (async () => {
   const FONT = process.argv[2];
@@ -11,8 +12,8 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await p.evaluate(() => { let k = 0; const id = () => 'n' + (k++) + Math.random().toString(36).slice(2, 5); const mk = (t, kids) => ({ id: id(), text: t, time: '', desc: '', children: (kids || []).map(x => mk(x)) });
     const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; m.template = 'cork'; m.tree = { id: 'root', text: 'الدرس', time: '', desc: '', children: [mk('المقدمة', ['تعريف', 'أمثلة']), mk('القاعدة', ['الشرح']), mk('التطبيق', []), mk('الواجب', ['صفحة 12'])] }; localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); });
   await p.reload(); await p.waitForTimeout(2300);
-  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="map"]');
-  for (const k of ['g', 'k', 'w']) { await p.click(`[data-pb="${k}"]`); await p.waitForTimeout(400); ok(await p.locator(`#nodes .corkbd.${k}`).count() === 1, 'board colour ' + k); if (k === 'g') { await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300); await p.screenshot({ path: 'shots/cork-green.png' }); await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="map"]'); } }
+  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('#bMap'); await A.openAll(p);
+  for (const k of ['g', 'k', 'w']) { await p.click(`[data-pb="${k}"]`); await p.waitForTimeout(400); ok(await p.locator(`#nodes .corkbd.${k}`).count() === 1, 'board colour ' + k); if (k === 'g') { await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300); await p.screenshot({ path: 'shots/cork-green.png' }); await p.click('#bSty'); await p.waitForTimeout(300); await p.click('#bMap'); await A.openAll(p); } }
   await p.click('[data-pb="g"]'); await p.waitForTimeout(300);
   ok(await p.locator('[data-mnf] option').count() > 20, 'the note font list is there');
   if (FONT) {

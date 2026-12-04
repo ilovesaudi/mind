@@ -1,4 +1,5 @@
 const { chromium, devices } = require('playwright');
+const A = require('./_acc');
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const ctx = await b.newContext({ ...devices['iPad (gen 7)'] }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -20,8 +21,8 @@ const { chromium, devices } = require('playwright');
   await p.click('#rDone').catch(() => {}); await p.waitForTimeout(300);
   // --- task icons: tap to tick
   await p.locator('.tn [data-title]').filter({ hasText: /^الميزانية$/ }).first().tap(); await p.waitForTimeout(300);
-  await p.click('#bBrush'); await p.waitForTimeout(500);
-  await p.click('[data-stab="items"]'); await p.waitForTimeout(200); await p.click('[data-task="todo"]'); await p.waitForTimeout(300);
+  await p.click('#bDet'); await p.waitForTimeout(500);
+  await A.tool(p, 'task'); await p.waitForTimeout(200); await p.click('[data-task="todo"]'); await p.waitForTimeout(300);
   t = await tree(); let bud = t.children.find(c => c.text === 'الميزانية'); ok((bud.icons || []).includes('todo'), 'task state set from the style panel: ' + JSON.stringify(bud.icons));
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   await p.locator('.tn[data-id] svg.ic[data-ico="todo"]').first().tap(); await p.waitForTimeout(400);

@@ -1,4 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs');
+const A = require('./_acc');
 // marker highlight, box-grid template (empty slots, A4), notebook index view in the library
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
@@ -21,7 +22,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await p.locator('#nodes .gcell .t').nth(2).click({ force: true }); await p.waitForTimeout(250); await p.click('#bSty'); await p.waitForTimeout(300);
   ok(await p.locator('[data-hl]').count() === 8, 'marker palette (8 buttons) in the text tab'); await p.click('[data-hl="#7FE6B8"]'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('zakerati.v2.local'))).includes('7FE6B8')), 'the marker colour is saved');
-  await p.click('[data-stab="map"]'); await p.click('[data-gc="4"]'); await p.waitForTimeout(500); ok(await p.locator('#nodes .gslot').count() === 0 || true, 'columns option works');
+  await p.click('#bMap'); await A.openAll(p); await p.click('[data-gc="4"]'); await p.waitForTimeout(500); ok(await p.locator('#nodes .gslot').count() === 0 || true, 'columns option works');
   await p.click('[data-po="p"]'); await p.waitForTimeout(600);
   const pg = await p.evaluate(() => { const r = document.querySelector('#links').getBBox(); return +(r.width / r.height).toFixed(2); }); console.log('page ratio', pg);
   await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300); await p.screenshot({ path: 'shots/boxes-a4.png' });

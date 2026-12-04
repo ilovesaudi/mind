@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="3adaef05">
+<meta name="app-build" content="e3c7553e">
 <meta name="app-built" content="2026-12-04">
-<meta name="app-version" content="90">
+<meta name="app-version" content="91">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -632,6 +632,23 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;position:fixed;inset
 /* tools menu hangs under the top bar; the style panel tabs are small */
 .mpop{top:calc(60px + env(safe-area-inset-top,0px));bottom:auto}
 .sty-tabs{margin:2px 0 4px}.sty-tabs button{padding:8px 4px;font-size:13.5px}
+.ib.act{background:var(--accent-soft);color:var(--accent)}
+.acc{border:1px solid var(--line);border-radius:16px;margin:0 0 8px;overflow:hidden;background:var(--surface)}.acc[hidden],.tcard[hidden]{display:none}
+.ah{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:13px 14px;font:inherit;font-size:15.5px;font-weight:700;color:var(--ink);cursor:pointer;text-align:start}
+.ah .at{flex:none}.ah small{flex:1;min-width:0;font-weight:500;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:end}
+.ah .cv{display:flex;color:var(--muted);transition:transform .15s;margin-inline-start:auto}
+.acc.open .ah{background:var(--accent-soft)}.acc.open .ah small{display:none}.acc.open .ah .cv{transform:rotate(180deg);color:var(--accent)}
+.ab{display:none;padding:2px 14px 14px}.acc.open .ab{display:block}
+.sbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:4px 0 10px;color:var(--muted)}
+.sbox input{flex:1;min-width:0;border:0;background:none;padding:11px 0;font:inherit;font-size:14.5px;color:var(--ink);outline:none}
+.tsec{font-size:13px;font-weight:700;color:var(--muted);margin:14px 4px 8px}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px 10px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;line-height:1.3;cursor:pointer;text-align:center}
+.tcard svg{width:22px;height:22px;flex:none}.sbox svg{flex:none}.ah .cv svg{width:18px;height:18px}
+.tcard em{position:absolute;top:7px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.tcard.on{background:var(--accent-soft);color:var(--accent)}.tcard:disabled{opacity:.4;cursor:default}
+.tmini{margin:12px 0 4px;border:1.5px solid var(--accent);border-radius:16px;padding:4px 12px 12px;background:var(--surface);box-shadow:0 6px 18px rgba(47,107,255,.12)}
+.tmini .t1{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14.5px;color:var(--accent);padding:8px 0 4px}
 .styimg{max-width:96px;max-height:72px;border-radius:8px;border:1px solid var(--line)}
 @media (max-width:520px){
   .brand span:last-child{display:none}
@@ -870,8 +887,9 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     </button>
     <button class="ib" id="bUndo" aria-label="تراجع"></button>
     <button class="ib" id="bRedo" aria-label="إعادة"></button>
-    <button class="ib" id="bSty" aria-label="النمط وتنسيق النص"></button>
-    <button class="ib" id="bTools" aria-label="أدوات الخريطة"></button>
+    <button class="ib" id="bSty" aria-label="الشكل" title="الشكل"></button>
+    <button class="ib" id="bTools" aria-label="الأدوات" title="الأدوات"></button>
+    <button class="ib" id="bMap" aria-label="إعدادات الخريطة" title="إعدادات الخريطة"></button>
     <button class="tplbtn" id="bTpl" aria-label="اختيار القالب"><span id="tplName"></span></button>
     <button class="ib" id="bMenu" aria-label="المزيد" aria-haspopup="menu"></button>
   </header>
@@ -1135,6 +1153,11 @@ const IC = {
   fs:'<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
   fsx:'<path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/>',
   idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  bubble:'<path d="M4 5h16v11H11l-4 4v-4H4z"/>',
+  money:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-1-1.7-1.4-2.7-1.2-1.3.2-2 1.4-1 2.3 1 .8 3.4.7 3.5 2.4.1 1.5-1.8 2.2-3.1 1.7-.8-.3-1.3-.9-1.6-1.6M12 6v2M12 16v2"/>',
+  relg:'<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M7.5 16.4C11 14 13 10 16.5 7.6"/>',
+  mapg:'<circle cx="12" cy="12" r="3.2"/><circle cx="4.5" cy="6" r="1.9"/><circle cx="19.5" cy="6" r="1.9"/><circle cx="12" cy="20" r="1.9"/><path d="M9.5 10.2 5.8 7.2M14.5 10.2l3.7-3M12 15.2v3"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>'
 };
 const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -2971,7 +2994,7 @@ function showHint(force) {
 }
 function initChrome() {
   $('#bClose').innerHTML = ic('x', 18) + '<span>إغلاق الخريطة</span>'; $('#bUndo').innerHTML = ic('redo'); $('#bRedo').innerHTML = ic('undo'); $('#bMenu').innerHTML = ic('dots');
-  $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#bTools').innerHTML = ic('tools'); $('#xSty').innerHTML = ic('x');
+  $('#bTpl').insertAdjacentHTML('afterbegin', ic('grid', 18)); $('#bSty').innerHTML = ic('brush'); $('#bTools').innerHTML = ic('tools'); $('#bMap').innerHTML = ic('mapg', 22); $('#xSty').innerHTML = ic('x');
   $('#bZin').innerHTML = ic('plus'); $('#bZout').innerHTML = ic('minus'); $('#bFit').innerHTML = ic('fit'); $('#bFull').innerHTML = ic('fs'); syncFoldBtn();
   btn($('#bChild'), 'child', 'فرع فرعي'); btn($('#bSib'), 'sib', 'فرع مجاور'); btn($('#bColBr'), 'fold', 'طيّ الفرع'); btn($('#bExpBr'), 'unfold', 'فتح الفرع'); btn($('#bEdit'), 'edit', 'تعديل'); btn($('#bColor'), 'palette', 'لون'); btn($('#bBrush'), 'brush', 'نمط'); btn($('#bMore'), 'dots', 'المزيد');
   btn($('#aCopy'), 'copy', 'نسخ'); btn($('#aCut'), 'cut', 'قص'); btn($('#aPaste'), 'paste', 'لصق'); btn($('#aDup'), 'sib', 'تكرار'); btn($('#aExpAll'), 'expand', 'توسيع الكل'); btn($('#aColAll'), 'minus', 'طي الكل'); btn($('#aFind'), 'search', 'بحث'); btn($('#aRel'), 'link', 'علاقة'); btn($('#aSum'), 'brace', 'ملخّص'); btn($('#aTask'), 'check', 'مهمة'); btn($('#aFocus'), 'focus', 'تركيز'); btn($('#aMaps'), 'link', 'ربط بخريطة'); btn($('#aNum'), 'list', 'ترقيم الفروع'); btn($('#aNumOff'), 'x', 'إزالة الترقيم');
@@ -3064,7 +3087,7 @@ const scrim = $('#scrim'); let detId = null, detSnap = null;
 function openSheet(id) { if (viewing) return; $('#ncard').hidden = true; closeMenu(); const s = $('#' + id); s.inert = false; s.classList.add('on'); if (!(id === 'shSty' && matchMedia('(min-width:760px)').matches)) scrim.classList.add('on'); } // on wide screens the style panel is a side panel and leaves the map usable
 function closeSheets() {
   ['shTpl', 'shDet', 'shLib', 'shExp', 'shRep', 'shOrg', 'shSty', 'shTxt', 'shHomeOpt', 'shShare'].forEach(id => { const s = $('#' + id); s.classList.remove('on'); s.inert = true; });
-  scrim.classList.remove('on');
+  scrim.classList.remove('on'); document.querySelectorAll('#bSty,#bTools,#bMap').forEach(e => e.classList.remove('act'));
   if (detId) { const s = detSnap; detId = null; const f = find(state.sel); if (f && !f.n.text.trim()) f.n.text = 'بدون عنوان'; if (snapshot() !== s) { pushHist(s); save(); } render(); }
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   refreshNoteCard();
@@ -3097,7 +3120,7 @@ function swatchesHtml(n) {
 }
 const parseColorAttr = c => c === '' ? null : /^\d$/.test(c) ? +c : c.toUpperCase();
 function normLink(v) { v = String(v || '').trim(); if (!v) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; return safeUrl(v) && v.length <= 2000 ? v : null; }
-function openDetails(id) { if (id) select(id); styTab = 'content'; openSty(); } // the old details sheet now lives in the style panel (content tab)
+function openDetails(id, tool) { if (id) select(id); toolOpen = tool || ''; openSty('tools'); } // the old details sheet now lives in the style panel (content tab)
 const EMOJIS = ['✅', '❗', '❓', '💡', '⭐', '🔥', '🎯', '🚀', '📌', '📅', '⏰', '💰', '👤', '👥', '📞', '✉️', '📎', '📝', '📊', '🔒', '🏁', '⚠️', '❤️', '👍', '🎉', '🌱', '🔧', '🏠'];
 function buildEmoRow(n) { $('#emoRow').innerHTML = EMOJIS.map(e => `<button type="button" data-emo="${e}" class="${n.emoji === e ? 'on' : ''}" aria-label="${e}">${e}</button>`).join(''); }
 function buildSws(n) { $('#sws').innerHTML = swatchesHtml(n); }
@@ -3281,7 +3304,7 @@ function closeRelPop(keepSel) {
   if (had) updateUI();
 }
 function bindRels() {
-  $('#aMaps').onclick = () => { closeMorePop(); if (!state.sel) { toast('اختر عقدة لربطها بخريطة'); return; } styTab = 'content'; openSty(); };
+  $('#aMaps').onclick = () => { closeMorePop(); if (!state.sel) { toast('اختر عقدة لربطها بخريطة'); return; } toolOpen = 'maps'; openSty('tools'); };
   $('#nbBack').onclick = navBack;
   $('#rL').onclick = () => nudgeRel(-34, 0); $('#rR').onclick = () => nudgeRel(34, 0); $('#rU').onclick = () => nudgeRel(0, -34); $('#rD').onclick = () => nudgeRel(0, 34);
   $('#rReset').onclick = () => { const r = relsOf().find(x => x.id === state.selRel); if (r) { delete r.m; delete r.an; save(); drawRels(); } };
@@ -3305,7 +3328,6 @@ let styTab = 'text', stySnap = null, styImgId = null;
 const STY_BG = ['#FFF3BF', '#D3F9D8', '#D0EBFF', '#E5DBFF', '#FFD8E8', '#FFE8CC', '#E9ECEF', '#FFD43B', '#69DB7C', '#74C0FC', '#B197FC', '#F783AC', '#FFA94D', '#343A40'];
 const STY_HL = ['#FFE27A', '#FFB950', '#FF9CB8', '#7FE6B8', '#DDF27A', '#9FD8FF', '#D6C6FF'];
 const STY_TC = ['#0F1115', '#FFFFFF', '#E03131', '#F76707', '#F59F00', '#2F9E44', '#1C7ED6', '#7048E8', '#D6336C', '#495057'];
-const STY_TABS = [['text', 'النص'], ['items', 'عناصر'], ['stk', 'ملصقات'], ['content', 'محتوى'], ['map', 'الخريطة']];
 let stkQ = '', stkCat = '';
 const stkGridHtml = n => { const q = norm(stkQ).trim(), cur = stkOf(n), L = STK.filter(([, c, ar, en]) => (!stkCat || c === stkCat) && (!q || norm(ar).includes(q) || en.includes(q))); return L.length ? L.map(([id, , ar]) => `<button type="button" class="stkb${cur === id ? ' on' : ''}" data-stkp="${id}" title="${ar}" aria-label="${ar}"><img loading="lazy" src="${stkSrc(id)}" alt=""></button>`).join('') : '<div class="sdesc" style="grid-column:1/-1">لا توجد ملصقات مطابقة.</div>'; };
 function styStk(n) {
@@ -3332,88 +3354,125 @@ const ufKeys = () => Object.keys(FONTS).filter(k => /^u_/.test(k));
 const fontSel = (cur, attr, first) => `<select class="fsel" ${attr} aria-label="الخط"><option value=""${!cur || cur === 'plex' ? ' selected' : ''}>${first}</option>${Object.keys(FONTS).filter(k => k !== 'plex').map(k => `<option value="${k}"${cur === k ? ' selected' : ''}>${FONTS[k][0]}</option>`).join('')}</select>`;
 const shapePv = id => `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${SHAPE_PV[id] || (SHAPE_SVG[id] ? `<path d="${SHAPE_SVG[id]}"/>` : SHAPE_DECO[id] ? `<text x="4" y="78" font-size="80" fill="currentColor" stroke="none" style="direction:ltr">${SHAPE_DECO[id][0]}</text><text x="52" y="78" font-size="80" fill="currentColor" stroke="none" style="direction:ltr">${SHAPE_DECO[id][1]}</text>` : '')}</svg>`;
 const shapePicker = cur => SHAPE_GROUPS.map(([g, ids]) => `<div class="shgrp">${g}</div><div class="shgrid">${ids.map(id => `<button type="button" class="shb${cur === id ? ' on' : ''}" data-sh="${id}" title="${SHAPES[id]}" aria-label="${SHAPES[id]}" aria-pressed="${cur === id}">${shapePv(id)}</button>`).join('')}</div>`).join('');
-function styText(n) {
-  const s = n.sty || {}, te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cs = te && getComputedStyle(te), size = s.fs || (cs ? Math.round(parseFloat(cs.fontSize)) : 16), bold = s.b === 1 || (s.b == null && cs && parseInt(cs.fontWeight, 10) >= 600);
-  return `<div class="srow"><label>الخط</label>${fontSel(s.ff, 'data-nff', 'كما الخريطة')}</div>
-  <div class="srow"><label>التنسيق</label><div class="segr"><button type="button" class="seg${bold ? ' on' : ''}" data-tg="b" aria-label="غامق"><b>B</b></button><button type="button" class="seg${s.i ? ' on' : ''}" data-tg="i" aria-label="مائل"><i>I</i></button><button type="button" class="seg${s.u ? ' on' : ''}" data-tg="u" aria-label="تسطير"><u>U</u></button><button type="button" class="seg${s.s ? ' on' : ''}" data-tg="s" aria-label="يتوسطه خط"><s>S</s></button></div></div>
-  <div class="srow"><label>الحجم</label><div class="stepper"><button type="button" class="seg" data-fs="-2" aria-label="أصغر">−</button><span class="sval">${size}px</span><button type="button" class="seg" data-fs="2" aria-label="أكبر">+</button><button type="button" class="seg" data-fs="0">تلقائي</button></div></div>
-  <div class="srow"><label>لون النص</label><div class="sws">${STY_TC.map(c => `<button type="button" class="sw${(s.tc || '').toUpperCase() === c ? ' on' : ''}" data-tc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<button type="button" class="sw auto${!s.tc ? ' on' : ''}" data-tc="">تلقائي</button></div></div>
-  <div class="srow"><label>تظليل النص</label><div class="sws"><button type="button" class="sw auto${!s.hl ? ' on' : ''}" data-hl="">بلا</button>${STY_HL.map(c => `<button type="button" class="sw${(s.hl || '').toUpperCase() === c ? ' on' : ''}" data-hl="${c}" style="--c:${c}" aria-label="تظليل ${c}"></button>`).join('')}<label class="sw custom" aria-label="لون تظليل مخصص"><input type="color" data-hlc value="${isHex(s.hl) ? s.hl : '#FFE27A'}"></label></div></div>
-  <div class="srow"><label>خلفية العقدة</label><div class="sws">${STY_BG.map(c => `<button type="button" class="sw${(s.bg || '').toUpperCase() === c ? ' on' : ''}" data-bg="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<label class="sw custom" aria-label="لون مخصص"><input type="color" data-bgc value="${isHex(s.bg) ? s.bg : '#FFF3BF'}"></label><button type="button" class="sw auto${s.bg === 'none' ? ' on' : ''}" data-bg="none">شفافة</button><button type="button" class="sw auto${!s.bg ? ' on' : ''}" data-bg="">تلقائية</button></div></div>
-  <div class="srow"><label>المحاذاة</label>${seg([['r', 'يمين'], ['c', 'وسط'], ['l', 'يسار']], s.al || 'c', 'data-al')}</div>
-  <div class="sgrp">الشكل</div>${shapePicker(s.sh || '')}
-  <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>
-  <div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>`;
-}
-function styItems(n) {
-  const bd = state.template === 'board' && (n === state.tree || state.tree.children.includes(n)), sp = stampOf(n);
-  return `<div class="sgrp">ختم</div><div class="srow"><input class="fsel" data-pbst type="text" maxlength="24" value="${esc(sp ? sp.t : '')}" placeholder="اكتب جملة الختم، مثل: أنجز OK" autocomplete="off" aria-label="نص الختم"></div>
-  <div class="srow chiprow">${STQUICK.map(([t, c]) => `<button type="button" class="cact" data-bstq="${esc(t)}|${c}">${esc(t)}</button>`).join('')}<button type="button" class="cact danger" data-bstq="">إزالة</button></div>
-  <div class="srow"><label>لون الختم</label><div class="sws">${Object.keys(STCOL).map(c => `<button type="button" class="sw${sp && sp.c === c ? ' on' : ''}" data-bsc="${c}" style="--c:${STCOL[c]}" aria-label="لون الختم"></button>`).join('')}</div></div>
-  ` + (bd ? `<div class="sgrp">لوحة المحقق</div><div class="srow"><label>شكل البطاقة</label>${seg([['', 'ورقة'], ['tape', 'شريط لاصق'], ['lined', 'مسطّرة']], n.bs || '', 'data-bs')}</div>` : '') + `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
-  <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
-  <div class="sgrp">المبالغ</div><div class="srow"><label>جمع مبالغ الفروع</label>${seg([['', 'إيقاف'], ['1', 'تفعيل']], n.tot ? '1' : '', 'data-tot')}</div><div class="sdesc">اكتب في الفروع «اسم = 500» ويظهر المجموع بجانب هذه العقدة (بالريال) دون تغيير نصها.</div>
-  <div class="srow"><label>إظهار الرمز Σ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cs ? ' on' : ''}" data-cs aria-pressed="${state.tree.mst && state.tree.mst.cs ? 'true' : 'false'}"><i></i></button></div>
-  <div class="srow"><label>عرض ناتج المعادلة فقط <small style="display:block;font-weight:400;color:var(--muted)">للخريطة كلها</small></label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cr ? ' on' : ''}" data-cr aria-pressed="${state.tree.mst && state.tree.mst.cr ? 'true' : 'false'}"><i></i></button></div><div class="sdesc">المعادلة مثل <b>=120+30</b> تظهر <b>ƒ150</b> بدل نصها، ويعود النص عند التعديل.</div>
-  <div class="srow"><label>إظهار الرمز ƒ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cf ? ' on' : ''}" data-cf aria-pressed="${state.tree.mst && state.tree.mst.cf ? 'true' : 'false'}"><i></i></button></div>
-  <div class="sgrp">وسيلة الشرح</div><div class="srow"><input class="fsel" id="coIn" data-pco type="text" maxlength="160" value="${esc(n.co || '')}" placeholder="نص قصير يظهر فوق العقدة" autocomplete="off" aria-label="نص وسيلة الشرح"></div>
-  <div class="srow"><label>اللون</label><div class="sws">${COCOL.map(c => `<button type="button" class="sw${(n.cc || '') === c ? ' on' : ''}" data-cc="${c}" style="--c:${c || '#0F1115'}" aria-label="${c || 'الأصل'}"></button>`).join('')}</div></div><div class="srow"><label>الموضع</label>${seg([['', 'فوق العقدة'], ['b', 'تحت العقدة']], n.cp || '', 'data-cp')}</div><div class="srow"><button type="button" class="cact danger" data-coclr>حذف وسيلة الشرح</button></div><div class="sdesc">تظهر الفقاعة مع سهم صغير فوق العقدة. ظهورها للخريطة كلها يُضبط من «الخريطة» ← «وسائل الشرح».</div>
-  <div class="srow"><label>الاستحقاق</label><input class="fsel" data-due type="date" value="${esc(n.due || '')}" aria-label="تاريخ استحقاق المهمة">${n.due ? '<button type="button" class="cact" data-duex>مسح</button>' : ''}</div>
-  <div class="sgrp">الرموز</div><div class="icogrid">${Object.keys(ICO).filter(k => !TASK_RE.test(k)).map(k => `<button type="button" class="icb${(n.icons || []).includes(k) ? ' on' : ''}" data-pi="${k}" title="${ICO[k][0]}" aria-label="${ICO[k][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICO[k][1]}</svg></button>`).join('')}</div>
-  <div class="sgrp">إيموجي</div><div class="emorow">${EMOJIS.map(em => `<button type="button" data-pe="${em}" class="${n.emoji === em ? 'on' : ''}" aria-label="${em}">${em}</button>`).join('')}</div>
-  <div class="srow"><label>إيموجي حر</label><input class="fsel" data-pemo type="text" maxlength="14" value="${esc(n.emoji || '')}" placeholder="😀" autocomplete="off"></div>`;
-}
+/* ---------- the three panels: الشكل (shape) · الأدوات (tools) · إعدادات الخريطة (map): one sheet, collapsible sections ---------- */
+let styPanel = 'shape', toolOpen = '', mapQ = '';
+const styOpen = new Set(['fmt', 'm_lines']);
+const PANEL_TTL = { shape: 'الشكل', tools: 'الأدوات', map: 'إعدادات الخريطة' };
+const acc = (key, title, sum, body, kw) => { const o = styOpen.has(key); return `<div class="acc${o ? ' open' : ''}" data-kw="${esc(norm(title + ' ' + (kw || '')))}"><button type="button" class="ah" data-acc="${key}" aria-expanded="${o}"><span class="at">${title}</span><small>${esc(sum || '')}</small><i class="cv">${ic('down', 18)}</i></button><div class="ab">${body}</div></div>`; };
+const cmdOff = id => {
+  const f = state.sel && find(state.sel), root = !f || !f.p;
+  switch (id) { case 'aRel': case 'aCopy': case 'aMaps': return !f; case 'aSum': case 'aCut': case 'aDup': return root; case 'aPaste': return !clip;
+    case 'aFocus': return !f || !f.n.children.length || !!(viewRoot && f.n.id === viewRoot.id); case 'aNum': case 'aNumOff': return !f || !f.n.children.length; }
+  return false;
+};
+const TOOLS = [['note', 'ملاحظة', 'doc'], ['link', 'رابط', 'link'], ['img', 'صورة', 'image'], ['date', 'تاريخ ووقت', 'cal'], ['desc', 'وصف', 'list'], ['co', 'وسيلة شرح', 'bubble'], ['task', 'مهمة', 'check'], ['tot', 'مبلغ', 'money']];
+const toolDot = (k, n) => ({ note: !!n.note, link: !!n.link, img: isImg(n.img), date: /\{\{/.test(n.text || ''), desc: !!(n.desc || n.time), co: !!n.co, task: (n.icons || []).some(x => TASK_RE.test(x)) || !!n.due, tot: !!n.tot })[k];
+const toolOff = (k, n, isRoot) => !n || (k === 'desc' && isRoot);
 let fldMode = '', fldDate = '', fldTime = '';
-function styContent(n, isRoot) {
+function toolBody(k, n, isRoot) {
   const has = isImg(n.img);
-  return `<div class="srow"><label>العنوان</label><input class="fsel" data-ptitle type="text" value="${esc(n.text)}" autocomplete="off"></div>`
+  if (k === 'note') return `<div class="srow"><textarea class="fsel" data-pnote rows="3" placeholder="اكتب ملاحظة تظهر عند لمس العقدة" style="min-height:72px">${esc(n.note || '')}</textarea></div>
+  <div class="srow"><label>لون الورقة</label><div class="sws">${Object.entries(NOTE_COL).map(([k, c]) => `<button type="button" class="sw${(n.nc || 'y') === k ? ' on' : ''}" data-nc="${k}" style="--c:${c}" aria-label="لون الملاحظة"></button>`).join('')}</div></div>`;
+  if (k === 'link') return `<div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${safeUrl(n.link) ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>`;
+  if (k === 'img') return `<div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
+  if (k === 'date') return `<div class="srow"><label>العنوان</label><input class="fsel" data-ptitle type="text" value="${esc(n.text)}" autocomplete="off"></div>`
   + `<div class="sgrp">حقول التاريخ والوقت</div><div class="sdesc" style="padding-bottom:4px">تُدرَج داخل عنوان العقدة مع كلامك، في مكان المؤشر.</div><div class="srow"><label>طريقة الإدراج</label>${seg([['', 'حيّ (يتجدد)'], ['f', 'ثابت (يُختم الآن)']], fldMode, 'data-fmode')}</div>
   <div class="fbtns"><button type="button" class="cact" data-fin="today">تاريخ اليوم</button><button type="button" class="cact" data-fin="today:day">اسم اليوم</button><button type="button" class="cact" data-fin="today:hijri">الهجري</button><button type="button" class="cact" data-fin="now">الوقت</button></div>
   <div class="srow"><label>من تاريخ تختاره</label><input class="fsel" data-fdate type="date" value="${esc(fldDate)}" aria-label="تاريخ"></div>
   <div class="fbtns"><button type="button" class="cact" data-fin2="d">التاريخ</button><button type="button" class="cact" data-fin2="d:day">اسم اليوم</button><button type="button" class="cact" data-fin2="d:hijri">الهجري</button><button type="button" class="cact" data-fin2="in">العد التنازلي</button></div>
-  <div class="srow"><label>وقت محدد</label><input class="fsel" data-ftime type="time" value="${esc(fldTime)}" aria-label="وقت"><button type="button" class="cact" data-fin2="t">إدراج</button></div>`
-  + (isRoot ? '' : `<div class="srow"><label>الزمن</label><input class="fsel" data-ptime type="text" value="${esc(n.time || '')}" placeholder="مثال: الأسبوع 1، أو 2-4 في الجانت" autocomplete="off"></div><div class="srow"><label>الوصف</label><textarea class="fsel" data-pdesc rows="2" placeholder="سطر قصير يظهر في القوالب الزمنية">${esc(n.desc || '')}</textarea></div>`)
-  + `<div class="sgrp">الملاحظة</div><div class="srow"><textarea class="fsel" data-pnote rows="3" placeholder="اكتب ملاحظة تظهر عند لمس العقدة" style="min-height:72px">${esc(n.note || '')}</textarea></div>
-  <div class="srow"><label>لون الورقة</label><div class="sws">${Object.entries(NOTE_COL).map(([k, c]) => `<button type="button" class="sw${(n.nc || 'y') === k ? ' on' : ''}" data-nc="${k}" style="--c:${c}" aria-label="لون الملاحظة"></button>`).join('')}</div></div>
-  <div class="sgrp">خرائط مرتبطة</div>${(n.ml || []).map((l, i) => { const m = mapRec(l); return `<div class="srow mlrow"><span class="mltl${m ? '' : ' gone'}">${esc(m ? m.title : (l.t || 'خريطة') + ' (غير موجودة)')}</span>${m ? `<button type="button" class="cact" data-mlopen="${i}">فتح</button>` : ''}<button type="button" class="cact danger" data-mldel="${i}" aria-label="إزالة الربط">إزالة</button></div>`; }).join('')}
+  <div class="srow"><label>وقت محدد</label><input class="fsel" data-ftime type="time" value="${esc(fldTime)}" aria-label="وقت"><button type="button" class="cact" data-fin2="t">إدراج</button></div>`;
+  if (k === 'desc') return (isRoot ? '' : `<div class="srow"><label>الزمن</label><input class="fsel" data-ptime type="text" value="${esc(n.time || '')}" placeholder="مثال: الأسبوع 1، أو 2-4 في الجانت" autocomplete="off"></div><div class="srow"><label>الوصف</label><textarea class="fsel" data-pdesc rows="2" placeholder="سطر قصير يظهر في القوالب الزمنية">${esc(n.desc || '')}</textarea></div>`);
+  if (k === 'co') return `<div class="srow"><input class="fsel" id="coIn" data-pco type="text" maxlength="160" value="${esc(n.co || '')}" placeholder="نص قصير يظهر فوق العقدة" autocomplete="off" aria-label="نص وسيلة الشرح"></div>
+  <div class="srow"><label>اللون</label><div class="sws">${COCOL.map(c => `<button type="button" class="sw${(n.cc || '') === c ? ' on' : ''}" data-cc="${c}" style="--c:${c || '#0F1115'}" aria-label="${c || 'الأصل'}"></button>`).join('')}</div></div><div class="srow"><label>الموضع</label>${seg([['', 'فوق العقدة'], ['b', 'تحت العقدة']], n.cp || '', 'data-cp')}</div><div class="srow"><button type="button" class="cact danger" data-coclr>حذف وسيلة الشرح</button></div><div class="sdesc">تظهر الفقاعة مع سهم صغير فوق العقدة. ظهورها للخريطة كلها يُضبط من «الخريطة» ← «وسائل الشرح».</div>`;
+  if (k === 'task') return `div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
+  <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
+  <div class="srow"><label>الاستحقاق</label><input class="fsel" data-due type="date" value="${esc(n.due || '')}" aria-label="تاريخ استحقاق المهمة">${n.due ? '<button type="button" class="cact" data-duex>مسح</button>' : ''}</div>`;
+  if (k === 'tot') return `<div class="srow"><label>جمع مبالغ الفروع</label>${seg([['', 'إيقاف'], ['1', 'تفعيل']], n.tot ? '1' : '', 'data-tot')}</div><div class="sdesc">اكتب في الفروع «اسم = 500» ويظهر المجموع بجانب هذه العقدة (بالريال) دون تغيير نصها.</div>
+  <div class="srow"><label>إظهار الرمز Σ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cs ? ' on' : ''}" data-cs aria-pressed="${state.tree.mst && state.tree.mst.cs ? 'true' : 'false'}"><i></i></button></div>
+  <div class="srow"><label>عرض ناتج المعادلة فقط <small style="display:block;font-weight:400;color:var(--muted)">للخريطة كلها</small></label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cr ? ' on' : ''}" data-cr aria-pressed="${state.tree.mst && state.tree.mst.cr ? 'true' : 'false'}"><i></i></button></div><div class="sdesc">المعادلة مثل <b>=120+30</b> تظهر <b>ƒ150</b> بدل نصها، ويعود النص عند التعديل.</div>
+  <div class="srow"><label>إظهار الرمز ƒ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cf ? ' on' : ''}" data-cf aria-pressed="${state.tree.mst && state.tree.mst.cf ? 'true' : 'false'}"><i></i></button></div>`;
+  if (k === 'maps') return `  <div class="sgrp">خرائط مرتبطة</div>${(n.ml || []).map((l, i) => { const m = mapRec(l); return `<div class="srow mlrow"><span class="mltl${m ? '' : ' gone'}">${esc(m ? m.title : (l.t || 'خريطة') + ' (غير موجودة)')}</span>${m ? `<button type="button" class="cact" data-mlopen="${i}">فتح</button>` : ''}<button type="button" class="cact danger" data-mldel="${i}" aria-label="إزالة الربط">إزالة</button></div>`; }).join('')}
   <div class="srow"><select class="fsel" data-mladd aria-label="ربط بخريطة"><option value="">＋ ربط بخريطة موجودة…</option>${byRecent().filter(m => m.id !== lib.current).map(m => `<option value="${esc(m.id)}">${esc(m.title || 'بدون عنوان')}</option>`).join('')}</select></div>
   <div class="srow"><button type="button" class="cact" data-mlnew>خريطة جديدة مرتبطة</button>${n.children.length && !isRoot ? '<button type="button" class="cact" data-mlmove>نقل فروعها إلى خريطة جديدة</button>' : ''}</div>
-  ${isRoot && backlinks().length ? '<div class="sgrp">مرتبطة من</div>' + backlinks().map(b => `<div class="srow mlrow"><span class="mltl">${esc(b.title)} ‹ ${esc(b.text)}</span><button type="button" class="cact" data-mlfrom="${esc(b.mapId)}|${esc(b.nodeId)}">فتح</button></div>`).join('') : ''}
-  <div class="sgrp">الرابط</div><div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${safeUrl(n.link) ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>
-  <div class="sgrp">الصورة</div><div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
+  ${isRoot && backlinks().length ? '<div class="sgrp">مرتبطة من</div>' + backlinks().map(b => `<div class="srow mlrow"><span class="mltl">${esc(b.title)} ‹ ${esc(b.text)}</span><button type="button" class="cact" data-mlfrom="${esc(b.mapId)}|${esc(b.nodeId)}">فتح</button></div>`).join('') : ''}`;
+  return '';
+}
+function styTools(n, isRoot) {
+  const cur = n && toolOpen && (toolOpen === 'maps' || !toolOff(toolOpen, n, isRoot)) ? toolOpen : '';
+  const nm = { maps: 'ربط بخريطة' }; TOOLS.forEach(([k, t]) => { nm[k] = t; });
+  const cards = TOOLS.map(([k, t, i]) => { const off = toolOff(k, n, isRoot); return `<button type="button" class="tcard${cur === k ? ' on' : ''}" data-tool="${k}"${off ? ' disabled' : ''}>${!off && toolDot(k, n) ? '<em></em>' : ''}${ic(i, 22)}<span>${t}</span></button>`; }).join('');
+  const ed = cur ? `<div class="tmini" id="toolEd"><div class="t1"><span>${nm[cur]}</span><button type="button" class="cact" data-tool="">تم ✓</button></div>${toolBody(cur, n, isRoot)}</div>` : '';
+  const cmds = [['aCopy', 'نسخ', 'copy'], ['aCut', 'قص', 'cut'], ['aPaste', 'لصق', 'paste'], ['aDup', 'تكرار', 'sib'], ['aRel', 'علاقة', 'relg'], ['aSum', 'ملخّص', 'brace'], ['aFocus', 'تركيز', 'focus'], ['aMaps', 'ربط بخريطة', 'link']];
+  return `<div class="tsec" style="margin-top:6px">إضافة للعقدة</div>${n ? '' : '<p class="note">اختر عقدة أولاً لإضافة محتوى لها.</p>'}<div class="tgrid">${cards}</div>${ed}`
+    + `<div class="tsec">أوامر</div><div class="tgrid">${cmds.map(([id, t, i]) => `<button type="button" class="tcard${id === 'aMaps' && cur === 'maps' ? ' on' : ''}" data-cmd="${id}"${cmdOff(id) ? ' disabled' : ''}>${ic(i, 22)}<span>${t}</span></button>`).join('')}</div>`;
+}
+function styText(n) {
+  const s = n.sty || {}, te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cs = te && getComputedStyle(te), size = s.fs || (cs ? Math.round(parseFloat(cs.fontSize)) : 16), bold = s.b === 1 || (s.b == null && cs && parseInt(cs.fontWeight, 10) >= 600);
+  const fmt = `<div class="srow"><label>الخط</label>${fontSel(s.ff, 'data-nff', 'كما الخريطة')}</div>
+  <div class="srow"><label>التنسيق</label><div class="segr"><button type="button" class="seg${bold ? ' on' : ''}" data-tg="b" aria-label="غامق"><b>B</b></button><button type="button" class="seg${s.i ? ' on' : ''}" data-tg="i" aria-label="مائل"><i>I</i></button><button type="button" class="seg${s.u ? ' on' : ''}" data-tg="u" aria-label="تسطير"><u>U</u></button><button type="button" class="seg${s.s ? ' on' : ''}" data-tg="s" aria-label="يتوسطه خط"><s>S</s></button></div></div>
+  <div class="srow"><label>الحجم</label><div class="stepper"><button type="button" class="seg" data-fs="-2" aria-label="أصغر">−</button><span class="sval">${size}px</span><button type="button" class="seg" data-fs="2" aria-label="أكبر">+</button><button type="button" class="seg" data-fs="0">تلقائي</button></div></div>`, col = `<div class="srow"><label>لون النص</label><div class="sws">${STY_TC.map(c => `<button type="button" class="sw${(s.tc || '').toUpperCase() === c ? ' on' : ''}" data-tc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<button type="button" class="sw auto${!s.tc ? ' on' : ''}" data-tc="">تلقائي</button></div></div>
+  <div class="srow"><label>تظليل النص</label><div class="sws"><button type="button" class="sw auto${!s.hl ? ' on' : ''}" data-hl="">بلا</button>${STY_HL.map(c => `<button type="button" class="sw${(s.hl || '').toUpperCase() === c ? ' on' : ''}" data-hl="${c}" style="--c:${c}" aria-label="تظليل ${c}"></button>`).join('')}<label class="sw custom" aria-label="لون تظليل مخصص"><input type="color" data-hlc value="${isHex(s.hl) ? s.hl : '#FFE27A'}"></label></div></div>
+  <div class="srow"><label>خلفية العقدة</label><div class="sws">${STY_BG.map(c => `<button type="button" class="sw${(s.bg || '').toUpperCase() === c ? ' on' : ''}" data-bg="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<label class="sw custom" aria-label="لون مخصص"><input type="color" data-bgc value="${isHex(s.bg) ? s.bg : '#FFF3BF'}"></label><button type="button" class="sw auto${s.bg === 'none' ? ' on' : ''}" data-bg="none">شفافة</button><button type="button" class="sw auto${!s.bg ? ' on' : ''}" data-bg="">تلقائية</button></div></div>
+  <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>`, shp = `<div class="srow"><label>المحاذاة</label>${seg([['r', 'يمين'], ['c', 'وسط'], ['l', 'يسار']], s.al || 'c', 'data-al')}</div>
+  <div class="sgrp">الشكل</div>${shapePicker(s.sh || '')}`;
+  const alL = { r: 'يمين', c: 'وسط', l: 'يسار' }, fnm = s.ff && FONTS[s.ff] ? FONTS[s.ff][0] : 'كما الخريطة';
+  return acc('fmt', 'الخط والتنسيق', fnm + (bold ? ' · عريض' : ''), fmt) + acc('col', 'الألوان', 'النص · التظليل · الخلفية · العقدة', col) + acc('shp', 'المحاذاة والشكل', (alL[s.al || 'c'] || 'وسط') + ' · ' + (SHAPES[s.sh] || 'افتراضي'), shp) + `<div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>`;
+}
+function styDeco(n) {
+  const bd = state.template === 'board' && (n === state.tree || state.tree.children.includes(n)), sp = stampOf(n), stCol = { r: 'أحمر', g: 'أخضر', b: 'أزرق', o: 'برتقالي', k: 'أسود' };
+  const stamp = `<div class="sgrp">ختم</div><div class="srow"><input class="fsel" data-pbst type="text" maxlength="24" value="${esc(sp ? sp.t : '')}" placeholder="اكتب جملة الختم، مثل: أنجز OK" autocomplete="off" aria-label="نص الختم"></div>
+  <div class="srow chiprow">${STQUICK.map(([t, c]) => `<button type="button" class="cact" data-bstq="${esc(t)}|${c}">${esc(t)}</button>`).join('')}<button type="button" class="cact danger" data-bstq="">إزالة</button></div>
+  <div class="srow"><label>لون الختم</label><div class="sws">${Object.keys(STCOL).map(c => `<button type="button" class="sw${sp && sp.c === c ? ' on' : ''}" data-bsc="${c}" style="--c:${STCOL[c]}" aria-label="لون الختم"></button>`).join('')}</div></div>` + (bd ? `<div class="sgrp">لوحة المحقق</div><div class="srow"><label>شكل البطاقة</label>${seg([['', 'ورقة'], ['tape', 'شريط لاصق'], ['lined', 'مسطّرة']], n.bs || '', 'data-bs')}</div>` : '');
+  const nIco = (n.icons || []).filter(x => !TASK_RE.test(x)).length;
+  return acc('stamp', 'الختم' + (bd ? ' وشكل البطاقة' : ''), sp ? sp.t : 'بلا', stamp, 'ختم جملة أنجز عاجل تم التحقق شريط لاصق مسطرة بطاقة') + acc('stk', 'الملصق', stkOf(n) ? 'مضاف' : 'بلا', styStk(n), 'ملصق ستيكر صاروخ') + acc('ico', 'الرموز', nIco ? nIco + ' رموز' : 'بلا', `<div class="icogrid">${Object.keys(ICO).filter(k => !TASK_RE.test(k)).map(k => `<button type="button" class="icb${(n.icons || []).includes(k) ? ' on' : ''}" data-pi="${k}" title="${ICO[k][0]}" aria-label="${ICO[k][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICO[k][1]}</svg></button>`).join('')}</div>`, 'رموز أيقونات') + acc('emo', 'الإيموجي', n.emoji || 'بلا', `<div class="emorow">${EMOJIS.map(em => `<button type="button" data-pe="${em}" class="${n.emoji === em ? 'on' : ''}" aria-label="${em}">${em}</button>`).join('')}</div>
+<div class="srow"><label>إيموجي حر</label><input class="fsel" data-pemo type="text" maxlength="14" value="${esc(n.emoji || '')}" placeholder="😀" autocomplete="off"></div>`, 'إيموجي وجه');
 }
 function styMap(m) {
   const fl = m.fl || [100, 100, 100, 100], sl = (k, v, t) => `<div class="srow"><label>${t}</label><input type="range" min="50" max="${k === 'g' ? 200 : 250}" step="5" value="${v}" data-fz="${k}" aria-label="${t}"><span class="sval">${v}%</span></div>`;
-  return `<div class="srow"><label>خط الخريطة</label>${fontSel(m.ff, 'data-mff', 'الافتراضي')}</div>
-  <div class="srow"><label>خطوطي الخاصة</label><div class="ufbox">${ufKeys().map(k => `<span class="ufchip">${esc(FONTS[k][0].replace(' (من جهازك)', ''))}<button type="button" data-ufdel="${k}" aria-label="حذف الخط">×</button></span>`).join('')}<button type="button" class="cact" data-ufadd>＋ إضافة خط من جهازك…</button></div></div>
-  <p class="txth" style="margin:2px 0 6px">للخطوط المرخّصة مثل FF Malmoom: اختر ملف الخط (ttf أو otf) فيُحفظ على هذا الجهاز وحده ولا يُرفع إلى أي مكان، ويظهر في كل قوائم الخطوط. أضِفه على كل جهاز تريد استخدامه عليه.</p>
-  <div class="sgrp">الخطوط بين الفروع</div>
-  <div class="srow"><label>الشكل</label>${seg([['', 'كما القالب'], ['curve', 'منحنٍ'], ['elbow', 'زاوية'], ['straight', 'مستقيم']], m.ls || '', 'data-ls')}</div>
+  const tpl = state.template, tplT = { grid: 'شبكة الصناديق', board: 'لوحة الأفكار المترابطة', cork: 'لوح الملاحظات' }[tpl], tplB = `${state.template === 'grid' ? `<div class="sgrp">شبكة الصناديق</div><div class="srow"><label>عدد الأعمدة</label>${seg([['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7']], String(m.gc || 5), 'data-gc')}</div><div class="srow"><label>أقل عدد صفوف</label>${seg([['', 'تلقائي'], ['4', '4'], ['6', '6'], ['8', '8'], ['10', '10']], String(m.gr || ''), 'data-gr')}</div><div class="srow"><label>صفحة A4</label>${seg([['', 'بلا'], ['l', 'عرضية'], ['p', 'طولية']], m.po || '', 'data-po')}</div>` : ''}
+  ${state.template === 'board' ? `<div class="sgrp">لوحة الأفكار المترابطة</div><div class="srow"><label>لون الورق</label>${seg([['', 'متنوع']].concat(Object.keys(PAPERS).map(k => [k, PAPERS[k][0]])), m.pc || '', 'data-pc')}</div><div class="srow"><label>مكان البطاقات</label><button type="button" class="cact" data-bpreset>إعادة الترتيب تلقائياً</button></div><div class="sdesc">اسحب أي بطاقة (اضغط عليها قليلاً ثم حرّكها) لتضعها حيث تريد، ويُحفظ مكانها. لتلوين بطاقة واحدة اختر لون العقدة نفسها. وللربط بين فكرتين أضف «علاقة بين عقدتين» فتظهر خيطاً بملصق.</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div>` : ''}
+  ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}`;
+  const lsL = { '': 'كما القالب', curve: 'منحنٍ', elbow: 'زاوية', straight: 'مستقيم' }[m.ls || ''], ldL = { '': 'متصل', dash: 'متقطع', dot: 'منقط' }[m.ld || ''];
+  const fnm = m.ff && FONTS[m.ff] ? FONTS[m.ff][0] : 'الافتراضي', cmL = { '': 'دائماً', s: 'عند التحديد', h: 'مخفية' }[m.cm || ''], plL = { '': 'المركز', 1: 'الفروع الرئيسية', 2: 'المستوى 2', 3: 'المستوى 3' }[m.pl || ''];
+  const cmds = [['aFind', 'بحث', 'search', 'بحث'], ['aText', 'تحرير كنص', 'list', 'تحرير نص'], ['aNum', 'ترقيم الفروع', 'list', 'ترقيم'], ['aNumOff', 'إزالة الترقيم', 'x', 'ترقيم'], ['bFull', 'ملء الشاشة', 'fs', 'شاشة كاملة']];
+  return `<div class="sbox">${ic('search', 18)}<input id="mapQ" data-mapq type="search" placeholder="ابحث عن خيار… مثل: لون، خط، أعمدة" value="${esc(mapQ)}" autocomplete="off" aria-label="بحث في إعدادات الخريطة"></div>`
+    + acc('m_lines', 'الخطوط بين الفروع', lsL + ' · ' + ldL, `<div class="srow"><label>الشكل</label>${seg([['', 'كما القالب'], ['curve', 'منحنٍ'], ['elbow', 'زاوية'], ['straight', 'مستقيم']], m.ls || '', 'data-ls')}</div>
   <div class="srow"><label>النمط</label>${seg([['', 'متصل'], ['dash', 'متقطع'], ['dot', 'منقط']], m.ld || '', 'data-ld')}</div>
   <div class="srow"><label>السماكة</label>${seg([['a', 'نحيف'], ['', 'متوسط'], ['c', 'سميك']], m.lw || '', 'data-lw')}</div>
-  <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>
-  ${state.template === 'grid' ? `<div class="sgrp">شبكة الصناديق</div><div class="srow"><label>عدد الأعمدة</label>${seg([['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7']], String(m.gc || 5), 'data-gc')}</div><div class="srow"><label>أقل عدد صفوف</label>${seg([['', 'تلقائي'], ['4', '4'], ['6', '6'], ['8', '8'], ['10', '10']], String(m.gr || ''), 'data-gr')}</div><div class="srow"><label>صفحة A4</label>${seg([['', 'بلا'], ['l', 'عرضية'], ['p', 'طولية']], m.po || '', 'data-po')}</div>` : ''}
-  ${state.template === 'board' ? `<div class="sgrp">لوحة الأفكار المترابطة</div><div class="srow"><label>لون الورق</label>${seg([['', 'متنوع']].concat(Object.keys(PAPERS).map(k => [k, PAPERS[k][0]])), m.pc || '', 'data-pc')}</div><div class="srow"><label>مكان البطاقات</label><button type="button" class="cact" data-bpreset>إعادة الترتيب تلقائياً</button></div><div class="sdesc">اسحب أي بطاقة (اضغط عليها قليلاً ثم حرّكها) لتضعها حيث تريد، ويُحفظ مكانها. لتلوين بطاقة واحدة اختر لون العقدة نفسها. وللربط بين فكرتين أضف «علاقة بين عقدتين» فتظهر خيطاً بملصق.</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div>` : ''}
-  ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
-  <div class="sgrp">وسائل الشرح</div>
-  <div class="srow"><label>ظهور الفقاعات</label>${seg([['', 'دائماً'], ['s', 'عند التحديد'], ['h', 'مخفية']], m.cm || '', 'data-cm')}</div>
-  <div class="sgrp">المبالغ</div>
-  <div class="srow"><label>إظهار الرمز Σ</label><button type="button" class="tgl${m.cs ? ' on' : ''}" data-cs aria-pressed="${m.cs ? 'true' : 'false'}"><i></i></button></div>
+  <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>`, 'خطوط فروع منحني زاوية مستقيم متقطع منقط سماكة ملونة')
+    + acc('m_font', 'خط الخريطة', fnm, `<div class="srow"><label>خط الخريطة</label>${fontSel(m.ff, 'data-mff', 'الافتراضي')}</div>
+  <div class="srow"><label>خطوطي الخاصة</label><div class="ufbox">${ufKeys().map(k => `<span class="ufchip">${esc(FONTS[k][0].replace(' (من جهازك)', ''))}<button type="button" data-ufdel="${k}" aria-label="حذف الخط">×</button></span>`).join('')}<button type="button" class="cact" data-ufadd>＋ إضافة خط من جهازك…</button></div></div>
+  <p class="txth" style="margin:2px 0 6px">للخطوط المرخّصة مثل FF Malmoom: اختر ملف الخط (ttf أو otf) فيُحفظ على هذا الجهاز وحده ولا يُرفع إلى أي مكان، ويظهر في كل قوائم الخطوط. أضِفه على كل جهاز تريد استخدامه عليه.</p>`, 'خط الخريطة خطوطي ttf otf')
+    + (tplT ? acc('m_tpl', 'إعدادات القالب', tplT, tplB, 'قالب أعمدة شبكة صفوف لوح ورق فلين سبورة اتجاه صفحة A4 بطاقات') : '')
+    + acc('m_sum', 'المبالغ والمعادلات', 'Σ ' + (m.cs ? 'ظاهر' : 'مخفي') + ' · ƒ ' + (m.cf ? 'ظاهر' : 'مخفي'), `<div class="srow"><label>إظهار الرمز Σ</label><button type="button" class="tgl${m.cs ? ' on' : ''}" data-cs aria-pressed="${m.cs ? 'true' : 'false'}"><i></i></button></div>
   <div class="srow"><label>عرض ناتج المعادلة فقط</label><button type="button" class="tgl${m.cr ? ' on' : ''}" data-cr aria-pressed="${m.cr ? 'true' : 'false'}"><i></i></button></div><div class="sdesc">تظهر المعادلة مثل <b>=120+30</b> بناتجها <b>ƒ150</b> بدل نصها، وتعود للنص عند التعديل.</div>
-  <div class="srow"><label>إظهار الرمز ƒ</label><button type="button" class="tgl${m.cf ? ' on' : ''}" data-cf aria-pressed="${m.cf ? 'true' : 'false'}"><i></i></button></div>
-  <div class="sgrp">المهام</div>
-  <div class="srow"><label>تصل النسبة إلى</label>${seg([['', 'المركز'], ['1', 'الفروع الرئيسية'], ['2', 'المستوى 2'], ['3', 'المستوى 3']], String(m.pl || ''), 'data-pl')}</div>
-  <div class="sgrp">مقياس الخطوط</div>` + sl('g', m.fg || 100, 'كل النصوص') + sl('0', fl[0], 'المركز') + sl('1', fl[1], 'المستوى 1') + sl('2', fl[2], 'المستوى 2') + sl('3', fl[3], 'المستوى 3+') + `<div class="srow"><button type="button" class="cact" data-mreset>إعادة ضبط نمط الخريطة</button></div>`;
+  <div class="srow"><label>إظهار الرمز ƒ</label><button type="button" class="tgl${m.cf ? ' on' : ''}" data-cf aria-pressed="${m.cf ? 'true' : 'false'}"><i></i></button></div>`, 'مبالغ معادلات جمع ناتج ريال')
+    + acc('m_task', 'المهام', 'تصل النسبة إلى ' + plL, `<div class="srow"><label>تصل النسبة إلى</label>${seg([['', 'المركز'], ['1', 'الفروع الرئيسية'], ['2', 'المستوى 2'], ['3', 'المستوى 3']], String(m.pl || ''), 'data-pl')}</div>`, 'مهام نسبة الإنجاز مستوى')
+    + acc('m_co', 'وسائل الشرح', cmL, `<div class="srow"><label>ظهور الفقاعات</label>${seg([['', 'دائماً'], ['s', 'عند التحديد'], ['h', 'مخفية']], m.cm || '', 'data-cm')}</div>`, 'وسائل الشرح فقاعات تعليق')
+    + acc('m_scale', 'مقياس الخطوط', (m.fg || 100) + '%', sl('g', m.fg || 100, 'كل النصوص') + sl('0', fl[0], 'المركز') + sl('1', fl[1], 'المستوى 1') + sl('2', fl[2], 'المستوى 2') + sl('3', fl[3], 'المستوى 3+'), 'مقياس الخطوط حجم النصوص')
+    + `<div class="tsec">أدوات الخريطة</div><div class="tgrid">${cmds.map(([id, t, i, kw]) => `<button type="button" class="tcard" data-cmd="${id}"${cmdOff(id) ? ' disabled' : ''} data-kw="${esc(norm(t + ' ' + kw))}">${ic(i, 22)}<span>${t}</span></button>`).join('')}</div>`
+    + `<div class="srow"><button type="button" class="cact" data-mreset>إعادة ضبط نمط الخريطة</button></div>`;
 }
-function buildSty() {
-  const tabs = `<div class="tabs sty-tabs" role="tablist">${STY_TABS.map(([k, t]) => `<button role="tab" data-stab="${k}" class="${styTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-  const f = state.sel && find(state.sel); let b;
-  if (styTab === 'map') b = styMap(mst());
-  else if (!f) b = '<p class="note">اختر عقدة أولاً لتعديل هذا القسم.</p>';
-  else b = styTab === 'text' ? styText(f.n) : styTab === 'items' ? styItems(f.n) : styTab === 'stk' ? styStk(f.n) : styContent(f.n, !f.p);
-  $('#styBody').innerHTML = tabs + b;
+const STY_TABS = [['text', 'النص'], ['deco', 'زخارف']];
+function buildSty(fresh) {
+  const body = $('#styBody'), sc = body.scrollTop, f = state.sel && find(state.sel); let b;
+  if (styPanel === 'map') b = styMap(mst());
+  else if (styPanel === 'tools') b = styTools(f && f.n, !f || !f.p);
+  else {
+    const tabs = `<div class="tabs sty-tabs" role="tablist">${STY_TABS.map(([k, t]) => `<button role="tab" data-stab="${k}" class="${styTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    b = tabs + (!f ? '<p class="note">اختر عقدة أولاً لتعديل هذا القسم.</p>' : styTab === 'deco' ? styDeco(f.n) : styText(f.n));
+  }
+  body.innerHTML = b; body.scrollTop = fresh ? 0 : sc;
+  const on = !$('#shSty').inert; $('#shSty h2').textContent = PANEL_TTL[styPanel]; $('#shSty').setAttribute('aria-label', PANEL_TTL[styPanel]);
+  [['#bSty', 'shape'], ['#bTools', 'tools'], ['#bMap', 'map']].forEach(([id, p]) => { const e = $(id); if (e) e.classList.toggle('act', on && styPanel === p); });
+  if (mapQ && styPanel === 'map') applyMapQ();
 }
-function openSty() { buildSty(); openSheet('shSty'); }
+function applyMapQ() {
+  const q = norm(mapQ).trim(), bd = $('#styBody');
+  bd.querySelectorAll('[data-kw]').forEach(e => { const hit = !q || e.dataset.kw.includes(q); e.hidden = !hit; if (e.classList.contains('acc')) e.classList.toggle('open', q ? hit : styOpen.has(e.querySelector('[data-acc]').dataset.acc)); });
+}
+function openSty(panel) { const fresh = !!panel && (panel !== styPanel || $('#shSty').inert); if (panel) styPanel = panel; buildSty(fresh); openSheet('shSty'); buildSty(false); }
+function togglePanel(p) { if (!$('#shSty').inert && styPanel === p) { closeSheets(); return; } if (p === 'shape') styTab = 'text'; if (p === 'tools') toolOpen = ''; openSty(p); }
 function insertField(code) { // put {{code}} into the title field at the caret (the field keeps working like any text)
   const i = document.querySelector('#styBody [data-ptitle]'); if (!i) return; const tok = '{{' + code + '}}', v = i.value, pos = i.dataset.t === '1' && typeof i.selectionStart === 'number' ? i.selectionStart : v.length, a = v.slice(0, pos), z = v.slice(pos);
   const ins = (a && !/\s$/.test(a) ? ' ' : '') + tok + (z && !/^\s/.test(z) ? ' ' : ''); i.value = a + ins + z; const np = (a + ins).length; try { i.setSelectionRange(np, np); } catch (_) {}
@@ -3421,14 +3480,17 @@ function insertField(code) { // put {{code}} into the title field at the caret (
 }
 function bindSty() {
   $('#ufIn').addEventListener('change', e => { const t = e.target, f = t.files && t.files[0]; t.value = ''; if (f) ufAdd(f).then(okk => { if (okk) { buildSty(); render(); } }); });
-  $('#bSty').onclick = () => { styTab = 'text'; openSty(); }; $('#bBrush').onclick = () => { closeMorePop(); closeColorPop(); styTab = 'text'; openSty(); };
+  $('#bSty').onclick = () => togglePanel('shape'); $('#bBrush').onclick = () => { closeMorePop(); closeColorPop(); styTab = 'text'; openSty('shape'); }; $('#bMap').onclick = () => togglePanel('map');
   const body = $('#styBody'), node = () => { const f = state.sel && find(state.sel); return f && f.n; };
   const upd = fn => mutate(() => { const n = node(); if (n) { fn(n); if (n.sty && !Object.keys(n.sty).length) delete n.sty; } });
   const setM = fn => mutate(() => { const t = state.tree; t.mst = t.mst || {}; fn(t.mst); if (!Object.keys(t.mst).length) delete t.mst; });
   const LIVE = '[data-pnote],[data-pbst],[data-pco],[data-pemo],[data-plink],[data-ptitle],[data-ptime],[data-pdesc]';
   body.addEventListener('click', e => {
     const q = a => e.target.closest(a); let b;
-    if ((b = q('[data-stab]'))) { styTab = b.dataset.stab; buildSty(); return; }
+    if ((b = q('[data-stab]'))) { styTab = b.dataset.stab; buildSty(true); return; }
+    if ((b = q('[data-acc]'))) { const k = b.dataset.acc, w = b.parentElement, o = !w.classList.contains('open'); w.classList.toggle('open', o); b.setAttribute('aria-expanded', o); if (o) styOpen.add(k); else styOpen.delete(k); return; }
+    if ((b = q('[data-tool]'))) { if (b.disabled) return; const k = b.dataset.tool; toolOpen = k && k === toolOpen ? '' : k; buildSty(); const ed = $('#toolEd'); if (ed) ed.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if ((b = q('[data-cmd]'))) { if (b.disabled) return; const id = b.dataset.cmd; if (id === 'aMaps') { toolOpen = toolOpen === 'maps' ? '' : 'maps'; buildSty(); const ed = $('#toolEd'); if (ed) ed.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; } closeSheets(); const t = $('#' + id); if (t) t.click(); return; }
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
     if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
@@ -3505,6 +3567,7 @@ function bindSty() {
   body.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('[data-ptitle]')) e.target.dataset.t = '1'; }); // once you click inside the title, fields go where the caret is; otherwise at the end
   body.addEventListener('input', e => { // text fields: live save; sliders: live preview, one undo step per gesture
     const t = e.target, n = node();
+    if (t.matches('[data-mapq]')) { mapQ = t.value; applyMapQ(); return; }
     if (t.matches('[data-fdate]')) { fldDate = t.value; return; }
     if (t.matches('[data-ftime]')) { fldTime = t.value; return; }
     if (t.matches('[data-ptitle]') && n) { n.text = oneLine(t.value).slice(0, 500); save(); render(); return; }
@@ -3939,7 +4002,7 @@ function bindTk(c) {
   c.addEventListener('click', e => {
     const q = a => e.target.closest(a), f = tkId && find(tkId); if (q('[data-tkx]')) { closeTk(); return; } if (!f) return;
     const t = q('[data-tkt]'); if (t) { const cn = f.n.children.find(x => x.id === t.dataset.tkt); if (cn) { setTask(cn.id, tkState(cn) === 'done' ? 'todo' : 'done'); refreshTk(); } return; }
-    if (q('[data-tked]')) { const id = tkId; closeTk(); select(id); styTab = 'text'; openSty(); return; }
+    if (q('[data-tked]')) { const id = tkId; closeTk(); select(id); styTab = 'text'; openSty('shape'); return; }
     const nn = q('[data-tkn]'); if (nn) { const id = nn.dataset.tkn; closeTk(); select(id); }
   });
   c.addEventListener('keydown', e => { if (e.target.id === 'tkIn' && e.key === 'Enter') { e.preventDefault(); const v = oneLine(e.target.value).slice(0, 200), f = tkId && find(tkId); if (!v || !f) return; mutate(() => { f.n.collapsed = false; f.n.children.push(mkN(v)); }); e.target.value = ''; refreshTk(); const i = $('#tkIn'); if (i) i.focus(); } else if (e.key === 'Escape') closeTk(); });
@@ -3952,7 +4015,7 @@ function handleTap(t) {
   if (relPlace === 'a' || relPlace === 'b') { const r = relsOf().find(x => x.id === state.selRel), w = relPlace; if (r && t.id && t.id !== (w === 'a' ? r.b : r.a)) { r[w] = t.id; delete r.m; if (r.an) { delete r.an[w]; if (!r.an.a && !r.an.b) delete r.an; } save(); } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relPlace) { const r = relsOf().find(x => x.id === state.selRel), A = r && visBounds(r.a), B = r && visBounds(r.b); if (r && A && B) { const vr = vp.getBoundingClientRect(), wx = (t.sx - vr.left - view.x) / view.k, wy = (t.sy - vr.top - view.y) / view.k, sm = relGeom(A, B, relsOf().indexOf(r), null, r.an).sm; r.m = { x: Math.round(wx - sm.x), y: Math.round(wy - sm.y) }; } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relMode) { if (t.id && t.id !== relMode.from) { const a = relMode.from; cancelRel(); addRel(a, t.id); } else cancelRel(); return; }
-  if (t.co) { select(t.co); styTab = 'items'; openSty(); setTimeout(() => { const i = $('#coIn'); if (i) i.focus(); }, 380); return; }
+  if (t.co) { select(t.co); toolOpen = 'co'; openSty('tools'); setTimeout(() => { const i = $('#coIn'); if (i) i.focus(); }, 380); return; }
   if (state.template === 'interest' && t.id) { const f = find(t.id); if (f && f.p && f.p !== state.tree) { select(t.id); openTkCard(t.id); return; } }
   if (t.slot) { addGridCell(); return; }
   if (t.rel) { selectRel(t.rel); return; }
@@ -3962,7 +4025,7 @@ function handleTap(t) {
   if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); return; }
   if (t.badge === 'due') { select(t.id); return; }
   if (t.badge === 'maps') { select(t.id); openMlFor(t.id); return; }
-  if (t.badge === 'img') { select(t.id); openDetails(t.id); return; }
+  if (t.badge === 'img') { select(t.id); openDetails(t.id, 'img'); return; }
   if (t.badge === 'link') { select(t.id); return; }
   if (t.id) {
     const now = performance.now();
@@ -4687,8 +4750,8 @@ function wire() {
   $('#ncC').addEventListener('click', e => { const b = e.target.closest('[data-ncol]'), f = state.sel && find(state.sel); if (!b || !f) return; mutate(() => { if (b.dataset.ncol === 'y') delete f.n.nc; else f.n.nc = b.dataset.ncol; }); refreshNoteCard(true); });
   $('#ncB').addEventListener('click', () => beginNoteEdit());
   $('#ncT').addEventListener('blur', () => endNoteEdit());
-  $('#ncEdit').onclick = () => { if (state.sel) { openDetails(state.sel); setTimeout(() => { const t = document.querySelector('[data-pnote]'); if (t) t.focus(); }, 380); } };
-  $('#bMore').onclick = e => { e.stopPropagation(); toggleMorePop(); }; $('#bTools').onclick = e => { e.stopPropagation(); closeColorPop(); toggleMorePop(); };
+  $('#ncEdit').onclick = () => { if (state.sel) { openDetails(state.sel, 'note'); setTimeout(() => { const t = document.querySelector('[data-pnote]'); if (t) t.focus(); }, 380); } };
+  $('#bMore').onclick = e => { e.stopPropagation(); toggleMorePop(); }; $('#bTools').onclick = e => { e.stopPropagation(); closeColorPop(); closeMorePop(); togglePanel('tools'); };
   $('#aCopy').onclick = () => { closeMorePop(); copyNode(false); }; $('#aCut').onclick = () => { closeMorePop(); copyNode(true); };
   $('#aPaste').onclick = () => { closeMorePop(); pasteNode(); }; $('#aDup').onclick = () => { closeMorePop(); dupNode(); };
   $('#aExpAll').onclick = () => { closeMorePop(); foldAll(false); }; $('#aColAll').onclick = () => { closeMorePop(); foldAll(true); };

@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const A = require('./_acc');
 // tasks view: tasks from every map, filters, grouping, status cycling in another map, due dates, jump to the node
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
@@ -31,7 +32,7 @@ const { chromium } = require('playwright');
   ok(!(await p.locator('#tasksv').isVisible()) && !(await p.locator('#home').isVisible()), 'tapping a task leaves the list and home'); 
   const sel = await p.evaluate(() => (document.querySelector('.part.sel') || {}).textContent || ''); ok(sel.includes(name), `the node «${name}» is selected in its map`);
   // due date from the node panel
-  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="items"]'); await p.fill('[data-due]', '2026-12-25'); await p.waitForTimeout(500);
+  await p.click('#bTools'); await p.waitForTimeout(300); await A.tool(p, 'task'); await p.fill('[data-due]', '2026-12-25'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('zakerati.v2.local'))).includes('2026-12-25')), 'due date set from the node panel is saved');
   console.log(errs.join('\n') || 'no errors'); await b.close();
 })();

@@ -1,5 +1,6 @@
 // Detective board template ("الأفكار المترابطة"): ring of paper cards, strings, relations, paper colours, no overlaps
 const { chromium } = require('playwright'); const path = require('path');
+const A = require('./_acc');
 (async () => {
   const b = await chromium.launch(); const url = 'file://' + path.resolve(__dirname, '../site/index.html') + '#edit'; let bad = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) bad++; };
   const c = await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 }); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -15,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(await p.locator('#links path').count() === 12, '6 strings + 6 shadows'); ok(await p.locator('.rel').count() === 3 && await p.locator('.rlabel').count() === 3, '3 relations drawn with tags');
   ok(await overlap() === 0, 'no overlapping papers (6)'); await p.screenshot({ path: '/tmp/board_real.png' });
   // paper colour
-  await p.click('#bSty'); await p.click('[data-stab="map"]'); await p.waitForTimeout(500);
+  await p.click('#bSty'); await p.click('#bMap'); await A.openAll(p); await p.waitForTimeout(500);
   const st = await p.evaluate(() => { const e = document.querySelectorAll('#nodes .lbl.pap')[1]; return getComputedStyle(e).backgroundColor; });
   ok(!!st, 'card has a paper colour ' + st);
   await p.evaluate(() => { const b = document.querySelector('[data-pc="y"]'); if (b) b.click(); }); await p.waitForTimeout(600);
@@ -34,7 +35,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const ov = await p.evaluate(() => { const E = [...document.querySelectorAll('#nodes .lbl.pap')], r = E.map(e => e.getBoundingClientRect()), out = []; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i], b = r[j]; if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2) out.push(E[i].dataset.id + '/' + E[j].dataset.id); } return out; }); ok(ov.filter(x => !/root/.test(x)).length === 0, 'no card overlaps another after the move ' + ov.join(','));
   const rr = await box('root'); await p.reload(); await p.waitForTimeout(2200); const b2 = await box('c0'), rr2 = await box('root'); ok(Math.hypot((b2.x - rr2.x) / b2.w - (b1.x - rr.x) / b1.w, (b2.y - rr2.y) / b2.w - (b1.y - rr.y) / b1.w) < .02, 'position kept after reload (relative to the main paper)');
   await p.screenshot({ path: '/tmp/board_drag.png' });
-  await p.click('#bSty'); await p.click('[data-stab="map"]'); await p.click('[data-bpreset]'); await p.waitForTimeout(700);
+  await p.click('#bSty'); await p.click('#bMap'); await A.openAll(p); await p.click('[data-bpreset]'); await p.waitForTimeout(700);
   const none = await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; return m.tree.children.every(n => !n.bp); }); ok(none, 'reset clears every free position');
   // ---- focus: the selected card keeps its relations, the rest fade; empty board clears it
   await seed(6, [[0, 3, 'يحتاج فريقاً'], [1, 2, 'يموّله'], [2, 5, 'يهدّده']]);
@@ -61,7 +62,7 @@ const { chromium } = require('playwright'); const path = require('path');
   // ---- stamps: free text on any node + card shapes from the style sheet
   await seed(6, [[1, 2, 'يموّله']]);
   const tapCard2 = async id => { const r = await box(id); await p.mouse.click(r.x + r.w / 2 - 14, r.y - r.h / 2 + 14); await p.waitForTimeout(500); };
-  await tapCard2('c1'); await p.click('#bSty'); await p.click('[data-stab="items"]'); await p.waitForTimeout(300);
+  await tapCard2('c1'); await p.click('#bSty'); await p.click('[data-stab="deco"]'); await A.openAll(p); await p.waitForTimeout(300);
   ok(await p.locator('[data-pbst]').count() === 1 && await p.locator('[data-bstq]').count() === 6 && await p.locator('[data-bsc]').count() === 5 && await p.locator('[data-bs]').count() === 3, 'style sheet: free text box, 5 quick stamps + remove, 5 colours, 3 shapes');
   await p.fill('[data-pbst]', 'أنجز OK'); await p.waitForTimeout(600);
   ok((await p.locator('#nodes .lbl.pap[data-id="c1"] .bstamp.ov').textContent()).trim() === 'أنجز OK', 'free sentence shows as the stamp');

@@ -8,9 +8,9 @@ const { chromium } = require('playwright');
   await p.setInputFiles('#fileIn','xm_test/flow.json'); await p.waitForTimeout(900);
   const pick = async txt => { await p.locator('[data-title]').filter({hasText:new RegExp('^'+txt+'$')}).first().click({force:true}); await p.waitForTimeout(200); };
   // summary over 2 level-1 nodes
-  await pick('الشحن'); await p.click('#bTools'); await p.click('#aSum'); await p.waitForTimeout(300); await p.keyboard.type('مرحلة التنفيذ'); await p.click('#smNext'); await p.click('#sCol [data-c="2"]'); await p.click('#sDone'); await p.waitForTimeout(300);
+  await pick('الشحن'); await p.click('#bTools'); await p.click('[data-cmd="aSum"]'); await p.waitForTimeout(300); await p.keyboard.type('مرحلة التنفيذ'); await p.click('#smNext'); await p.click('#sCol [data-c="2"]'); await p.click('#sDone'); await p.waitForTimeout(300);
   // relation with style
-  await pick('نعم'); await p.click('#bTools'); await p.click('#aRel'); await p.waitForTimeout(200); await pick('التسليم'); await p.waitForTimeout(400);
+  await pick('نعم'); await p.click('#bTools'); await p.click('[data-cmd="aRel"]'); await p.waitForTimeout(200); await pick('التسليم'); await p.waitForTimeout(400);
   await p.click('#rCol [data-c="1"]'); await p.click('#rSty'); await p.click('#rArr'); await p.click('#rLabel'); await p.keyboard.type('يؤدي إلى'); await p.click('#rDone'); await p.waitForTimeout(300);
   const t = await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('zakerati.v2.local')); const tr=l.maps[l.current].tree; return {rels:tr.rels, sums:tr.children.filter(c=>c.sums).length, rootSums: tr.sums};});
   console.log(JSON.stringify(t));

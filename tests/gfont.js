@@ -1,4 +1,5 @@
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs');
+const A = require('./_acc');
 // Google fonts: pick a font in the map style panel, check it really loads and is embedded in exports (needs the built site/)
 (async () => {
   const srv = spawn('node', ['serve.js', '../site', '8110'], { cwd: __dirname, stdio: 'ignore' }); await new Promise(r => setTimeout(r, 800));
@@ -8,7 +9,7 @@ const { chromium } = require('playwright'); const { spawn } = require('child_pro
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('http://localhost:8110/'); await p.waitForTimeout(2500);
   await p.setInputFiles('#fileIn', 'xm_test/flow.json'); await p.waitForTimeout(900);
-  await p.click('#bSty'); await p.waitForTimeout(400); await p.click('[data-stab="map"]'); await p.waitForTimeout(200);
+  await p.click('#bSty'); await p.waitForTimeout(400); await p.click('#bMap'); await A.openAll(p); await p.waitForTimeout(200);
   const n = await p.locator('[data-mff] option').count(); ok(n > 25, 'font list has ' + n + ' options');
   for (const k of ['cairo', 'amiri', 'inter']) {
     await p.selectOption('[data-mff]', k); await p.waitForTimeout(1200);

@@ -9,7 +9,7 @@ const { chromium, devices } = require('playwright');
     const full = await ids();
     // select "الدروس" (level 2) and focus it
     await p.locator('.tn [data-title]').filter({ hasText: /^الدروس$/ }).first().click({ force: true }); await p.waitForTimeout(300);
-    await p.click('#bTools'); await p.waitForTimeout(250); await p.click('#aFocus'); await p.waitForTimeout(800);
+    await p.click('#bTools'); await p.waitForTimeout(250); await p.click('[data-cmd="aFocus"]'); await p.waitForTimeout(800);
     const foc = await ids(); console.log(label, 'nodes full/focused:', full, foc);
     ok(foc > 0 && foc < full && foc <= 7, label + ': only the node and its branches are shown');
     ok(await p.evaluate(() => !document.querySelector('#fbar').hidden && document.querySelector('#fbT').textContent === 'الدروس'), label + ': focus bar shows the title');

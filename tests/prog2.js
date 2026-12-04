@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const A = require('./_acc');
 // progress roll-up options: node "independent" (n.nr) and map level (mst.pl); fullscreen background
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
@@ -17,7 +18,7 @@ const { chromium } = require('playwright');
   await p.reload(); await p.waitForTimeout(2300);
   const nr = await rings(); console.log('nr', nr); ok(nr !== base, 'node marked independent changes the totals (not counted in parent)');
   // 3) UI: select node, open style panel -> items tab shows the option
-  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="map"]'); ok(await p.locator('[data-pl]').count() === 4, 'map tab has the level option');
+  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('#bMap'); await A.openAll(p); ok(await p.locator('[data-pl]').count() === 4, 'map tab has the level option');
   // 4) fullscreen background
   const bg = await p.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundColor]); ok(bg[0] === bg[1], 'html background equals body (' + bg[0] + ')');
   console.log(errs.join('\n') || 'no errors'); await b.close();

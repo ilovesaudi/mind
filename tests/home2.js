@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const A = require('./_acc');
 // home polish: create/rename/delete folders from home, per-map organise button, hide/show blocks (kept after reload), node modification stamps, due badge, bubbles image
 (async () => {
   const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
@@ -9,7 +10,7 @@ const { chromium } = require('playwright');
   await p.setInputFiles('#fileIn', ['xm_test/deep.json', 'xm_test/flow.json']); await p.waitForTimeout(2200); await p.evaluate(() => document.querySelector('#scrim').click()); await p.waitForTimeout(300);
   // a due date and an image on nodes, edit something so a node gets a stamp
   await p.locator('.tn [data-title]').nth(1).click({ force: true }); await p.waitForTimeout(300);
-  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="items"]'); const d = new Date(); d.setDate(d.getDate() + 1); await p.fill('[data-due]', d.toISOString().slice(0, 10)); await p.waitForTimeout(400);
+  await p.click('#bTools'); await p.waitForTimeout(300); await A.tool(p, 'task'); const d = new Date(); d.setDate(d.getDate() + 1); await p.fill('[data-due]', d.toISOString().slice(0, 10)); await p.waitForTimeout(400);
   await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(300);
   ok(await p.locator('#nodes .dueb').count() >= 1, 'a node with a due date shows a due badge: ' + (await p.locator('#nodes .dueb').first().innerText().catch(() => '')));
   const stamped = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('zakerati.v2.local'))).includes('"mt":')); ok(stamped, 'an edited node carries a modification time (mt)');
