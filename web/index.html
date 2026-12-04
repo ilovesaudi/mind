@@ -98,7 +98,8 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
 .pbox{width:min(1280px,100%);max-height:100%;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column}
 .pmain{flex:1;min-width:0}
 .pside{padding:4px 16px 16px}
-.pbox.hide .pside{display:none}
+.pbox.hide .pside,.pbox.noothers .pside{display:none}
+.pbox.noothers #pSide{display:none}
 .others button{display:flex;align-items:center;gap:10px}
 .others img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:#000}
 .others span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -160,6 +161,7 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
     </div>
     <div class="card" style="margin-top:14px">
       <div class="opt"><div class="t"><b>المباشر أولًا</b><small>رفع القنوات التي لديها بث للأعلى</small></div><div class="tg" id="tgSort"></div></div>
+      <div class="opt"><div class="t"><b>عرض القنوات الأخرى في المشغّل</b><small>إيقافه يُبقي شاشة المشاهدة للبث الحالي فقط</small></div><div class="tg" id="tgOthers"></div></div>
       <div class="opt"><div class="t"><b>تحديث تلقائي</b><small>أثناء فتح الصفحة</small></div><div class="seg" id="autoSeg"><button data-a="0">إيقاف</button><button data-a="3">3 د</button><button data-a="5">5 د</button></div></div>
     </div>
     <div class="lbl" id="cnt" style="margin-top:18px"></div>
@@ -182,6 +184,7 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
         <button class="btn ghost small" id="pShare">مشاركة</button>
         <a class="btn small" id="pYt" target="_blank" rel="noopener" style="text-decoration:none">فتح في يوتيوب</a>
         <button class="btn ghost small" id="pSide">☰ القنوات الأخرى</button>
+        <button class="btn ghost small" id="pPip" style="display:none">⧉ نافذة عائمة</button>
         <span class="grow"></span>
         <button class="btn ghost small" id="pClose">✕ إغلاق</button>
       </div>
@@ -355,6 +358,7 @@ function renderChips() {
   h += '<button class="chip new" id="newRegion">＋ جديدة</button>';
   $("regionChips").innerHTML = h;
   $("tgSort").classList.toggle("on", S.sortLive);
+  $("tgOthers").classList.toggle("on", S.showOthers !== false);
   document.querySelectorAll("#autoSeg button").forEach((b) => b.classList.toggle("on", +b.dataset.a === S.auto));
 }
 function render() {
@@ -410,6 +414,7 @@ $("regionChips").onclick = (e) => {
   }
   S.selRegion = b.dataset.r; save(); renderChips();
 };
+$("tgOthers").onclick = () => { S.showOthers = !(S.showOthers !== false); save(); renderChips(); };
 $("tgSort").onclick = () => { S.sortLive = !S.sortLive; save(); renderChips(); renderGrid(); };
 $("autoSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; S.auto = +b.dataset.a; save(); renderChips(); schedule(); };
 $("modeSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; S.mode = +b.dataset.m; save(); renderGrid(); };
@@ -547,6 +552,8 @@ async function showVideo(c) {
   $("others").innerHTML = others.length ? others.map((x) => '<button data-o="' + channels.indexOf(x) + '"><img loading="lazy" referrerpolicy="no-referrer" src="' + esc(x.thumb) + '" alt=""><span dir="auto">🔴 ' + esc(label(x)) + "</span></button>").join("")
     : '<div class="empty" style="padding:14px 0">لا توجد قنوات أخرى مباشرة الآن.</div>';
   $("pbox").classList.toggle("hide", S.sideHide === true);
+  $("pbox").classList.toggle("noothers", S.showOthers === false);
+  $("pPip").style.display = window.documentPictureInPicture ? "" : "none";
   await loadYT();
   if (ytp && ytp.loadVideoById) { ytp.loadVideoById(c.vid); return; }
   ytp = new YT.Player("ytp", { width: "100%", height: "100%", videoId: c.vid,
@@ -559,6 +566,26 @@ async function showVideo(c) {
 }
 $("pSide").onclick = () => { S.sideHide = !(S.sideHide === true); save(); $("pbox").classList.toggle("hide", S.sideHide); };
 $("others").onclick = (e) => { const b = e.target.closest("button"); if (b) showVideo(channels[+b.dataset.o]); };
+let pipWin = null;
+async function openPip() {
+  if (!window.documentPictureInPicture || !curVid) return;
+  if (noEmbed.has(curVid)) return toast("هذه القناة لا تسمح بالتشغيل داخل الصفحة");
+  const vid = curVid;
+  try {
+    if (pipWin) { try { pipWin.close(); } catch (e) {} }
+    const w = await window.documentPictureInPicture.requestWindow({ width: 480, height: 270 });
+    w.document.body.style.cssText = "margin:0;background:#000;overflow:hidden";
+    const f = w.document.createElement("iframe");
+    f.src = "https://www.youtube.com/embed/" + vid + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0";
+    w.document.body.appendChild(f);
+    pipWin = w;
+    w.addEventListener("pagehide", () => { if (pipWin === w) pipWin = null; });
+    closePlayer();
+  } catch (e) { toast("تعذر فتح النافذة العائمة في هذا المتصفح"); }
+}
+$("pPip").onclick = openPip;
 function closePlayer() { $("player").classList.remove("on"); if (ytp && ytp.stopVideo) ytp.stopVideo(); }
 $("pClose").onclick = closePlayer;
 $("player").onclick = (e) => { if (e.target.id === "player") closePlayer(); };
