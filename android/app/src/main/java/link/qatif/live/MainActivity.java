@@ -1588,6 +1588,40 @@ public class MainActivity extends Activity {
         throw new Exception("تعذر استخراج القناة من هذا الرابط.");
     }
 
+    static String jsonAfter(String page, String marker, int from) {
+        int i = page.indexOf(marker, from);
+        if (i < 0) return "";
+        i += marker.length();
+        int k = i;
+        while (k < page.length() && page.charAt(k) != '"') k += page.charAt(k) == '\\' ? 2 : 1;
+        String raw = page.substring(i, Math.min(k, page.length()));
+        try { return (String) new org.json.JSONTokener("\"" + raw + "\"").nextValue(); }
+        catch (Exception e) { return raw; }
+    }
+
+    /** تصميم بديل لصفحة المشاهدة يرجعه يوتيوب أحيانًا (بلا canonical). */
+    static Result altParse(String page, String resolved) {
+        int vd = page.indexOf("\"videoDetails\":{\"playerOverlayVideoDetailsRenderer\"");
+        if (vd < 0) return null;
+        Result r = new Result();
+        r.resolved = resolved == null ? "" : resolved;
+        r.channel = jsonAfter(page, "\"subtitle\":{\"runs\":[{\"text\":\"", vd);
+        String seg = page.substring(vd, Math.min(page.length(), vd + 900));
+        if (!seg.contains("\"liveIndicatorText\"")) return r;
+        int ci = page.indexOf("\"currentVideoEndpoint\"");
+        int j = ci < 0 ? -1 : page.indexOf("\"url\":\"/watch?v=", ci);
+        if (j < 0 || j + 27 > page.length()) return null;
+        String vid = page.substring(j + 16, j + 27);
+        if (!vid.matches("[A-Za-z0-9_-]{11}")) return null;
+        Matcher cm = Pattern.compile("\"channelId\":\"(UC[A-Za-z0-9_-]{22})\"").matcher(page);
+        if (r.resolved.isEmpty() && cm.find()) r.resolved = "https://www.youtube.com/channel/" + cm.group(1);
+        r.title = jsonAfter(page, "\"title\":{\"simpleText\":\"", vd);
+        r.live = true;
+        r.url = "https://www.youtube.com/watch?v=" + vid;
+        r.thumb = "https://i.ytimg.com/vi/" + vid + "/maxresdefault.jpg";
+        return r;
+    }
+
     static Result lookup(String q, String resolved) throws Exception {
         String target = q;
         if (resolved != null && !resolved.isEmpty()) {
@@ -1607,6 +1641,8 @@ public class MainActivity extends Activity {
             url = m.find() ? unescapeHtml(m.group(1)) : "";
             if (url.startsWith("http")) break;
             url = "";
+            Result alt = altParse(page, resolved);
+            if (alt != null) return alt;
             Thread.sleep(1200);
         }
         if (url.isEmpty()) throw new Exception("تعذر التحقق الآن، حاول مرة أخرى.");
