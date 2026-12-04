@@ -41,7 +41,10 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -382,9 +385,21 @@ public class MainActivity extends Activity {
         regionDrop.setPadding(px(14), px(11), px(14), px(11));
         regionDrop.setBackground(box(CARD, 12, LINE));
         regionDrop.setOnClickListener(v -> showRegionMenu(v));
+        LinearLayout dropRow = new LinearLayout(this);
+        dropRow.setOrientation(LinearLayout.HORIZONTAL);
+        dropRow.setGravity(Gravity.CENTER_VERTICAL);
+        dropRow.addView(regionDrop, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView shareAll = tv("📤 مشاركة", 13, GOLD, tjB);
+        shareAll.setGravity(Gravity.CENTER);
+        shareAll.setPadding(px(14), px(11), px(14), px(11));
+        shareAll.setBackground(box(BG, 12, GOLD));
+        shareAll.setOnClickListener(v -> shareLiveList());
+        LinearLayout.LayoutParams sal = new LinearLayout.LayoutParams(-2, -2);
+        sal.setMarginStart(px(8));
+        dropRow.addView(shareAll, sal);
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2);
         dl.topMargin = px(10);
-        box.addView(regionDrop, dl);
+        box.addView(dropRow, dl);
         updateRegionDrop();
 
         gridBox = new LinearLayout(this);
@@ -438,6 +453,47 @@ public class MainActivity extends Activity {
             return true;
         });
         pm.show();
+    }
+
+    static String wa(String t) { return t.replace('*', ' ').replace('_', ' ').replace('~', ' ').trim(); }
+
+    static String cut(String t, int n) { return t.length() <= n ? t : t.substring(0, n - 1).trim() + "…"; }
+
+    /** رسالة منسّقة لواتساب بكل البثوث المباشرة (حسب المنطقة المختارة)، مرتبة بالمناطق. */
+    void shareLiveList() {
+        List<Channel> live = new ArrayList<>();
+        for (Channel c : visibleChannels()) if (c.state == LIVE && !c.url.isEmpty()) live.add(c);
+        if (live.isEmpty()) {
+            Toast.makeText(this, "لا توجد بثوث مباشرة الآن", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        List<String> order = new ArrayList<>(regions);
+        for (Channel c : live) if (!c.region.isEmpty() && !order.contains(c.region)) order.add(c.region);
+        order.add("");
+        String bar = "━━━━━━━━━━━━━━━";
+        StringBuilder sb = new StringBuilder();
+        sb.append("🔴 *البث المباشر الآن*\n");
+        sb.append("🗓 ").append(new SimpleDateFormat("EEEE d MMMM yyyy  •  hh:mm a", new Locale("ar")).format(new Date())).append("\n");
+        sb.append("🟢 ").append(live.size()).append(live.size() == 1 ? " بث مباشر" : " بثوث مباشرة").append("\n");
+        for (String r : order) {
+            List<Channel> g = new ArrayList<>();
+            for (Channel c : live) if (c.region.equals(r)) g.add(c);
+            if (g.isEmpty()) continue;
+            g = pinnedFirst(g);
+            sb.append("\n").append(bar).append("\n");
+            sb.append(r.isEmpty() ? "🌐 *أخرى*" : "📍 *" + wa(r) + "*").append("  (").append(g.size()).append(")\n");
+            for (Channel c : g) {
+                sb.append("\n").append(c.pinned ? "⭐ " : "🔸 ").append("*").append(wa(c.label())).append("*\n");
+                if (!c.title.isEmpty() && !c.title.equals(c.label()))
+                    sb.append("📝 _").append(wa(cut(c.title, 60))).append("_\n");
+                sb.append("▶️ ").append(c.url).append("\n");
+            }
+        }
+        sb.append("\n").append(bar).append("\n📲 _أُرسلت من تطبيق البث الحسيني_");
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, sb.toString());
+        startActivity(Intent.createChooser(i, "مشاركة قائمة البث"));
     }
 
     /** ترتيب: المثبّتة أولًا مع الحفاظ على ترتيب الإضافة. */
