@@ -15,6 +15,8 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -97,6 +99,7 @@ public class MainActivity extends Activity {
     String selRegion = "";
     String filterRegion = "*"; // "*" الكل، "" غير محددة، وإلا اسم المنطقة
     TextView regionDrop;
+    int notifyMode = 0;    // 0 إيقاف، 1 المثبّتة، 2 الكل
     int previewMax = 0;    // عدد المعاينات الحية الصامتة المتزامنة (0 إيقاف)
     final Map<String, LivePlayerView> previews = new HashMap<>();
     final Set<String> usedPreviews = new HashSet<>();
@@ -195,6 +198,7 @@ public class MainActivity extends Activity {
         sortLive = sp.getBoolean("sortLive", true);
         autoMin = sp.getInt("auto", 0);
         previewMax = sp.getInt("preview", 0);
+        notifyMode = sp.getInt("notify", 0);
         filterRegion = sp.getString("filterRegion", "*");
         selRegion = sp.getString("selRegion", "");
         for (String r : sp.getString("regions", DEFAULT_REGIONS).split("\n"))
@@ -236,6 +240,7 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         loadChannels();
+        if (notifyMode > 0) Notifier.ensureScheduled(this);
         showTab(0);
         renderRegionChips();
         refreshAll(false);
@@ -407,6 +412,39 @@ public class MainActivity extends Activity {
         gridBox.setPadding(0, px(14), 0, 0);
         box.addView(gridBox);
         return box;
+    }
+
+    void setNotifyMode(int m) {
+        notifyMode = m;
+        sp.edit().putInt("notify", m).apply();
+        if (m > 0) {
+            if (Build.VERSION.SDK_INT >= 33 && !Notifier.canNotify(this))
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77);
+            Notifier.ensureChannel(this);
+            // خط أساس: ما هو مباشر الآن لا يُنبَّه عنه
+            Set<String> base = new HashSet<>();
+            for (Channel c : channels) {
+                String v = c.state == LIVE ? videoId(c.url) : null;
+                if (v != null) base.add(c.src + "\t" + v);
+            }
+            sp.edit().putStringSet("liveSet", base).apply();
+            Notifier.schedule(this);
+            Toast.makeText(this, "تم تفعيل التنبيهات", Toast.LENGTH_SHORT).show();
+        } else {
+            Notifier.cancel(this);
+        }
+    }
+
+    void testNotification() {
+        if (!Notifier.canNotify(this)) {
+            if (Build.VERSION.SDK_INT >= 33)
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77);
+            Toast.makeText(this, "اسمح بالإشعارات ثم اضغط إرسال مرة أخرى", Toast.LENGTH_LONG).show();
+            return;
+        }
+        List<String[]> t = new ArrayList<>();
+        t.add(new String[]{"تنبيه تجريبي", "القطيف", "هكذا سيظهر تنبيه بدء البث"});
+        Notifier.notifyNew(this, t);
     }
 
     String regionTitle(String v) { return v.isEmpty() ? "غير محددة" : v; }
@@ -849,6 +887,15 @@ public class MainActivity extends Activity {
             sp.edit().putInt("preview", previewMax).apply();
             renderGrid();
         });
+        Seg notifSeg = new Seg(new String[]{"إيقاف", "المثبّتة ★", "الكل"}, notifyMode, i -> setNotifyMode(i));
+        panel.addView(optRow("تنبيه عند بدء البث", "فحص كل 15 دقيقة تقريبًا في الخلفية", notifSeg.view),
+                new LinearLayout.LayoutParams(-1, -2));
+        TextView testBtn = tv("إرسال", 13, GOLD, tjB);
+        testBtn.setPadding(px(16), px(8), px(16), px(8));
+        testBtn.setBackground(box(BG, 10, GOLD));
+        testBtn.setOnClickListener(v -> testNotification());
+        panel.addView(optRow("اختبار التنبيه", "يرسل تنبيهًا الآن للتأكد من عمله", testBtn),
+                new LinearLayout.LayoutParams(-1, -2));
         panel.addView(optRow("معاينة حية صامتة (تجريبية)", "لا تعمل مع كل القنوات وتستهلك بيانات", prevSeg.view),
                 new LinearLayout.LayoutParams(-1, -2));
         box.addView(panel, pl);
@@ -1289,6 +1336,14 @@ public class MainActivity extends Activity {
     static String clean(String s) { return s.replace('\t', ' ').replace('\n', ' '); }
 
     void save() {
+        if (notifyMode > 0) {
+            Set<String> ls = new HashSet<>(sp.getStringSet("liveSet", new HashSet<String>()));
+            for (Channel c : channels) {
+                String v = c.state == LIVE ? videoId(c.url) : null;
+                if (v != null) ls.add(c.src + "\t" + v);
+            }
+            sp.edit().putStringSet("liveSet", ls).apply();
+        }
         StringBuilder sb = new StringBuilder();
         for (Channel c : channels) {
             sb.append(clean(c.src)).append('\t').append(clean(c.name)).append('\t')
