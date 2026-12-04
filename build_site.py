@@ -33,14 +33,14 @@ HEAD = f"""<!doctype html>
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{DOMAIN}/">
-<meta property="og:image" content="{DOMAIN}/icon-512.png">
+<meta property="og:image" content="{DOMAIN}/icon-512.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ذاكرتي">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png?v=2">
 <link rel="stylesheet" href="/fonts/fonts.css">
 """ + SHIM + "\n" + ('<script src="/fb.js"></script>\n' if FB else "")
 # `head` starts with <title>…<style>…</style><style>…</style>
@@ -87,7 +87,7 @@ if os.path.isdir('src/stickers'):  # node stickers (Fluent Emoji, MIT): small sv
 ver = hashlib.sha256((index + FCSS + (open('site/fb.js', 'rb').read().hex()[:2000] if FB and os.path.exists('site/fb.js') else '')).encode()).hexdigest()[:10]
 FB_ASSET = ", '/fb.js'" if FB else ''
 w('sw.js', f"""/* ذاكرتي service worker: offline copy of the app. New versions are picked up when online. */
-const V = 'zakerati-{ver}', ASSETS = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-180.png', '/privacy.html', '/fonts/fonts.css'{FB_ASSET}];
+const V = 'zakerati-{ver}', ASSETS = ['/', '/manifest.webmanifest', '/icon.svg?v=2', '/icon-192.png?v=2', '/icon-512.png?v=2', '/icon-180.png?v=2', '/privacy.html', '/fonts/fonts.css'{FB_ASSET}];
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); }});
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 self.addEventListener('fetch', e => {{
@@ -101,10 +101,10 @@ w('manifest.webmanifest', json.dumps({
   "lang": "ar", "dir": "rtl", "id": "/", "start_url": "/", "scope": "/", "display": "standalone", "orientation": "any",
   "background_color": "#F6F7F9", "theme_color": "#0F1115", "categories": ["productivity", "education"],
   "icons": [
-    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {"src": "/icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "/icon.svg?v=2", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
   ]}, ensure_ascii=False, indent=2))
 w('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#0F1115"/><g transform="translate(50 50) scale(1) translate(-50 -50)"><path d="M50 50L50 15" stroke="#EA5F25" stroke-width="5.5" stroke-linecap="round"/><circle cx="50" cy="15" r="8.5" fill="#EA5F25"/><path d="M50 50L85 38" stroke="#F5A80B" stroke-width="5.5" stroke-linecap="round"/><circle cx="85" cy="38" r="8.5" fill="#F5A80B"/><path d="M50 50L72 82" stroke="#13A3A5" stroke-width="5.5" stroke-linecap="round"/><circle cx="72" cy="82" r="8.5" fill="#13A3A5"/><path d="M50 50L28 82" stroke="#5B8CFF" stroke-width="5.5" stroke-linecap="round"/><circle cx="28" cy="82" r="8.5" fill="#5B8CFF"/><path d="M50 50L15 38" stroke="#D93C79" stroke-width="5.5" stroke-linecap="round"/><circle cx="15" cy="38" r="8.5" fill="#D93C79"/><circle cx="50" cy="50" r="23" fill="#fff"/><path d="M39 59V41L50 53L61 41V59" stroke="#0F1115" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>\n')
 w('robots.txt', f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
@@ -123,7 +123,7 @@ if os.environ.get('CF_HEADERS'):  # only for Cloudflare Pages; nginx sets header
   Cache-Control: no-cache
 """)
 
-PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} — ذاكرتي</title><link rel="icon" href="/icon.svg" type="image/svg+xml">
+PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} — ذاكرتي</title><link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
 <style>body{{margin:0;background:#F6F7F9;color:#0F1115;font:17px/1.9 system-ui,'Segoe UI',Tahoma,sans-serif}}main{{max-width:720px;margin:0 auto;padding:32px 20px 64px}}h1{{font-size:28px;margin:0 0 4px}}h2{{font-size:19px;margin:28px 0 4px}}p,li{{color:#2b2f38}}a{{color:#2F6BFF}}.m{{color:#656A76;font-size:14px}}@media (prefers-color-scheme:dark){{body{{background:#0B0C10;color:#F2F3F6}}p,li{{color:#C9CCD6}}.m{{color:#9A9EAB}}a{{color:#6F95FF}}}}</style></head><body><main>
 <p><a href="/">← العودة إلى ذاكرتي</a></p><h1>{t}</h1><p class="m">آخر تحديث: {d}</p>
 {b}
