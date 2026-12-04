@@ -1,16 +1,20 @@
 package link.qatif.live;
 
 import android.app.Activity;
+import android.app.PictureInPictureParams;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Rational;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -29,7 +33,8 @@ public class PlayerActivity extends Activity {
     LivePlayerView player;
     FrameLayout holder;
     ScrollView panel;
-    TextView nameTv, titleTv, regionTv, errorTv;
+    TextView nameTv, titleTv, regionTv, errorTv, backBtn, rotBtn, pipBtn;
+    boolean wasInPip;
     LinearLayout othersBox;
     float dp;
     Typeface cairoB, cairoM, tjR, tjM, tjB;
@@ -94,6 +99,7 @@ public class PlayerActivity extends Activity {
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(px(38), px(38), Gravity.TOP | Gravity.RIGHT);
         bl.setMargins(px(10), px(10), px(10), px(10));
         holder.addView(back, bl);
+        backBtn = back;
 
         TextView rot = tv("⛶", 18, Color.WHITE, tjB);
         rot.setGravity(Gravity.CENTER);
@@ -102,6 +108,16 @@ public class PlayerActivity extends Activity {
         FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams(px(38), px(38), Gravity.TOP | Gravity.LEFT);
         rl.setMargins(px(10), px(10), px(10), px(10));
         holder.addView(rot, rl);
+        rotBtn = rot;
+
+        pipBtn = tv("⧉", 18, Color.WHITE, tjB);
+        pipBtn.setGravity(Gravity.CENTER);
+        pipBtn.setBackground(box(Color.parseColor("#99000000"), 20));
+        pipBtn.setOnClickListener(v -> enterPip());
+        FrameLayout.LayoutParams pipl = new FrameLayout.LayoutParams(px(38), px(38), Gravity.TOP | Gravity.LEFT);
+        pipl.setMargins(px(56), px(10), px(10), px(10));
+        holder.addView(pipBtn, pipl);
+        pipBtn.setVisibility(pipSupported() ? View.VISIBLE : View.GONE);
         root.addView(holder, new FrameLayout.LayoutParams(-1, -1));
 
         // اللوحة السفلية (الوضع الطولي)
@@ -229,7 +245,48 @@ public class PlayerActivity extends Activity {
         }
     }
 
-    @Override protected void onPause() { super.onPause(); if (player != null) player.pausePlayer(); }
+    // في وضع النافذة المنبثقة يستمر التشغيل؛ نوقفه فقط حين لا يكون التطبيق ظاهرًا
+    @Override protected void onStop() {
+        super.onStop();
+        boolean inPip = Build.VERSION.SDK_INT >= 24 && isInPictureInPictureMode();
+        if (player != null && !inPip) player.pausePlayer();
+        if (wasInPip && !inPip) finish(); // أُغلقت النافذة المنبثقة
+    }
+
+    boolean pipSupported() {
+        return Build.VERSION.SDK_INT >= 26
+                && getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
+    }
+
+    void enterPip() {
+        if (!pipSupported() || errorTv.getVisibility() == View.VISIBLE) return;
+        try {
+            enterPictureInPictureMode(new PictureInPictureParams.Builder()
+                    .setAspectRatio(new Rational(16, 9)).build());
+        } catch (Exception ignored) { }
+    }
+
+    @Override protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        enterPip();
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean inPip, Configuration cfg) {
+        super.onPictureInPictureModeChanged(inPip, cfg);
+        if (inPip) wasInPip = true;
+        int vis = inPip ? View.GONE : View.VISIBLE;
+        backBtn.setVisibility(vis);
+        rotBtn.setVisibility(vis);
+        pipBtn.setVisibility(inPip || !pipSupported() ? View.GONE : View.VISIBLE);
+        if (inPip) {
+            panel.setVisibility(View.GONE);
+            holder.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
+        } else {
+            applyOrientation(getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE);
+        }
+    }
+
     @Override protected void onResume() { super.onResume(); if (player != null) player.resumePlayer(); }
 
     @Override

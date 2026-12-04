@@ -17,6 +17,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".PlayerActivity" android:exported="false"
+            android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:screenOrientation="fullSensor" />
         <service android:name=".LiveCheckJob" android:exported="false"
