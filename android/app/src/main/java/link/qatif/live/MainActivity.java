@@ -736,6 +736,14 @@ public class MainActivity extends Activity {
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_VARIATION_URI);
         add.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView paste = tv("لصق", 13, GOLD, tjB);
+        paste.setGravity(Gravity.CENTER);
+        paste.setPadding(px(14), px(10), px(14), px(10));
+        paste.setBackground(box(BG, 10, GOLD));
+        paste.setOnClickListener(v -> pasteToInput());
+        LinearLayout.LayoutParams pastelp = new LinearLayout.LayoutParams(-2, -2);
+        pastelp.setMarginEnd(px(8));
+        add.addView(paste, pastelp);
         TextView btn = tv("إضافة", 14, Color.WHITE, tjB);
         btn.setGravity(Gravity.CENTER);
         btn.setPadding(px(18), px(10), px(18), px(10));
@@ -759,7 +767,6 @@ public class MainActivity extends Activity {
         LinearLayout tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.HORIZONTAL);
         tools.setPadding(0, px(12), 0, 0);
-        tools.addView(toolChip("📋 لصق", v -> pasteToInput()));
         tools.addView(toolChip("⬆ استيراد", v -> importList()));
         tools.addView(toolChip("⬇ تصدير", v -> exportList()));
         HorizontalScrollView ths = new HorizontalScrollView(this);
