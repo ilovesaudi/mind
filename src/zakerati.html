@@ -742,6 +742,8 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .lbl.stk::before{content:"";position:absolute;top:-7px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--pin,#D32F2F) 55%,#fff),var(--pin,#D32F2F) 62%);box-shadow:0 3px 4px rgba(0,0,0,.35);z-index:3}
 .lbl.pap{min-width:204px;max-width:262px;padding:30px 16px 14px;border-radius:3px}
 .lbl.pap .ttl{font-size:20px;font-weight:800;border-bottom:2px solid rgba(0,0,0,.14);padding-bottom:6px;margin-bottom:4px}
+.lbl.pap.sel{outline:3px solid var(--accent);outline-offset:3px;border-radius:5px}
+.bfocus .lbl.pap.bdim,.bfocus .rel.bdim,.bfocus .rlabel.bdim{opacity:.3}.bfocus #links path.bdim{opacity:.18}.lbl.pap{transition:opacity .2s}.rel{transition:opacity .2s}
 .lbl.pap.rootp{border-top:7px solid #C92A2A;text-align:center;min-width:240px;padding-top:26px}.lbl.pap.rootp .ttl{font-size:26px;border:0;margin:0}
 .boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.sel .relp{stroke:var(--accent)}
 .boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D;box-shadow:0 2px 5px rgba(0,0,0,.28)}
@@ -1262,7 +1264,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -2277,6 +2279,7 @@ function layoutCork() {
 }
 /* detective board: paper cards pinned round the main paper, joined by red strings; links drawn between ideas become strings with a tag */
 const PAPERS = { w: ['أبيض', '#FDFDFB'], y: ['أصفر', '#FFF3A6'], p: ['وردي', '#FFC9DE'], b: ['أزرق', '#C9E7FF'], g: ['أخضر', '#C9F2C7'], o: ['برتقالي', '#FFD6A5'], v: ['بنفسجي', '#E3D4FF'] };
+const bpOk = b => !!b && typeof b === 'object' && isFinite(b.x) && isFinite(b.y);
 function layoutBoard() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, pc = PAPERS[mst().pc] ? mst().pc : '', nfk = mst().nf, nff = nfk && FONTS[nfk] && FONTS[nfk][1];
   const board = part('corkbd bgb' + (mst().pb ? ' ' + mst().pb : ''), '', ''); // the board sits under the strings layer, so strings and links show above the cork but under the papers
@@ -2288,12 +2291,13 @@ function layoutBoard() {
     const aw = cards.reduce((a, e) => a + e._w, 0) / N, mh = Math.max(...cards.map(e => e._h)), mw = Math.max(...cards.map(e => e._w));
     let ry = rh / 2 + mh / 2 + 150, rx = Math.max(ry * 1.7, rw / 2 + mw / 2 + 190);
     while (2 * Math.PI * Math.sqrt((rx * rx + ry * ry) / 2) < N * (aw + 70) * .85) { ry += 24; rx = ry * 1.7; }
-    cards.forEach((e, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; pos[i] = N === 1 ? { x: 0, y: -(rh / 2 + mh / 2 + 150) } : { x: -rx * Math.cos(a), y: ry * Math.sin(a) }; });
+    const fx = kids.map(n => bpOk(n.bp));
+    cards.forEach((e, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; pos[i] = fx[i] ? { x: kids[i].bp.x, y: kids[i].bp.y } : N === 1 ? { x: 0, y: -(rh / 2 + mh / 2 + 150) } : { x: -rx * Math.cos(a), y: ry * Math.sin(a) }; });
     const gap = 30; // push overlapping papers apart (the main paper stays put)
     for (let it = 0; it < 90; it++) {
       let moved = false;
       const sep = (A, B, aw2, ah, bw, bh, fa, fb) => { const dx = B.x - A.x, dy = B.y - A.y, ox = (aw2 + bw) / 2 + gap - Math.abs(dx), oy = (ah + bh) / 2 + gap - Math.abs(dy); if (ox <= 0 || oy <= 0) return; moved = true; if (ox < oy) { const m = (dx >= 0 ? 1 : -1) * ox; A.x -= m * fa; B.x += m * fb; } else { const m = (dy >= 0 ? 1 : -1) * oy; A.y -= m * fa; B.y += m * fb; } };
-      cards.forEach((e, i) => { sep({ x: 0, y: 0 }, pos[i], rw, rh, e._w, e._h, 0, 1); for (let j = i + 1; j < N; j++) sep(pos[i], pos[j], e._w, e._h, cards[j]._w, cards[j]._h, .5, .5); });
+      cards.forEach((e, i) => { if (!fx[i]) sep({ x: 0, y: 0 }, pos[i], rw, rh, e._w, e._h, 0, 1); for (let j = i + 1; j < N; j++) { if (fx[i] && fx[j]) continue; sep(pos[i], pos[j], e._w, e._h, cards[j]._w, cards[j]._h, fx[i] ? 0 : fx[j] ? 1 : .5, fx[j] ? 0 : fx[i] ? 1 : .5); } });
       if (!moved) break;
     }
   }
@@ -2304,8 +2308,9 @@ function layoutBoard() {
   const sag = (ax, ay, bx, by, k) => { const d = Math.hypot(bx - ax, by - ay), s = 14 + d * k; return `M${ax} ${ay}Q${(ax + bx) / 2} ${(ay + by) / 2 + s} ${bx} ${by}`; };
   const a0 = { x: 0, y: -rh / 2 + 3 };
   cards.forEach((e, i) => { const b = { x: pos[i].x, y: pos[i].y - e._h / 2 + 3 };
-    C.lines.push({ d: sag(a0.x + 2, a0.y + 5, b.x + 2, b.y + 5, .07), w: 3.6, c: 'rgba(0,0,0,.2)', f: 'none' }, { d: sag(a0.x, a0.y, b.x, b.y, .07), w: 2.4, c: '#C92A2A', f: 'none' }); });
+    C.lines.push({ d: sag(a0.x + 2, a0.y + 5, b.x + 2, b.y + 5, .07), w: 3.6, c: 'rgba(0,0,0,.2)', f: 'none', k: kids[i].id }, { d: sag(a0.x, a0.y, b.x, b.y, .07), w: 2.4, c: '#C92A2A', f: 'none', k: kids[i].id }); });
   put(C, rt, 0, 0); cards.forEach((e, i) => put(C, e, pos[i].x, pos[i].y));
+  C.dropAt = (id, wx, wy) => { const f = find(id); if (!f || f.p !== state.tree) return undefined; return { id, pos: 'free', x: wx, y: wy }; }; // a card dropped on the board stays where it is put
   return C;
 }
 /* box grid: flat boxes in rows and columns like a notebook page; empty slots wait to be filled */
@@ -2849,7 +2854,7 @@ function render() {
   const fr = focusId ? find(focusId) : null; viewRoot = fr && fr.n.id !== 'root' ? fr.n : null; if (focusId && !viewRoot) focusId = null;
   nodesEl.textContent = ''; linksEl.textContent = ''; worldEl.querySelectorAll('.bgb').forEach(e => e.remove()); applyMapStyle(); PROG = computeProg(); TOT = computeTot();
   layout = TEMPLATES[state.template].layout(); worldEl.classList.toggle('boardmode', state.template === 'board'); registerNested(); styleLines(layout.lines);
-  linksEl.innerHTML = layout.lines.map(l => `<path d="${l.d}" stroke-width="${l.w}" style="stroke:${l.c};fill:${l.f || 'none'}"${l.dash ? ` stroke-dasharray="${l.dash === 'dot' ? '1 7' : '4 5'}"` : ''}/>`).join('');
+  linksEl.innerHTML = layout.lines.map(l => `<path d="${l.d}" stroke-width="${l.w}"${l.k ? ` data-k="${l.k}"` : ''} style="stroke:${l.c};fill:${l.f || 'none'}"${l.dash ? ` stroke-dasharray="${l.dash === 'dot' ? '1 7' : '4 5'}"` : ''}/>`).join('');
   if (state.selRel && !relsOf().some(r => r.id === state.selRel)) { state.selRel = null; $('#rpop').hidden = true; syncPop(); }
   if (state.selSum && !findSum(state.selSum)) { state.selSum = null; $('#spop').hidden = true; syncPop(); }
   drawRels();
@@ -2857,6 +2862,7 @@ function render() {
   applySel(); updateUI(); refreshNoteCard(); refreshTk(); if (!$('#sbar').hidden) runSearch(SR.q, true);
 }
 function applySel() {
+  if (typeof applyBoardFocus === 'function') applyBoardFocus();
   if (state.tree.mst && state.tree.mst.cm === 's' && layout) { nodesEl.querySelectorAll('.callout:not(.inl)').forEach(e => e.remove()); drawCallouts(); }
   nodesEl.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
   if (state.sel) nodesEl.querySelectorAll(`[data-id="${CSS.escape(state.sel)}"]`).forEach(e => e.classList.add('sel'));
@@ -3116,7 +3122,22 @@ function relGeom(A, B, i, m, an) {
   const sx0 = p1.x - c.x, sy0 = p1.y - c.y, sl0 = Math.hypot(sx0, sy0) || 1, vx = sx0 / sl0, vy = sy0 / sl0, bx0 = p1.x - vx * 15, by0 = p1.y - vy * 15;
   return { sm: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 }, p1, p2, head0: `M${f(p1.x)} ${f(p1.y)}L${f(bx0 - vy * 6.5)} ${f(by0 + vx * 6.5)}L${f(bx0 + vy * 6.5)} ${f(by0 - vx * 6.5)}Z`, d: `M${f(p1.x)} ${f(p1.y)}Q${f(c.x)} ${f(c.y)} ${f(p2.x)} ${f(p2.y)}`, head: `M${f(p2.x)} ${f(p2.y)}L${f(ax - uy * 6.5)} ${f(ay + ux * 6.5)}L${f(ax + uy * 6.5)} ${f(ay - ux * 6.5)}Z`, mx: .25 * p1.x + .5 * c.x + .25 * p2.x, my: .25 * p1.y + .5 * c.y + .25 * p2.y, pts: [p1, p2, c] };
 }
-function drawRels() {
+/* detective board focus: the selected card keeps its strings and the cards tied to it by a relation; the rest fade */
+function boardFocus() {
+  if (state.template !== 'board' || !state.sel) return null;
+  const cardOf = id => { let x = id; for (let n = 0; n < 60; n++) { const f = find(x); if (!f || !f.p) return 'root'; if (f.p === state.tree) return x; x = f.p.id; } return 'root'; };
+  const card = cardOf(state.sel); if (card === 'root') return null;
+  const set = new Set([card]), rl = new Set(); relsOf().forEach(r => { const a = cardOf(r.a), b = cardOf(r.b); if (a === card || b === card) { rl.add(r.id); set.add(a); set.add(b); } });
+  return { card, set, rl };
+}
+function applyBoardFocus() {
+  const F = boardFocus(); worldEl.classList.toggle('bfocus', !!F);
+  nodesEl.querySelectorAll('.lbl.pap').forEach(e => e.classList.toggle('bdim', !!F && e.dataset.id !== 'root' && !F.set.has(e.dataset.id)));
+  linksEl.querySelectorAll('path[data-k]').forEach(e => e.classList.toggle('bdim', !!F && e.dataset.k !== F.card));
+  document.querySelectorAll('#relsvg .rel, .rlabel').forEach(e => e.classList.toggle('bdim', !!F && !F.rl.has(e.dataset.rel)));
+}
+function drawRels() { drawRels0(); applyBoardFocus(); }
+function drawRels0() {
   const svg = $('#relsvg'), top = $('#relh'); svg.innerHTML = ''; top.innerHTML = ''; nodesEl.querySelectorAll('.rlabel,.sumn,.callout:not(.inl)').forEach(e => e.remove());
   const sh = drawSums(); drawCallouts();
   const list = relsOf(); if (!list.length) { svg.innerHTML = sh; return; }
@@ -3312,7 +3333,7 @@ function styMap(m) {
   <div class="srow"><label>السماكة</label>${seg([['a', 'نحيف'], ['', 'متوسط'], ['c', 'سميك']], m.lw || '', 'data-lw')}</div>
   <div class="srow"><label>فروع ملوّنة</label><button type="button" class="tgl${m.cb === 0 ? '' : ' on'}" data-cb aria-pressed="${m.cb === 0 ? 'false' : 'true'}"><i></i></button></div>
   ${state.template === 'grid' ? `<div class="sgrp">شبكة الصناديق</div><div class="srow"><label>عدد الأعمدة</label>${seg([['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7']], String(m.gc || 5), 'data-gc')}</div><div class="srow"><label>أقل عدد صفوف</label>${seg([['', 'تلقائي'], ['4', '4'], ['6', '6'], ['8', '8'], ['10', '10']], String(m.gr || ''), 'data-gr')}</div><div class="srow"><label>صفحة A4</label>${seg([['', 'بلا'], ['l', 'عرضية'], ['p', 'طولية']], m.po || '', 'data-po')}</div>` : ''}
-  ${state.template === 'board' ? `<div class="sgrp">لوحة الأفكار المترابطة</div><div class="srow"><label>لون الورق</label>${seg([['', 'متنوع']].concat(Object.keys(PAPERS).map(k => [k, PAPERS[k][0]])), m.pc || '', 'data-pc')}</div><div class="sdesc">لتلوين بطاقة واحدة اختر لون العقدة نفسها. وللربط بين فكرتين أضف «علاقة بين عقدتين» فتظهر خيطاً بملصق.</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div>` : ''}
+  ${state.template === 'board' ? `<div class="sgrp">لوحة الأفكار المترابطة</div><div class="srow"><label>لون الورق</label>${seg([['', 'متنوع']].concat(Object.keys(PAPERS).map(k => [k, PAPERS[k][0]])), m.pc || '', 'data-pc')}</div><div class="srow"><label>مكان البطاقات</label><button type="button" class="cact" data-bpreset>إعادة الترتيب تلقائياً</button></div><div class="sdesc">اسحب أي بطاقة (اضغط عليها قليلاً ثم حرّكها) لتضعها حيث تريد، ويُحفظ مكانها. لتلوين بطاقة واحدة اختر لون العقدة نفسها. وللربط بين فكرتين أضف «علاقة بين عقدتين» فتظهر خيطاً بملصق.</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div>` : ''}
   ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
   <div class="sgrp">وسائل الشرح</div>
   <div class="srow"><label>ظهور الفقاعات</label>${seg([['', 'دائماً'], ['s', 'عند التحديد'], ['h', 'مخفية']], m.cm || '', 'data-cm')}</div>
@@ -3378,6 +3399,7 @@ function bindSty() {
     if ((b = q('[data-nr]'))) { upd(n => { if (b.dataset.nr) n.nr = 1; else delete n.nr; }); buildSty(); return; }
     if ((b = q('[data-gc]'))) { setM(m => { if (+b.dataset.gc === 5) delete m.gc; else m.gc = +b.dataset.gc; }); buildSty(); return; }
     if ((b = q('[data-gr]'))) { setM(m => { if (+b.dataset.gr) m.gr = +b.dataset.gr; else delete m.gr; }); buildSty(); return; }
+    if (q('[data-bpreset]')) { mutate(() => { state.tree.children.forEach(n => { delete n.bp; }); }); toast('أُعيد ترتيب البطاقات تلقائياً'); buildSty(); return; }
     if ((b = q('[data-pc]'))) { setM(m => { if (b.dataset.pc) m.pc = b.dataset.pc; else delete m.pc; }); buildSty(); return; }
     if ((b = q('[data-pb]'))) { setM(m => { if (b.dataset.pb) m.pb = b.dataset.pb; else delete m.pb; }); buildSty(); return; }
     if (q('[data-ufadd]')) { $('#ufIn').click(); return; }
@@ -3705,7 +3727,7 @@ function clearDropUI() {
   nodesEl.querySelectorAll('.dropline').forEach(e => e.remove());
 }
 function showDrop(d) {
-  clearDropUI(); if (!d) return;
+  clearDropUI(); if (!d || d.pos === 'free') return;
   if (d.pos === 'child' || d.pos === 'swap') { nodesEl.querySelectorAll(`[data-id="${CSS.escape(d.id)}"]`).forEach(e => e.classList.add('dropt')); return; }
   const b = layout.bounds[d.id], l = document.createElement('div'); l.className = 'dropline';
   if (state.template === 'org') { const x = d.pos === 'before' ? b.x1 + 7 : b.x0 - 11; l.style.cssText = `left:${x}px;top:${b.y0 - 4}px;width:4px;height:${b.y1 - b.y0 + 8}px`; }
@@ -3716,6 +3738,7 @@ function updateDrag() {
   const k = view.k, r = vp.getBoundingClientRect(), w = g.el.offsetWidth * k, h = g.el.offsetHeight * k;
   ghostW.style.transform = `translate(${g.cx - w / 2}px,${g.cy - h / 2}px) scale(${k})`;
   const d = findDrop(g.id, (g.cx - r.left - view.x) / k, (g.cy - r.top - view.y) / k);
+  if (d && d.pos === 'free') { g.drop = d; g.dkey = 'free'; return; }
   const key = d ? d.id + d.pos : '';
   if (key !== g.dkey) { g.dkey = key; g.drop = d; showDrop(d); if (d) buzz(6); }
 }
@@ -3749,6 +3772,7 @@ function endDrag(commit) {
   if (commit && d) applyDrop(id, d);
 }
 function applyDrop(id, d) {
+  if (d.pos === 'free') { const f = find(id); if (!f) return; const X = Math.max(-6000, Math.min(6000, Math.round(d.x))), Y = Math.max(-6000, Math.min(6000, Math.round(d.y))); mutate(() => { f.n.bp = { x: X, y: Y }; }); select(id); buzz([10, 30, 10]); return; }
   const f = find(id), t = find(d.id); if (!f || !t || !f.p) return;
   mutate(() => {
     if (d.pos === 'swap') {
@@ -3905,6 +3929,7 @@ function cleanNode(n, d, ctx) {
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
   if (n.collapsed === true) o.collapsed = true;
+  if (n.bp && isFinite(n.bp.x) && isFinite(n.bp.y)) o.bp = { x: Math.max(-6000, Math.min(6000, Math.round(+n.bp.x))), y: Math.max(-6000, Math.min(6000, Math.round(+n.bp.y))) };
   if (n.sty && typeof n.sty === 'object') { // text style of the node
     const t = n.sty, q = {}; if (t.b === 1 || t.b === 0) q.b = t.b; if (t.i) q.i = 1; if (t.u) q.u = 1; if (t.s) q.s = 1;
     if (+t.fs >= 8 && +t.fs <= 120) q.fs = Math.round(+t.fs); if (isHex(t.tc)) q.tc = t.tc.toUpperCase(); if (isHex(t.bg)) q.bg = t.bg.toUpperCase(); else if (t.bg === 'none') q.bg = 'none'; if (isHex(t.hl)) q.hl = t.hl.toUpperCase(); if (['r', 'c', 'l'].includes(t.al)) q.al = t.al; if ((FONTS[t.ff] || /^u_[a-z0-9]{1,24}$/.test(t.ff)) && t.ff !== 'plex') q.ff = t.ff; if (SHAPES[t.sh]) q.sh = t.sh;

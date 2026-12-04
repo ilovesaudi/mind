@@ -23,6 +23,28 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(cols.length === 1 && cols[0] === 'rgb(255, 243, 166)', 'paper colour yellow for all cards ' + cols.join(' | ')); await p.screenshot({ path: '/tmp/board_real_y.png' }); await p.evaluate(() => document.querySelector('[data-pc=""]') && document.querySelector('[data-pc=""]').click()); await p.keyboard.press('Escape');
   for (const N of [1, 2, 3, 9, 14]) { await seed(N); ok(await p.locator('#nodes .lbl.pap').count() === N + 1, N + ' cards render'); ok(await overlap() === 0, 'no overlaps for ' + N); }
   await p.screenshot({ path: '/tmp/board_real14.png' });
+  // ---- free placement: drag a card, it stays; survives reload; reset button
+  await seed(6, [[0, 3, 'يحتاج فريقاً']]);
+  const box = id => p.evaluate(id => { const r = document.querySelector(`#nodes .lbl.pap[data-id="${id}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }, id);
+  const b0 = await box('c0'), tgt = { x: b0.x + 160, y: b0.y + 130 };
+  await p.mouse.move(b0.x + b0.w / 2 - 12, b0.y - b0.h / 2 + 12); await p.mouse.down(); await p.mouse.move(b0.x + 40, b0.y + 40, { steps: 4 }); await p.mouse.move(tgt.x, tgt.y, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(700);
+  const saved = await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; return m.tree.children[0].bp || null; });
+  ok(!!saved && Math.abs(saved.x) < 6000, 'dropped card saved a free position ' + JSON.stringify(saved));
+  const b1 = await box('c0'); ok(Math.hypot(b1.x - tgt.x, b1.y - tgt.y) < 30, 'card sits where it was dropped (' + Math.round(b1.x - tgt.x) + ',' + Math.round(b1.y - tgt.y) + ')');
+  const ov = await p.evaluate(() => { const E = [...document.querySelectorAll('#nodes .lbl.pap')], r = E.map(e => e.getBoundingClientRect()), out = []; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i], b = r[j]; if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2) out.push(E[i].dataset.id + '/' + E[j].dataset.id); } return out; }); ok(ov.filter(x => !/root/.test(x)).length === 0, 'no card overlaps another after the move ' + ov.join(','));
+  const rr = await box('root'); await p.reload(); await p.waitForTimeout(2200); const b2 = await box('c0'), rr2 = await box('root'); ok(Math.hypot((b2.x - rr2.x) / b2.w - (b1.x - rr.x) / b1.w, (b2.y - rr2.y) / b2.w - (b1.y - rr.y) / b1.w) < .02, 'position kept after reload (relative to the main paper)');
+  await p.screenshot({ path: '/tmp/board_drag.png' });
+  await p.click('#bSty'); await p.click('[data-stab="map"]'); await p.click('[data-bpreset]'); await p.waitForTimeout(700);
+  const none = await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; return m.tree.children.every(n => !n.bp); }); ok(none, 'reset clears every free position');
+  // ---- focus: the selected card keeps its relations, the rest fade; empty board clears it
+  await seed(6, [[0, 3, 'يحتاج فريقاً'], [1, 2, 'يموّله'], [2, 5, 'يهدّده']]);
+  const tapCard = async id => { const r = await box(id); await p.mouse.click(r.x + r.w / 2 - 14, r.y - r.h / 2 + 14); await p.waitForTimeout(500); };
+  await tapCard('c2');
+  const st2 = await p.evaluate(() => ({ foc: document.querySelector('#world').classList.contains('bfocus'), dim: [...document.querySelectorAll('#nodes .lbl.pap.bdim')].map(e => e.dataset.id).sort(), relDim: [...document.querySelectorAll('#relsvg .rel.bdim')].length, lblDim: [...document.querySelectorAll('.rlabel.bdim')].length, strDim: document.querySelectorAll('#links path.bdim').length }));
+  ok(st2.foc && st2.dim.join() === 'c0,c3,c4' && !st2.dim.includes('root'), 'focus on c2 keeps c1,c5 (related) and the main paper, fades ' + st2.dim.join());
+  ok(st2.relDim === 1 && st2.lblDim === 1, 'only the unrelated relation fades'); ok(st2.strDim === 2 * 5, 'strings of the other 5 cards fade'); await p.screenshot({ path: '/tmp/board_focus.png' });
+  await tapCard('c0'); ok((await p.evaluate(() => [...document.querySelectorAll('#nodes .lbl.pap.bdim')].map(e => e.dataset.id).sort().join())) === 'c1,c2,c4,c5', 'tapping another card moves the focus (c0 keeps c3)');
+  await p.mouse.click(60, 400); await p.waitForTimeout(500); ok(!(await p.evaluate(() => document.querySelector('#world').classList.contains('bfocus'))) && (await p.locator('.bdim').count()) === 0, 'tapping the empty board clears the focus');
   ok(!errs.length, 'no page errors ' + errs.join('|'));
   await b.close(); console.log(bad ? 'FAILED ' + bad : 'ALL PASS'); process.exit(bad ? 1 : 0);
 })();
