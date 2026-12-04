@@ -39,6 +39,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -56,6 +59,8 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
@@ -861,8 +866,8 @@ public class MainActivity extends Activity {
         LinearLayout tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.HORIZONTAL);
         tools.setPadding(0, px(12), 0, 0);
-        tools.addView(toolChip("⬆ استيراد", v -> importList()));
-        tools.addView(toolChip("⬇ تصدير", v -> exportList()));
+        tools.addView(toolChip("⬆ استيراد ملف", v -> importList()));
+        tools.addView(toolChip("⬇ تصدير ملف", v -> showExportMenu(v)));
         HorizontalScrollView ths = new HorizontalScrollView(this);
         ths.setHorizontalScrollBarEnabled(false);
         ths.addView(tools);
@@ -1053,55 +1058,207 @@ public class MainActivity extends Activity {
         Toast.makeText(this, "الحافظة فارغة", Toast.LENGTH_SHORT).show();
     }
 
-    void exportList() {
-        if (channels.isEmpty()) return;
-        StringBuilder sb = new StringBuilder();
-        for (Channel c : channels)
-            sb.append(c.region).append('\t').append(c.name.replace('\t', ' ')).append('\t').append(c.src).append('\n');
-        Intent i = new Intent(Intent.ACTION_SEND);
-        i.setType("text/plain");
-        i.putExtra(Intent.EXTRA_TEXT, sb.toString());
-        startActivity(Intent.createChooser(i, "تصدير قائمة القنوات"));
+    // ---------- التصدير والاستيراد كملف ----------
+
+    static final int REQ_SAVE = 91, REQ_OPEN = 92;
+
+    String exportName() {
+        return "husseini-channels-" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()) + ".json";
+    }
+
+    String exportJson() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("app", "البث الحسيني");
+            o.put("version", 1);
+            o.put("date", new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date()));
+            JSONArray rs = new JSONArray();
+            for (String r : regions) rs.put(r);
+            o.put("regions", rs);
+            JSONArray cs = new JSONArray();
+            for (Channel c : channels) {
+                JSONObject j = new JSONObject();
+                j.put("link", c.src);
+                j.put("name", c.name);
+                j.put("region", c.region);
+                j.put("pinned", c.pinned);
+                j.put("customName", c.customName);
+                cs.put(j);
+            }
+            o.put("channels", cs);
+            return o.toString(2);
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    void showExportMenu(View anchor) {
+        if (channels.isEmpty()) {
+            Toast.makeText(this, "لا توجد قنوات للتصدير", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        PopupMenu pm = new PopupMenu(this, anchor);
+        pm.getMenu().add(Menu.NONE, 1, 1, "📤 مشاركة كملف (واتساب…)");
+        pm.getMenu().add(Menu.NONE, 2, 2, "💾 حفظ في الهاتف…");
+        pm.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 1) shareFile(); else saveFile();
+            return true;
+        });
+        pm.show();
+    }
+
+    void shareFile() {
+        try {
+            File dir = new File(getCacheDir(), "export");
+            dir.mkdirs();
+            File f = new File(dir, exportName());
+            try (FileOutputStream os = new FileOutputStream(f)) {
+                os.write(exportJson().getBytes(StandardCharsets.UTF_8));
+            }
+            Uri uri = new Uri.Builder().scheme("content").authority(ExportProvider.AUTH)
+                    .appendPath(f.getName()).build();
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType("application/json");
+            i.putExtra(Intent.EXTRA_STREAM, uri);
+            i.putExtra(Intent.EXTRA_SUBJECT, "قنوات البث الحسيني");
+            i.setClipData(ClipData.newRawUri("", uri));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(i, "مشاركة ملف القنوات"));
+        } catch (Exception e) {
+            Toast.makeText(this, "تعذر إنشاء الملف", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    void saveFile() {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/json");
+        i.putExtra(Intent.EXTRA_TITLE, exportName());
+        startActivityForResult(i, REQ_SAVE);
     }
 
     void importList() {
-        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        CharSequence t = null;
-        if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0)
-            t = cm.getPrimaryClip().getItemAt(0).coerceToText(this);
-        if (t == null || t.length() == 0) {
-            Toast.makeText(this, "انسخ القائمة المصدّرة أولًا ثم اضغط استيراد", Toast.LENGTH_LONG).show();
-            return;
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        startActivityForResult(i, REQ_OPEN);
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (res != RESULT_OK || data == null || data.getData() == null) return;
+        Uri u = data.getData();
+        try {
+            if (req == REQ_SAVE) {
+                try (OutputStream os = getContentResolver().openOutputStream(u)) {
+                    os.write(exportJson().getBytes(StandardCharsets.UTF_8));
+                }
+                Toast.makeText(this, "تم حفظ الملف", Toast.LENGTH_SHORT).show();
+            } else if (req == REQ_OPEN) {
+                String text;
+                try (InputStream in = getContentResolver().openInputStream(u)) {
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    text = new String(out.toByteArray(), StandardCharsets.UTF_8);
+                }
+                handleImport(text);
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, req == REQ_SAVE ? "تعذر حفظ الملف" : "تعذر قراءة الملف", Toast.LENGTH_LONG).show();
         }
-        int added = 0;
-        for (String line : t.toString().split("\n")) {
-            if (line.trim().isEmpty()) continue;
-            String[] f = line.split("\t", -1);
-            if (f.length >= 3) {
-                String src = f[2].trim();
-                if (src.isEmpty() || exists(src)) continue;
-                Channel c = new Channel(src);
-                c.region = f[0].trim();
-                if (!f[1].trim().isEmpty()) c.name = f[1].trim();
-                if (!c.region.isEmpty() && !regions.contains(c.region)) regions.add(c.region);
-                channels.add(c);
-                added++;
-            } else {
-                for (String q : line.trim().split("\\s+")) {
-                    if (q.isEmpty() || exists(q)) continue;
-                    Channel c = new Channel(q);
-                    c.region = selRegion;
-                    channels.add(c);
-                    added++;
+    }
+
+    /** يحلل ملف JSON (أو الصيغة النصية القديمة) إلى قنوات. */
+    List<Channel> parseImport(String text, List<String> regs) throws Exception {
+        List<Channel> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        text = text.trim();
+        if (text.startsWith("\uFEFF")) text = text.substring(1).trim();
+        if (text.startsWith("{")) {
+            JSONObject o = new JSONObject(text);
+            JSONArray rs = o.optJSONArray("regions");
+            if (rs != null) for (int i = 0; i < rs.length(); i++) regs.add(rs.getString(i));
+            JSONArray cs = o.getJSONArray("channels");
+            for (int i = 0; i < cs.length(); i++) {
+                JSONObject j = cs.getJSONObject(i);
+                String link = j.optString("link", "").trim();
+                if (link.isEmpty() || !seen.add(link.toLowerCase())) continue;
+                Channel c = new Channel(link);
+                c.name = j.optString("name", "");
+                c.region = j.optString("region", "");
+                c.pinned = j.optBoolean("pinned", false);
+                c.customName = j.optBoolean("customName", false);
+                out.add(c);
+            }
+        } else {
+            for (String line : text.split("\n")) {
+                if (line.trim().isEmpty()) continue;
+                String[] f = line.split("\t", -1);
+                if (f.length >= 3) {
+                    String src = f[2].trim();
+                    if (src.isEmpty() || !seen.add(src.toLowerCase())) continue;
+                    Channel c = new Channel(src);
+                    c.region = f[0].trim();
+                    c.name = f[1].trim();
+                    out.add(c);
+                } else {
+                    for (String q : line.trim().split("\\s+")) {
+                        if (q.isEmpty() || !seen.add(q.toLowerCase())) continue;
+                        out.add(new Channel(q));
+                    }
                 }
             }
         }
+        return out;
+    }
+
+    void handleImport(String text) {
+        final List<String> regs = new ArrayList<>();
+        final List<Channel> parsed;
+        try {
+            parsed = parseImport(text, regs);
+        } catch (Exception e) {
+            Toast.makeText(this, "الملف غير صالح", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (parsed.isEmpty()) {
+            Toast.makeText(this, "لا توجد قنوات في هذا الملف", Toast.LENGTH_LONG).show();
+            return;
+        }
+        int fresh = 0;
+        for (Channel c : parsed) if (!exists(c.src)) fresh++;
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("استيراد القنوات")
+                .setMessage("في الملف " + parsed.size() + " قناة، منها " + fresh + " جديدة.\n\n"
+                        + "«دمج»: يضيف الجديدة ويُبقي قائمتك.\n«استبدال»: يستبدل قائمتك بقائمة الملف.")
+                .setPositiveButton("دمج", (d, w) -> applyImport(parsed, regs, false))
+                .setNeutralButton("استبدال", (d, w) -> applyImport(parsed, regs, true))
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    void applyImport(List<Channel> parsed, List<String> regs, boolean replace) {
+        int added = 0;
+        if (replace) {
+            for (Channel c : channels) c.token++;
+            channels.clear();
+        }
+        for (Channel c : parsed) {
+            if (exists(c.src)) continue;
+            channels.add(c);
+            added++;
+            if (!c.region.isEmpty() && !regions.contains(c.region)) regions.add(c.region);
+        }
+        for (String r : regs) if (!r.isEmpty() && !regions.contains(r)) regions.add(r);
         saveRegions();
         renderRegionChips();
         save();
         render();
         for (Channel c : channels) if (c.state == CHECKING) startCheck(c, false);
-        Toast.makeText(this, "تمت إضافة " + added + " قناة", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, (replace ? "تم الاستبدال: " : "تمت الإضافة: ") + added + " قناة", Toast.LENGTH_SHORT).show();
     }
 
     // ---------- قائمة القنوات ----------

@@ -20,6 +20,8 @@
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:screenOrientation="fullSensor" />
+        <provider android:name=".ExportProvider" android:authorities="link.qatif.live.export"
+            android:exported="false" android:grantUriPermissions="true" />
         <service android:name=".LiveCheckJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
