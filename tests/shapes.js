@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const A = require('./_acc');
 (async () => {
   const b = await chromium.launch(); const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const p = await (await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -14,7 +15,7 @@ const { chromium } = require('playwright');
     await p.reload(); await p.waitForTimeout(2200); await p.screenshot({ path: `/tmp/${name}.png` });
   }
   // picker UI
-  await p.locator('#nodes .tn[data-id="n0"]').first().click(); await p.click('#bSty'); await p.waitForTimeout(300); await p.screenshot({ path: '/tmp/shp_picker.png' });
+  await p.locator('#nodes .tn[data-id="n0"]').first().click(); await p.click('#bSty'); await A.openAll(p); await p.waitForTimeout(300); await p.screenshot({ path: '/tmp/shp_picker.png' });
   ok(await p.locator('.shb').count() === 42, 'picker shows all 42 shapes');
   await p.click('.shb[data-sh="heart"]'); await p.waitForTimeout(400); const cls = await p.evaluate(() => document.querySelector('#nodes .tn[data-id="n0"]').className); ok(/sh-heart/.test(cls), 'choosing a shape applies it');
   await p.click('.shb[data-sh="heart"]'); await p.waitForTimeout(400); ok(!/sh-/.test(await p.evaluate(() => document.querySelector('#nodes .tn[data-id="n0"]').className)), 'pressing it again removes it');

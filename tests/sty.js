@@ -10,7 +10,7 @@ const A = require('./_acc');
   const kid = (t, txt) => t.children.find(c => c.text === txt);
   // select a node and open the panel
   await p.locator('.tn [data-title]').filter({ hasText: /^الحجوزات$/ }).first().click({ force: true }); await p.waitForTimeout(300);
-  await p.click('#bSty'); await p.waitForTimeout(400);
+  await p.click('#bSty'); await A.openAll(p); await p.waitForTimeout(400);
   const tgc = async k => { await p.click(`[data-tg="${k}"]`); await p.waitForTimeout(250); };
   await tgc('b'); await tgc('i'); await tgc('u'); await tgc('s');
   await p.click('[data-fs="2"]'); await p.waitForTimeout(200); await p.click('[data-fs="2"]'); await p.waitForTimeout(200);
@@ -28,8 +28,8 @@ const A = require('./_acc');
   const after = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.tn.lv0')).fontSize));
   ok(after > before * 1.4, `level-0 scale slider (${before} -> ${after})`);
   await p.locator('[data-fz="g"]').evaluate(el => { el.value = 120; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(300);
-  // map tab
-  await p.click('#bMap'); await A.openAll(p); await p.waitForTimeout(200);
+  // map tab (the panel is already open)
+  await A.openAll(p); await p.waitForTimeout(200);
   await p.selectOption('[data-mff]', 'naskh'); await p.waitForTimeout(250);
   await p.click('[data-ls="straight"]'); await p.waitForTimeout(250); await p.click('[data-ld="dash"]'); await p.waitForTimeout(250); await p.click('[data-lw="c"]'); await p.waitForTimeout(250); await p.click('[data-cb]'); await p.waitForTimeout(300);
   t = await tree(); console.log('mst:', JSON.stringify(t.mst)); ok(t.mst && t.mst.ls === 'straight' && t.mst.ld === 'dash' && t.mst.lw === 'c' && t.mst.cb === 0 && t.mst.ff === 'naskh' && t.mst.fl[0] === 160 && t.mst.fg === 120, 'map style saved');
