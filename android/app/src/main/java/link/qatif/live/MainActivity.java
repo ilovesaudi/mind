@@ -23,6 +23,7 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.Menu;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -30,6 +31,7 @@ import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -90,7 +92,9 @@ public class MainActivity extends Activity {
     boolean sortLive = true;
     int autoMin = 0;       // 0 إيقاف، 3، 5
     String selRegion = "";
-    int previewMax = 2;    // عدد المعاينات الحية الصامتة المتزامنة (0 إيقاف)
+    String filterRegion = "*"; // "*" الكل، "" غير محددة، وإلا اسم المنطقة
+    TextView regionDrop;
+    int previewMax = 0;    // عدد المعاينات الحية الصامتة المتزامنة (0 إيقاف)
     final Map<String, LivePlayerView> previews = new HashMap<>();
     final Set<String> usedPreviews = new HashSet<>();
     int previewUsed;
@@ -187,7 +191,8 @@ public class MainActivity extends Activity {
         mode = sp.getInt("mode", 1);
         sortLive = sp.getBoolean("sortLive", true);
         autoMin = sp.getInt("auto", 0);
-        previewMax = sp.getInt("preview", 2);
+        previewMax = sp.getInt("preview", 0);
+        filterRegion = sp.getString("filterRegion", "*");
         selRegion = sp.getString("selRegion", "");
         for (String r : sp.getString("regions", DEFAULT_REGIONS).split("\n"))
             if (!r.trim().isEmpty()) regions.add(r.trim());
@@ -268,7 +273,7 @@ public class MainActivity extends Activity {
 
     void openPlayer(Channel c) {
         List<Channel> live = new ArrayList<>();
-        for (Channel x : channels) if (x.state == LIVE) live.add(x);
+        for (Channel x : visibleChannels()) if (x.state == LIVE) live.add(x);
         List<LiveItem> list = new ArrayList<>();
         int idx = 0;
         for (Channel x : pinnedFirst(live)) {
@@ -340,9 +345,12 @@ public class MainActivity extends Activity {
         if (tab == 1) {
             subtitle.setText("إدارة القنوات");
         } else {
+            List<Channel> vis = visibleChannels();
             int live = 0;
-            for (Channel c : channels) if (c.state == LIVE) live++;
-            subtitle.setText("البث المباشر الآن · " + live + " من " + channels.size());
+            for (Channel c : vis) if (c.state == LIVE) live++;
+            String t = "البث المباشر الآن · " + live + " من " + vis.size();
+            if (!filterRegion.equals("*")) t += " · " + regionTitle(filterRegion);
+            subtitle.setText(t);
         }
     }
 
@@ -370,11 +378,66 @@ public class MainActivity extends Activity {
         opt.addView(ref);
         box.addView(opt);
 
+        regionDrop = tv("", 14, TXT, tjM);
+        regionDrop.setPadding(px(14), px(11), px(14), px(11));
+        regionDrop.setBackground(box(CARD, 12, LINE));
+        regionDrop.setOnClickListener(v -> showRegionMenu(v));
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2);
+        dl.topMargin = px(10);
+        box.addView(regionDrop, dl);
+        updateRegionDrop();
+
         gridBox = new LinearLayout(this);
         gridBox.setOrientation(LinearLayout.VERTICAL);
         gridBox.setPadding(0, px(14), 0, 0);
         box.addView(gridBox);
         return box;
+    }
+
+    String regionTitle(String v) { return v.isEmpty() ? "غير محددة" : v; }
+
+    void updateRegionDrop() {
+        if (regionDrop == null) return;
+        String name = filterRegion.equals("*") ? "الكل" : regionTitle(filterRegion);
+        regionDrop.setText("📍 المنطقة:  " + name + "   ▾");
+    }
+
+    List<Channel> visibleChannels() {
+        if (filterRegion.equals("*")) return channels;
+        List<Channel> out = new ArrayList<>();
+        for (Channel c : channels) if (c.region.equals(filterRegion)) out.add(c);
+        return out;
+    }
+
+    /** قائمة منسدلة بالمناطق مع عدد قنوات كل منطقة وعدد المباشر منها. */
+    void showRegionMenu(View anchor) {
+        List<String> vals = new ArrayList<>();
+        vals.add("*");
+        for (String r : regions) vals.add(r);
+        for (Channel c : channels) if (!c.region.isEmpty() && !vals.contains(c.region)) vals.add(c.region);
+        vals.add("");
+        PopupMenu pm = new PopupMenu(this, anchor);
+        final List<String> shown = new ArrayList<>();
+        for (String v : vals) {
+            int n = 0, live = 0;
+            for (Channel c : channels) {
+                if (v.equals("*") || c.region.equals(v)) { n++; if (c.state == LIVE) live++; }
+            }
+            if (n == 0 && !v.equals("*") && !v.equals(filterRegion)) continue; // أخفِ المناطق الفارغة
+            String title = (v.equals("*") ? "الكل" : regionTitle(v)) + "  (" + n + (live > 0 ? " · " + live + " مباشر" : "") + ")";
+            if (v.equals(filterRegion)) title = "✓ " + title;
+            pm.getMenu().add(Menu.NONE, shown.size(), shown.size(), title);
+            shown.add(v);
+        }
+        pm.setOnMenuItemClickListener(item -> {
+            filterRegion = shown.get(item.getItemId());
+            sp.edit().putString("filterRegion", filterRegion).apply();
+            updateRegionDrop();
+            renderGrid();
+            updateSubtitle();
+            return true;
+        });
+        pm.show();
     }
 
     /** ترتيب: المثبّتة أولًا مع الحفاظ على ترتيب الإضافة. */
@@ -397,13 +460,22 @@ public class MainActivity extends Activity {
             gridBox.addView(e, new LinearLayout.LayoutParams(-1, -2));
             return;
         }
+        List<Channel> vis = visibleChannels();
+        if (vis.isEmpty()) {
+            TextView e = tv("لا توجد قنوات في هذه المنطقة.", 14, MUT, tjR);
+            e.setGravity(Gravity.CENTER);
+            e.setPadding(0, px(40), 0, 0);
+            gridBox.addView(e, new LinearLayout.LayoutParams(-1, -2));
+            cleanupPreviews();
+            return;
+        }
         if (sortLive) {
             List<Channel> live = new ArrayList<>(), off = new ArrayList<>();
-            for (Channel c : channels) (c.state == LIVE ? live : off).add(c);
+            for (Channel c : vis) (c.state == LIVE ? live : off).add(c);
             if (!live.isEmpty()) { addSection("مباشر الآن", RED2); addGrid(pinnedFirst(live)); }
             if (!off.isEmpty()) { addSection("لا يوجد بث", Color.parseColor("#666670")); addGrid(pinnedFirst(off)); }
         } else {
-            addGrid(pinnedFirst(channels));
+            addGrid(pinnedFirst(vis));
         }
         cleanupPreviews();
     }
@@ -714,7 +786,7 @@ public class MainActivity extends Activity {
             sp.edit().putInt("preview", previewMax).apply();
             renderGrid();
         });
-        panel.addView(optRow("معاينة حية صامتة", "داخل البطاقات، تستهلك بيانات وبطارية", prevSeg.view),
+        panel.addView(optRow("معاينة حية صامتة (تجريبية)", "لا تعمل مع كل القنوات وتستهلك بيانات", prevSeg.view),
                 new LinearLayout.LayoutParams(-1, -2));
         box.addView(panel, pl);
 
@@ -1069,6 +1141,7 @@ public class MainActivity extends Activity {
     // ---------- الفحص والحفظ ----------
 
     void render() {
+        updateRegionDrop();
         renderList();
         renderGrid();
         updateSubtitle();
