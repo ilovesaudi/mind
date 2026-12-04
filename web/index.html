@@ -95,14 +95,25 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
 /* مشغّل منبثق */
 .modal{position:fixed;inset:0;background:#000d;z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
 .modal.on{display:flex}
-.pbox{width:min(980px,100%);max-height:100%;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px}
+.pbox{width:min(1280px,100%);max-height:100%;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column}
+.pmain{flex:1;min-width:0}
+.pside{padding:4px 16px 16px}
+.pbox.hide .pside{display:none}
+.others button{display:flex;align-items:center;gap:10px}
+.others img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:#000}
+.others span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(min-width:900px){
+  .pbox{flex-direction:row;align-items:flex-start;width:min(1280px,100%)}
+  .pframe{max-height:calc(100vh - 250px);aspect-ratio:16/9;width:100%}
+  .pside{width:330px;flex:none;max-height:calc(100vh - 24px);overflow:auto;border-inline-start:1px solid var(--line);padding:14px}
+}
 .pframe{position:relative;aspect-ratio:16/9;background:#000}
 .pframe iframe,.pframe #ytp{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pinfo{padding:14px 16px}
 .pinfo h2{font-family:Cairo,sans-serif;font-size:19px;font-weight:800}
 .pinfo p{color:var(--mut);font-size:13px;margin-top:4px}
 .perr{color:#f59e0b;font-size:13px;margin-top:10px;display:none}
-.others button{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:8px;font-family:Cairo,sans-serif;font-weight:600;font-size:14px}
+.others button{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:8px;font-family:Cairo,sans-serif;font-weight:600;font-size:14px}
 .dlg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(420px,100%)}
 .dlg h3{font-family:Cairo,sans-serif;font-size:17px;margin-bottom:10px}
 .dlg p{color:var(--mut);font-size:13.5px;line-height:1.7;white-space:pre-line}
@@ -161,20 +172,25 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
   <button id="tabManage"><span class="ic">＋</span>القنوات</button>
 </nav>
 
-<div class="modal" id="player"><div class="pbox">
-  <div class="pframe"><div id="ytp"></div></div>
-  <div class="pinfo">
-    <h2 id="pName"></h2><p id="pTitle"></p><p id="pRegion" style="color:var(--gold)"></p>
-    <div class="perr" id="pErr"></div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn ghost small" id="pShare">مشاركة</button>
-      <a class="btn small" id="pYt" target="_blank" rel="noopener" style="text-decoration:none">فتح في يوتيوب</a>
-      <span class="grow"></span>
-      <button class="btn ghost small" id="pClose">✕ إغلاق</button>
+<div class="modal" id="player"><div class="pbox" id="pbox">
+  <div class="pmain">
+    <div class="pframe"><div id="ytp"></div></div>
+    <div class="pinfo">
+      <h2 id="pName"></h2><p id="pTitle"></p><p id="pRegion" style="color:var(--gold)"></p>
+      <div class="perr" id="pErr"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost small" id="pShare">مشاركة</button>
+        <a class="btn small" id="pYt" target="_blank" rel="noopener" style="text-decoration:none">فتح في يوتيوب</a>
+        <button class="btn ghost small" id="pSide">☰ القنوات الأخرى</button>
+        <span class="grow"></span>
+        <button class="btn ghost small" id="pClose">✕ إغلاق</button>
+      </div>
     </div>
-    <div class="lbl">قنوات أخرى مباشرة</div>
-    <div class="others" id="others"></div>
   </div>
+  <aside class="pside" id="pside">
+    <div class="lbl" style="margin-top:6px">قنوات أخرى مباشرة</div>
+    <div class="others" id="others"></div>
+  </aside>
 </div></div>
 
 <div class="modal" id="dlgWrap"><div class="dlg" id="dlg"></div></div>
@@ -527,7 +543,10 @@ async function showVideo(c) {
   $("pRegion").textContent = c.region ? "📍 " + c.region : "";
   $("pYt").href = c.url; $("pErr").style.display = "none";
   $("pShare").onclick = () => shareChannel(c);
-  $("others").innerHTML = curList.filter((x) => x !== c).map((x) => '<button data-o="' + channels.indexOf(x) + '">🔴  ' + esc(label(x)) + "</button>").join("");
+  const others = curList.filter((x) => x !== c);
+  $("others").innerHTML = others.length ? others.map((x) => '<button data-o="' + channels.indexOf(x) + '"><img loading="lazy" referrerpolicy="no-referrer" src="' + esc(x.thumb) + '" alt=""><span dir="auto">🔴 ' + esc(label(x)) + "</span></button>").join("")
+    : '<div class="empty" style="padding:14px 0">لا توجد قنوات أخرى مباشرة الآن.</div>';
+  $("pbox").classList.toggle("hide", S.sideHide === true);
   await loadYT();
   if (ytp && ytp.loadVideoById) { ytp.loadVideoById(c.vid); return; }
   ytp = new YT.Player("ytp", { width: "100%", height: "100%", videoId: c.vid,
@@ -538,6 +557,7 @@ async function showVideo(c) {
       $("pErr").style.display = "block";
     } } });
 }
+$("pSide").onclick = () => { S.sideHide = !(S.sideHide === true); save(); $("pbox").classList.toggle("hide", S.sideHide); };
 $("others").onclick = (e) => { const b = e.target.closest("button"); if (b) showVideo(channels[+b.dataset.o]); };
 function closePlayer() { $("player").classList.remove("on"); if (ytp && ytp.stopVideo) ytp.stopVideo(); }
 $("pClose").onclick = closePlayer;
