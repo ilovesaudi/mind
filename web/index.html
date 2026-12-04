@@ -184,7 +184,6 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
         <button class="btn ghost small" id="pShare">مشاركة</button>
         <a class="btn small" id="pYt" target="_blank" rel="noopener" style="text-decoration:none">فتح في يوتيوب</a>
         <button class="btn ghost small" id="pSide">☰ القنوات الأخرى</button>
-        <button class="btn ghost small" id="pPip" style="display:none">⧉ نافذة عائمة</button>
         <span class="grow"></span>
         <button class="btn ghost small" id="pClose">✕ إغلاق</button>
       </div>
@@ -553,7 +552,6 @@ async function showVideo(c) {
     : '<div class="empty" style="padding:14px 0">لا توجد قنوات أخرى مباشرة الآن.</div>';
   $("pbox").classList.toggle("hide", S.sideHide === true);
   $("pbox").classList.toggle("noothers", S.showOthers === false);
-  $("pPip").style.display = window.documentPictureInPicture ? "" : "none";
   await loadYT();
   if (ytp && ytp.loadVideoById) { ytp.loadVideoById(c.vid); return; }
   ytp = new YT.Player("ytp", { width: "100%", height: "100%", videoId: c.vid,
@@ -566,26 +564,6 @@ async function showVideo(c) {
 }
 $("pSide").onclick = () => { S.sideHide = !(S.sideHide === true); save(); $("pbox").classList.toggle("hide", S.sideHide); };
 $("others").onclick = (e) => { const b = e.target.closest("button"); if (b) showVideo(channels[+b.dataset.o]); };
-let pipWin = null;
-async function openPip() {
-  if (!window.documentPictureInPicture || !curVid) return;
-  if (noEmbed.has(curVid)) return toast("هذه القناة لا تسمح بالتشغيل داخل الصفحة");
-  const vid = curVid;
-  try {
-    if (pipWin) { try { pipWin.close(); } catch (e) {} }
-    const w = await window.documentPictureInPicture.requestWindow({ width: 480, height: 270 });
-    w.document.body.style.cssText = "margin:0;background:#000;overflow:hidden";
-    const f = w.document.createElement("iframe");
-    f.src = "https://www.youtube.com/embed/" + vid + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    f.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0";
-    w.document.body.appendChild(f);
-    pipWin = w;
-    w.addEventListener("pagehide", () => { if (pipWin === w) pipWin = null; });
-    closePlayer();
-  } catch (e) { toast("تعذر فتح النافذة العائمة في هذا المتصفح"); }
-}
-$("pPip").onclick = openPip;
 function closePlayer() { $("player").classList.remove("on"); if (ytp && ytp.stopVideo) ytp.stopVideo(); }
 $("pClose").onclick = closePlayer;
 $("player").onclick = (e) => { if (e.target.id === "player") closePlayer(); };

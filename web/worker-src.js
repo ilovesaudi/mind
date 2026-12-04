@@ -103,7 +103,8 @@ function altParse(page, resolved) {
   if (vd < 0) return null;
   const out = { live: false, channel: "", title: "", url: "", videoId: "", thumb: "", resolved: resolved || "" };
   out.channel = jsonAfter(page, '"subtitle":{"runs":[{"text":"', vd);
-  if (!page.slice(vd, vd + 900).includes('"liveIndicatorText"')) return out;
+  // لا نحكم بـ«لا يوجد بث» من هذا التصميم أبدًا: إن لم نجد علامة البث نعتبر النتيجة غير حاسمة ونعيد المحاولة
+  if (!page.includes('"liveIndicatorText"') && !page.includes('"isLive":true')) return null;
   const ci = page.indexOf('"currentVideoEndpoint"');
   const j = ci < 0 ? -1 : page.indexOf('"url":"/watch?v=', ci);
   const vid = j < 0 ? "" : page.substr(j + 16, 11);
