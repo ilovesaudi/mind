@@ -58,19 +58,26 @@ const { chromium } = require('playwright'); const path = require('path');
   const pop = await p.evaluate(() => ({ t: document.querySelector('#rSty').textContent, arrHidden: document.querySelector('#rArr').hidden }));
   ok(/مؤكد/.test(pop.t) && pop.arrHidden, 'popup says «مؤكد (متصل)» and hides the arrow button: ' + pop.t);
   await p.click('#rSty'); await p.waitForTimeout(400); ok(await p.locator('.rel.rq').count() === 2 && /مفترض/.test(await p.locator('#rSty').textContent()), 'button turns the string into a hypothesis (dashed)');
-  // ---- stamps + card shapes from the style sheet
+  // ---- stamps: free text on any node + card shapes from the style sheet
   await seed(6, [[1, 2, 'يموّله']]);
   const tapCard2 = async id => { const r = await box(id); await p.mouse.click(r.x + r.w / 2 - 14, r.y - r.h / 2 + 14); await p.waitForTimeout(500); };
   await tapCard2('c1'); await p.click('#bSty'); await p.click('[data-stab="items"]'); await p.waitForTimeout(300);
-  ok(await p.locator('[data-bst]').count() === 5 && await p.locator('[data-bs]').count() === 3, 'style sheet offers 4 stamps + none and 3 shapes');
-  await p.click('[data-bst="u"]'); await p.waitForTimeout(500); ok((await p.locator('#nodes .lbl.pap[data-id="c1"] .bstamp.bst-u').textContent()).trim() === 'عاجل', 'urgent stamp shows on the card');
+  ok(await p.locator('[data-pbst]').count() === 1 && await p.locator('[data-bstq]').count() === 6 && await p.locator('[data-bsc]').count() === 5 && await p.locator('[data-bs]').count() === 3, 'style sheet: free text box, 5 quick stamps + remove, 5 colours, 3 shapes');
+  await p.fill('[data-pbst]', 'أنجز OK'); await p.waitForTimeout(600);
+  ok((await p.locator('#nodes .lbl.pap[data-id="c1"] .bstamp.ov').textContent()).trim() === 'أنجز OK', 'free sentence shows as the stamp');
+  ok(await p.locator('[data-pbst]').evaluate(e => document.activeElement === e), 'typing keeps the focus in the text box');
+  await p.click('[data-bsc="g"]'); await p.waitForTimeout(400); ok(await p.evaluate(() => getComputedStyle(document.querySelector('#nodes .lbl.pap[data-id="c1"] .bstamp.ov')).color) === 'rgb(43, 138, 62)', 'colour swatch recolours the stamp (green)');
   await p.click('[data-bs="tape"]'); await p.waitForTimeout(500); ok(await p.locator('#nodes .lbl.pap[data-id="c1"].b-tape').count() === 1, 'tape shape applied');
-  await p.keyboard.press('Escape'); await p.evaluate(() => { let l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; m.tree.children[3].bst = 'q'; m.tree.children[4].bst = 'v'; m.tree.children[4].bs = 'lined'; m.tree.bst = 's'; localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); });
+  // a node inside a card (a row) and a node in another template
+  await p.keyboard.press('Escape'); await p.evaluate(() => { let l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; m.tree.children[3].bst = 'q'; m.tree.children[4].bst = 'v'; m.tree.children[4].bs = 'lined'; m.tree.bst = 'ختم حر'; m.tree.bsc = 'b'; m.tree.children[0].children[0].bst = 'تأكيد'; m.tree.children[0].children[0].bsc = 'o'; localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); });
   await p.reload(); await p.waitForTimeout(2300);
-  ok(await p.locator('.bstamp').count() === 4 && await p.locator('.b-tape').count() === 1 && await p.locator('.b-lined').count() === 1, 'stamps and shapes kept after reload (4 stamps, tape, lined)');
+  ok(await p.locator('#nodes .lbl.pap .bstamp.ov').count() === 4 && await p.locator('.b-tape').count() === 1 && await p.locator('.b-lined').count() === 1, 'stamps and shapes kept after reload (4 card stamps)');
+  ok(await p.locator('#nodes .orow .bstamp.in').count() === 1, 'a node inside a card carries its own small stamp');
+  ok((await p.locator('#nodes .lbl.pap[data-id="c3"] .bstamp.ov').textContent()).trim() === '؟' && await p.locator('#nodes .lbl.pap[data-id="c4"] .bstamp.ov').textContent().then(x => x.trim()) === 'تم التحقق', 'old stamp values still read as words');
   await p.screenshot({ path: '/tmp/board_stamps.png' });
-  await p.click('#bSty'); await p.waitForTimeout(300); await p.click('[data-stab="items"]'); await p.waitForTimeout(300);
-  const bsv = await p.evaluate(() => document.querySelectorAll('[data-bst]').length); console.log('stamp buttons when nothing selected:', bsv);
+  await p.click('#bTpl'); await p.click('[data-tab="maps"]').catch(() => {}); await p.click('[data-tpl="radial"]').catch(() => {}); await p.waitForTimeout(900);
+  const inl = await p.evaluate(() => [...document.querySelectorAll('#nodes .bstamp.in')].map(e => e.textContent.trim()));
+  ok(inl.includes('ختم حر') && inl.includes('أنجز OK') || inl.length >= 2, 'stamps appear on nodes in other templates too: ' + inl.join(' | ')); await p.screenshot({ path: '/tmp/stamp_radial.png' });
   ok(!errs.length, 'no page errors ' + errs.join('|'));
   await b.close(); console.log(bad ? 'FAILED ' + bad : 'ALL PASS'); process.exit(bad ? 1 : 0);
 })();

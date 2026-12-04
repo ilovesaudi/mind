@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="c8190b7b">
+<meta name="app-build" content="3adaef05">
 <meta name="app-built" content="2026-12-04">
-<meta name="app-version" content="89">
+<meta name="app-version" content="90">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -778,13 +778,17 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .lbl.pap.sel{outline:3px solid var(--accent);outline-offset:3px;border-radius:5px}
 .bfocus .lbl.pap.bdim,.bfocus .rel.bdim,.bfocus .rlabel.bdim{opacity:.3}.bfocus #links path.bdim{opacity:.18}.lbl.pap{transition:opacity .2s}.rel{transition:opacity .2s}
 .lbl.pap .bcnt{position:absolute;right:-12px;bottom:-12px;min-width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:#2B2A26;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;box-shadow:0 2px 5px rgba(0,0,0,.4);pointer-events:none}.lbl.pap .bcnt svg{width:13px;height:13px;fill:none;stroke:#FF6B6B;stroke-width:3;stroke-linecap:round}
-.lbl.pap .bstamp{position:absolute;left:-14px;bottom:16px;transform:rotate(-13deg);border:3px solid;border-radius:6px;padding:0 11px;font-size:20px;font-weight:900;line-height:1.5;letter-spacing:.5px;pointer-events:none;background:rgba(255,255,255,.28);opacity:.9;white-space:nowrap}
-.lbl.pap .bst-u{color:#C92A2A;border-color:#C92A2A}.lbl.pap .bst-v{color:#2B8A3E;border-color:#2B8A3E;font-size:17px;background:rgba(255,255,255,.55)}.lbl.pap .bst-s{color:#1B1B1B;border-color:#1B1B1B;letter-spacing:2px}
-.lbl.pap .bst-q{width:44px;height:44px;box-sizing:border-box;padding:0;border-radius:50%;color:#E8590C;border-color:#E8590C;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;left:-12px;bottom:-14px;transform:none;opacity:1;box-shadow:0 3px 6px rgba(0,0,0,.3)}
+.bstamp{display:inline-block;border:2px solid var(--sc,#C92A2A);color:var(--sc,#C92A2A);border-radius:5px;padding:0 8px;font-weight:900;font-size:.72em;line-height:1.55;transform:rotate(-5deg);margin-inline-start:6px;background:rgba(255,255,255,.88);white-space:nowrap;vertical-align:middle;pointer-events:none;letter-spacing:.3px}
+.bstamp.one{border-radius:50%;min-width:1.75em;padding:0;text-align:center}
+.lbl.pap .ttl .bstamp.in{display:none}
+.lbl.pap .bstamp.ov{position:absolute;left:-14px;bottom:16px;transform:rotate(-13deg);border-width:3px;font-size:20px;margin:0;background:rgba(255,255,255,.3);opacity:.92}
+.lbl.pap .bstamp.ov.one{width:44px;height:44px;left:-12px;bottom:-14px;transform:none;background:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 6px rgba(0,0,0,.3);opacity:1}
+.lbl.pap.rootp .bstamp.ov{left:-20px;bottom:auto;top:-12px}
+.chiprow{flex-wrap:wrap;gap:6px}
 .lbl.pap.b-tape::after{content:"";position:absolute;top:-9px;left:28%;width:74px;height:22px;background:rgba(240,230,170,.85);transform:rotate(-4deg);box-shadow:0 1px 3px rgba(0,0,0,.2);pointer-events:none}
 .lbl.pap.b-tape img{border:5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);box-sizing:border-box}
 .lbl.pap.b-lined{background-image:repeating-linear-gradient(transparent 0 25px,rgba(60,100,170,.22) 25px 26px);background-position:0 8px}
-.lbl.pap.rootp .bstamp{left:-20px;bottom:auto;top:-12px}.lbl.pap.rootp{border-top:7px solid #C92A2A;text-align:center;min-width:240px;padding-top:26px}.lbl.pap.rootp .ttl{font-size:26px;border:0;margin:0}
+.lbl.pap.rootp{border-top:7px solid #C92A2A;text-align:center;min-width:240px;padding-top:26px}.lbl.pap.rootp .ttl{font-size:26px;border:0;margin:0}
 .boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.rq .relp{stroke-dasharray:9 8}.boardmode .rlabel.rq{border-style:dashed}.boardmode .rel.sel .relp{stroke:var(--accent)}
 .boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D;box-shadow:0 2px 5px rgba(0,0,0,.28)}
 .lbl.stk .ttl{font-size:18px;font-weight:700}.lbl.stk .dsc{color:#4a4021;font-size:14px}.lbl.stk .pill.time{background:rgba(0,0,0,.12);color:#241f0b}
@@ -1306,7 +1310,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bs, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -1411,7 +1415,12 @@ function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d
   if (n < 0) return { text: 'متأخرة', cls: 'late' }; if (n === 0) return { text: 'اليوم', cls: 'soon' }; if (n === 1) return { text: 'غداً', cls: 'soon' }; if (n <= 3) return { text: n + ' أيام', cls: 'soon' };
   return { text: d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }), cls: '' }; }
 const dueBadge = n => { if (!n.due || (n.icons || []).includes('done')) return ''; const i = dueShort(n.due); return `<span class="bdg dueb ${i.cls}" data-badge="due" title="الاستحقاق: ${esc(n.due)}">${esc(i.text)}</span>`; };
-const badgesHtml = (n, noImg) => calcBadge(n) + totBadge(n) + dueBadge(n) + (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
+/* stamp: any node can carry a free sentence in a coloured stamp («أنجز OK», «عاجل», ...) — n.bst is the text, n.bsc the colour. Old values u/v/q/s (before the text was free) still read as their words */
+const STCOL = { r: '#C92A2A', g: '#2B8A3E', b: '#1C7ED6', o: '#E8590C', k: '#1B1B1B' }, BSLEG = { u: ['عاجل', 'r'], v: ['تم التحقق', 'g'], q: ['؟', 'o'], s: ['سري', 'k'] }, BSHAPES = { tape: 1, lined: 1 };
+const STQUICK = [['عاجل', 'r'], ['تم التحقق', 'g'], ['أنجز OK', 'g'], ['؟', 'o'], ['سري', 'k']];
+const stampOf = n => { const v = n && n.bst; if (!v || typeof v !== 'string') return null; if (BSLEG[v] && !n.bsc) return { t: BSLEG[v][0], c: BSLEG[v][1] }; const t = v.trim(); return t ? { t, c: STCOL[n.bsc] ? n.bsc : 'r' } : null; };
+const stampHtml = (n, cls) => { const s = stampOf(n); return s ? `<span class="bstamp ${cls}${Array.from(s.t).length === 1 ? ' one' : ''}" style="--sc:${STCOL[s.c]}">${esc(s.t)}</span>` : ''; };
+const badgesHtml = (n, noImg) => stampHtml(n, 'in') + calcBadge(n) + totBadge(n) + dueBadge(n) + (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
   + (safeUrl(n.link) ? `<a class="bdg" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}" aria-label="فتح الرابط">${bdg('link')}</a>` : '')
   + (!noImg && n.img && !isImg(n.img) ? `<span class="bdg" data-badge="img" title="صورة">${bdg('img')}</span>` : '');
 const isImg = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
@@ -2321,7 +2330,7 @@ function layoutCork() {
 }
 /* detective board: paper cards pinned round the main paper, joined by red strings; links drawn between ideas become strings with a tag */
 const PAPERS = { w: ['أبيض', '#FDFDFB'], y: ['أصفر', '#FFF3A6'], p: ['وردي', '#FFC9DE'], b: ['أزرق', '#C9E7FF'], g: ['أخضر', '#C9F2C7'], o: ['برتقالي', '#FFD6A5'], v: ['بنفسجي', '#E3D4FF'] };
-const boardDress = (e, n) => { if (BSHAPES[n.bs]) e.classList.add('b-' + n.bs); if (BSTAMPS[n.bst]) e.insertAdjacentHTML('beforeend', `<span class="bstamp bst-${n.bst}">${BSTAMPS[n.bst]}</span>`); };
+const boardDress = (e, n) => { if (BSHAPES[n.bs]) e.classList.add('b-' + n.bs); e.insertAdjacentHTML('beforeend', stampHtml(n, 'ov')); };
 const bpOk = b => !!b && typeof b === 'object' && isFinite(b.x) && isFinite(b.y);
 function layoutBoard() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, pc = PAPERS[mst().pc] ? mst().pc : '', nfk = mst().nf, nff = nfk && FONTS[nfk] && FONTS[nfk][1];
@@ -3336,10 +3345,12 @@ function styText(n) {
   <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>
   <div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>`;
 }
-const BSTAMPS = { u: 'عاجل', v: 'تم التحقق', q: '؟', s: 'سري' }, BSHAPES = { tape: 1, lined: 1 };
 function styItems(n) {
-  const bd = state.template === 'board' && (n === state.tree || state.tree.children.includes(n));
-  return (bd ? `<div class="sgrp">لوحة المحقق</div><div class="srow"><label>الختم</label>${seg([['', 'بلا']].concat(Object.keys(BSTAMPS).map(k => [k, BSTAMPS[k]])), n.bst || '', 'data-bst')}</div><div class="srow"><label>شكل البطاقة</label>${seg([['', 'ورقة'], ['tape', 'شريط لاصق'], ['lined', 'مسطّرة']], n.bs || '', 'data-bs')}</div>` : '') + `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
+  const bd = state.template === 'board' && (n === state.tree || state.tree.children.includes(n)), sp = stampOf(n);
+  return `<div class="sgrp">ختم</div><div class="srow"><input class="fsel" data-pbst type="text" maxlength="24" value="${esc(sp ? sp.t : '')}" placeholder="اكتب جملة الختم، مثل: أنجز OK" autocomplete="off" aria-label="نص الختم"></div>
+  <div class="srow chiprow">${STQUICK.map(([t, c]) => `<button type="button" class="cact" data-bstq="${esc(t)}|${c}">${esc(t)}</button>`).join('')}<button type="button" class="cact danger" data-bstq="">إزالة</button></div>
+  <div class="srow"><label>لون الختم</label><div class="sws">${Object.keys(STCOL).map(c => `<button type="button" class="sw${sp && sp.c === c ? ' on' : ''}" data-bsc="${c}" style="--c:${STCOL[c]}" aria-label="لون الختم"></button>`).join('')}</div></div>
+  ` + (bd ? `<div class="sgrp">لوحة المحقق</div><div class="srow"><label>شكل البطاقة</label>${seg([['', 'ورقة'], ['tape', 'شريط لاصق'], ['lined', 'مسطّرة']], n.bs || '', 'data-bs')}</div>` : '') + `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
   <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
   <div class="sgrp">المبالغ</div><div class="srow"><label>جمع مبالغ الفروع</label>${seg([['', 'إيقاف'], ['1', 'تفعيل']], n.tot ? '1' : '', 'data-tot')}</div><div class="sdesc">اكتب في الفروع «اسم = 500» ويظهر المجموع بجانب هذه العقدة (بالريال) دون تغيير نصها.</div>
   <div class="srow"><label>إظهار الرمز Σ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cs ? ' on' : ''}" data-cs aria-pressed="${state.tree.mst && state.tree.mst.cs ? 'true' : 'false'}"><i></i></button></div>
@@ -3414,7 +3425,7 @@ function bindSty() {
   const body = $('#styBody'), node = () => { const f = state.sel && find(state.sel); return f && f.n; };
   const upd = fn => mutate(() => { const n = node(); if (n) { fn(n); if (n.sty && !Object.keys(n.sty).length) delete n.sty; } });
   const setM = fn => mutate(() => { const t = state.tree; t.mst = t.mst || {}; fn(t.mst); if (!Object.keys(t.mst).length) delete t.mst; });
-  const LIVE = '[data-pnote],[data-pco],[data-pemo],[data-plink],[data-ptitle],[data-ptime],[data-pdesc]';
+  const LIVE = '[data-pnote],[data-pbst],[data-pco],[data-pemo],[data-plink],[data-ptitle],[data-ptime],[data-pdesc]';
   body.addEventListener('click', e => {
     const q = a => e.target.closest(a); let b;
     if ((b = q('[data-stab]'))) { styTab = b.dataset.stab; buildSty(); return; }
@@ -3430,7 +3441,8 @@ function bindSty() {
     if (q('[data-stkdel]')) { upd(n => { delete n.stk; delete n.ss; }); buildSty(); return; }
     if ((b = q('[data-cm]'))) { setM(m => { if (b.dataset.cm) m.cm = b.dataset.cm; else delete m.cm; }); buildSty(); return; }
     if ((b = q('[data-cc]'))) { upd(n => { if (b.dataset.cc) n.cc = b.dataset.cc; else delete n.cc; }); buildSty(); return; }
-    if ((b = q('[data-bst]'))) { upd(n => { if (b.dataset.bst) n.bst = b.dataset.bst; else delete n.bst; }); buildSty(); return; }
+    if ((b = q('[data-bstq]'))) { const [t, c] = b.dataset.bstq.split('|'); upd(n => { if (t) { n.bst = t; n.bsc = c; } else { delete n.bst; delete n.bsc; } }); buildSty(); return; }
+    if ((b = q('[data-bsc]'))) { upd(n => { if (stampOf(n)) { n.bst = stampOf(n).t; n.bsc = b.dataset.bsc; } }); buildSty(); return; }
     if ((b = q('[data-bs]'))) { upd(n => { if (b.dataset.bs) n.bs = b.dataset.bs; else delete n.bs; }); buildSty(); return; }
     if ((b = q('[data-cp]'))) { upd(n => { if (b.dataset.cp) n.cp = b.dataset.cp; else delete n.cp; }); buildSty(); return; }
     if (q('[data-coclr]')) { upd(n => { delete n.co; delete n.cc; delete n.cp; }); buildSty(); return; }
@@ -3500,6 +3512,7 @@ function bindSty() {
     if (t.matches('[data-pdesc]') && n) { n.desc = t.value.slice(0, 2000); save(); render(); return; }
     if (t.matches('[data-pnote]') && n) { const v = t.value.slice(0, 5000); if (v.trim()) n.note = v; else delete n.note; save(); render(); return; }
     if (t.matches('[data-stkq]')) { stkQ = t.value; const g = $('#stkGrid'); if (g) g.innerHTML = stkGridHtml(n); return; }
+    if (t.matches('[data-pbst]') && n) { const v = oneLine(t.value).slice(0, 24); if (v.trim()) { n.bst = v; if (!STCOL[n.bsc]) n.bsc = (stampOf(n) || { c: 'r' }).c; } else { delete n.bst; delete n.bsc; } save(); render(); return; }
     if (t.matches('[data-pco]') && n) { const v = oneLine(t.value).slice(0, 160); if (v.trim()) n.co = v; else { delete n.co; delete n.cc; delete n.cp; } save(); render(); return; }
     if (t.matches('[data-pemo]') && n) { const v = Array.from(t.value.trim()).slice(0, 6).join(''); if (v) n.emoji = v; else delete n.emoji; save(); render(); return; }
     if (t.matches('[data-plink]') && n) { const v = normLink(t.value); if (v) n.link = v; else if (!t.value.trim()) delete n.link; save(); render(); return; }
@@ -3980,7 +3993,7 @@ function cleanNode(n, d, ctx) {
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
   if (n.collapsed === true) o.collapsed = true;
-  if (BSTAMPS[n.bst]) o.bst = n.bst; if (BSHAPES[n.bs]) o.bs = n.bs;
+  if (typeof n.bst === 'string' && n.bst.trim()) { o.bst = n.bst.trim().slice(0, 24); if (STCOL[n.bsc]) o.bsc = n.bsc; } if (BSHAPES[n.bs]) o.bs = n.bs;
   if (n.bp && isFinite(n.bp.x) && isFinite(n.bp.y)) o.bp = { x: Math.max(-6000, Math.min(6000, Math.round(+n.bp.x))), y: Math.max(-6000, Math.min(6000, Math.round(+n.bp.y))) };
   if (n.sty && typeof n.sty === 'object') { // text style of the node
     const t = n.sty, q = {}; if (t.b === 1 || t.b === 0) q.b = t.b; if (t.i) q.i = 1; if (t.u) q.u = 1; if (t.s) q.s = 1;
@@ -4407,7 +4420,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); await inlineStk(clone); // stickers are files: embed them so the picture / vector export carries them
   // blurred shadows turn into hard grey blocks in some browsers' picture export (Safari), so the picture gets crisp, zero-blur shadows instead
-  const EXP_CSS = '.stk{box-shadow:0 2px 0 rgba(0,0,0,.16),1px 4px 0 rgba(0,0,0,.07)!important}.stk::before{box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.corkbd{box-shadow:none!important}.part,.tn,.gcell{text-shadow:none}.boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.rq .relp{stroke-dasharray:9 8}.boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D}.boardmode .rlabel.rq{border-style:dashed}.lbl.pap .bcnt{position:absolute;right:-12px;bottom:-12px;min-width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:#2B2A26;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px}.lbl.pap .bcnt svg{width:13px;height:13px;fill:none;stroke:#FF6B6B;stroke-width:3;stroke-linecap:round}.lbl.pap .bstamp{position:absolute;left:-14px;bottom:16px;transform:rotate(-13deg);border:3px solid;border-radius:6px;padding:0 11px;font-size:20px;font-weight:900;line-height:1.5}.lbl.pap .bst-u{color:#C92A2A}.lbl.pap .bst-v{color:#2B8A3E;font-size:17px}.lbl.pap .bst-s{color:#1B1B1B}.lbl.pap .bst-q{width:44px;height:44px;box-sizing:border-box;padding:0;border-radius:50%;color:#E8590C;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;left:-12px;bottom:-14px;transform:none}.lbl.pap.b-tape::after{content:"";position:absolute;top:-9px;left:28%;width:74px;height:22px;background:rgba(240,230,170,.85);transform:rotate(-4deg)}';
+  const EXP_CSS = '.stk{box-shadow:0 2px 0 rgba(0,0,0,.16),1px 4px 0 rgba(0,0,0,.07)!important}.stk::before{box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.corkbd{box-shadow:none!important}.part,.tn,.gcell{text-shadow:none}.boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.rq .relp{stroke-dasharray:9 8}.boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D}.boardmode .rlabel.rq{border-style:dashed}.lbl.pap .bcnt{position:absolute;right:-12px;bottom:-12px;min-width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:#2B2A26;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px}.lbl.pap .bcnt svg{width:13px;height:13px;fill:none;stroke:#FF6B6B;stroke-width:3;stroke-linecap:round}.bstamp{display:inline-block;border:2px solid var(--sc,#C92A2A);color:var(--sc,#C92A2A);border-radius:5px;padding:0 8px;font-weight:900;font-size:.72em;line-height:1.55;transform:rotate(-5deg);margin-inline-start:6px;background:rgba(255,255,255,.88);white-space:nowrap}.bstamp.one{border-radius:50%;min-width:1.75em;padding:0;text-align:center}.lbl.pap .ttl .bstamp.in{display:none}.lbl.pap .bstamp.ov{position:absolute;left:-14px;bottom:16px;transform:rotate(-13deg);border-width:3px;font-size:20px;margin:0;background:rgba(255,255,255,.3)}.lbl.pap .bstamp.ov.one{width:44px;height:44px;left:-12px;bottom:-14px;transform:none;background:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;padding:0}.lbl.pap.b-tape::after{content:"";position:absolute;top:-9px;left:28%;width:74px;height:22px;background:rgba(240,230,170,.85);transform:rotate(-4deg)}';
   const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n') + '\n' + EXP_CSS + '\n' + await gfEmbedCss();
   const body = new XMLSerializer().serializeToString(clone);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">`
