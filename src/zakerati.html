@@ -745,7 +745,13 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .lbl.pap.sel{outline:3px solid var(--accent);outline-offset:3px;border-radius:5px}
 .bfocus .lbl.pap.bdim,.bfocus .rel.bdim,.bfocus .rlabel.bdim{opacity:.3}.bfocus #links path.bdim{opacity:.18}.lbl.pap{transition:opacity .2s}.rel{transition:opacity .2s}
 .lbl.pap .bcnt{position:absolute;right:-12px;bottom:-12px;min-width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:#2B2A26;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;box-shadow:0 2px 5px rgba(0,0,0,.4);pointer-events:none}.lbl.pap .bcnt svg{width:13px;height:13px;fill:none;stroke:#FF6B6B;stroke-width:3;stroke-linecap:round}
-.lbl.pap.rootp{border-top:7px solid #C92A2A;text-align:center;min-width:240px;padding-top:26px}.lbl.pap.rootp .ttl{font-size:26px;border:0;margin:0}
+.lbl.pap .bstamp{position:absolute;left:-14px;bottom:16px;transform:rotate(-13deg);border:3px solid;border-radius:6px;padding:0 11px;font-size:20px;font-weight:900;line-height:1.5;letter-spacing:.5px;pointer-events:none;background:rgba(255,255,255,.28);opacity:.9;white-space:nowrap}
+.lbl.pap .bst-u{color:#C92A2A;border-color:#C92A2A}.lbl.pap .bst-v{color:#2B8A3E;border-color:#2B8A3E;font-size:17px;background:rgba(255,255,255,.55)}.lbl.pap .bst-s{color:#1B1B1B;border-color:#1B1B1B;letter-spacing:2px}
+.lbl.pap .bst-q{width:44px;height:44px;box-sizing:border-box;padding:0;border-radius:50%;color:#E8590C;border-color:#E8590C;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;left:-12px;bottom:-14px;transform:none;opacity:1;box-shadow:0 3px 6px rgba(0,0,0,.3)}
+.lbl.pap.b-tape::after{content:"";position:absolute;top:-9px;left:28%;width:74px;height:22px;background:rgba(240,230,170,.85);transform:rotate(-4deg);box-shadow:0 1px 3px rgba(0,0,0,.2);pointer-events:none}
+.lbl.pap.b-tape img{border:5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);box-sizing:border-box}
+.lbl.pap.b-lined{background-image:repeating-linear-gradient(transparent 0 25px,rgba(60,100,170,.22) 25px 26px);background-position:0 8px}
+.lbl.pap.rootp .bstamp{left:-20px;bottom:auto;top:-12px}.lbl.pap.rootp{border-top:7px solid #C92A2A;text-align:center;min-width:240px;padding-top:26px}.lbl.pap.rootp .ttl{font-size:26px;border:0;margin:0}
 .boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.rq .relp{stroke-dasharray:9 8}.boardmode .rlabel.rq{border-style:dashed}.boardmode .rel.sel .relp{stroke:var(--accent)}
 .boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D;box-shadow:0 2px 5px rgba(0,0,0,.28)}
 .lbl.stk .ttl{font-size:18px;font-weight:700}.lbl.stk .dsc{color:#4a4021;font-size:14px}.lbl.stk .pill.time{background:rgba(0,0,0,.12);color:#241f0b}
@@ -1265,7 +1271,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bs, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -2280,12 +2286,13 @@ function layoutCork() {
 }
 /* detective board: paper cards pinned round the main paper, joined by red strings; links drawn between ideas become strings with a tag */
 const PAPERS = { w: ['أبيض', '#FDFDFB'], y: ['أصفر', '#FFF3A6'], p: ['وردي', '#FFC9DE'], b: ['أزرق', '#C9E7FF'], g: ['أخضر', '#C9F2C7'], o: ['برتقالي', '#FFD6A5'], v: ['بنفسجي', '#E3D4FF'] };
+const boardDress = (e, n) => { if (BSHAPES[n.bs]) e.classList.add('b-' + n.bs); if (BSTAMPS[n.bst]) e.insertAdjacentHTML('beforeend', `<span class="bstamp bst-${n.bst}">${BSTAMPS[n.bst]}</span>`); };
 const bpOk = b => !!b && typeof b === 'object' && isFinite(b.x) && isFinite(b.y);
 function layoutBoard() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, pc = PAPERS[mst().pc] ? mst().pc : '', nfk = mst().nf, nff = nfk && FONTS[nfk] && FONTS[nfk][1];
   const board = part('corkbd bgb' + (mst().pb ? ' ' + mst().pb : ''), '', ''); // the board sits under the strings layer, so strings and links show above the cork but under the papers
-  const rt = lblEl(root, { time: true, deep: false }); rt.classList.add('stk', 'pap', 'rootp'); rt.style.setProperty('--sbg', pc ? PAPERS[pc][1] : '#FDFDFB'); rt.style.setProperty('--pin', '#C92A2A'); rt.style.transform = 'rotate(-.8deg)'; if (nff) rt.style.fontFamily = nff;
-  const cards = kids.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk', 'pap'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : pc ? PAPERS[pc][1] : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; if (nff) e.style.fontFamily = nff; all.push(e); return e; });
+  const rt = lblEl(root, { time: true, deep: false }); rt.classList.add('stk', 'pap', 'rootp'); rt.style.setProperty('--sbg', pc ? PAPERS[pc][1] : '#FDFDFB'); rt.style.setProperty('--pin', '#C92A2A'); rt.style.transform = 'rotate(-.8deg)'; if (nff) rt.style.fontFamily = nff; boardDress(rt, root);
+  const cards = kids.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk', 'pap'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : pc ? PAPERS[pc][1] : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; if (nff) e.style.fontFamily = nff; boardDress(e, n); all.push(e); return e; });
   { const own = new Map(); kids.forEach(k => walk(k, n => own.set(n.id, k.id))); const cnt = new Map();
     relsOf().forEach(r => { const a = own.get(r.a), b = own.get(r.b); if (a === b) return; if (a) cnt.set(a, (cnt.get(a) || 0) + 1); if (b) cnt.set(b, (cnt.get(b) || 0) + 1); });
     cards.forEach((e, i) => { const c = cnt.get(kids[i].id); if (c) e.insertAdjacentHTML('beforeend', `<span class="bcnt" title="عدد الخيوط المتصلة بهذه البطاقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20C8 4 16 22 21 4"/></svg>${c}</span>`); }); } // how many strings are tied to a card
@@ -3294,8 +3301,10 @@ function styText(n) {
   <div class="srow"><label>لون العقدة</label><div class="sws" id="stySw">${swatchesHtml(n)}</div></div>
   <div class="srow"><button type="button" class="cact" data-nreset>إعادة ضبط تنسيق العقدة</button></div>`;
 }
+const BSTAMPS = { u: 'عاجل', v: 'تم التحقق', q: '؟', s: 'سري' }, BSHAPES = { tape: 1, lined: 1 };
 function styItems(n) {
-  return `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
+  const bd = state.template === 'board' && (n === state.tree || state.tree.children.includes(n));
+  return (bd ? `<div class="sgrp">لوحة المحقق</div><div class="srow"><label>الختم</label>${seg([['', 'بلا']].concat(Object.keys(BSTAMPS).map(k => [k, BSTAMPS[k]])), n.bst || '', 'data-bst')}</div><div class="srow"><label>شكل البطاقة</label>${seg([['', 'ورقة'], ['tape', 'شريط لاصق'], ['lined', 'مسطّرة']], n.bs || '', 'data-bs')}</div>` : '') + `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
   <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
   <div class="sgrp">المبالغ</div><div class="srow"><label>جمع مبالغ الفروع</label>${seg([['', 'إيقاف'], ['1', 'تفعيل']], n.tot ? '1' : '', 'data-tot')}</div><div class="sdesc">اكتب في الفروع «اسم = 500» ويظهر المجموع بجانب هذه العقدة (بالريال) دون تغيير نصها.</div>
   <div class="srow"><label>إظهار الرمز Σ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cs ? ' on' : ''}" data-cs aria-pressed="${state.tree.mst && state.tree.mst.cs ? 'true' : 'false'}"><i></i></button></div>
@@ -3386,6 +3395,8 @@ function bindSty() {
     if (q('[data-stkdel]')) { upd(n => { delete n.stk; delete n.ss; }); buildSty(); return; }
     if ((b = q('[data-cm]'))) { setM(m => { if (b.dataset.cm) m.cm = b.dataset.cm; else delete m.cm; }); buildSty(); return; }
     if ((b = q('[data-cc]'))) { upd(n => { if (b.dataset.cc) n.cc = b.dataset.cc; else delete n.cc; }); buildSty(); return; }
+    if ((b = q('[data-bst]'))) { upd(n => { if (b.dataset.bst) n.bst = b.dataset.bst; else delete n.bst; }); buildSty(); return; }
+    if ((b = q('[data-bs]'))) { upd(n => { if (b.dataset.bs) n.bs = b.dataset.bs; else delete n.bs; }); buildSty(); return; }
     if ((b = q('[data-cp]'))) { upd(n => { if (b.dataset.cp) n.cp = b.dataset.cp; else delete n.cp; }); buildSty(); return; }
     if (q('[data-coclr]')) { upd(n => { delete n.co; delete n.cc; delete n.cp; }); buildSty(); return; }
     if ((b = q('[data-hl]'))) { upd(n => { n.sty = n.sty || {}; if (b.dataset.hl) n.sty.hl = b.dataset.hl; else delete n.sty.hl; }); buildSty(); return; }
@@ -3934,6 +3945,7 @@ function cleanNode(n, d, ctx) {
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
   if (n.collapsed === true) o.collapsed = true;
+  if (BSTAMPS[n.bst]) o.bst = n.bst; if (BSHAPES[n.bs]) o.bs = n.bs;
   if (n.bp && isFinite(n.bp.x) && isFinite(n.bp.y)) o.bp = { x: Math.max(-6000, Math.min(6000, Math.round(+n.bp.x))), y: Math.max(-6000, Math.min(6000, Math.round(+n.bp.y))) };
   if (n.sty && typeof n.sty === 'object') { // text style of the node
     const t = n.sty, q = {}; if (t.b === 1 || t.b === 0) q.b = t.b; if (t.i) q.i = 1; if (t.u) q.u = 1; if (t.s) q.s = 1;
@@ -4360,7 +4372,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); await inlineStk(clone); // stickers are files: embed them so the picture / vector export carries them
   // blurred shadows turn into hard grey blocks in some browsers' picture export (Safari), so the picture gets crisp, zero-blur shadows instead
-  const EXP_CSS = '.stk{box-shadow:0 2px 0 rgba(0,0,0,.16),1px 4px 0 rgba(0,0,0,.07)!important}.stk::before{box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.corkbd{box-shadow:none!important}.part,.tn,.gcell{text-shadow:none}.boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.rq .relp{stroke-dasharray:9 8}.boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D}.boardmode .rlabel.rq{border-style:dashed}.lbl.pap .bcnt{position:absolute;right:-12px;bottom:-12px;min-width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:#2B2A26;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px}.lbl.pap .bcnt svg{width:13px;height:13px;fill:none;stroke:#FF6B6B;stroke-width:3;stroke-linecap:round}';
+  const EXP_CSS = '.stk{box-shadow:0 2px 0 rgba(0,0,0,.16),1px 4px 0 rgba(0,0,0,.07)!important}.stk::before{box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.corkbd{box-shadow:none!important}.part,.tn,.gcell{text-shadow:none}.boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.rq .relp{stroke-dasharray:9 8}.boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D}.boardmode .rlabel.rq{border-style:dashed}.lbl.pap .bcnt{position:absolute;right:-12px;bottom:-12px;min-width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:#2B2A26;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px}.lbl.pap .bcnt svg{width:13px;height:13px;fill:none;stroke:#FF6B6B;stroke-width:3;stroke-linecap:round}.lbl.pap .bstamp{position:absolute;left:-14px;bottom:16px;transform:rotate(-13deg);border:3px solid;border-radius:6px;padding:0 11px;font-size:20px;font-weight:900;line-height:1.5}.lbl.pap .bst-u{color:#C92A2A}.lbl.pap .bst-v{color:#2B8A3E;font-size:17px}.lbl.pap .bst-s{color:#1B1B1B}.lbl.pap .bst-q{width:44px;height:44px;box-sizing:border-box;padding:0;border-radius:50%;color:#E8590C;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;left:-12px;bottom:-14px;transform:none}.lbl.pap.b-tape::after{content:"";position:absolute;top:-9px;left:28%;width:74px;height:22px;background:rgba(240,230,170,.85);transform:rotate(-4deg)}';
   const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n') + '\n' + EXP_CSS + '\n' + await gfEmbedCss();
   const body = new XMLSerializer().serializeToString(clone);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">`
