@@ -23,6 +23,7 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -40,6 +41,10 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -85,6 +90,17 @@ public class MainActivity extends Activity {
     boolean sortLive = true;
     int autoMin = 0;       // 0 إيقاف، 3، 5
     String selRegion = "";
+    int previewMax = 2;    // عدد المعاينات الحية الصامتة المتزامنة (0 إيقاف)
+    final Map<String, LivePlayerView> previews = new HashMap<>();
+    final Set<String> usedPreviews = new HashSet<>();
+    int previewUsed;
+    /** بثوث منعت التضمين؛ تُفتح في يوتيوب مباشرة. */
+    static final Set<String> noEmbed = new HashSet<>();
+    static List<LiveItem> liveItems = new ArrayList<>();
+
+    static class LiveItem {
+        String name = "", region = "", title = "", url = "", videoId = "";
+    }
 
     interface IntCb { void on(int i); }
 
@@ -171,6 +187,7 @@ public class MainActivity extends Activity {
         mode = sp.getInt("mode", 1);
         sortLive = sp.getBoolean("sortLive", true);
         autoMin = sp.getInt("auto", 0);
+        previewMax = sp.getInt("preview", 2);
         selRegion = sp.getString("selRegion", "");
         for (String r : sp.getString("regions", DEFAULT_REGIONS).split("\n"))
             if (!r.trim().isEmpty()) regions.add(r.trim());
@@ -216,8 +233,58 @@ public class MainActivity extends Activity {
         refreshAll(false);
     }
 
-    @Override protected void onResume() { super.onResume(); scheduleAuto(); }
-    @Override protected void onPause() { super.onPause(); handler.removeCallbacksAndMessages(null); }
+    @Override protected void onResume() {
+        super.onResume();
+        scheduleAuto();
+        if (tab == 0) setPreviewsActive(true);
+    }
+    @Override protected void onPause() {
+        super.onPause();
+        handler.removeCallbacksAndMessages(null);
+        setPreviewsActive(false);
+    }
+    @Override protected void onDestroy() {
+        for (String k : new ArrayList<>(previews.keySet())) destroyPreview(k);
+        super.onDestroy();
+    }
+
+    void setPreviewsActive(boolean on) {
+        for (LivePlayerView v : previews.values()) {
+            if (on) v.resumePlayer(); else v.pausePlayer();
+        }
+    }
+
+    void destroyPreview(String vid) {
+        LivePlayerView v = previews.remove(vid);
+        if (v == null) return;
+        if (v.getParent() != null) ((ViewGroup) v.getParent()).removeView(v);
+        v.destroyPlayer();
+    }
+
+    void cleanupPreviews() {
+        for (String k : new ArrayList<>(previews.keySet()))
+            if (!usedPreviews.contains(k)) destroyPreview(k);
+    }
+
+    void openPlayer(Channel c) {
+        List<Channel> live = new ArrayList<>();
+        for (Channel x : channels) if (x.state == LIVE) live.add(x);
+        List<LiveItem> list = new ArrayList<>();
+        int idx = 0;
+        for (Channel x : pinnedFirst(live)) {
+            String v = videoId(x.url);
+            if (v == null) continue;
+            LiveItem it = new LiveItem();
+            it.name = x.label(); it.region = x.region; it.title = x.title; it.url = x.url; it.videoId = v;
+            if (x == c) idx = list.size();
+            list.add(it);
+        }
+        if (list.isEmpty()) return;
+        liveItems = list;
+        Intent i = new Intent(this, PlayerActivity.class);
+        i.putExtra("index", idx);
+        startActivity(i);
+    }
 
     void scheduleAuto() {
         handler.removeCallbacksAndMessages(null);
@@ -260,6 +327,7 @@ public class MainActivity extends Activity {
             tabInd[i].setVisibility(i == t ? View.VISIBLE : View.INVISIBLE);
         }
         updateSubtitle();
+        setPreviewsActive(t == 0);
         if (t == 0) hideKeyboard();
     }
 
@@ -319,7 +387,10 @@ public class MainActivity extends Activity {
 
     void renderGrid() {
         gridBox.removeAllViews();
+        usedPreviews.clear();
+        previewUsed = 0;
         if (channels.isEmpty()) {
+            cleanupPreviews();
             TextView e = tv("أضف قنوات من تبويب «القنوات» لتظهر هنا.", 14, MUT, tjR);
             e.setGravity(Gravity.CENTER);
             e.setPadding(0, px(40), 0, 0);
@@ -334,6 +405,7 @@ public class MainActivity extends Activity {
         } else {
             addGrid(pinnedFirst(channels));
         }
+        cleanupPreviews();
     }
 
     void addSection(String text, int dot) {
@@ -402,18 +474,60 @@ public class MainActivity extends Activity {
         f.setClipToOutline(true);
         boolean live = c.state == LIVE;
         if (live) {
+            final String vid = videoId(c.url);
             ImageView iv = new ImageView(this);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             if (c.thumb != null) iv.setImageBitmap(c.thumb);
             else iv.setBackgroundColor(Color.parseColor("#14233A"));
             f.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+
+            boolean preview = vid != null && previewMax > 0 && previewUsed < previewMax
+                    && !noEmbed.contains(vid);
+            if (preview) {
+                previewUsed++;
+                usedPreviews.add(vid);
+                LivePlayerView pv = previews.get(vid);
+                if (pv == null) {
+                    pv = new LivePlayerView(this, true, false);
+                    pv.setAlpha(0.01f);
+                    final LivePlayerView fpv = pv;
+                    pv.setListener(new LivePlayerView.Listener() {
+                        @Override public void onPlaying() { fpv.animate().alpha(1f).setDuration(400).start(); }
+                        @Override public void onError(int code) {
+                            noEmbed.add(vid);
+                            destroyPreview(vid);
+                            render();
+                        }
+                    });
+                    previews.put(vid, pv);
+                    pv.play(vid);
+                }
+                if (pv.getParent() != null) ((ViewGroup) pv.getParent()).removeView(pv);
+                f.addView(pv, new FrameLayout.LayoutParams(-1, -1));
+            }
+
+            // طبقة لمس شفافة فوق المشغّل: ضغطة = تكبير بالصوت
+            View hit = new View(this);
+            hit.setOnClickListener(v -> {
+                if (vid == null || noEmbed.contains(vid)) open(c.url); else openPlayer(c);
+            });
+            f.addView(hit, new FrameLayout.LayoutParams(-1, -1));
+
             TextView badge = tv(mode == 0 ? "●" : "● مباشر", mode == 0 ? 9 : 11, Color.WHITE, tjB);
             badge.setPadding(px(mode == 0 ? 6 : 9), px(3), px(mode == 0 ? 6 : 9), px(3));
             badge.setBackground(box(RED2, 20, 0));
             FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
             bl.setMargins(px(7), px(7), px(7), px(7));
             f.addView(badge, bl);
-            f.setOnClickListener(v -> open(c.url));
+
+            if (preview && mode > 0) {
+                TextView hint = tv("اضغط للتكبير", 10, Color.WHITE, tjM);
+                hint.setPadding(px(8), px(3), px(8), px(3));
+                hint.setBackground(box(Color.parseColor("#99000000"), 20, 0));
+                FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT);
+                hl.setMargins(px(7), px(7), px(7), px(7));
+                f.addView(hint, hl);
+            }
         } else {
             LinearLayout mid = new LinearLayout(this);
             mid.setOrientation(LinearLayout.VERTICAL);
@@ -594,6 +708,14 @@ public class MainActivity extends Activity {
             scheduleAuto();
         });
         panel.addView(optRow("تحديث تلقائي", "أثناء فتح التطبيق", autoSeg.view), new LinearLayout.LayoutParams(-1, -2));
+        Seg prevSeg = new Seg(new String[]{"إيقاف", "2", "4"},
+                previewMax == 4 ? 2 : (previewMax == 2 ? 1 : 0), i -> {
+            previewMax = i == 2 ? 4 : (i == 1 ? 2 : 0);
+            sp.edit().putInt("preview", previewMax).apply();
+            renderGrid();
+        });
+        panel.addView(optRow("معاينة حية صامتة", "داخل البطاقات، تستهلك بيانات وبطارية", prevSeg.view),
+                new LinearLayout.LayoutParams(-1, -2));
         box.addView(panel, pl);
 
         countLabel = tv("القنوات المضافة", 12, MUT, tjM);
