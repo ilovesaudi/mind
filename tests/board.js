@@ -45,6 +45,19 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(st2.relDim === 1 && st2.lblDim === 1, 'only the unrelated relation fades'); ok(st2.strDim === 2 * 5, 'strings of the other 5 cards fade'); await p.screenshot({ path: '/tmp/board_focus.png' });
   await tapCard('c0'); ok((await p.evaluate(() => [...document.querySelectorAll('#nodes .lbl.pap.bdim')].map(e => e.dataset.id).sort().join())) === 'c1,c2,c4,c5', 'tapping another card moves the focus (c0 keeps c3)');
   await p.mouse.click(60, 400); await p.waitForTimeout(500); ok(!(await p.evaluate(() => document.querySelector('#world').classList.contains('bfocus'))) && (await p.locator('.bdim').count()) === 0, 'tapping the empty board clears the focus');
+  // ---- counters + hypothesis string
+  await seed(6, [[0, 3, 'يحتاج فريقاً'], [1, 2, 'يموّله'], [2, 5, 'يهدّده']]);
+  const cnts = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#nodes .lbl.pap')].filter(e => e.querySelector('.bcnt')).map(e => [e.dataset.id, e.querySelector('.bcnt').textContent.trim()])));
+  ok(Object.keys(cnts).sort().map(k => k + cnts[k]).join() === 'c01,c11,c22,c31,c51', 'string counters per card ' + JSON.stringify(cnts));
+  await p.evaluate(() => { let l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; m.tree.rels[2].q = 1; localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); }); await p.reload(); await p.waitForTimeout(2200);
+  ok(await p.locator('.rel.rq').count() === 1 && await p.locator('.rlabel.rq').count() === 1, 'one hypothesis string is dashed (kept after reload)');
+  const dash = await p.evaluate(() => [...document.querySelectorAll('.rel')].map(g => getComputedStyle(g.querySelector('.relp')).strokeDasharray)); ok(dash.filter(d => d !== 'none').length === 1, 'only the hypothesis is dashed: ' + dash.join('|'));
+  await p.screenshot({ path: '/tmp/board_cnt.png' });
+  // relation popup in board mode: confirmed / hypothesis toggle, no arrow button
+  await p.locator('.rlabel >> nth=0').click(); await p.waitForTimeout(500);
+  const pop = await p.evaluate(() => ({ t: document.querySelector('#rSty').textContent, arrHidden: document.querySelector('#rArr').hidden }));
+  ok(/مؤكد/.test(pop.t) && pop.arrHidden, 'popup says «مؤكد (متصل)» and hides the arrow button: ' + pop.t);
+  await p.click('#rSty'); await p.waitForTimeout(400); ok(await p.locator('.rel.rq').count() === 2 && /مفترض/.test(await p.locator('#rSty').textContent()), 'button turns the string into a hypothesis (dashed)');
   ok(!errs.length, 'no page errors ' + errs.join('|'));
   await b.close(); console.log(bad ? 'FAILED ' + bad : 'ALL PASS'); process.exit(bad ? 1 : 0);
 })();

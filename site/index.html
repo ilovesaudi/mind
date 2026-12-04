@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="7632e4bf">
+<meta name="app-build" content="0d5053db">
 <meta name="app-built" content="2026-12-04">
-<meta name="app-version" content="87">
+<meta name="app-version" content="88">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -777,8 +777,9 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .lbl.pap .ttl{font-size:20px;font-weight:800;border-bottom:2px solid rgba(0,0,0,.14);padding-bottom:6px;margin-bottom:4px}
 .lbl.pap.sel{outline:3px solid var(--accent);outline-offset:3px;border-radius:5px}
 .bfocus .lbl.pap.bdim,.bfocus .rel.bdim,.bfocus .rlabel.bdim{opacity:.3}.bfocus #links path.bdim{opacity:.18}.lbl.pap{transition:opacity .2s}.rel{transition:opacity .2s}
+.lbl.pap .bcnt{position:absolute;right:-12px;bottom:-12px;min-width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:#2B2A26;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;box-shadow:0 2px 5px rgba(0,0,0,.4);pointer-events:none}.lbl.pap .bcnt svg{width:13px;height:13px;fill:none;stroke:#FF6B6B;stroke-width:3;stroke-linecap:round}
 .lbl.pap.rootp{border-top:7px solid #C92A2A;text-align:center;min-width:240px;padding-top:26px}.lbl.pap.rootp .ttl{font-size:26px;border:0;margin:0}
-.boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.sel .relp{stroke:var(--accent)}
+.boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.rq .relp{stroke-dasharray:9 8}.boardmode .rlabel.rq{border-style:dashed}.boardmode .rel.sel .relp{stroke:var(--accent)}
 .boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D;box-shadow:0 2px 5px rgba(0,0,0,.28)}
 .lbl.stk .ttl{font-size:18px;font-weight:700}.lbl.stk .dsc{color:#4a4021;font-size:14px}.lbl.stk .pill.time{background:rgba(0,0,0,.12);color:#241f0b}
 .lbl.stk .orow::before{background:#241f0b}.lbl.stk .okids{border-color:rgba(0,0,0,.25)}
@@ -2320,6 +2321,9 @@ function layoutBoard() {
   const board = part('corkbd bgb' + (mst().pb ? ' ' + mst().pb : ''), '', ''); // the board sits under the strings layer, so strings and links show above the cork but under the papers
   const rt = lblEl(root, { time: true, deep: false }); rt.classList.add('stk', 'pap', 'rootp'); rt.style.setProperty('--sbg', pc ? PAPERS[pc][1] : '#FDFDFB'); rt.style.setProperty('--pin', '#C92A2A'); rt.style.transform = 'rotate(-.8deg)'; if (nff) rt.style.fontFamily = nff;
   const cards = kids.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk', 'pap'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : pc ? PAPERS[pc][1] : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; if (nff) e.style.fontFamily = nff; all.push(e); return e; });
+  { const own = new Map(); kids.forEach(k => walk(k, n => own.set(n.id, k.id))); const cnt = new Map();
+    relsOf().forEach(r => { const a = own.get(r.a), b = own.get(r.b); if (a === b) return; if (a) cnt.set(a, (cnt.get(a) || 0) + 1); if (b) cnt.set(b, (cnt.get(b) || 0) + 1); });
+    cards.forEach((e, i) => { const c = cnt.get(kids[i].id); if (c) e.insertAdjacentHTML('beforeend', `<span class="bcnt" title="عدد الخيوط المتصلة بهذه البطاقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20C8 4 16 22 21 4"/></svg>${c}</span>`); }); } // how many strings are tied to a card
   all.push(rt); mountAll(all); worldEl.insertBefore(board, linksEl); board._w = 0; board._h = 0;
   const rw = rt._w, rh = rt._h, pos = cards.map(() => ({ x: 0, y: 0 }));
   if (N) {
@@ -3181,13 +3185,13 @@ function drawRels0() {
     const A = visBounds(r.a), B = visBounds(r.b); if (!A || !B || A === B) return;
     const g = relGeom(A, B, i, r.m, r.an), sel = state.selRel === r.id;
     const rc = r.c != null ? cv(r.c) : '', hs = r.h || 'e';
-    h += `<g class="rel${sel ? ' sel' : ''}${r.s === 's' ? ' rsolid' : ''}" data-rel="${esc(r.id)}"${rc ? ` style="--rc:${rc}"` : ''}><path class="relhit" d="${g.d}"/><path class="relp" d="${g.d}"/>${hs !== 'n' ? `<path class="relhead" d="${g.head}"/>` : ''}${hs === 'b' ? `<path class="relhead" d="${g.head0}"/>` : ''}</g>`;
+    h += `<g class="rel${sel ? ' sel' : ''}${r.s === 's' ? ' rsolid' : ''}${r.q ? ' rq' : ''}" data-rel="${esc(r.id)}"${rc ? ` style="--rc:${rc}"` : ''}><path class="relhit" d="${g.d}"/><path class="relp" d="${g.d}"/>${hs !== 'n' ? `<path class="relhead" d="${g.head}"/>` : ''}${hs === 'b' ? `<path class="relhead" d="${g.head0}"/>` : ''}</g>`;
     if (sel) hh += `<g class="rhs">${[['a', g.p1], ['b', g.p2], ['m', { x: g.mx, y: g.my }]].map(([w, pt]) => `<circle class="rhhit" data-rh="${w}" data-rel="${esc(r.id)}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${Math.max(w === 'm' ? 38 : 34, (w === 'm' ? 34 : 32) / Math.max(.3, view.k)).toFixed(0)}"/><circle class="rh${w === 'm' ? ' rhm' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${w === 'm' ? 14 : 9}"/>`).join('')}</g>`;
     g.pts.forEach(pt => { bb.x0 = Math.min(bb.x0, pt.x); bb.y0 = Math.min(bb.y0, pt.y); bb.x1 = Math.max(bb.x1, pt.x); bb.y1 = Math.max(bb.y1, pt.y); });
     if (r.t) labels.push({ r, g, sel });
   });
   svg.innerHTML = sh + h; top.innerHTML = hh;
-  labels.forEach(({ r, g, sel }) => { const e = document.createElement('div'); e.className = 'part rlabel' + (sel ? ' sel rsel' : ''); e.dataset.rel = r.id; e.textContent = r.t; if (r.c != null) e.style.setProperty('--rc', cv(r.c)); nodesEl.append(e); e.style.left = (g.mx - e.offsetWidth / 2) + 'px'; e.style.top = (g.my - e.offsetHeight / 2) + 'px'; });
+  labels.forEach(({ r, g, sel }) => { const e = document.createElement('div'); e.className = 'part rlabel' + (sel ? ' sel rsel' : '') + (r.q ? ' rq' : ''); e.dataset.rel = r.id; e.textContent = r.t; if (r.c != null) e.style.setProperty('--rc', cv(r.c)); nodesEl.append(e); e.style.left = (g.mx - e.offsetWidth / 2) + 'px'; e.style.top = (g.my - e.offsetHeight / 2) + 'px'; });
 }
 function relNodeAt(wx, wy, skip) { // smallest node whose box contains the point
   let best = null, ba = 1e18; for (const pad of [0, 36 / Math.max(.4, view.k)]) { for (const id in layout.bounds) { if (id === skip) continue; const b = layout.bounds[id]; if (wx >= b.x0 - pad && wx <= b.x1 + pad && wy >= b.y0 - pad && wy <= b.y1 + pad) { const a = (b.x1 - b.x0) * (b.y1 - b.y0); if (a < ba) { ba = a; best = id; } } } if (best) break; } return best;
@@ -3251,7 +3255,8 @@ function panAwayFromPop(sel, pts) { // the popup floats at the bottom: slide the
 function updateRelPop() {
   const r = relsOf().find(x => x.id === state.selRel); if (!r) return;
   $('#rCol').innerHTML = `<button class="sw auto${r.c == null ? ' on' : ''}" data-c="" aria-label="لون تلقائي">تلقائي</button>` + [0, 1, 2, 3, 4, 5].map(i => `<button class="sw${r.c === i ? ' on' : ''}" data-c="${i}" style="--c:var(--b${i})" aria-label="لون ${i + 1}"></button>`).join('');
-  $('#rSty').textContent = 'الخط: ' + (r.s === 's' ? 'متصل' : 'متقطع'); $('#rArr').textContent = 'السهم: ' + ({ b: 'طرفان', n: 'بلا' }[r.h] || 'نهاية');
+  const bd = state.template === 'board'; $('#rArr').hidden = bd;
+  $('#rSty').textContent = bd ? 'الخيط: ' + (r.q ? 'مفترض (متقطع)' : 'مؤكد (متصل)') : 'الخط: ' + (r.s === 's' ? 'متصل' : 'متقطع'); $('#rArr').textContent = 'السهم: ' + ({ b: 'طرفان', n: 'بلا' }[r.h] || 'نهاية');
 }
 function closeRelPop(keepSel) {
   const had = !$('#rpop').hidden; $('#rpop').hidden = true; syncPop();
@@ -3275,7 +3280,7 @@ function bindRels() {
   $('#rDone').onclick = () => closeRelPop();
   const cur = () => relsOf().find(x => x.id === state.selRel);
   $('#rCol').addEventListener('click', e => { const b = e.target.closest('.sw'), r = cur(); if (!b || !r) return; if (b.dataset.c === '') delete r.c; else r.c = +b.dataset.c; updateRelPop(); drawRels(); });
-  $('#rSty').onclick = () => { const r = cur(); if (!r) return; if (r.s === 's') delete r.s; else r.s = 's'; updateRelPop(); drawRels(); };
+  $('#rSty').onclick = () => { const r = cur(); if (!r) return; if (state.template === 'board') { if (r.q) delete r.q; else r.q = 1; } else if (r.s === 's') delete r.s; else r.s = 's'; updateRelPop(); drawRels(); };
   $('#rArr').onclick = () => { const r = cur(); if (!r) return; const nx = { e: 'b', b: 'n', n: 'e' }[r.h || 'e']; if (nx === 'e') delete r.h; else r.h = nx; updateRelPop(); drawRels(); };
 }
 
@@ -3989,7 +3994,7 @@ function cleanNode(n, d, ctx) {
   if (Array.isArray(n.sums)) { const ids = new Set(o.children.map(c => c.id)), ok = []; n.sums.slice(0, 50).forEach(q => { if (!q || typeof q !== 'object') return; const a = idmap[String(q.a)] || String(q.a), b = idmap[String(q.b)] || String(q.b); if (!ids.has(a) || !ids.has(b)) return; const x = { id: String(q.id || uid()).slice(0, 40), a, b, t: String(q.t || '').slice(0, 80) }; if (Number.isInteger(q.c) && q.c >= 0 && q.c <= 5) x.c = q.c; else if (isHex(q.c)) x.c = q.c.toUpperCase(); ok.push(x); }); if (ok.length) o.sums = ok; }
   if (d === 0 && Array.isArray(n.rels)) { // arrows between nodes
     const ok = n.rels.filter(r => r && typeof r === 'object' && ctx.ids.has(String(r.a)) && ctx.ids.has(String(r.b)) && String(r.a) !== String(r.b)).slice(0, 300).map(r => ({ id: String(r.id || uid()).slice(0, 40), a: String(r.a), b: String(r.b), t: String(r.t || '').slice(0, 60) })); // style fields below
-    ok.forEach((x, i) => { const r = n.rels.filter(q => q && typeof q === 'object' && ctx.ids.has(String(q.a)) && ctx.ids.has(String(q.b)) && String(q.a) !== String(q.b))[i]; if (Number.isInteger(r.c) && r.c >= 0 && r.c <= 5) x.c = r.c; else if (isHex(r.c)) x.c = r.c.toUpperCase(); if (r.s === 's') x.s = 's'; if (r.h === 'b' || r.h === 'n') x.h = r.h; if (r.m && isFinite(+r.m.x) && isFinite(+r.m.y)) x.m = { x: Math.round(+r.m.x), y: Math.round(+r.m.y) }; if (r.an && typeof r.an === 'object') { const an = {}; ['a', 'b'].forEach(k => { const q = r.an[k]; if (q && 'tblr'.includes(String(q.s)) && String(q.s).length === 1 && isFinite(+q.f)) an[k] = { s: q.s, f: Math.max(0, Math.min(1, +q.f)) }; }); if (an.a || an.b) x.an = an; } });
+    ok.forEach((x, i) => { const r = n.rels.filter(q => q && typeof q === 'object' && ctx.ids.has(String(q.a)) && ctx.ids.has(String(q.b)) && String(q.a) !== String(q.b))[i]; if (Number.isInteger(r.c) && r.c >= 0 && r.c <= 5) x.c = r.c; else if (isHex(r.c)) x.c = r.c.toUpperCase(); if (r.s === 's') x.s = 's'; if (r.q === 1) x.q = 1; if (r.h === 'b' || r.h === 'n') x.h = r.h; if (r.m && isFinite(+r.m.x) && isFinite(+r.m.y)) x.m = { x: Math.round(+r.m.x), y: Math.round(+r.m.y) }; if (r.an && typeof r.an === 'object') { const an = {}; ['a', 'b'].forEach(k => { const q = r.an[k]; if (q && 'tblr'.includes(String(q.s)) && String(q.s).length === 1 && isFinite(+q.f)) an[k] = { s: q.s, f: Math.max(0, Math.min(1, +q.f)) }; }); if (an.a || an.b) x.an = an; } });
     if (ok.length) o.rels = ok;
   }
   return o;
@@ -4390,7 +4395,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); await inlineStk(clone); // stickers are files: embed them so the picture / vector export carries them
   // blurred shadows turn into hard grey blocks in some browsers' picture export (Safari), so the picture gets crisp, zero-blur shadows instead
-  const EXP_CSS = '.stk{box-shadow:0 2px 0 rgba(0,0,0,.16),1px 4px 0 rgba(0,0,0,.07)!important}.stk::before{box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.corkbd{box-shadow:none!important}.part,.tn,.gcell{text-shadow:none}.boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D}';
+  const EXP_CSS = '.stk{box-shadow:0 2px 0 rgba(0,0,0,.16),1px 4px 0 rgba(0,0,0,.07)!important}.stk::before{box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.corkbd{box-shadow:none!important}.part,.tn,.gcell{text-shadow:none}.boardmode .rel .relp{stroke:var(--rc,#A61E4D);stroke-dasharray:none;stroke-width:3}.boardmode .rel .relhead{display:none}.boardmode .rel.rq .relp{stroke-dasharray:9 8}.boardmode .rlabel{border-radius:4px;background:#FFFDF2;border:1.5px solid #D9D2B6;color:#7A1F3D}.boardmode .rlabel.rq{border-style:dashed}.lbl.pap .bcnt{position:absolute;right:-12px;bottom:-12px;min-width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:#2B2A26;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px}.lbl.pap .bcnt svg{width:13px;height:13px;fill:none;stroke:#FF6B6B;stroke-width:3;stroke-linecap:round}';
   const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n') + '\n' + EXP_CSS + '\n' + await gfEmbedCss();
   const body = new XMLSerializer().serializeToString(clone);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">`
