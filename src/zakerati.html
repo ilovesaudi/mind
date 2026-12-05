@@ -906,7 +906,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 
   <div class="fbar nb" id="nbar" hidden role="status"><button id="nbBack" type="button"></button><span>إلى</span><b id="nbT"></b></div>
   <div class="mlpop" id="mlpop" hidden role="menu"></div>
-  <div class="fbar" id="fbar" hidden role="status"><span>تركيز</span><b id="fbT"></b><button id="fbUp" type="button">الأب</button><button id="fbX" type="button" aria-label="الخروج من التركيز">خروج ✕</button></div>
+  <div class="fbar" id="fbar" hidden role="status"><span>تركيز</span><b id="fbT"></b><button id="fbImg" type="button" aria-label="تصدير هذه العقدة كصورة">صورة ⤓</button><button id="fbUp" type="button">الأب</button><button id="fbX" type="button" aria-label="الخروج من التركيز">خروج ✕</button></div>
 
   <div class="rbanner" id="rbanner" hidden><span id="rbT"></span><button class="btn-s" id="rbX" type="button">إلغاء</button></div>
 
@@ -2599,9 +2599,10 @@ function layoutGantt() {
 
 /* calendar: each first-level node is a calendar page; its children are dated entries (the time field is the day) */
 function layoutCalendar() {
-  const C = ctxNew(), root = rootNode(), all = [], title = titleEl(root); all.push(title);
-  const pages = kidsOf(root).map((n, i) => {
-    const ci = n.color != null ? n.color : i % 6, he = treeNode(n, 1, ci, 'x'); he.classList.add('chead');
+  const fp = viewRoot && (find(viewRoot.id) || {}).p === state.tree; // focused on one calendar page: show that page itself (not its entries as pages)
+  const C = ctxNew(), root = rootNode(), all = [], title = fp ? null : titleEl(root); if (title) all.push(title);
+  const pages = (fp ? [viewRoot] : kidsOf(root)).map((n, i) => {
+    const ci = n.color != null ? n.color : (fp ? Math.max(0, state.tree.children.indexOf(n)) % 6 : i % 6), he = treeNode(n, 1, ci, 'x'); he.classList.add('chead');
     const es = kidsOf(n).map(k => {
       const kc = k.color != null ? k.color : ci, e = part('cev', k.id, `<div class="crow">${k.time ? `<span class="cday">${esc(k.time)}</span>` : ''}${tSpan(k)}</div>` + deepHtml(k));
       e.style.setProperty('--c', cv(kc)); e.style.setProperty('--on-c', onc(kc)); all.push(e); return { k, e };
@@ -2625,7 +2626,7 @@ function layoutCalendar() {
     });
     y += rh + GAPY;
   }
-  put(C, title, totalW / 2 - title._w / 2, -46 - title._h / 2);
+  if (title) put(C, title, totalW / 2 - title._w / 2, -46 - title._h / 2);
   return C;
 }
 
@@ -3276,6 +3277,7 @@ function bindRels() {
   $('#rEndA').onclick = () => startEnd('a'); $('#rEndB').onclick = () => startEnd('b');
   $('#rPlace').onclick = () => { if (!state.selRel) return; relPlace = 'm'; $('#rbT').textContent = 'المس المكان الذي تريد أن يمرّ منه السهم'; $('#rbanner').hidden = false; $('#rpop').hidden = true; syncPop(); };
   $('#aRel').onclick = startRel; $('#rbX').onclick = () => { cancelRel(); if (state.selRel) { $('#rpop').hidden = false; syncPop(); } }; $('#aSum').onclick = () => { closeMorePop(); addSum(); }; $('#aTask').onclick = () => { closeMorePop(); cycleTask(); }; $('#aFocus').onclick = () => { closeMorePop(); const f = state.sel && find(state.sel); if (f && f.n.children.length) setFocus(f.n.id); };
+  $('#fbImg').onclick = () => { if (!viewRoot) return; if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; } runExport('png', $('#fbImg')); };
   $('#fbX').onclick = () => setFocus(null); $('#fbUp').onclick = () => { const f = focusId && find(focusId); if (f) setFocus(f.p && f.p.id !== 'root' ? f.p.id : null); };
   $('#rLabel').addEventListener('input', e => { const r = relsOf().find(x => x.id === state.selRel); if (!r) return; r.t = e.target.value.slice(0, 60); drawRels(); });
   $('#rLabel').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#rLabel').blur(); closeRelPop(); } });
@@ -4668,12 +4670,12 @@ const EXPORTS = [
 ];
 function openExport() {
   closeMenu(); if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
-  $('#expBody').innerHTML = EXPORTS.map(x => `<button class="xrow" data-exp="${x.id}"><span class="xi">${ic(x.icon, 22)}</span><span><b>${x.title}</b><small>${x.sub}</small></span></button>`).join('');
+  $('#expBody').innerHTML = (viewRoot ? `<div class="note" style="margin:0 0 8px">وضع التركيز: الصورة وPDF وSVG والنصوص تُصدَّر للعقدة «${esc(viewRoot.text || '')}» وفروعها فقط. أما ملف ذاكرتي فيحفظ الخريطة كلها.</div>` : '') + EXPORTS.map(x => `<button class="xrow" data-exp="${x.id}"><span class="xi">${ic(x.icon, 22)}</span><span><b>${x.title}</b><small>${x.sub}</small></span></button>`).join('');
   openSheet('shExp');
 }
 async function runExport(id, btn) {
   if (!dl) return;
-  const mt = (lib.maps[lib.current] && lib.maps[lib.current].title) || state.tree.text, map = lib.maps[lib.current];
+  const mapT = (lib.maps[lib.current] && lib.maps[lib.current].title) || state.tree.text, mt = viewRoot ? mapT + ' - ' + (viewRoot.text || 'عقدة') : mapT, map = lib.maps[lib.current];
   btn.classList.add('busy');
   try {
     if (id === 'json') { closeSheets(); await exportMaps([map], true); return; }
@@ -4682,8 +4684,8 @@ async function runExport(id, btn) {
     if (id === 'png') { const { cv } = await renderCanvas({}); data = await canvasBlob(cv, 'image/png'); name = fileNm(mt, 'png'); }
     else if (id === 'svg') { data = new Blob([await buildSvg()], { type: 'image/svg+xml' }); name = fileNm(mt, 'svg'); }
     else if (id === 'pdfa4' || id === 'pdf') { data = await makePdf(id === 'pdf' ? 'map' : 'a4'); name = fileNm(mt, 'pdf', id === 'pdf' ? 'كبير' : ''); }
-    else if (id === 'md') { data = toMarkdown(state.tree); name = fileNm(mt, 'md'); }
-    else { data = toCsv(state.tree); name = fileNm(mt, 'csv'); }
+    else if (id === 'md') { data = toMarkdown(viewRoot || state.tree); name = fileNm(mt, 'md'); }
+    else { data = toCsv(viewRoot || state.tree); name = fileNm(mt, 'csv'); }
     closeSheets();
     await dl.save({ filename: name, data });
     toast('تم حفظ الملف');
