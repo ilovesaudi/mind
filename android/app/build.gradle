@@ -6,8 +6,8 @@ android {
         applicationId 'link.qatif.live'
         minSdk 24
         targetSdk 34
-        versionCode 16
-        versionName '5.11'
+        versionCode 17
+        versionName '5.12'
     }
     signingConfigs {
         shared {

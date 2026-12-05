@@ -192,18 +192,32 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        final Thread.UncaughtExceptionHandler prevHandler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
             try {
                 java.io.StringWriter sw = new java.io.StringWriter();
                 e.printStackTrace(new java.io.PrintWriter(sw));
-                getSharedPreferences("s", MODE_PRIVATE).edit().putString("lastCrash", sw.toString()).commit();
+                String trace = "v5.12 | " + Build.MANUFACTURER + " " + Build.MODEL + " | Android "
+                        + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n\n" + sw;
+                getSharedPreferences("s", MODE_PRIVATE).edit().putString("lastCrash", trace).commit();
+                Intent ci = new Intent(getApplicationContext(), CrashActivity.class);
+                ci.putExtra("trace", trace);
+                ci.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                getApplicationContext().startActivity(ci);
+                Thread.sleep(700);
             } catch (Throwable ignored) { }
-            if (prevHandler != null) prevHandler.uncaughtException(t, e);
+            android.os.Process.killProcess(android.os.Process.myPid());
+            System.exit(10);
         });
         dp = getResources().getDisplayMetrics().density;
         screenW = getResources().getDisplayMetrics().widthPixels;
         sp = getSharedPreferences("s", MODE_PRIVATE);
+        // الوضع الآمن: إن لم يكتمل التشغيل السابق نُعطّل التنبيهات لكسر حلقة الإغلاق
+        boolean safeMode = sp.getBoolean("booting", false);
+        sp.edit().putBoolean("booting", true).commit();
+        if (safeMode) {
+            sp.edit().putInt("notify", 0).commit();
+            try { Notifier.cancel(this); } catch (Throwable ignored) { }
+        }
         cairoB = Typeface.createFromAsset(getAssets(), "fonts/Cairo-800.ttf");
         cairoM = Typeface.createFromAsset(getAssets(), "fonts/Cairo-600.ttf");
         tjR = Typeface.createFromAsset(getAssets(), "fonts/Tajawal-400.ttf");
@@ -255,15 +269,18 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         loadChannels();
-        if (notifyMode > 0) Notifier.ensureScheduled(this);
+        if (notifyMode > 0) {
+            try { Notifier.ensureScheduled(this); }
+            catch (Throwable e) {
+                notifyMode = 0;
+                sp.edit().putInt("notify", 0).apply();
+            }
+        }
         showTab(0);
         renderRegionChips();
         refreshAll(false);
-        String crash = sp.getString("lastCrash", null);
-        if (crash != null) {
-            sp.edit().remove("lastCrash").apply();
-            showCrash(crash);
-        }
+        sp.edit().putBoolean("booting", false).apply();
+        if (safeMode) Toast.makeText(this, "تم تعطيل التنبيهات مؤقتًا بعد إغلاق سابق", Toast.LENGTH_LONG).show();
     }
 
     @Override protected void onResume() {

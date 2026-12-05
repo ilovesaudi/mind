@@ -22,6 +22,8 @@
             android:screenOrientation="fullSensor" />
         <provider android:name=".ExportProvider" android:authorities="link.qatif.live.export"
             android:exported="false" android:grantUriPermissions="true" />
+        <activity android:name=".CrashActivity" android:exported="false" android:process=":crash"
+            android:excludeFromRecents="true" />
         <service android:name=".LiveCheckJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
