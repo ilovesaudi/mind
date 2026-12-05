@@ -105,6 +105,8 @@ public class MainActivity extends Activity {
     String filterRegion = "*"; // "*" الكل، "" غير محددة، وإلا اسم المنطقة
     TextView regionDrop;
     int notifyMode = 0;    // 0 إيقاف، 1 المثبّتة، 2 الكل
+    boolean sortPinned = true;      // قسم «المثبّتة» أولًا
+    boolean previewPinnedOnly;      // المعاينة الصامتة للمثبّتة فقط
     int previewMax = 0;    // عدد المعاينات الحية الصامتة المتزامنة (0 إيقاف)
     final Map<String, LivePlayerView> previews = new HashMap<>();
     final Set<String> usedPreviews = new HashSet<>();
@@ -227,6 +229,8 @@ public class MainActivity extends Activity {
         sortLive = sp.getBoolean("sortLive", true);
         autoMin = sp.getInt("auto", 0);
         previewMax = sp.getInt("preview", 0);
+        sortPinned = sp.getBoolean("sortPinned", true);
+        previewPinnedOnly = sp.getBoolean("previewPin", false);
         notifyMode = sp.getInt("notify", 0);
         filterRegion = sp.getString("filterRegion", "*");
         selRegion = sp.getString("selRegion", "");
@@ -550,18 +554,19 @@ public class MainActivity extends Activity {
         if (changed) render();
     }
 
-    String regionTitle(String v) { return v.isEmpty() ? "غير محددة" : v; }
+    String regionTitle(String v) { return v.equals("★") ? "المثبّتة" : (v.isEmpty() ? "غير محددة" : v); }
 
     void updateRegionDrop() {
         if (regionDrop == null) return;
-        String name = filterRegion.equals("*") ? "الكل" : regionTitle(filterRegion);
+        String name = filterRegion.equals("*") ? "الكل" : (filterRegion.equals("★") ? "⭐ المثبّتة" : regionTitle(filterRegion));
         regionDrop.setText("📍 المنطقة:  " + name + "   ▾");
     }
 
     List<Channel> visibleChannels() {
         if (filterRegion.equals("*")) return channels;
         List<Channel> out = new ArrayList<>();
-        for (Channel c : channels) if (c.region.equals(filterRegion)) out.add(c);
+        boolean pinsOnly = filterRegion.equals("★");
+        for (Channel c : channels) if (pinsOnly ? c.pinned : c.region.equals(filterRegion)) out.add(c);
         return out;
     }
 
@@ -569,6 +574,7 @@ public class MainActivity extends Activity {
     void showRegionMenu(View anchor) {
         List<String> vals = new ArrayList<>();
         vals.add("*");
+        vals.add("★");
         for (String r : regions) vals.add(r);
         for (Channel c : channels) if (!c.region.isEmpty() && !vals.contains(c.region)) vals.add(c.region);
         vals.add("");
@@ -577,10 +583,11 @@ public class MainActivity extends Activity {
         for (String v : vals) {
             int n = 0, live = 0;
             for (Channel c : channels) {
-                if (v.equals("*") || c.region.equals(v)) { n++; if (c.state == LIVE) live++; }
+                boolean match = v.equals("*") || (v.equals("★") ? c.pinned : c.region.equals(v));
+                if (match) { n++; if (c.state == LIVE) live++; }
             }
             if (n == 0 && !v.equals("*") && !v.equals(filterRegion)) continue; // أخفِ المناطق الفارغة
-            String title = (v.equals("*") ? "الكل" : regionTitle(v)) + "  (" + n + (live > 0 ? " · " + live + " مباشر" : "") + ")";
+            String title = (v.equals("*") ? "الكل" : (v.equals("★") ? "⭐ المثبّتة" : regionTitle(v))) + "  (" + n + (live > 0 ? " · " + live + " مباشر" : "") + ")";
             if (v.equals(filterRegion)) title = "✓ " + title;
             pm.getMenu().add(Menu.NONE, shown.size(), shown.size(), title);
             shown.add(v);
@@ -666,13 +673,30 @@ public class MainActivity extends Activity {
             cleanupPreviews();
             return;
         }
-        if (sortLive) {
+        List<Channel> rest = vis;
+        if (sortPinned) {
+            List<Channel> pins = new ArrayList<>(), others = new ArrayList<>();
+            for (Channel c : vis) (c.pinned ? pins : others).add(c);
+            if (!pins.isEmpty()) {
+                addSection("⭐ المثبّتة", GOLD);
+                List<Channel> ordered = new ArrayList<>();
+                if (sortLive) {
+                    for (Channel c : pins) if (c.state == LIVE) ordered.add(c);
+                    for (Channel c : pins) if (c.state != LIVE) ordered.add(c);
+                } else ordered = pins;
+                addGrid(ordered);
+            }
+            rest = others;
+        }
+        if (rest.isEmpty()) {
+            // كل القنوات الظاهرة مثبّتة وقد عُرضت
+        } else if (sortLive) {
             List<Channel> live = new ArrayList<>(), off = new ArrayList<>();
-            for (Channel c : vis) (c.state == LIVE ? live : off).add(c);
+            for (Channel c : rest) (c.state == LIVE ? live : off).add(c);
             if (!live.isEmpty()) { addSection("مباشر الآن", RED2); addGrid(pinnedFirst(live)); }
             if (!off.isEmpty()) { addSection("لا يوجد بث", Color.parseColor("#666670")); addGrid(pinnedFirst(off)); }
         } else {
-            addGrid(pinnedFirst(vis));
+            addGrid(pinnedFirst(rest));
         }
         cleanupPreviews();
     }
@@ -751,7 +775,7 @@ public class MainActivity extends Activity {
             f.addView(iv, new FrameLayout.LayoutParams(-1, -1));
 
             boolean preview = vid != null && previewMax > 0 && previewUsed < previewMax
-                    && !noEmbed.contains(vid);
+                    && !noEmbed.contains(vid) && (!previewPinnedOnly || c.pinned);
             if (preview) {
                 previewUsed++;
                 usedPreviews.add(vid);
@@ -985,16 +1009,22 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2);
         pl.topMargin = px(14);
         panel.addView(optRow("المباشر أولًا", "رفع القنوات التي لديها بث للأعلى", makeToggle()), new LinearLayout.LayoutParams(-1, -2));
+        panel.addView(optRow("المثبّتة أولًا", "قسم «⭐ المثبّتة» في أعلى شاشة البث", makeToggleFor(() -> sortPinned, v -> {
+            sortPinned = v;
+            sp.edit().putBoolean("sortPinned", v).apply();
+            renderGrid();
+        })), new LinearLayout.LayoutParams(-1, -2));
         Seg autoSeg = new Seg(new String[]{"إيقاف", "3 د", "5 د"}, autoMin == 3 ? 1 : (autoMin == 5 ? 2 : 0), i -> {
             autoMin = i == 1 ? 3 : (i == 2 ? 5 : 0);
             sp.edit().putInt("auto", autoMin).apply();
             scheduleAuto();
         });
         panel.addView(optRow("تحديث تلقائي", "أثناء فتح التطبيق", autoSeg.view), new LinearLayout.LayoutParams(-1, -2));
-        Seg prevSeg = new Seg(new String[]{"إيقاف", "2", "4"},
-                previewMax == 4 ? 2 : (previewMax == 2 ? 1 : 0), i -> {
-            previewMax = i == 2 ? 4 : (i == 1 ? 2 : 0);
-            sp.edit().putInt("preview", previewMax).apply();
+        Seg prevSeg = new Seg(new String[]{"إيقاف", "المثبّتة ★", "2", "4"},
+                previewMax == 0 ? 0 : (previewPinnedOnly ? 1 : (previewMax == 2 ? 2 : 3)), i -> {
+            previewPinnedOnly = i == 1;
+            previewMax = i == 0 ? 0 : (i == 1 ? 4 : (i == 2 ? 2 : 4));
+            sp.edit().putInt("preview", previewMax).putBoolean("previewPin", previewPinnedOnly).apply();
             renderGrid();
         });
         Seg notifSeg = new Seg(new String[]{"إيقاف", "المثبّتة ★", "الكل"}, notifyMode, i -> setNotifyMode(i));
@@ -1048,6 +1078,14 @@ public class MainActivity extends Activity {
     }
 
     View makeToggle() {
+        return makeToggleFor(() -> sortLive, v -> {
+            sortLive = v;
+            sp.edit().putBoolean("sortLive", v).apply();
+            renderGrid();
+        });
+    }
+
+    View makeToggleFor(final java.util.function.BooleanSupplier get, final java.util.function.Consumer<Boolean> set) {
         final FrameLayout track = new FrameLayout(this);
         final View knob = new View(this);
         GradientDrawable kg = new GradientDrawable();
@@ -1059,17 +1097,16 @@ public class MainActivity extends Activity {
         track.addView(knob, kl);
         track.setLayoutParams(new LinearLayout.LayoutParams(px(40), px(22)));
         final Runnable paint = () -> {
-            track.setBackground(box(sortLive ? RED : Color.parseColor("#33333A"), 12, 0));
+            boolean on = get.getAsBoolean();
+            track.setBackground(box(on ? RED : Color.parseColor("#33333A"), 12, 0));
             FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) knob.getLayoutParams();
-            p.gravity = Gravity.CENTER_VERTICAL | (sortLive ? Gravity.RIGHT : Gravity.LEFT);
+            p.gravity = Gravity.CENTER_VERTICAL | (on ? Gravity.RIGHT : Gravity.LEFT);
             knob.setLayoutParams(p);
         };
         paint.run();
         track.setOnClickListener(v -> {
-            sortLive = !sortLive;
-            sp.edit().putBoolean("sortLive", sortLive).apply();
+            set.accept(!get.getAsBoolean());
             paint.run();
-            renderGrid();
         });
         return track;
     }
