@@ -33,7 +33,7 @@ public class PlayerActivity extends Activity {
     LivePlayerView player;
     FrameLayout holder;
     ScrollView panel;
-    TextView nameTv, titleTv, regionTv, errorTv, backBtn, rotBtn, pipBtn;
+    TextView nameTv, titleTv, regionTv, errorTv, backBtn, rotBtn, pipBtn, starBtn, othersBtn, othersLbl;
     boolean wasInPip;
     LinearLayout othersBox;
     float dp;
@@ -147,8 +147,18 @@ public class PlayerActivity extends Activity {
         acts.addView(actionBtn("فتح في يوتيوب", true, v -> openYoutube()));
         col.addView(acts);
 
+        LinearLayout acts2 = new LinearLayout(this);
+        acts2.setOrientation(LinearLayout.HORIZONTAL);
+        acts2.setPadding(0, 0, 0, px(6));
+        starBtn = (TextView) actionBtn("☆ مفضلة", false, v -> togglePin());
+        othersBtn = (TextView) actionBtn("☰ القنوات الأخرى", false, v -> toggleOthers());
+        acts2.addView(starBtn);
+        acts2.addView(othersBtn);
+        col.addView(acts2);
+
         TextView lbl = tv("قنوات أخرى مباشرة", 12, MainActivity.MUT, tjM);
         lbl.setPadding(px(2), px(16), 0, px(8));
+        othersLbl = lbl;
         col.addView(lbl);
         othersBox = new LinearLayout(this);
         othersBox.setOrientation(LinearLayout.VERTICAL);
@@ -183,6 +193,8 @@ public class PlayerActivity extends Activity {
         regionTv.setVisibility(it.region.isEmpty() ? View.GONE : View.VISIBLE);
         errorTv.setVisibility(View.GONE);
         player.play(it.videoId);
+        starBtn.setText(it.pinned ? "★ في المفضلة" : "☆ مفضلة");
+        applyOthers();
         othersBox.removeAllViews();
         for (int k = 0; k < items.size(); k++) {
             if (k == i) continue;
@@ -197,6 +209,28 @@ public class PlayerActivity extends Activity {
             r.setOnClickListener(v -> select(idx));
             othersBox.addView(r);
         }
+    }
+
+    boolean showOthers() {
+        return getSharedPreferences("s", MODE_PRIVATE).getBoolean("showOthers", true);
+    }
+
+    void applyOthers() {
+        boolean on = showOthers();
+        othersLbl.setVisibility(on ? View.VISIBLE : View.GONE);
+        othersBox.setVisibility(on ? View.VISIBLE : View.GONE);
+        othersBtn.setText(on ? "☰ إخفاء القنوات الأخرى" : "☰ عرض القنوات الأخرى");
+    }
+
+    void toggleOthers() {
+        getSharedPreferences("s", MODE_PRIVATE).edit().putBoolean("showOthers", !showOthers()).apply();
+        applyOthers();
+    }
+
+    void togglePin() {
+        MainActivity.LiveItem it = items.get(index);
+        it.pinned = MainActivity.togglePin(this, it.src);
+        starBtn.setText(it.pinned ? "★ في المفضلة" : "☆ مفضلة");
     }
 
     void share() {

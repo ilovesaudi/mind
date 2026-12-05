@@ -114,7 +114,8 @@ public class MainActivity extends Activity {
     static List<LiveItem> liveItems = new ArrayList<>();
 
     static class LiveItem {
-        String name = "", region = "", title = "", url = "", videoId = "";
+        String name = "", region = "", title = "", url = "", videoId = "", src = "";
+        boolean pinned;
     }
 
     interface IntCb { void on(int i); }
@@ -191,6 +192,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        final Thread.UncaughtExceptionHandler prevHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try {
+                java.io.StringWriter sw = new java.io.StringWriter();
+                e.printStackTrace(new java.io.PrintWriter(sw));
+                getSharedPreferences("s", MODE_PRIVATE).edit().putString("lastCrash", sw.toString()).commit();
+            } catch (Throwable ignored) { }
+            if (prevHandler != null) prevHandler.uncaughtException(t, e);
+        });
         dp = getResources().getDisplayMetrics().density;
         screenW = getResources().getDisplayMetrics().widthPixels;
         sp = getSharedPreferences("s", MODE_PRIVATE);
@@ -249,11 +259,17 @@ public class MainActivity extends Activity {
         showTab(0);
         renderRegionChips();
         refreshAll(false);
+        String crash = sp.getString("lastCrash", null);
+        if (crash != null) {
+            sp.edit().remove("lastCrash").apply();
+            showCrash(crash);
+        }
     }
 
     @Override protected void onResume() {
         super.onResume();
         scheduleAuto();
+        syncPins();
         if (tab == 0) setPreviewsActive(true);
     }
     @Override protected void onPause() {
@@ -294,6 +310,7 @@ public class MainActivity extends Activity {
             if (v == null) continue;
             LiveItem it = new LiveItem();
             it.name = x.label(); it.region = x.region; it.title = x.title; it.url = x.url; it.videoId = v;
+            it.src = x.src; it.pinned = x.pinned;
             if (x == c) idx = list.size();
             list.add(it);
         }
@@ -419,24 +436,34 @@ public class MainActivity extends Activity {
         return box;
     }
 
+    Seg notifSegRef;
+
     void setNotifyMode(int m) {
-        notifyMode = m;
-        sp.edit().putInt("notify", m).apply();
-        if (m > 0) {
-            if (Build.VERSION.SDK_INT >= 33 && !Notifier.canNotify(this))
-                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77);
-            Notifier.ensureChannel(this);
-            // خط أساس: ما هو مباشر الآن لا يُنبَّه عنه
-            Set<String> base = new HashSet<>();
-            for (Channel c : channels) {
-                String v = c.state == LIVE ? videoId(c.url) : null;
-                if (v != null) base.add(c.src + "\t" + v);
+        try {
+            notifyMode = m;
+            sp.edit().putInt("notify", m).apply();
+            if (m > 0) {
+                if (Build.VERSION.SDK_INT >= 33 && !Notifier.canNotify(this))
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77);
+                Notifier.ensureChannel(this);
+                // خط أساس: ما هو مباشر الآن لا يُنبَّه عنه
+                Set<String> base = new HashSet<>();
+                for (Channel c : channels) {
+                    String v = c.state == LIVE ? videoId(c.url) : null;
+                    if (v != null) base.add(c.src + "\t" + v);
+                }
+                sp.edit().putStringSet("liveSet", base).apply();
+                Notifier.schedule(this);
+                Toast.makeText(this, "تم تفعيل التنبيهات", Toast.LENGTH_SHORT).show();
+            } else {
+                Notifier.cancel(this);
             }
-            sp.edit().putStringSet("liveSet", base).apply();
-            Notifier.schedule(this);
-            Toast.makeText(this, "تم تفعيل التنبيهات", Toast.LENGTH_SHORT).show();
-        } else {
-            Notifier.cancel(this);
+        } catch (Throwable e) {
+            notifyMode = 0;
+            sp.edit().putInt("notify", 0).apply();
+            if (notifSegRef != null) notifSegRef.select(0);
+            Toast.makeText(this, "تعذر تفعيل التنبيهات: " + e.getClass().getSimpleName()
+                    + " — " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -450,6 +477,60 @@ public class MainActivity extends Activity {
         List<String[]> t = new ArrayList<>();
         t.add(new String[]{"تنبيه تجريبي", "القطيف", "هكذا سيظهر تنبيه بدء البث"});
         Notifier.notifyNew(this, t);
+    }
+
+    /** تقرير آخر إغلاق مفاجئ: يظهر عند فتح التطبيق ليُرسل للمطوّر. */
+    void showCrash(final String trace) {
+        TextView t = tv(trace.length() > 1800 ? trace.substring(0, 1800) : trace, 11, TXT, tjR);
+        t.setTextIsSelectable(true);
+        t.setPadding(px(16), px(8), px(16), px(8));
+        t.setTextDirection(View.TEXT_DIRECTION_LTR);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(t);
+        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("حدث إغلاق مفاجئ سابقًا")
+                .setView(sv)
+                .setPositiveButton("نسخ التقرير", (d, w) -> {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("crash", trace));
+                    Toast.makeText(this, "تم النسخ، أرسله للمطوّر", Toast.LENGTH_LONG).show();
+                })
+                .setNegativeButton("إغلاق", null)
+                .show();
+    }
+
+    /** يغيّر حالة التثبيت (المفضلة) في الإعدادات من أي شاشة. */
+    static boolean togglePin(Context ctx, String src) {
+        SharedPreferences prefs = ctx.getSharedPreferences("s", Context.MODE_PRIVATE);
+        StringBuilder sb = new StringBuilder();
+        boolean result = false;
+        for (String line : prefs.getString("list3", "").split("\n")) {
+            if (line.isEmpty()) continue;
+            String[] f = line.split("\t", -1);
+            if (f[0].equalsIgnoreCase(src)) {
+                String[] g = new String[6];
+                for (int i = 0; i < 6; i++) g[i] = i < f.length ? f[i] : ((i == 4 || i == 5) ? "0" : "");
+                g[4] = g[4].equals("1") ? "0" : "1";
+                result = g[4].equals("1");
+                f = g;
+            }
+            sb.append(TextUtils.join("\t", f)).append('\n');
+        }
+        prefs.edit().putString("list3", sb.toString()).apply();
+        return result;
+    }
+
+    void syncPins() {
+        boolean changed = false;
+        for (String line : sp.getString("list3", "").split("\n")) {
+            String[] f = line.split("\t", -1);
+            if (f.length <= 4) continue;
+            boolean pin = f[4].equals("1");
+            for (Channel c : channels) {
+                if (c.src.equalsIgnoreCase(f[0]) && c.pinned != pin) { c.pinned = pin; changed = true; }
+            }
+        }
+        if (changed) render();
     }
 
     String regionTitle(String v) { return v.isEmpty() ? "غير محددة" : v; }
@@ -749,6 +830,13 @@ public class MainActivity extends Activity {
             sl.setMarginStart(px(6));
             meta.addView(sh, sl);
         }
+        int ss = px(mode == 0 ? 24 : 32);
+        TextView star = tv(c.pinned ? "★" : "☆", mode == 0 ? 15 : 19, c.pinned ? GOLD : MUT, tjB);
+        star.setGravity(Gravity.CENTER);
+        star.setOnClickListener(v -> { c.pinned = !c.pinned; save(); render(); });
+        LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(ss, ss);
+        stl.setMarginStart(px(4));
+        meta.addView(star, stl);
         cell.addView(meta, new LinearLayout.LayoutParams(-1, -2));
         return cell;
     }
@@ -893,6 +981,7 @@ public class MainActivity extends Activity {
             renderGrid();
         });
         Seg notifSeg = new Seg(new String[]{"إيقاف", "المثبّتة ★", "الكل"}, notifyMode, i -> setNotifyMode(i));
+        notifSegRef = notifSeg;
         panel.addView(optRow("تنبيه عند بدء البث", "فحص كل 15 دقيقة تقريبًا في الخلفية", notifSeg.view),
                 new LinearLayout.LayoutParams(-1, -2));
         TextView testBtn = tv("إرسال", 13, GOLD, tjB);
