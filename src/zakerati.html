@@ -173,6 +173,11 @@ button.brand:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .subchip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-inline-start:6px;white-space:nowrap}
 .mact.subtog svg{transition:transform .15s}.mact.subtog.off svg{transform:rotate(90deg)}
 .nbk.sub{min-height:96px;border-style:dashed}.nbk.sub .nbup{font-size:11px;color:#3a3a3a;opacity:.8}
+.smchip{align-self:flex-start;margin:2px 0 4px;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border:0;border-radius:999px;background:rgba(255,255,255,.75);color:#1d1a10;font:700 12px var(--font);cursor:pointer}
+.smchip .car{transition:transform .15s}.smchip.off .car{transform:rotate(90deg)}
+.sm-pop{position:fixed;z-index:60;min-width:240px;max-width:min(92vw,340px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:8px;direction:rtl}
+.sm-pop h4{margin:4px 8px 6px;font-size:13px;color:var(--muted);font-weight:600}.sm-pop button{display:flex;align-items:center;gap:8px;width:100%;padding:11px 10px;border:0;background:none;border-radius:10px;font:600 15px var(--font);color:var(--ink);text-align:start;cursor:pointer}.sm-pop button:hover{background:var(--accent-soft)}
+.sm-pop button small{color:var(--muted);font-weight:400;margin-inline-start:auto;font-size:12px}.sm-pop .up{color:var(--accent)}
 .bdg.subb{width:auto;min-width:24px;gap:2px;padding:0 3px}.bdg.subb b{font-size:11px;font-weight:700}
 .fbar.nb.sub span{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mopen{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;text-align:start;cursor:pointer;padding:4px;border-radius:14px}
@@ -1244,8 +1249,8 @@ function migrateOld() { // the single map saved by the earlier prototype
     return true;
   } catch (e) { return false; }
 }
-function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; if (p && Array.isArray(p.hh)) homeHide = new Set(p.hh.filter(k => typeof k === 'string').slice(0, 20)); } catch (e) {} }
-function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false, hh: [...homeHide] })); } catch (e) {} }
+function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; if (p && (p.sm === 'cards' || p.sm === 'badge')) homeSub = p.sm; if (p && Array.isArray(p.hh)) homeHide = new Set(p.hh.filter(k => typeof k === 'string').slice(0, 20)); } catch (e) {} }
+function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false, sm: homeSub, hh: [...homeHide] })); } catch (e) {} }
 function touchMap(m) { if (viewing) return; if (!m.ct) m.ct = m.updatedAt || Date.now(); m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; persistLib(); schedulePush(); updateSyncUI(); }
 function setFolderList(list) { lib.folders = cleanFolders(list); lib.foldersT = Date.now(); lib.metaDirty = true; persistLib(); schedulePush(); }
 const allFolders = () => { const ord = lib.folders || [], ex = [...new Set(Object.values(lib.maps).map(m => m.folder).filter(f => f && !ord.includes(f)))].sort((a, b) => a.localeCompare(b, 'ar')); return [...new Set([...ord, ...ex])]; }; // the order the user arranged, then folders that only maps mention
@@ -5138,8 +5143,11 @@ function libSnippet(m) {
 let libView = 'list'; try { libView = localStorage.getItem('zakerati.libview') === 'grid' ? 'grid' : 'list'; } catch (_) {}
 function libGridHtml(recs, noSlots, hm) { // the notebook index: a card per map, empty slots to start a new one
   const hash = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h; }, fol = allFolders();
-  const cards = (hm ? recs.map(m => ({ m, depth: 0 })) : libTreeRows(recs)).map(({ m, depth }) => { const nodes = 1 + countAll(m.id === lib.current ? state.tree : m.tree), sc = subCount(m.id), ci = m.folder && fol.includes(m.folder) ? fol.indexOf(m.folder) : hash(m.id), th = (TEMPLATES[m.template] || TEMPLATES.radial).thumb;
-    return `<div class="nbk${parOf(m) ? ' sub' : ''}" role="button" tabindex="0" ${hm ? 'data-hmap' : 'data-open'}="${esc(m.id)}" style="--nb:${m.nc || NBK[ci % NBK.length]}"><b>${esc(m.title || 'بدون عنوان')}</b>${parOf(m) && !hm ? `<span class="nbup">↳ ${esc(parOf(m).title || 'بدون عنوان')}</span>` : ''}<span class="nbm"><span>${nodes} عقدة${sc ? ' · ' + sc + ' فرعية' : ''}${m.folder ? ' · ' + esc(m.folder) : ''}</span></span><svg class="nbt" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${th}</svg><button type="button" class="nbo" ${hm ? 'data-horg' : 'data-org'}="${esc(m.id)}" aria-label="تنظيم وخيارات">${ic('dots', 16)}</button></div>`; });
+  const colOf = m => { const r = ancestors(m)[0] || m, ci = r.folder && fol.includes(r.folder) ? fol.indexOf(r.folder) : hash(r.id); return r.nc || NBK[ci % NBK.length]; }; // a sub-map wears its top parent's colour
+  const hmRows = () => { const out = [], add = (m, d) => { out.push({ m, depth: d }); if (homeSub === 'cards' && homeSubOpen.has(m.id) && d < 9) subsOf(m.id).forEach(c => add(c, d + 1)); }; recs.forEach(m => add(m, 0)); return out; };
+  const cards = (hm ? hmRows() : libTreeRows(recs)).map(({ m, depth }) => { const nodes = 1 + countAll(m.id === lib.current ? state.tree : m.tree), sc = subCount(m.id), th = (TEMPLATES[m.template] || TEMPLATES.radial).thumb, pr = parOf(m);
+    const chip = hm && sc ? (homeSub === 'cards' ? `<button type="button" class="smchip${homeSubOpen.has(m.id) ? '' : ' off'}" data-hsub="${esc(m.id)}" aria-expanded="${homeSubOpen.has(m.id)}" aria-label="الخرائط الفرعية">${ic('nest', 13)}<span>${sc} فرعية</span><svg class="car" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>` : `<button type="button" class="smchip" data-hsubpop="${esc(m.id)}" aria-label="الخرائط الفرعية">${ic('nest', 13)}<span>${sc} فرعية</span></button>`) : '';
+    return `<div class="nbk${pr ? ' sub' : ''}" role="button" tabindex="0" ${hm ? 'data-hmap' : 'data-open'}="${esc(m.id)}" style="--nb:${colOf(m)}"><b>${esc(m.title || 'بدون عنوان')}</b>${pr ? `<span class="nbup">↳ ${esc(pr.title || 'بدون عنوان')}</span>` : ''}${chip}<span class="nbm"><span>${nodes} عقدة${sc && !chip ? ' · ' + sc + ' فرعية' : ''}${m.folder ? ' · ' + esc(m.folder) : ''}</span></span><svg class="nbt" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${th}</svg><button type="button" class="nbo" ${hm ? 'data-horg' : 'data-org'}="${esc(m.id)}" aria-label="تنظيم وخيارات">${ic('dots', 16)}</button></div>`; });
   const empties = noSlots ? 0 : 4 + (4 - cards.length % 4) % 4; for (let i = 0; i < empties; i++) cards.push('<button type="button" class="nbk nbe" data-newslot aria-label="خريطة جديدة">＋</button>');
   return cards.join('');
 }
@@ -5331,6 +5339,7 @@ const isBlankTree = t => !!t && !(t.children || []).length && (!t.text || !t.tex
 const hsv = (p, s = 22, w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const H_FOLDER = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.4h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>';
 const HOME_BLOCKS = [['count', 'عدد الخرائط ونموّها'], ['tiles', 'بطاقات الأرقام (عقد، مجلدات، روابط، مهام)'], ['activity', 'نشاط الأسبوع'], ['templates', 'القوالب المفضلة'], ['folders', 'المجلدات'], ['recent', 'أحدث الخرائط'], ['foot', 'شريط النسخة الاحتياطية']];
+let homeSub = 'cards', homeSubOpen = new Set(), homeSubPop = null; // sub-maps on the coloured cards: 'cards' = small cards beside the parent (folded until the chip is tapped), 'badge' = a chip that opens a small list
 let homeHide = new Set(), homeNewF = false, homeRen = false, homeFDel = false, homeOpen = new Set(); // homeOpen: folder groups opened on the home screen (all closed when you arrive)
 const homeShow = k => !homeHide.has(k);
 function homeData() {
@@ -5406,17 +5415,26 @@ function renderHome() {
     ${homeShow('folders') ? `<div class="hm-h" style="margin-top:14px"><h2>المجلدات</h2><span>${fol.length} مجلد · ${maps.length} خريطة</span><div class="hm-hb">${hgroups.length ? `<button type="button" data-hgall>${anyClosed ? 'توسيع الكل' : 'طيّ الكل'}</button>` : ''}<button type="button" data-hfnew>+ مجلد</button></div></div>${newRow}<div class="hm-groups">${groupHtml}</div>` : ''}
     ${homeShow('foot') ? foot : ''}
   </div>`;
+  showHomeSubPop();
   if (homeNewF) { const i = $('#hmFN'); if (i) i.focus(); } if (homeRen) { const i = $('#hmFR'); if (i) { i.focus(); i.select(); } }
+}
+function closeHomeSubPop() { homeSubPop = null; const o = document.querySelector('.sm-pop'); if (o) o.remove(); }
+function showHomeSubPop() { // the small list of sub-maps under a parent card (the «شارة وقائمة» choice)
+  const old = document.querySelector('.sm-pop'); if (old) old.remove(); const m = homeSubPop && lib.maps[homeSubPop], chip = m && document.querySelector(`#home [data-hsubpop="${CSS.escape(homeSubPop)}"]`); if (!m || !chip) { homeSubPop = null; return; }
+  const r = chip.getBoundingClientRect(), pop = document.createElement('div'); pop.className = 'sm-pop'; pop.setAttribute('role', 'menu');
+  pop.innerHTML = `<h4>الخرائط الفرعية لـ «${esc(m.title || 'بدون عنوان')}»</h4>` + subsOf(m.id).map(c => `<button type="button" role="menuitem" data-hmap="${esc(c.id)}">${ic('nest', 18)}<span>${esc(c.title || 'بدون عنوان')}</span><small>${1 + countAll(c.tree)} عقدة</small></button>`).join('') + `<button type="button" class="up" role="menuitem" data-hmap="${esc(m.id)}"><span>فتح الخريطة الأم ‹</span></button>`;
+  pop.addEventListener('click', e => { const b = e.target.closest('[data-hmap]'); if (b) { const id = b.dataset.hmap; closeHomeSubPop(); openMap(id, true); } });
+  document.body.append(pop); const w = pop.offsetWidth, h = pop.offsetHeight; let x = Math.min(Math.max(8, r.right - w), window.innerWidth - w - 8), y = r.bottom + 6; if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6); pop.style.left = x + 'px'; pop.style.top = y + 'px';
 }
 function scheduleHome() { scheduleTasks(); if (!homeOn || homeRaf) return; homeRaf = requestAnimationFrame(() => { homeRaf = 0; if (homeOn) { const y = $('#home').scrollTop; renderHome(); $('#home').scrollTop = y; } }); }
 const homeFlag = v => { try { if (v) sessionStorage.setItem('zakerati.view', 'home'); else sessionStorage.removeItem('zakerati.view'); } catch (_) {} }; // a reload on the home screen comes back to it
 function showHome() {
-  closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
+  closeHomeSubPop(); closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
   const c = lib.maps[lib.current]; if (c && c.tmp) { const other = topRecent()[0]; if (other) openMap(other.id, false, true, true); } // an untouched new map is simply dropped (openMap removes it)
   homeOn = true; homeFlag(true); homeFolder = null; homeRen = homeFDel = homeNewF = false; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = homeScroll; homeScroll = 0; persistLib(); // the folder groups keep the state they had when you left (they start folded only when the site is opened)
 }
 let homeScroll = 0;
-function hideHome() { if (!homeOn) return; homeScroll = $('#home').scrollTop; homeOn = false; homeFlag(false); $('#home').hidden = true; $('#app').classList.remove('homeon'); }
+function hideHome() { closeHomeSubPop(); if (!homeOn) return; homeScroll = $('#home').scrollTop; homeOn = false; homeFlag(false); $('#home').hidden = true; $('#app').classList.remove('homeon'); }
 function newBlankMap(folder) { // the new map is temporary: it is kept only once something is written in it
   const c = lib.maps[lib.current]; if (c && !c.tmp) lib.lastReal = c.id;
   const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; if (folder) r.folder = folder; openMap(r.id, true); select('root'); setTimeout(() => startEdit('root', true), 120);
@@ -5431,17 +5449,20 @@ function homeRenameFolder() { const i = $('#hmFR'), name = cleanName(i && i.valu
 function homeDeleteFolder() { const name = homeFolder; Object.values(lib.maps).forEach(m => { if (m.folder === name) { m.folder = ''; touchMap(m); } }); setFolderList((lib.folders || []).filter(f => f !== name)); homeFolder = null; homeFDel = false; renderHome(); toast('حُذف المجلد وبقيت خرائطه'); }
 /* choose which blocks the home screen shows */
 function openHomeOpt() {
-  $('#hoBody').innerHTML = HOME_BLOCKS.map(([k, t]) => `<div class="srow"><label>${t}</label><button type="button" class="tgl${homeShow(k) ? ' on' : ''}" data-hok="${k}" aria-pressed="${homeShow(k)}"><i></i></button></div>`).join('') + '<div class="srow"><button type="button" class="cact" id="hoReset">إظهار الكل</button></div>';
+  $('#hoBody').innerHTML = HOME_BLOCKS.map(([k, t]) => `<div class="srow"><label>${t}</label><button type="button" class="tgl${homeShow(k) ? ' on' : ''}" data-hok="${k}" aria-pressed="${homeShow(k)}"><i></i></button></div>`).join('') + `<div class="sgrp">الخرائط الفرعية في البطاقات الملونة</div><div class="srow">${seg([['cards', 'بطاقات بجانب الأم'], ['badge', 'شارة وقائمة']], homeSub, 'data-hsm')}</div><div class="sdesc">«بطاقات بجانب الأم»: تظهر الأبناء بطاقات أصغر بجانب الأم عند لمس شارتها (وتبدأ مطوية). «شارة وقائمة»: شارة على بطاقة الأم تفتح قائمة صغيرة بالأبناء، فتبقى الشبكة كما هي.</div>` + '<div class="srow"><button type="button" class="cact" id="hoReset">إظهار الكل</button></div>';
   openSheet('shHomeOpt');
 }
 function saveHomeOpt() { savePref(); renderHome(); }
 function bindHome() {
-  $('#hoBody').addEventListener('click', e => { const b = e.target.closest('[data-hok]'); if (b) { const k = b.dataset.hok; if (homeHide.has(k)) homeHide.delete(k); else homeHide.add(k); saveHomeOpt(); openHomeOpt(); return; } if (e.target.closest('#hoReset')) { homeHide.clear(); saveHomeOpt(); openHomeOpt(); } });
-  $('#xHo').onclick = closeSheets;
+  $('#hoBody').addEventListener('click', e => { const sm = e.target.closest('[data-hsm]'); if (sm) { homeSub = sm.dataset.hsm === 'badge' ? 'badge' : 'cards'; homeSubPop = null; saveHomeOpt(); openHomeOpt(); return; } const b = e.target.closest('[data-hok]'); if (b) { const k = b.dataset.hok; if (homeHide.has(k)) homeHide.delete(k); else homeHide.add(k); saveHomeOpt(); openHomeOpt(); return; } if (e.target.closest('#hoReset')) { homeHide.clear(); saveHomeOpt(); openHomeOpt(); } });
+  $('#xHo').onclick = closeSheets; $('#home').addEventListener('scroll', () => { if (homeSubPop) closeHomeSubPop(); }, { passive: true });
   $('#home').addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.target.id === 'hmFN') { e.preventDefault(); homeAddFolder(); } else if (e.target.id === 'hmFR') { e.preventDefault(); homeRenameFolder(); } else if (e.target.matches('.hm-map,.nbk[data-hmap]')) { e.preventDefault(); openMap(e.target.dataset.hmap, true); } } else if (e.key === 'Escape' && (homeNewF || homeRen)) { homeNewF = homeRen = false; renderHome(); } });
   $('#bClose').onclick = showHome;
   $('#home').addEventListener('click', e => {
     const q = a => e.target.closest(a); let b;
+    if (homeSubPop && !q('.sm-pop')) { closeHomeSubPop(); if (q('[data-hsubpop]')) return; }
+    if ((b = q('[data-hsub]'))) { const k = b.dataset.hsub; if (homeSubOpen.has(k)) homeSubOpen.delete(k); else homeSubOpen.add(k); const y = $('#home').scrollTop; renderHome(); $('#home').scrollTop = y; return; }
+    if ((b = q('[data-hsubpop]'))) { homeSubPop = b.dataset.hsubpop; const y = $('#home').scrollTop; renderHome(); $('#home').scrollTop = y; return; }
     if ((b = q('[data-horg]'))) { e.stopPropagation(); openOrg(b.dataset.horg); return; }
     if ((b = q('[data-hg]'))) { const k = b.dataset.hg; if (homeOpen.has(k)) homeOpen.delete(k); else homeOpen.add(k); homeRen = homeFDel = false; renderHome(); return; }
     if (q('[data-hgall]')) { const ks = [...allFolders().map(f => 'f:' + f), 'f:']; if (ks.some(k => !homeOpen.has(k))) ks.forEach(k => homeOpen.add(k)); else homeOpen.clear(); homeRen = homeFDel = false; renderHome(); return; }
