@@ -169,6 +169,12 @@ button.brand:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .mlist{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border:1px solid var(--line);border-radius:18px;padding:6px;background:var(--surface)}
 .mrow.cur{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.mrow.sub{margin-inline-start:calc(var(--d,1)*22px);border-style:dashed;position:relative}.mrow.sub::before{content:"";position:absolute;inset-inline-start:-14px;top:-8px;height:calc(50% + 8px);width:10px;border-inline-start:2px solid var(--line);border-bottom:2px solid var(--line);border-end-start-radius:8px;pointer-events:none}
+.subchip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-inline-start:6px;white-space:nowrap}
+.mact.subtog svg{transition:transform .15s}.mact.subtog.off svg{transform:rotate(90deg)}
+.nbk.sub{min-height:96px;border-style:dashed}.nbk.sub .nbup{font-size:11px;color:#3a3a3a;opacity:.8}
+.bdg.subb{width:auto;min-width:24px;gap:2px;padding:0 3px}.bdg.subb b{font-size:11px;font-weight:700}
+.fbar.nb.sub span{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mopen{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;text-align:start;cursor:pointer;padding:4px;border-radius:14px}
 .mth{flex:none;width:72px;border:1px solid var(--line);border-radius:11px;background:var(--bg);padding:3px 5px;color:var(--ink)}
 .mth svg{display:block;width:100%;height:auto}
@@ -904,7 +910,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 
   <div class="resume" id="resume" hidden role="navigation" aria-label="متابعة العمل"></div>
 
-  <div class="fbar nb" id="nbar" hidden role="status"><button id="nbBack" type="button"></button><span>إلى</span><b id="nbT"></b></div>
+  <div class="fbar nb" id="nbar" hidden role="status"><button id="nbBack" type="button"></button><span id="nbS">إلى</span><b id="nbT"></b></div>
   <div class="mlpop" id="mlpop" hidden role="menu"></div>
   <div class="fbar" id="fbar" hidden role="status"><span>تركيز</span><b id="fbT"></b><button id="fbImg" type="button" aria-label="تصدير هذه العقدة كصورة">صورة ⤓</button><button id="fbUp" type="button">الأب</button><button id="fbX" type="button" aria-label="الخروج من التركيز">خروج ✕</button></div>
 
@@ -996,6 +1002,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <div class="grab"></div>
     <div class="sh-h"><h2 id="orgT">تنظيم الخريطة</h2><button class="ib" aria-label="إغلاق" id="xOrg"></button></div>
     <div class="sh-b">
+      <div id="orgPar"></div>
       <div class="lab" style="margin-bottom:8px">لون البطاقة</div>
       <div class="ocols" id="orgColors"></div>
       <div class="lab" style="margin:14px 0 8px">المجلد</div>
@@ -1109,6 +1116,7 @@ const IC = {
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   up:'<path d="m6 15 6-6 6 6"/>',
   down:'<path d="m6 9 6 6 6-6"/>',
+  nest:'<rect x="3" y="3" width="18" height="18" rx="3"/><rect x="7" y="8" width="10" height="9" rx="2"/><path d="M12 11v3M10.5 12.5h3"/>',
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   cut:'<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8 7.6 20 17M8 16.4 20 7"/>',
   paste:'<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V4h6v1M9 11h6M9 15h4"/>',
@@ -1180,7 +1188,19 @@ let viewing = false; const SHARE_ID = ((/^#s\/([A-Za-z0-9_-]{10,64})$/.exec(loca
 const PREF = 'zakerati.pref', clone = o => JSON.parse(JSON.stringify(o));
 const newId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const usedAt = m => m.ct || m.updatedAt || 0; // when the map was last really worked on — colour, tag and folder changes do not count
-const byRecent = () => Object.values(lib.maps).filter(m => !m.tmp).sort((x, y) => usedAt(y) - usedAt(x));
+const byRecent = () => Object.values(lib.maps).filter(m => !m.tmp).sort((x, y) => usedAt(y) - usedAt(x)); // every map, sub-maps included (backup, export, sync)
+/* ---------- sub-maps: a map that belongs to a node of another map (par = { m: parent map id, n: node id }); it is a normal record, just nested under its parent everywhere ---------- */
+const cleanPar = o => o && typeof o === 'object' && typeof o.m === 'string' && o.m && typeof o.n === 'string' && o.n ? { m: o.m.slice(0, 64), n: o.n.slice(0, 64) } : undefined;
+const parOf = m => { // the parent record, or null (a top-level map; also when the parent is gone, so the child just shows as a normal map)
+  if (!m || !m.par) return null; const p = lib.maps[m.par.m]; if (!p || p.tmp || p.id === m.id) return null;
+  let x = p, k = 0; while (x && x.par && k++ < 60) { if (x.par.m === m.id) return null; x = lib.maps[x.par.m]; } // a loop (should never happen) breaks at the child
+  return p;
+};
+const topRecent = () => byRecent().filter(m => !parOf(m));
+const subsOf = (mid, nid) => Object.values(lib.maps).filter(x => !x.tmp && x.par && x.par.m === mid && (nid == null || x.par.n === nid) && parOf(x)).sort((a, b) => (a.ct || 0) - (b.ct || 0));
+const subCount = (mid, nid) => subsOf(mid, nid).length;
+const ancestors = m => { const a = []; let x = m, k = 0; while (x && parOf(x) && k++ < 60) { x = parOf(x); a.unshift(x); } return a; }; // root first
+const descendants = m => { const out = []; (function go(x) { subsOf(x.id).forEach(c => { if (!out.includes(c)) { out.push(c); go(c); } }); })(m); return out; };
 function newRec(tree, template, palette) {
   const id = newId(); tree.id = 'root';
   return lib.maps[id] = { id, title: (tree.text || '').trim() || 'بدون عنوان', template: TEMPLATES[template] ? template : 'radial', tree, palette: PALETTES[palette] ? palette : 'default', folder: '', tags: [], updatedAt: Date.now(), ct: Date.now(), dirty: true, synced: false };
@@ -1192,23 +1212,26 @@ function persistLib() {
   try {
     const keep = Object.values(lib.maps).filter(m => !m.tmp), cur = lib.maps[lib.current], snap = Object.assign({}, lib, { maps: Object.fromEntries(keep.map(m => [m.id, m])), current: cur && cur.tmp ? (lib.lastReal && lib.maps[lib.lastReal] ? lib.lastReal : (keep[0] && keep[0].id)) : lib.current }); delete snap.lastReal;
     localStorage.setItem(LKEY, JSON.stringify(snap, compactReplacer)); } catch (e) { if (!quotaWarned) { quotaWarned = true; setTimeout(() => toast('مساحة التخزين على هذا الجهاز ممتلئة. صدّر نسخة احتياطية واحذف خرائط قديمة'), 300); } } }
-const TRASH_DAYS = 30, TRASH_MAX = 20; // deleted maps wait here (on this device) before they are gone for good
-function trashLoad(a) { const lim = Date.now() - TRASH_DAYS * 864e5; return (Array.isArray(a) ? a : []).map(x => { const r = x && x.rec, t = r && sanitize(r.tree); if (!t || !(+x.at > lim)) return null; t.id = 'root'; return { id: String(x.id), at: +x.at, rec: { id: String(r.id || x.id), title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), tree: t, updatedAt: +r.updatedAt || 0, ct: +r.ct || +r.updatedAt || 0 } }; }).filter(Boolean).slice(0, TRASH_MAX); }
+const TRASH_DAYS = 30, TRASH_MAX = 30; // deleted maps wait here (on this device) before they are gone for good
+function trashLoad(a) { const lim = Date.now() - TRASH_DAYS * 864e5; return (Array.isArray(a) ? a : []).map(x => { const r = x && x.rec, t = r && sanitize(r.tree); if (!t || !(+x.at > lim)) return null; t.id = 'root'; return { id: String(x.id), at: +x.at, rec: { id: String(r.id || x.id), title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), tree: t, par: cleanPar(r.par), updatedAt: +r.updatedAt || 0, ct: +r.ct || +r.updatedAt || 0 } }; }).filter(Boolean).slice(0, TRASH_MAX); }
 function trashAdd(m) {
   const tree = m.id === lib.current ? state.tree : m.tree; if (JSON.stringify(tree).length > 600000) return; // too big to keep a second copy on the device
-  lib.trash = [{ id: m.id, at: Date.now(), rec: clone({ id: m.id, title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, updatedAt: m.updatedAt, ct: m.ct || m.updatedAt }) }].concat((lib.trash || []).filter(x => x.id !== m.id)).slice(0, TRASH_MAX);
+  lib.trash = [{ id: m.id, at: Date.now(), rec: clone({ id: m.id, title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, par: m.par, updatedAt: m.updatedAt, ct: m.ct || m.updatedAt }) }].concat((lib.trash || []).filter(x => x.id !== m.id)).slice(0, TRASH_MAX);
 }
-function trashRestore(id) {
+function trashRestore(id, quiet, parNew) {
   const x = (lib.trash || []).find(t => t.id === id); if (!x) return; const r = x.rec, nid = lib.maps[r.id] ? uid() : r.id;
-  lib.maps[nid] = { id: nid, title: r.title, template: r.template, tree: clone(r.tree), palette: r.palette, folder: r.folder, nc: r.nc, tags: (r.tags || []).slice(), updatedAt: Date.now(), ct: r.ct || Date.now(), dirty: true, synced: false };
-  lib.tomb = (lib.tomb || []).filter(i => i !== nid); lib.trash = lib.trash.filter(t => t.id !== id); persistLib(); schedulePush(300); toast('استُعيدت الخريطة'); renderLib(); scheduleHome();
+  lib.maps[nid] = { id: nid, title: r.title, template: r.template, tree: clone(r.tree), palette: r.palette, folder: r.folder, nc: r.nc, tags: (r.tags || []).slice(), par: cleanPar(r.par), updatedAt: Date.now(), ct: r.ct || Date.now(), dirty: true, synced: false };
+  if (parNew) lib.maps[nid].par = { m: parNew, n: (cleanPar(r.par) || {}).n || '' }; if (!cleanPar(lib.maps[nid].par)) delete lib.maps[nid].par;
+  lib.tomb = (lib.tomb || []).filter(i => i !== nid); lib.trash = lib.trash.filter(t => t.id !== id);
+  const kids = lib.trash.filter(t => t.rec.par && t.rec.par.m === r.id); kids.forEach(k => trashRestore(k.id, true, nid)); // its sub-maps come back with it
+  if (quiet) return nid; persistLib(); schedulePush(300); toast(kids.length ? 'استُعيدت الخريطة مع فرعياتها' : 'استُعيدت الخريطة'); renderLib(); scheduleHome(); return nid;
 }
 function readLib(key) {
   try {
     const s = JSON.parse(localStorage.getItem(key) || 'null');
     if (!s || !s.maps) return null;
     const out = { maps: {}, current: s.current, tomb: Array.isArray(s.tomb) ? s.tomb : [], trash: trashLoad(s.trash), folders: cleanFolders(s.folders), foldersT: +s.foldersT || 0, metaDirty: !!s.metaDirty };
-    Object.values(s.maps).forEach(m => { const t = sanitize(m && m.tree); if (t) { t.id = 'root'; out.maps[m.id] = { id: String(m.id), title: String(m.title || t.text || ''), template: TEMPLATES[m.template] ? m.template : 'radial', tree: t, palette: PALETTES[m.palette] ? m.palette : 'default', folder: cleanName(m.folder), nc: cleanNc(m.nc), tags: cleanTags(m.tags), updatedAt: +m.updatedAt || 0, ct: +m.ct || +m.updatedAt || 0, dirty: !!m.dirty, synced: !!m.synced, auto: !!m.auto, sh: cleanSh(m.sh) }; } });
+    Object.values(s.maps).forEach(m => { const t = sanitize(m && m.tree); if (t) { t.id = 'root'; out.maps[m.id] = { id: String(m.id), title: String(m.title || t.text || ''), template: TEMPLATES[m.template] ? m.template : 'radial', tree: t, palette: PALETTES[m.palette] ? m.palette : 'default', folder: cleanName(m.folder), nc: cleanNc(m.nc), tags: cleanTags(m.tags), updatedAt: +m.updatedAt || 0, ct: +m.ct || +m.updatedAt || 0, dirty: !!m.dirty, synced: !!m.synced, auto: !!m.auto, sh: cleanSh(m.sh), par: cleanPar(m.par) }; } });
     return out;
   } catch (e) { return null; }
 }
@@ -1246,8 +1269,12 @@ function openMap(id, animate, keepNav, keepHome) {
 const mapRec = l => { const m = l && lib.maps[l.id]; if (m && !m.tmp) return m; const t = String((l && l.t) || '').trim(); if (!t) return null; const c = Object.values(lib.maps).filter(x => !x.tmp && x.title === t); return c.length === 1 ? c[0] : null; };
 const mapTitle = id => { const m = lib.maps[id]; return m ? (m.title || 'بدون عنوان') : ''; };
 function syncNav() {
-  const b = $('#nbar'); if (!b) return; const top = navStack[navStack.length - 1];
-  b.hidden = !top; b.classList.toggle('solo', !viewRoot); if (top) { $('#nbT').textContent = mapTitle(top.id); $('#nbBack').textContent = '↩ رجوع' + (navStack.length > 1 ? ' (' + navStack.length + ')' : ''); }
+  const b = $('#nbar'); if (!b) return; const top = navStack[navStack.length - 1], cur = lib.maps[lib.current], anc = cur && !viewing ? ancestors(cur) : [];
+  b.hidden = !top && !anc.length; b.classList.toggle('solo', !viewRoot); b.classList.toggle('sub', !!anc.length);
+  if (anc.length) { // inside a sub-map: the path from the parent map down to here
+    const parts = anc.map((a, i) => { const nx = anc[i + 1] || cur, nd = nx.par && (function () { let r = null; walk(a.id === lib.current ? state.tree : a.tree, x => { if (x.id === nx.par.n) r = x; }); return r; })(); return [a.title || 'بدون عنوان'].concat(nd && nd.id !== 'root' ? [fieldsPlain(nd.text || '')] : []); }).flat();
+    $('#nbS').textContent = parts.map(x => x.slice(0, 22)).join(' › ') + ' ›'; $('#nbT').textContent = cur.title || 'بدون عنوان'; $('#nbBack').textContent = '↩ رجوع';
+  } else if (top) { $('#nbS').textContent = 'إلى'; $('#nbT').textContent = mapTitle(top.id); $('#nbBack').textContent = '↩ رجوع' + (navStack.length > 1 ? ' (' + navStack.length + ')' : ''); }
 }
 function goMap(id, fromNode, then) {
   const m = lib.maps[id]; if (!m || m.tmp) { toast('الخريطة المرتبطة غير موجودة'); return; }
@@ -1281,6 +1308,22 @@ function newLinkedMap(move) {
   mutate(() => { if (move) { n.children = []; delete n.collapsed; delete n.sums; } n.ml = (n.ml || []).concat([{ id: rec.id, t: title }]).slice(-8); });
   persistLib(); schedulePush(300); goMap(rec.id, n.id); toast(move ? 'نُقلت الفروع إلى خريطة جديدة مرتبطة' : 'تم إنشاء خريطة مرتبطة');
 }
+function newSubMap(move) {
+  const f = state.sel && find(state.sel); if (!f) return; const n = f.n, title = fieldsPlain(n.text || '').trim() || 'خريطة فرعية', srcId = lib.current;
+  if (move && !n.children.length) { toast('لا فروع لنقلها'); return; }
+  if (ancestors(lib.maps[srcId]).length >= 8) { toast('وصلت إلى أقصى عمق للخرائط الفرعية'); return; }
+  const tree = blankTree(); tree.text = title; if (move) tree.children = n.children;
+  const rec = newRec(tree, state.template, state.palette); rec.title = title; rec.par = { m: srcId, n: n.id };
+  if (move) mutate(() => { n.children = []; delete n.collapsed; delete n.sums; }); else render();
+  persistLib(); schedulePush(300); goMap(rec.id, n.id); toast(move ? 'نُقلت الفروع إلى خريطة فرعية جديدة' : 'تم إنشاء خريطة فرعية');
+}
+function openSubFor(id) {
+  const L = subsOf(lib.current, id), f = find(id); if (!f || !L.length) return; if (L.length === 1) { goMap(L[0].id, id); return; }
+  const p = $('#mlpop'); p.innerHTML = `<h4>الخرائط الفرعية لـ «${esc(fieldsPlain(f.n.text || ''))}»</h4>` + L.map(m => `<button type="button" role="menuitem" data-mlgo="${esc(m.id)}" data-from="${esc(id)}">${ic('nest', 18)}<span>${esc(m.title || 'بدون عنوان')}</span></button>`).join(''); p.hidden = false;
+}
+function upToParent() { const m = lib.maps[lib.current], p = parOf(m); if (!p) return; const nid = m.par.n; closePops(); closeSheets(); openMap(p.id, true); if (find(nid)) { select(nid); reveal(nid); } }
+function adoptSub(id) { const m = lib.maps[id], n = state.sel && find(state.sel); if (!m || !n) return; if (id === lib.current || ancestors(lib.maps[lib.current]).some(x => x.id === id)) { toast('لا يمكن جعل الخريطة فرعية لنفسها'); return; } m.par = { m: lib.current, n: n.n.id }; m.folder = ''; touchMap(m); render(); buildSty(); toast('صارت «' + (m.title || 'الخريطة') + '» خريطة فرعية'); }
+function promoteSub(id) { const m = lib.maps[id]; if (!m || !m.par) return; delete m.par; touchMap(m); render(); buildSty(); if ($('#shLib').classList.contains('on')) renderLib(); toast('أُخرجت «' + (m.title || 'الخريطة') + '» من الأم وصارت خريطة مستقلة'); }
 function createMap(tree, template) { const r = newRec(tree, template); persistLib(); openMap(r.id, true); schedulePush(300); return r; }
 
 /* tree helpers */
@@ -1396,7 +1439,7 @@ function computeProg() { // id -> { p, t }: share of finished leaf tasks below e
 const progHtml = n => { const r = PROG.get(n.id); if (!r) return ''; const p = r.p, C = 2 * Math.PI * 6.5, d = (C * p / 100).toFixed(1);
   return `<span class="prog${p === 100 ? ' full' : ''}" title="${p}% من المهام"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle class="pbg" cx="8" cy="8" r="6.5"/><circle class="pfg" cx="8" cy="8" r="6.5" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 8 8)"/>${p === 100 ? '<path class="pck" d="M5 8.3l2 2 4-4.4"/>' : ''}</svg><b>${p}%</b></span>`; };
 const iconsHtml = n => { const hp = PROG.has(n.id), ic = (n.icons || []).filter(i => ICO[i] && !(hp && TASK_RE.test(i))); return (n.emoji ? `<span class="emo">${esc(n.emoji)}</span>` : '') + progHtml(n) + (ic.length ? '<span class="icons">' + ic.map(icoSvg).join('') + '</span>' : ''); };
-const BDG = { maps: '<rect x="2.2" y="2.6" width="7" height="5.6" rx="1.4"/><rect x="6.8" y="8" width="7" height="5.4" rx="1.4"/>', note: '<path d="M4 3h8a1 1 0 0 1 1 1v6.5L9.5 14H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9.5 14v-3a.5.5 0 0 1 .5-.5h3M5.5 6h5M5.5 8.5h3"/>', link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>', img: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="6" cy="7" r="1.2"/><path d="m3 12 3.4-3.2 2.4 2.2 1.8-1.6L13 12"/>' };
+const BDG = { sub: '<rect x="2" y="2" width="12" height="12" rx="2.6"/><rect x="5" y="5.4" width="6" height="5.4" rx="1.4"/>', maps: '<rect x="2.2" y="2.6" width="7" height="5.6" rx="1.4"/><rect x="6.8" y="8" width="7" height="5.4" rx="1.4"/>', note: '<path d="M4 3h8a1 1 0 0 1 1 1v6.5L9.5 14H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9.5 14v-3a.5.5 0 0 1 .5-.5h3M5.5 6h5M5.5 8.5h3"/>', link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>', img: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="6" cy="7" r="1.2"/><path d="m3 12 3.4-3.2 2.4 2.2 1.8-1.6L13 12"/>' };
 const bdg = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${BDG[k]}</svg>`;
 const safeUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u);
 function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(due + 'T00:00:00'), n = Math.round((d - t0) / 864e5);
@@ -1408,7 +1451,10 @@ const STCOL = { r: '#C92A2A', g: '#2B8A3E', b: '#1C7ED6', o: '#E8590C', k: '#1B1
 const STQUICK = [['عاجل', 'r'], ['تم التحقق', 'g'], ['أنجز OK', 'g'], ['؟', 'o'], ['سري', 'k']];
 const stampOf = n => { const v = n && n.bst; if (!v || typeof v !== 'string') return null; if (BSLEG[v] && !n.bsc) return { t: BSLEG[v][0], c: BSLEG[v][1] }; const t = v.trim(); return t ? { t, c: STCOL[n.bsc] ? n.bsc : 'r' } : null; };
 const stampHtml = (n, cls) => { const s = stampOf(n); return s ? `<span class="bstamp ${cls}${Array.from(s.t).length === 1 ? ' one' : ''}" style="--sc:${STCOL[s.c]}">${esc(s.t)}</span>` : ''; };
-const badgesHtml = (n, noImg) => stampHtml(n, 'in') + calcBadge(n) + totBadge(n) + dueBadge(n) + (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
+let SUBN = new Map(); // node id -> how many sub-maps hang from it (the open map)
+const computeSubN = () => { const m = new Map(); Object.values(lib.maps).forEach(x => { if (x.par && x.par.m === lib.current && !x.tmp && parOf(x)) m.set(x.par.n, (m.get(x.par.n) || 0) + 1); }); return m; };
+const subBadge = n => SUBN.has(n.id) ? `<span class="bdg subb" data-badge="sub" title="خريطة فرعية">${bdg('sub')}${SUBN.get(n.id) > 1 ? '<b>' + SUBN.get(n.id) + '</b>' : ''}</span>` : '';
+const badgesHtml = (n, noImg) => stampHtml(n, 'in') + calcBadge(n) + totBadge(n) + dueBadge(n) + subBadge(n) + (n.ml && n.ml.length ? `<span class="bdg" data-badge="maps" title="خرائط مرتبطة">${bdg('maps')}</span>` : '') + (n.note ? `<span class="bdg" data-badge="note" title="ملاحظة">${bdg('note')}</span>` : '')
   + (safeUrl(n.link) ? `<a class="bdg" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}" aria-label="فتح الرابط">${bdg('link')}</a>` : '')
   + (!noImg && n.img && !isImg(n.img) ? `<span class="bdg" data-badge="img" title="صورة">${bdg('img')}</span>` : '');
 const isImg = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
@@ -2896,7 +2942,7 @@ function styleLines(lines) { // branch lines: width, dash and neutral colour (th
 function render() {
   if (!coRedo) CO_R = new Map();
   const fr = focusId ? find(focusId) : null; viewRoot = fr && fr.n.id !== 'root' ? fr.n : null; if (focusId && !viewRoot) focusId = null;
-  nodesEl.textContent = ''; linksEl.textContent = ''; worldEl.querySelectorAll('.bgb').forEach(e => e.remove()); applyMapStyle(); PROG = computeProg(); TOT = computeTot();
+  nodesEl.textContent = ''; linksEl.textContent = ''; worldEl.querySelectorAll('.bgb').forEach(e => e.remove()); applyMapStyle(); PROG = computeProg(); TOT = computeTot(); SUBN = computeSubN();
   layout = TEMPLATES[state.template].layout(); worldEl.classList.toggle('boardmode', state.template === 'board'); registerNested(); styleLines(layout.lines);
   linksEl.innerHTML = layout.lines.map(l => `<path d="${l.d}" stroke-width="${l.w}"${l.k ? ` data-k="${l.k}"` : ''} style="stroke:${l.c};fill:${l.f || 'none'}"${l.dash ? ` stroke-dasharray="${l.dash === 'dot' ? '1 7' : '4 5'}"` : ''}/>`).join('');
   if (state.selRel && !relsOf().some(r => r.id === state.selRel)) { state.selRel = null; $('#rpop').hidden = true; syncPop(); }
@@ -2983,7 +3029,7 @@ function refreshStartItem() { $('#mStart').innerHTML = ic('grid', 20) + `<span>�
 function syncResume() { // while the new map is still untouched, offer the last maps
   const r = $('#resume'); if (!r) return; const cur = lib.maps[lib.current];
   if (!cur || !cur.tmp) { r.hidden = true; return; }
-  const recent = byRecent().slice(0, 3); if (!recent.length) { r.hidden = true; return; }
+  const recent = topRecent().slice(0, 3); if (!recent.length) { r.hidden = true; return; }
   r.innerHTML = '<span>متابعة:</span>' + recent.map(m => `<button type="button" data-resume="${esc(m.id)}">${esc((m.title || 'بدون عنوان').slice(0, 26))}</button>`).join(''); r.hidden = false;
 }
 function refreshThemeItem() { refreshStartItem(); $('#mTheme').innerHTML = ic(effectiveDark() ? 'sun' : 'moon', 20) + `<span>${effectiveDark() ? 'الوضع الفاتح' : 'الوضع الداكن'}</span>`; }
@@ -3271,7 +3317,7 @@ function closeRelPop(keepSel) {
 }
 function bindRels() {
   $('#aMaps').onclick = () => { closeMorePop(); if (!state.sel) { toast('اختر عقدة لربطها بخريطة'); return; } toolOpen = 'maps'; openSty('tools'); };
-  $('#nbBack').onclick = navBack;
+  $('#nbBack').onclick = () => { if (navStack.length) navBack(); else upToParent(); };
   $('#rL').onclick = () => nudgeRel(-34, 0); $('#rR').onclick = () => nudgeRel(34, 0); $('#rU').onclick = () => nudgeRel(0, -34); $('#rD').onclick = () => nudgeRel(0, 34);
   $('#rReset').onclick = () => { const r = relsOf().find(x => x.id === state.selRel); if (r) { delete r.m; delete r.an; save(); drawRels(); } };
   $('#rEndA').onclick = () => startEnd('a'); $('#rEndB').onclick = () => startEnd('b');
@@ -3332,8 +3378,8 @@ const cmdOff = id => {
     case 'aFocus': return !f || !f.n.children.length || !!(viewRoot && f.n.id === viewRoot.id); case 'aNum': case 'aNumOff': return !f || !f.n.children.length; }
   return false;
 };
-const TOOLS = [['note', 'ملاحظة', 'doc'], ['link', 'رابط', 'link'], ['img', 'صورة', 'image'], ['date', 'تاريخ ووقت', 'cal'], ['desc', 'وصف', 'list'], ['co', 'وسيلة شرح', 'bubble'], ['task', 'مهمة', 'check'], ['tot', 'مبلغ', 'money']];
-const toolDot = (k, n) => ({ note: !!n.note, link: !!n.link, img: isImg(n.img), date: /\{\{/.test(n.text || ''), desc: !!(n.desc || n.time), co: !!n.co, task: (n.icons || []).some(x => TASK_RE.test(x)) || !!n.due, tot: !!n.tot })[k];
+const TOOLS = [['note', 'ملاحظة', 'doc'], ['link', 'رابط', 'link'], ['img', 'صورة', 'image'], ['date', 'تاريخ ووقت', 'cal'], ['desc', 'وصف', 'list'], ['co', 'وسيلة شرح', 'bubble'], ['task', 'مهمة', 'check'], ['tot', 'مبلغ', 'money'], ['sub', 'خريطة فرعية', 'nest']];
+const toolDot = (k, n) => ({ note: !!n.note, link: !!n.link, img: isImg(n.img), date: /\{\{/.test(n.text || ''), desc: !!(n.desc || n.time), co: !!n.co, task: (n.icons || []).some(x => TASK_RE.test(x)) || !!n.due, tot: !!n.tot, sub: SUBN.has(n.id) })[k];
 const toolOff = (k, n, isRoot) => !n || (k === 'desc' && isRoot);
 let fldMode = '', fldDate = '', fldTime = '';
 function toolBody(k, n, isRoot) {
@@ -3351,13 +3397,17 @@ function toolBody(k, n, isRoot) {
   if (k === 'desc') return (isRoot ? '' : `<div class="srow"><label>الزمن</label><input class="fsel" data-ptime type="text" value="${esc(n.time || '')}" placeholder="مثال: الأسبوع 1، أو 2-4 في الجانت" autocomplete="off"></div><div class="srow"><label>الوصف</label><textarea class="fsel" data-pdesc rows="2" placeholder="سطر قصير يظهر في القوالب الزمنية">${esc(n.desc || '')}</textarea></div>`);
   if (k === 'co') return `<div class="srow"><input class="fsel" id="coIn" data-pco type="text" maxlength="160" value="${esc(n.co || '')}" placeholder="نص قصير يظهر فوق العقدة" autocomplete="off" aria-label="نص وسيلة الشرح"></div>
   <div class="srow"><label>اللون</label><div class="sws">${COCOL.map(c => `<button type="button" class="sw${(n.cc || '') === c ? ' on' : ''}" data-cc="${c}" style="--c:${c || '#0F1115'}" aria-label="${c || 'الأصل'}"></button>`).join('')}</div></div><div class="srow"><label>الموضع</label>${seg([['', 'فوق العقدة'], ['b', 'تحت العقدة']], n.cp || '', 'data-cp')}</div><div class="srow"><button type="button" class="cact danger" data-coclr>حذف وسيلة الشرح</button></div><div class="sdesc">تظهر الفقاعة مع سهم صغير فوق العقدة. ظهورها للخريطة كلها يُضبط من «الخريطة» ← «وسائل الشرح».</div>`;
-  if (k === 'task') return `div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
+  if (k === 'task') return `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
   <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
   <div class="srow"><label>الاستحقاق</label><input class="fsel" data-due type="date" value="${esc(n.due || '')}" aria-label="تاريخ استحقاق المهمة">${n.due ? '<button type="button" class="cact" data-duex>مسح</button>' : ''}</div>`;
   if (k === 'tot') return `<div class="srow"><label>جمع مبالغ الفروع</label>${seg([['', 'إيقاف'], ['1', 'تفعيل']], n.tot ? '1' : '', 'data-tot')}</div><div class="sdesc">اكتب في الفروع «اسم = 500» ويظهر المجموع بجانب هذه العقدة (بالريال) دون تغيير نصها.</div>
   <div class="srow"><label>إظهار الرمز Σ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cs ? ' on' : ''}" data-cs aria-pressed="${state.tree.mst && state.tree.mst.cs ? 'true' : 'false'}"><i></i></button></div>
   <div class="srow"><label>عرض ناتج المعادلة فقط <small style="display:block;font-weight:400;color:var(--muted)">للخريطة كلها</small></label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cr ? ' on' : ''}" data-cr aria-pressed="${state.tree.mst && state.tree.mst.cr ? 'true' : 'false'}"><i></i></button></div><div class="sdesc">المعادلة مثل <b>=120+30</b> تظهر <b>ƒ150</b> بدل نصها، ويعود النص عند التعديل.</div>
   <div class="srow"><label>إظهار الرمز ƒ</label><button type="button" class="tgl${state.tree.mst && state.tree.mst.cf ? ' on' : ''}" data-cf aria-pressed="${state.tree.mst && state.tree.mst.cf ? 'true' : 'false'}"><i></i></button></div>`;
+  if (k === 'sub') { const L = subsOf(lib.current, n.id), anc = new Set([lib.current, ...ancestors(lib.maps[lib.current]).map(x => x.id)]), pool = topRecent().filter(m => !anc.has(m.id) && !m.sh);
+    return `<div class="sdesc" style="padding:0 0 6px">خريطة كاملة تخص هذه العقدة، لا تظهر في «خرائطي» إلا تحت أمّها، وتُفتح بلمس الشارة على العقدة.</div>` + L.map(m => `<div class="srow mlrow"><span class="mltl">${esc(m.title || 'بدون عنوان')}<small style="color:var(--muted)"> · ${1 + countAll(m.id === lib.current ? state.tree : m.tree)} عقدة</small></span><button type="button" class="cact" data-subopen="${esc(m.id)}">فتح</button><button type="button" class="cact danger" data-subout="${esc(m.id)}" aria-label="إخراجها من الأم">إخراجها</button></div>`).join('')
+    + `<div class="srow"><button type="button" class="cact" data-subnew>＋ خريطة فرعية جديدة</button>${n.children.length && !isRoot ? '<button type="button" class="cact" data-submove>نقل فروع العقدة إلى خريطة فرعية</button>' : ''}</div>`
+    + (pool.length ? `<div class="srow"><select class="fsel" data-subadd aria-label="ضم خريطة موجودة"><option value="">＋ ضم خريطة موجودة كفرعية…</option>${pool.map(m => `<option value="${esc(m.id)}">${esc(m.title || 'بدون عنوان')}</option>`).join('')}</select></div>` : ''); }
   if (k === 'maps') return `  <div class="sgrp">خرائط مرتبطة</div>${(n.ml || []).map((l, i) => { const m = mapRec(l); return `<div class="srow mlrow"><span class="mltl${m ? '' : ' gone'}">${esc(m ? m.title : (l.t || 'خريطة') + ' (غير موجودة)')}</span>${m ? `<button type="button" class="cact" data-mlopen="${i}">فتح</button>` : ''}<button type="button" class="cact danger" data-mldel="${i}" aria-label="إزالة الربط">إزالة</button></div>`; }).join('')}
   <div class="srow"><select class="fsel" data-mladd aria-label="ربط بخريطة"><option value="">＋ ربط بخريطة موجودة…</option>${byRecent().filter(m => m.id !== lib.current).map(m => `<option value="${esc(m.id)}">${esc(m.title || 'بدون عنوان')}</option>`).join('')}</select></div>
   <div class="srow"><button type="button" class="cact" data-mlnew>خريطة جديدة مرتبطة</button>${n.children.length && !isRoot ? '<button type="button" class="cact" data-mlmove>نقل فروعها إلى خريطة جديدة</button>' : ''}</div>
@@ -3366,10 +3416,10 @@ function toolBody(k, n, isRoot) {
 }
 function styTools(n, isRoot) {
   const cur = n && toolOpen && (toolOpen === 'maps' || !toolOff(toolOpen, n, isRoot)) ? toolOpen : '';
-  const nm = { maps: 'ربط بخريطة' }; TOOLS.forEach(([k, t]) => { nm[k] = t; });
+  const nm = { maps: 'ربط بخريطة أخرى' }; TOOLS.forEach(([k, t]) => { nm[k] = t; });
   const cards = TOOLS.map(([k, t, i]) => { const off = toolOff(k, n, isRoot); return `<button type="button" class="tcard${cur === k ? ' on' : ''}" data-tool="${k}"${off ? ' disabled' : ''}>${!off && toolDot(k, n) ? '<em></em>' : ''}${ic(i, 22)}<span>${t}</span></button>`; }).join('');
   const ed = cur ? `<div class="tmini" id="toolEd"><div class="t1"><span>${nm[cur]}</span><button type="button" class="cact" data-tool="">تم ✓</button></div>${toolBody(cur, n, isRoot)}</div>` : '';
-  const cmds = [['aCopy', 'نسخ', 'copy'], ['aCut', 'قص', 'cut'], ['aPaste', 'لصق', 'paste'], ['aDup', 'تكرار', 'sib'], ['aRel', 'علاقة', 'relg'], ['aSum', 'ملخّص', 'brace'], ['aFocus', 'تركيز', 'focus'], ['aMaps', 'ربط بخريطة', 'link']];
+  const cmds = [['aCopy', 'نسخ', 'copy'], ['aCut', 'قص', 'cut'], ['aPaste', 'لصق', 'paste'], ['aDup', 'تكرار', 'sib'], ['aRel', 'علاقة', 'relg'], ['aSum', 'ملخّص', 'brace'], ['aFocus', 'تركيز', 'focus'], ['aMaps', 'ربط بخريطة أخرى', 'link']];
   return `<div class="tsec" style="margin-top:6px">إضافة للعقدة</div>${n ? '' : '<p class="note">اختر عقدة أولاً لإضافة محتوى لها.</p>'}<div class="tgrid">${cards}</div>${ed}`
     + `<div class="tsec">أوامر</div><div class="tgrid">${cmds.map(([id, t, i]) => `<button type="button" class="tcard${id === 'aMaps' && cur === 'maps' ? ' on' : ''}" data-cmd="${id}"${cmdOff(id) ? ' disabled' : ''}>${ic(i, 22)}<span>${t}</span></button>`).join('')}</div>`;
 }
@@ -3483,6 +3533,10 @@ function bindSty() {
     if ((b = q('[data-task]'))) { if (node()) { setTask(node().id, b.dataset.task); buildSty(); } return; }
     if ((b = q('[data-mlopen]'))) { const n = node(), m = n && mapRec((n.ml || [])[+b.dataset.mlopen]); if (m) goMap(m.id, n.id); return; }
     if ((b = q('[data-mldel]'))) { const i = +b.dataset.mldel; upd(n => { (n.ml || []).splice(i, 1); if (!(n.ml || []).length) delete n.ml; }); buildSty(); return; }
+    if ((b = q('[data-subopen]'))) { const n = node(); goMap(b.dataset.subopen, n && n.id); return; }
+    if ((b = q('[data-subout]'))) { promoteSub(b.dataset.subout); return; }
+    if (q('[data-subnew]')) { newSubMap(false); return; }
+    if (q('[data-submove]')) { newSubMap(true); return; }
     if (q('[data-mlnew]')) { newLinkedMap(false); return; }
     if (q('[data-mlmove]')) { newLinkedMap(true); return; }
     if ((b = q('[data-mlfrom]'))) { const [mid, nid] = b.dataset.mlfrom.split('|'); goMap(mid, null, () => { if (find(nid)) { select(nid); reveal(nid); } }); return; }
@@ -3518,6 +3572,7 @@ function bindSty() {
     if (t.matches('[data-hlc]')) { upd(n => { n.sty = n.sty || {}; n.sty.hl = t.value.toUpperCase(); }); buildSty(); return; }
     if (t.matches('[data-bgc]')) { upd(n => { n.sty = n.sty || {}; n.sty.bg = t.value.toUpperCase(); }); buildSty(); return; }
     if (t.matches('[data-due]')) { const v = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ''; upd(n => { if (v) n.due = v; else delete n.due; }); buildSty(); return; }
+    if (t.matches('[data-subadd]')) { if (t.value) adoptSub(t.value); return; }
     if (t.matches('[data-mladd]')) { const id = t.value; if (id && lib.maps[id]) upd(n => { const ml = n.ml || []; if (!ml.some(l => l.id === id) && ml.length < 8) { ml.push({ id, t: lib.maps[id].title || '' }); n.ml = ml; } }); buildSty(); return; }
     if (t.matches('[data-nff]')) { upd(n => { n.sty = n.sty || {}; if (t.value) n.sty.ff = t.value; else delete n.sty.ff; }); buildSty(); return; }
     if (t.matches('[data-mnf]')) { setM(m => { if (t.value) m.nf = t.value; else delete m.nf; }); buildSty(); return; }
@@ -3992,6 +4047,7 @@ function handleTap(t) {
   if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); return; }
   if (t.badge === 'due') { select(t.id); return; }
   if (t.badge === 'maps') { select(t.id); openMlFor(t.id); return; }
+  if (t.badge === 'sub') { select(t.id); openSubFor(t.id); return; }
   if (t.badge === 'img') { select(t.id); openDetails(t.id, 'img'); return; }
   if (t.badge === 'link') { select(t.id); return; }
   if (t.id) {
@@ -4059,11 +4115,13 @@ function fileTitle(t) { return String(t || '').replace(/[\\/:*?"<>|\u0000-\u001f
 function fileStamp() { const d = new Date(), z = v => String(v).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}`; } // local date and time: 2026-12-01_13-57
 const fileNm = (title, ext, extra) => `${fileTitle(title)}_${fileStamp()}${extra ? '_' + extra : ''}.${ext}`;
 function fileSlug(t) { const x = String(t || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40); return x || 'map'; }
+const withSubs = recs => { const out = [], seen = new Set(); recs.forEach(m => { if (!seen.has(m.id)) { seen.add(m.id); out.push(m); } descendants(m).forEach(c => { if (!seen.has(c.id)) { seen.add(c.id); out.push(c); } }); }); return out; }; // a parent always travels with its sub-maps
+const exportOne = (m, cur, ids) => { const o = { title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree }; if (ids) { o.mid = m.id; if (m.par && ids.has(m.par.m) && parOf(m)) o.par = { m: m.par.m, n: m.par.n }; } return o; };
 async function exportMaps(recs, single) {
   if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
-  recs = recs.filter(Boolean); if (!recs.length) return;
-  const cur = lib.maps[lib.current];
-  const maps = recs.map(m => ({ title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree }));
+  recs = withSubs(recs.filter(Boolean)); if (!recs.length) return;
+  const cur = lib.maps[lib.current], ids = new Set(recs.map(m => m.id));
+  const maps = recs.map(m => exportOne(m, cur, ids));
   const payload = { format: FORMAT, version: FORMAT_VERSION, app: 'ذاكرتي', exportedAt: new Date().toISOString(), maps };
   const day = new Date().toISOString().slice(0, 10), name = single ? fileNm(recs[0].title, 'json') : fileNm('مكتبة ذاكرتي', 'json');
   try { await dl.save({ filename: name, data: JSON.stringify(payload, null, 2) }); toast(single ? 'تم حفظ ملف الخريطة' : `تم حفظ ${maps.length} خرائط في ملف واحد`); if (!single) bkMark(); return true; }
@@ -4095,13 +4153,16 @@ function buildZip(files) { // files: [{ name, data: Uint8Array }]
   parts.push(...cen, new Uint8Array([0x50, 0x4B, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), 0, 0]));
   return new Blob(parts, { type: 'application/zip' });
 }
-function zipFilesOf(recs) {
-  const cur = lib.maps[lib.current], te = new TextEncoder(), used = new Set(), files = [];
-  recs.forEach((m, i) => {
-    const one = { title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree };
+function zipFilesOf(recs) { // a sub-map sits in a «فرعيات» folder beside its parent's file, so the zip reads as a hierarchy
+  recs = withSubs(recs);
+  const cur = lib.maps[lib.current], te = new TextEncoder(), used = new Set(), files = [], ids = new Set(recs.map(m => m.id)), dirOf = new Map();
+  const order = recs.filter(m => !parOf(m) || !ids.has(parOf(m).id)), rest = recs.filter(m => !order.includes(m));
+  let guard = 0; while (rest.length && guard++ < 80) { for (let k = 0; k < rest.length; k++) { const m = rest[k]; if (dirOf.has(parOf(m).id) || order.includes(parOf(m))) { order.push(m); rest.splice(k--, 1); } } } rest.forEach(m => order.push(m));
+  order.forEach((m, i) => {
+    const one = exportOne(m, cur, ids), pr = parOf(m), base = pr && ids.has(pr.id) ? (dirOf.get(pr.id) || '') + 'فرعيات/' : '';
     const payload = { format: FORMAT, version: FORMAT_VERSION, app: 'ذاكرتي', exportedAt: new Date().toISOString(), maps: [one] };
-    let nm = `${String(i + 1).padStart(2, '0')}-${fileSlug(m.title)}.json`; while (used.has(nm)) nm = '_' + nm; used.add(nm);
-    files.push({ name: nm, data: te.encode(JSON.stringify(payload, null, 2)) });
+    let stem = `${base}${String(i + 1).padStart(2, '0')}-${fileSlug(m.title)}`; while (used.has(stem)) stem = stem.replace(/([^/]*)$/, '_$1'); used.add(stem); dirOf.set(m.id, stem + '/');
+    files.push({ name: stem + '.json', data: te.encode(JSON.stringify(payload, null, 2)) });
   });
   return files;
 }
@@ -4143,7 +4204,7 @@ async function driveBackup(recs, label) {
     return false;
   }
 }
-const mapsInFolder = f => Object.values(lib.maps).filter(m => !m.tmp && m.folder === f);
+const mapsInFolder = f => Object.values(lib.maps).filter(m => !m.tmp && m.folder === f && !parOf(m)); // sub-maps travel with their parent
 function bkRemind() {
   if (!bkGet('zakerati.firstSeen')) bkSet('zakerati.firstSeen', Date.now());
   const now = Date.now(), last = bkGet(BK_KEY) || 0, first = bkGet('zakerati.firstSeen'), day = 864e5;
@@ -4163,7 +4224,7 @@ function parseProjectFile(text) {
   const out = [];
   for (const m of list.slice(0, 200)) {
     const tree = cleanTree(m && m.tree); if (!tree) continue;
-    out.push({ title: String((m && m.title) || tree.text || '').slice(0, 200), template: TEMPLATES[m && m.template] ? m.template : 'radial', palette: PALETTES[m && m.palette] ? m.palette : 'default', folder: cleanName(m && m.folder), nc: cleanNc(m && m.nc), tags: cleanTags(m && m.tags), tree });
+    out.push({ title: String((m && m.title) || tree.text || '').slice(0, 200), template: TEMPLATES[m && m.template] ? m.template : 'radial', palette: PALETTES[m && m.palette] ? m.palette : 'default', folder: cleanName(m && m.folder), nc: cleanNc(m && m.nc), tags: cleanTags(m && m.tags), tree, mid: m && typeof m.mid === 'string' ? m.mid.slice(0, 64) : '', par: cleanPar(m && m.par) });
   }
   return out.length ? { maps: out, newer: version > FORMAT_VERSION } : { error: 'empty' };
 }
@@ -4389,7 +4450,10 @@ const treeFp = n => { let h = 5381; const go = x => { const sS = [x.text, x.time
 const mapFp = (title, tree) => String(title || '').trim() + '|' + treeFp(tree);
 async function importFiles(files) {
   const report = [], added = []; let skippedAny = false, dupAll = 0;
-  const have = new Set(Object.values(lib.maps).filter(m => !m.tmp).map(m => mapFp(m.title, m === lib.maps[lib.current] ? state.tree : m.tree)));
+  const have = new Map(Object.values(lib.maps).filter(m => !m.tmp).map(m => [mapFp(m.title, m === lib.maps[lib.current] ? state.tree : m.tree), m.id])), midMap = new Map(), pend = [];
+  const mkRec = (sr, m, tree, fp) => { const rec = newRec(tree, m.template, m.palette); rec.updatedAt = Date.now() + added.length; rec.ct = rec.updatedAt; if (m.folder) rec.folder = m.folder; if (m.nc) rec.nc = m.nc; if (m.tags && m.tags.length) rec.tags = m.tags;
+    rec.title = (sr.own && m.title) ? m.title : tree.text; if (sr.maps.length > 1 && !sr.own && m.sheet && m.sheet !== tree.text) rec.title = `${tree.text} (${m.sheet})`;
+    have.set(fp, rec.id); if (sr.own && m.mid) midMap.set(m.mid, rec.id); added.push(rec); return rec; };
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
     if (files.length > 1) { toast(`جارٍ الاستيراد ${i + 1} من ${files.length}…`); await sleep(0); }
@@ -4401,10 +4465,10 @@ async function importFiles(files) {
         const raw = m.own ? 0 : 1, tree = cleanTree(m.tree); if (!tree) return;
         if (!sr.own && m.raw && countNodes(tree) < m.raw) cut = true;
         if (!sr.own && GENERIC_ROOT.test(tree.text.trim())) tree.text = baseName(sr.name).slice(0, 80) || tree.text || 'خريطة';
-        const title0 = (sr.own && m.title) ? m.title : tree.text, fp = mapFp(title0, tree); if (have.has(fp)) { dup++; dupAll++; return; } have.add(fp);
-        const rec = newRec(tree, m.template, m.palette); rec.updatedAt = Date.now() + added.length; rec.ct = rec.updatedAt; if (m.folder) rec.folder = m.folder; if (m.nc) rec.nc = m.nc; if (m.tags && m.tags.length) rec.tags = m.tags;
-        rec.title = (sr.own && m.title) ? m.title : tree.text; if (sr.maps.length > 1 && !sr.own && m.sheet && m.sheet !== tree.text) rec.title = `${tree.text} (${m.sheet})`;
-        added.push(rec); nodes += countNodes(tree);
+        const title0 = (sr.own && m.title) ? m.title : tree.text, fp = mapFp(title0, tree);
+        if (sr.own && m.mid && m.par) { pend.push({ sr, m, tree, fp }); return; } // a sub-map waits until its parent's place is known
+        if (have.has(fp)) { dup++; dupAll++; if (sr.own && m.mid) midMap.set(m.mid, have.get(fp)); return; }
+        mkRec(sr, m, tree, fp); nodes += countNodes(tree);
       });
       const c = sr.ctx || newCtx(), warn = [], info = [], ok = c.ok || {}, imgs = c.imgs || [], imgOk = imgs.filter(i => i.n.img).length, imgMiss = imgs.length - imgOk;
       if (ok.colors) info.push(`${ok.colors} لون`); if (ok.markers) info.push(`${ok.markers} رمز`); if (imgOk) info.push(`${imgOk} صورة`); if (ok.rels) info.push(`${ok.rels} علاقة`); if (ok.sums) info.push(`${ok.sums} ملخص`);
@@ -4412,11 +4476,22 @@ async function importFiles(files) {
       if (cut) warn.push('اقتُطعت عقد زائدة (الحد 5000 عقدة وعمق 40 مستوى)'); if (sr.newer) warn.push('الملف من إصدار أحدث وقد لا تظهر بعض تفاصيله');
       if (warn.length) skippedAny = true;
       if (dup) info.push(`تخطّي ${dup} خريطة موجودة مسبقاً`);
-      report.push({ name: sr.name, maps: sr.maps.length - dup, nodes, warn, info });
+      report.push({ name: sr.name, maps: sr.maps.length - dup, nodes, warn, info }); sr._rep = report[report.length - 1];
     }
   }
+  for (let round = 0, prog = true; pend.length && prog && round < 12; round++) { // sub-maps find their parents again (a parent already in the library counts too); an identical sub-map already under that parent is skipped
+    prog = false;
+    for (let k = 0; k < pend.length; k++) {
+      const x = pend[k], pid = midMap.get(x.m.par.m); if (!pid || !lib.maps[pid]) continue; pend.splice(k--, 1); prog = true;
+      const ex = Object.values(lib.maps).find(r => !r.tmp && r.par && r.par.m === pid && !added.includes(r) && mapFp(r.title, r.id === lib.current ? state.tree : r.tree) === x.fp);
+      if (ex) { dupAll++; if (x.sr._rep) x.sr._rep.maps--; if (x.m.mid) midMap.set(x.m.mid, ex.id); continue; }
+      const rec = mkRec(x.sr, x.m, x.tree, x.fp); rec.par = { m: pid, n: x.m.par.n }; rec.folder = ''; if (x.sr._rep) x.sr._rep.nodes += countNodes(x.tree);
+    }
+  }
+  pend.forEach(x => { if (!have.has(x.fp)) mkRec(x.sr, x.m, x.tree, x.fp); }); // parent not in the file nor in the library: it comes in as an ordinary map
+  added.forEach(r => { if (r.par && !parOf(r)) delete r.par; });
   if (!added.length) { if (dupAll && !report.some(r => r.error)) toast(dupAll === 1 ? 'هذه الخريطة موجودة عندك مسبقاً، لم يُضف شيء' : `كل الخرائط (${dupAll}) موجودة عندك مسبقاً، لم يُضف شيء`); else if (files.length === 1 && report[0]) toast(report[0].error || 'تعذّر الاستيراد'); else showReport(report, 0); return; }
-  if (added.length > 1) { const fn = 'مستورد ' + new Date().toISOString().slice(0, 10); added.forEach(r => { if (!r.folder) r.folder = fn; }); if (!allFolders().includes(fn) || !(lib.folders || []).includes(fn)) setFolderList([...(lib.folders || []), fn, ...allFolders()]); } // a batch lands in its own folder
+  if (added.length > 1) { const fn = 'مستورد ' + new Date().toISOString().slice(0, 10); added.forEach(r => { if (!r.folder && !r.par) r.folder = fn; }); if (!allFolders().includes(fn) || !(lib.folders || []).includes(fn)) setFolderList([...(lib.folders || []), fn, ...allFolders()]); } // a batch lands in its own folder
   persistLib(); schedulePush(300);
   const bad = report.filter(r => r.error).length;
   if (added.length === 1 && files.length === 1 && !skippedAny && !bad) { closeSheets(); openMap(added[0].id, true); toast('تم استيراد الخريطة'); }
@@ -4834,7 +4909,7 @@ function onSnap(snap) {
     if (lib.tomb.includes(id)) return;
     const t = parseRemote(r); if (!t) return;
     const ru = +r.updatedAt || 0, m = lib.maps[id];
-    if (!m) { lib.maps[id] = { id, title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', tree: t, palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), updatedAt: ru, ct: +r.ct || ru, dirty: false, synced: true, sh: cleanSh(r.sh) }; return; }
+    if (!m) { lib.maps[id] = { id, title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', tree: t, palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), updatedAt: ru, ct: +r.ct || ru, dirty: false, synced: true, sh: cleanSh(r.sh), par: cleanPar(r.par) }; return; }
     if (ru === m.updatedAt) { if (!m.dirty) m.synced = true; return; }
     if (ru < m.updatedAt) { m.dirty = true; return; }
     // the copy in the account is newer
@@ -4842,7 +4917,7 @@ function onSnap(snap) {
     if (m.dirty && JSON.stringify(m.tree) !== JSON.stringify(t)) { // both sides changed: keep this device's version as a copy
       const cp = newRec(clone(m.tree), m.template); cp.tree.text = (m.title || 'خريطة') + ' (نسخة من هذا الجهاز)'; cp.title = cp.tree.text; conflict = true;
     }
-    m.folder = cleanName(r.folder); m.nc = cleanNc(r.nc); m.sh = cleanSh(r.sh); m.ct = +r.ct || ru; m.tags = cleanTags(r.tags); m.palette = PALETTES[r.palette] ? r.palette : 'default'; m.tree = t; m.template = TEMPLATES[r.template] ? r.template : 'radial'; m.title = String(r.title || t.text || ''); m.updatedAt = ru; m.dirty = false; m.synced = true;
+    m.folder = cleanName(r.folder); m.nc = cleanNc(r.nc); m.sh = cleanSh(r.sh); m.par = cleanPar(r.par); m.ct = +r.ct || ru; m.tags = cleanTags(r.tags); m.palette = PALETTES[r.palette] ? r.palette : 'default'; m.tree = t; m.template = TEMPLATES[r.template] ? r.template : 'radial'; m.title = String(r.title || t.text || ''); m.updatedAt = ru; m.dirty = false; m.synced = true;
     if (id === lib.current) { state.tree = t; state.template = m.template; state.palette = m.palette; applyPalette(); hist = []; redoSt = []; curChanged = true; }
   });
   if (definitive) {
@@ -4851,7 +4926,7 @@ function onSnap(snap) {
     Object.values(lib.maps).forEach(m => { if (!remote.has(m.id)) { if (m.synced && !m.dirty) delete lib.maps[m.id]; else m.dirty = true; } }); // gone elsewhere, or never uploaded
     lib.tomb = lib.tomb.filter(id => remote.has(id));
     cloud.firstDef = true;
-    if (!lib.maps[lib.current]) { const n = byRecent()[0]; if (n) { lib.current = n.id; state.tree = n.tree; state.template = n.template; hist = []; redoSt = []; curChanged = true; } else { const r = newRec(blankTree(), 'radial'); lib.current = r.id; state.tree = r.tree; state.template = r.template; curChanged = true; } }
+    if (!lib.maps[lib.current]) { const n = topRecent()[0]; if (n) { lib.current = n.id; state.tree = n.tree; state.template = n.template; hist = []; redoSt = []; curChanged = true; } else { const r = newRec(blankTree(), 'radial'); lib.current = r.id; state.tree = r.tree; state.template = r.template; curChanged = true; } }
   }
   persistLib();
   if (curChanged) { fixSel(); render(); if (!conflict) toast('تحدّثت هذه الخريطة من جهاز آخر'); }
@@ -4872,7 +4947,7 @@ async function pushAll() {
     for (const m of todo) {
       const ver = m.updatedAt, tree = JSON.stringify(m.tree, compactReplacer);
       if (tree.length > 230000) { m.tooLarge = true; toast('خريطة «' + m.title + '» كبيرة جداً للمزامنة وستبقى على هذا الجهاز'); continue; }
-      await cloud.col.doc(m.id).set({ title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, updatedAt: ver, ct: m.ct || ver, sh: m.sh || null });
+      await cloud.col.doc(m.id).set({ title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, updatedAt: ver, ct: m.ct || ver, sh: m.sh || null, par: m.par || null });
       if (m.updatedAt === ver) { m.dirty = false; m.synced = true; } else again = true;
     }
     persistLib(); cloud.lastSync = Date.now(); setStatus(dirtyCount() || lib.metaDirty ? 'syncing' : 'synced');
@@ -5033,6 +5108,14 @@ window.addEventListener('hashchange', () => { if (/^#s\//.test(location.hash) ||
 /* ---------- library sheet ---------- */
 let libBusy = false, libConfirm = null, libConfirmT = 0;
 function newBlank() { closeSheets(); newBlankMap(libFolder && libFolder !== '__none' ? libFolder : ''); }
+const libBase = () => libQ.trim() ? byRecent() : topRecent(); // searching looks inside sub-maps too; otherwise only top-level maps (sub-maps hang under them)
+let libSubCol = new Set();
+function libTreeRows(recs) { // [{ m, depth }] — each map followed by its sub-maps (a search lists everything flat)
+  if (libQ.trim()) return recs.map(m => ({ m, depth: 0 }));
+  const out = [], add = (m, d) => { out.push({ m, depth: d }); if (d < 9 && !libSubCol.has(m.id)) subsOf(m.id).forEach(c => add(c, d + 1)); }; recs.forEach(m => add(m, 0)); return out;
+}
+const libPath = m => ancestors(m).map(a => a.title || 'بدون عنوان').join(' › ');
+const libCountTxt = recs => { const subs = Object.values(lib.maps).filter(m => !m.tmp && parOf(m)).length; return libQ ? `خرائطي (${recs.length} من ${Object.keys(lib.maps).length})` : `خرائطي (${recs.length}${subs ? ' رئيسية · ' + subs + ' فرعية' : ''})`; };
 let libQ = '', libSort = 'recent', libFolder = '', libTags = new Set(), libAdding = false, libRenaming = false, libFDel = false; const idxCache = new Map();
 function mapIndex(m) { const c = idxCache.get(m.id); if (c && c.u === m.updatedAt) return c; const parts = []; walk(m.tree, n => { parts.push(n.text, n.desc || '', n.note || ''); }); const v = { u: m.updatedAt, t: norm(m.title + ' ' + (m.folder || '') + ' ' + (m.tags || []).join(' ')), all: norm(parts.join(' \u0001 ')) }; idxCache.set(m.id, v); return v; }
 function libFilter(all) {
@@ -5055,9 +5138,9 @@ function libSnippet(m) {
 let libView = 'list'; try { libView = localStorage.getItem('zakerati.libview') === 'grid' ? 'grid' : 'list'; } catch (_) {}
 function libGridHtml(recs, noSlots, hm) { // the notebook index: a card per map, empty slots to start a new one
   const hash = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h; }, fol = allFolders();
-  const cards = recs.map(m => { const nodes = 1 + countAll(m.id === lib.current ? state.tree : m.tree), ci = m.folder && fol.includes(m.folder) ? fol.indexOf(m.folder) : hash(m.id), th = (TEMPLATES[m.template] || TEMPLATES.radial).thumb;
-    return `<div class="nbk" role="button" tabindex="0" ${hm ? 'data-hmap' : 'data-open'}="${esc(m.id)}" style="--nb:${m.nc || NBK[ci % NBK.length]}"><b>${esc(m.title || 'بدون عنوان')}</b><span class="nbm"><span>${nodes} عقدة${m.folder ? ' · ' + esc(m.folder) : ''}</span></span><svg class="nbt" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${th}</svg><button type="button" class="nbo" ${hm ? 'data-horg' : 'data-org'}="${esc(m.id)}" aria-label="تنظيم وخيارات">${ic('dots', 16)}</button></div>`; });
-  const empties = noSlots ? 0 : 4 + (4 - recs.length % 4) % 4; for (let i = 0; i < empties; i++) cards.push('<button type="button" class="nbk nbe" data-newslot aria-label="خريطة جديدة">＋</button>');
+  const cards = (hm ? recs.map(m => ({ m, depth: 0 })) : libTreeRows(recs)).map(({ m, depth }) => { const nodes = 1 + countAll(m.id === lib.current ? state.tree : m.tree), sc = subCount(m.id), ci = m.folder && fol.includes(m.folder) ? fol.indexOf(m.folder) : hash(m.id), th = (TEMPLATES[m.template] || TEMPLATES.radial).thumb;
+    return `<div class="nbk${parOf(m) ? ' sub' : ''}" role="button" tabindex="0" ${hm ? 'data-hmap' : 'data-open'}="${esc(m.id)}" style="--nb:${m.nc || NBK[ci % NBK.length]}"><b>${esc(m.title || 'بدون عنوان')}</b>${parOf(m) && !hm ? `<span class="nbup">↳ ${esc(parOf(m).title || 'بدون عنوان')}</span>` : ''}<span class="nbm"><span>${nodes} عقدة${sc ? ' · ' + sc + ' فرعية' : ''}${m.folder ? ' · ' + esc(m.folder) : ''}</span></span><svg class="nbt" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${th}</svg><button type="button" class="nbo" ${hm ? 'data-horg' : 'data-org'}="${esc(m.id)}" aria-label="تنظيم وخيارات">${ic('dots', 16)}</button></div>`; });
+  const empties = noSlots ? 0 : 4 + (4 - cards.length % 4) % 4; for (let i = 0; i < empties; i++) cards.push('<button type="button" class="nbk nbe" data-newslot aria-label="خريطة جديدة">＋</button>');
   return cards.join('');
 }
 let libGroup = 'all', libCol = new Set(); try { libGroup = ['all', 'folder', 'recent'].includes(localStorage.getItem('zakerati.libgroup')) ? localStorage.getItem('zakerati.libgroup') : 'all'; libCol = new Set(JSON.parse(localStorage.getItem('zakerati.libcol') || '[]')); } catch (_) {}
@@ -5073,20 +5156,22 @@ function libRowsHtml(recs) {
 }
 function libRowsHtml0(recs) {
   if (libView === 'grid') return libGridHtml(recs);
-  const rows = recs.map(m => {
-    const n = 1 + countAll(m.tree), t = TEMPLATES[m.template] || TEMPLATES.radial, wait = cloud.col && !cloud.readonly && m.dirty && !m.tooLarge;
-    const del = libConfirm === m.id ? `<button class="mact confirm" data-del="${m.id}">تأكيد الحذف</button>` : `<button class="mact" data-del="${m.id}" aria-label="حذف">${ic('trash', 20)}</button>`;
-    return `<div class="mrow${m.id === lib.current ? ' cur' : ''}"><button class="mopen" data-open="${m.id}"><span class="mth"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg></span><span class="mmeta"><b>${esc(m.title)}</b>${m.folder || (m.tags || []).length ? `<span class="org">${m.folder ? '📁 ' + esc(m.folder) : ''}${m.folder && (m.tags || []).length ? ' · ' : ''}${(m.tags || []).map(t => '#' + esc(t)).join(' ')}</span>` : ''}<small>${esc(t.name)} · ${n} عقدة · ${esc(ago(usedAt(m)))}${wait ? ' · <em>بانتظار المزامنة</em>' : ''}</small></span></button><button class="mact" data-org="${m.id}" aria-label="تنظيم وخيارات">${ic('dots', 20)}</button>${del}${libSnippet(m)}</div>`;
+  const rows = libTreeRows(recs).map(({ m, depth }) => {
+    const n = 1 + countAll(m.id === lib.current ? state.tree : m.tree), t = TEMPLATES[m.template] || TEMPLATES.radial, wait = cloud.col && !cloud.readonly && m.dirty && !m.tooLarge, sc = subCount(m.id), pr = parOf(m), dc = descendants(m).length;
+    const del = libConfirm === m.id ? `<button class="mact confirm" data-del="${m.id}">${dc ? 'تأكيد الحذف مع ' + dc + ' فرعية' : 'تأكيد الحذف'}</button>` : `<button class="mact" data-del="${m.id}" aria-label="حذف">${ic('trash', 20)}</button>`;
+    const tog = sc && !libQ.trim() ? `<button class="mact subtog${libSubCol.has(m.id) ? ' off' : ''}" data-subtog="${m.id}" aria-label="${libSubCol.has(m.id) ? 'إظهار' : 'طيّ'} الخرائط الفرعية" aria-expanded="${!libSubCol.has(m.id)}">${ic('down', 20)}</button>` : '';
+    const where = pr && libQ.trim() ? `<span class="org">↳ ${esc(libPath(m))}</span>` : '';
+    return `<div class="mrow${m.id === lib.current ? ' cur' : ''}${depth ? ' sub' : ''}"${depth ? ` style="--d:${depth}"` : ''}>${tog}<button class="mopen" data-open="${m.id}"><span class="mth"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg></span><span class="mmeta"><b>${esc(m.title)}${sc ? `<span class="subchip">${sc} فرعية</span>` : ''}</b>${where}${m.folder || (m.tags || []).length ? `<span class="org">${m.folder ? '📁 ' + esc(m.folder) : ''}${m.folder && (m.tags || []).length ? ' · ' : ''}${(m.tags || []).map(t => '#' + esc(t)).join(' ')}</span>` : ''}<small>${depth || pr ? 'فرعية · ' : ''}${esc(t.name)} · ${n} عقدة · ${esc(ago(usedAt(m)))}${wait ? ' · <em>بانتظار المزامنة</em>' : ''}</small></span></button><button class="mact" data-org="${m.id}" aria-label="تنظيم وخيارات">${ic('dots', 20)}</button>${del}${libSnippet(m)}</div>`;
   }).join('');
   return rows || '<div class="emptylib">لا توجد خرائط مطابقة</div>';
 }
-function refreshLibList() { const recs = libFilter(byRecent()); const l = $('#libList'); if (l) { l.innerHTML = libRowsHtml(recs); l.classList.toggle('nbgrid', libView === 'grid' && libGroup === 'all'); } const c = $('#libCount'); if (c) c.textContent = `خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})`; }
+function refreshLibList() { const recs = libFilter(libBase()); const l = $('#libList'); if (l) { l.innerHTML = libRowsHtml(recs); l.classList.toggle('nbgrid', libView === 'grid' && libGroup === 'all'); } const c = $('#libCount'); if (c) c.textContent = libCountTxt(recs); }
 function libGroupBar() {
-  const gs = [['folder', 'حسب المجلد'], ['all', 'الجميع'], ['recent', 'الأحدث']], anyOpen = libGroup !== 'all' && libGroups(libFilter(byRecent())).some(g => !libCol.has(g.key));
+  const gs = [['folder', 'حسب المجلد'], ['all', 'الجميع'], ['recent', 'الأحدث']], anyOpen = libGroup !== 'all' && libGroups(libFilter(libBase())).some(g => !libCol.has(g.key));
   return `<div class="lgbar"><div class="lvseg" role="group" aria-label="تصنيف الخرائط">${gs.map(([k, t]) => `<button type="button" data-lgm="${k}" class="${libGroup === k ? 'on' : ''}">${t}</button>`).join('')}</div>${libGroup !== 'all' ? `<button type="button" class="cact" id="lgAll">${anyOpen ? 'طيّ الكل' : 'توسيع الكل'}</button>` : ''}</div>`;
 }
 function libOrgHtml() {
-  const folders = allFolders(), maps = Object.values(lib.maps), none = maps.filter(m => !m.folder).length;
+  const folders = allFolders(), maps = topRecent(), none = maps.filter(m => !m.folder).length;
   const cnt = f => maps.filter(m => m.folder === f).length;
   let h = '<div class="chips" id="libFolders">' + `<button class="chip${libFolder === '' ? ' on' : ''}" data-fold="">الكل <i>${maps.length}</i></button>`
     + folders.map(f => `<button class="chip${libFolder === f ? ' on' : ''}" data-fold="${esc(f)}" draggable="true">📁 ${esc(f)} <i>${cnt(f)}</i></button>`).join('')
@@ -5105,7 +5190,7 @@ function trashHtml() {
 }
 function renderLib() {
   if (libTrashOpen) { $('#libBody').innerHTML = trashHtml(); return; }
-  const recs = libFilter(byRecent());
+  const recs = libFilter(libBase());
   const me = cloud.me, name = me && me.name ? me.name : '';
   const av = me && me.avatarUrl ? `<img class="av" alt="" src="${esc(me.avatarUrl)}">` : `<span class="ph">${ic('dots', 20)}</span>`;
   const fbOn = !!(window.__fb && window.__fb.enabled), G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
@@ -5113,7 +5198,7 @@ function renderLib() {
     ? `<div class="acct">${av}<div><b>${esc(name || 'حسابك')}</b><span class="st-${cloud.status}">${esc(statusText())}</span></div></div>` + (fbOn ? '<button class="btn outline signbtn" id="libSignOut" type="button">تسجيل الخروج</button>' : '')
     : `<div class="acct"><span class="ph">${ic('dots', 20)}</span><div><b>بلا حساب</b><span>${esc(STATUS_TEXT.local)}</span></div></div>` + (fbOn ? `<button class="btn signbtn" id="libSignIn" type="button">${G}<span>الدخول بحساب Google</span></button>` : '');
 
-  $('#libBody').innerHTML = head + `<div class="libbar"><button class="btn libnew" id="libNew">خريطة جديدة</button><button class="btn outline" id="libImp">${ic('upload', 18)}استيراد</button>${(lib.trash || []).length ? `<button class="btn outline" id="libTrash" type="button" aria-label="المحذوفات">${ic('trash', 18)}${lib.trash.length}</button>` : ''}</div><div class="libsearch"><input id="libQ" type="search" placeholder="ابحث في عناوين الخرائط ومحتواها" autocomplete="off" value="${esc(libQ)}"><select id="libSort" aria-label="الترتيب"><option value="recent"${libSort === 'recent' ? ' selected' : ''}>الأحدث</option><option value="name"${libSort === 'name' ? ' selected' : ''}>الاسم</option><option value="size"${libSort === 'size' ? ' selected' : ''}>الأكبر</option></select></div>${libOrgHtml()}<div class="grprow"><div class="grp" id="libCount">خرائطي (${recs.length}${libQ ? ' من ' + Object.keys(lib.maps).length : ''})</div><div class="lvseg" role="group" aria-label="طريقة العرض"><button type="button" data-lv="grid" class="${libView === 'grid' ? 'on' : ''}">شبكة الدفتر</button><button type="button" data-lv="list" class="${libView === 'list' ? 'on' : ''}">قائمة</button></div>${dl ? '<button class="cact" id="libExpAll">تصدير الكل</button>' : ''}</div>${libGroupBar()}<div class="mlist${libView === 'grid' && libGroup === 'all' ? ' nbgrid' : ''}" id="libList">${libRowsHtml(recs)}</div>`;
+  $('#libBody').innerHTML = head + `<div class="libbar"><button class="btn libnew" id="libNew">خريطة جديدة</button><button class="btn outline" id="libImp">${ic('upload', 18)}استيراد</button>${(lib.trash || []).length ? `<button class="btn outline" id="libTrash" type="button" aria-label="المحذوفات">${ic('trash', 18)}${lib.trash.length}</button>` : ''}</div><div class="libsearch"><input id="libQ" type="search" placeholder="ابحث في عناوين الخرائط ومحتواها" autocomplete="off" value="${esc(libQ)}"><select id="libSort" aria-label="الترتيب"><option value="recent"${libSort === 'recent' ? ' selected' : ''}>الأحدث</option><option value="name"${libSort === 'name' ? ' selected' : ''}>الاسم</option><option value="size"${libSort === 'size' ? ' selected' : ''}>الأكبر</option></select></div>${libOrgHtml()}<div class="grprow"><div class="grp" id="libCount">${libCountTxt(recs)}</div><div class="lvseg" role="group" aria-label="طريقة العرض"><button type="button" data-lv="grid" class="${libView === 'grid' ? 'on' : ''}">شبكة الدفتر</button><button type="button" data-lv="list" class="${libView === 'list' ? 'on' : ''}">قائمة</button></div>${dl ? '<button class="cact" id="libExpAll">تصدير الكل</button>' : ''}</div>${libGroupBar()}<div class="mlist${libView === 'grid' && libGroup === 'all' ? ' nbgrid' : ''}" id="libList">${libRowsHtml(recs)}</div>`;
 }
 function openLib() { libTrashOpen = false; renderLib(); openSheet('shLib'); }
 function openTrash() { libTrashOpen = true; renderLib(); openSheet('shLib'); }
@@ -5143,9 +5228,10 @@ function bindLib() {
     if (q('#libSignIn')) { doSignIn(); return; }
     if (q('#libSignOut')) { doSignOut(); return; }
     if (q('#libNew') || q('[data-newslot]')) { closeSheets(); newBlank(); return; }
+    { const st = q('[data-subtog]'); if (st) { const k = st.dataset.subtog; if (libSubCol.has(k)) libSubCol.delete(k); else libSubCol.add(k); refreshLibList(); return; } }
     { const gm = q('[data-lgm]'); if (gm) { libGroup = gm.dataset.lgm; saveLibGrp(); renderLib(); return; } }
     { const lg = q('[data-lg]'); if (lg) { const k = lg.dataset.lg; if (libCol.has(k)) libCol.delete(k); else libCol.add(k); saveLibGrp(); renderLib(); return; } }
-    if (q('#lgAll')) { const gs = libGroups(libFilter(byRecent())); if (gs.some(g => !libCol.has(g.key))) gs.forEach(g => libCol.add(g.key)); else libCol.clear(); saveLibGrp(); renderLib(); return; }
+    if (q('#lgAll')) { const gs = libGroups(libFilter(libBase())); if (gs.some(g => !libCol.has(g.key))) gs.forEach(g => libCol.add(g.key)); else libCol.clear(); saveLibGrp(); renderLib(); return; }
     { const lv = q('[data-lv]'); if (lv) { libView = lv.dataset.lv; try { localStorage.setItem('zakerati.libview', libView); } catch (_) {} renderLib(); return; } }
     if (q('#libImp')) { $('#fileIn').click(); return; }
     if (q('#libExpAll')) { exportMaps(byRecent(), false); return; }
@@ -5195,7 +5281,8 @@ function closeOrg() { const o = $('#shOrg'); o.classList.remove('on'); o.inert =
 function openOrg(id) { resetOrgDel(); orgId = id; const m = lib.maps[id]; if (!m) return; $('#orgT').textContent = m.title; $('#orgExp').hidden = !dl; renderOrg(); openSheet('shOrg'); }
 function renderOrg() {
   const m = lib.maps[orgId]; if (!m) return;
-  const fs = allFolders();
+  const fs = allFolders(), pr = parOf(m), sc = subCount(m.id);
+  $('#orgPar').innerHTML = pr ? `<div class="srow" style="margin-bottom:10px"><span class="mltl">خريطة فرعية من «${esc(pr.title || 'بدون عنوان')}»</span><button type="button" class="cact" data-orgout>إخراجها من الأم</button></div>` : sc ? `<div class="sdesc" style="padding:0 0 10px">لهذه الخريطة ${sc} خرائط فرعية، وتُنسخ وتُصدَّر وتُحذف معها.</div>` : '';
   $('#orgColors').innerHTML = `<button type="button" class="ocol auto${m.nc ? '' : ' on'}" data-onc="" aria-label="تلقائي">تلقائي</button>` + NBK.map(c => `<button type="button" class="ocol${m.nc === c ? ' on' : ''}" data-onc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('');
   $('#orgFolders').innerHTML = [['', 'بدون مجلد']].concat(fs.map(f => [f, '📁 ' + f])).map(([v, l]) => `<button class="fopt${(m.folder || '') === v ? ' on' : ''}" data-ofold="${esc(v)}" type="button">${esc(l)}${(m.folder || '') === v ? '<span class="ck">✓</span>' : ''}</button>`).join('');
   $('#orgTags').innerHTML = (m.tags || []).map(t => `<span class="tagchip">#${esc(t)}<button data-rmtag="${esc(t)}" type="button" aria-label="إزالة">×</button></span>`).join('') || '<span style="color:var(--muted);font-size:13px">لا توجد وسوم</span>';
@@ -5210,7 +5297,8 @@ function orgAddTag(raw) {
 let orgDelC = false, orgDelT = 0;
 const resetOrgDel = () => { orgDelC = false; clearTimeout(orgDelT); const b = $('#orgDel'); if (b) b.textContent = 'حذف الخريطة'; };
 function bindOrg() {
-  $('#orgDel').onclick = () => { const m = lib.maps[orgId]; if (!m) return; if (!orgDelC) { orgDelC = true; $('#orgDel').textContent = 'اضغط مرة أخرى للتأكيد (تبقى 30 يوماً في المحذوفات)'; orgDelT = setTimeout(resetOrgDel, 4500); return; } const id = orgId; resetOrgDel(); closeOrg(); deleteMap(id); };
+  $('#orgDel').onclick = () => { const m = lib.maps[orgId]; if (!m) return; if (!orgDelC) { orgDelC = true; const dc = descendants(m).length; $('#orgDel').textContent = dc ? `اضغط مرة أخرى: سيُحذف معها ${dc} خرائط فرعية (تبقى 30 يوماً في المحذوفات)` : 'اضغط مرة أخرى للتأكيد (تبقى 30 يوماً في المحذوفات)'; orgDelT = setTimeout(resetOrgDel, 4500); return; } const id = orgId; resetOrgDel(); closeOrg(); deleteMap(id); };
+  $('#orgPar').addEventListener('click', e => { if (e.target.closest('[data-orgout]')) { promoteSub(orgId); renderOrg(); } });
   $('#orgColors').addEventListener('click', e => { const b = e.target.closest('[data-onc]'); if (!b) return; const m = lib.maps[orgId]; if (!m) return; m.nc = cleanNc(b.dataset.onc); touchMap(m); renderOrg(); });
   $('#orgFolders').addEventListener('click', e => { const b = e.target.closest('[data-ofold]'); if (b) orgSetFolder(b.dataset.ofold); });
   $('#orgTags').addEventListener('click', e => { const b = e.target.closest('[data-rmtag]'); if (!b) return; const m = lib.maps[orgId]; if (m) { m.tags = (m.tags || []).filter(t => t !== b.dataset.rmtag); touchMap(m); renderOrg(); } });
@@ -5220,14 +5308,20 @@ function bindOrg() {
   const addFolder = () => { const i = $('#orgNewF'), name = cleanName(i.value); if (!name) return; if (!allFolders().includes(name)) setFolderList((lib.folders || []).concat(name)); i.value = ''; orgSetFolder(name); };
   $('#orgNewFok').onclick = addFolder; $('#orgNewF').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFolder(); } });
   $('#orgExp').onclick = () => { const m = lib.maps[orgId]; if (m) { exportMaps([m], true); } };
-  $('#orgDup').onclick = () => { const m = lib.maps[orgId]; if (!m) return; const t = clone(m.tree); t.text = (t.text || '') + ' (نسخة)'; const r = newRec(t, m.template, m.palette); r.folder = m.folder || ''; r.nc = m.nc || ''; r.tags = (m.tags || []).slice(); persistLib(); schedulePush(300); toast('تم نسخ الخريطة'); closeOrg(); };
+  $('#orgDup').onclick = () => { const m = lib.maps[orgId]; if (!m) return; const r = dupMap(m, true); persistLib(); schedulePush(300); toast('تم نسخ الخريطة'); closeOrg(); };
   $('#orgDone').onclick = closeOrg; $('#xOrg').onclick = closeOrg; $('#orgShare').onclick = () => { const id = orgId; closeSheets(); openShare(id); };
 }
+function dupMap(m, top) { // a copy of the map and of all its sub-maps
+  const t = clone(m.id === lib.current ? state.tree : m.tree); if (top) t.text = (t.text || '') + ' (نسخة)';
+  const r = newRec(t, m.template, m.palette); r.folder = top ? (m.folder || '') : ''; r.nc = m.nc || ''; r.tags = (m.tags || []).slice(); if (!top) r.title = m.title; if (top && parOf(m)) r.par = { m: m.par.m, n: m.par.n };
+  subsOf(m.id).forEach(c => { const rc = dupMap(c, false); rc.par = { m: r.id, n: c.par.n }; });
+  return r;
+}
 function deleteMap(id) {
-  const m = lib.maps[id]; if (!m) return; if (m.sh) shDrop(m); if (!m.tmp) trashAdd(m);
-  delete lib.maps[id]; if (m.synced && !lib.tomb.includes(id)) lib.tomb.push(id);
-  if (lib.current === id) { const n = byRecent()[0]; if (n) openMap(n.id, true, false, homeOn); else { const r = newRec(blankTree(), 'radial'); openMap(r.id, true, false, homeOn); } }
-  persistLib(); schedulePush(200); renderLib(); scheduleHome(); toast('نُقلت الخريطة إلى المحذوفات (تبقى 30 يوماً)');
+  const m = lib.maps[id]; if (!m) return; const all = [m].concat(descendants(m)); // a parent takes its sub-maps with it
+  all.forEach(x => { if (x.sh) shDrop(x); if (!x.tmp) trashAdd(x); delete lib.maps[x.id]; if (x.synced && !lib.tomb.includes(x.id)) lib.tomb.push(x.id); });
+  if (all.some(x => x.id === lib.current)) { const n = topRecent()[0]; if (n) openMap(n.id, true, false, homeOn); else { const r = newRec(blankTree(), 'radial'); openMap(r.id, true, false, homeOn); } }
+  persistLib(); schedulePush(200); renderLib(); scheduleHome(); toast(all.length > 1 ? `نُقلت الخريطة مع ${all.length - 1} فرعية إلى المحذوفات (تبقى 30 يوماً)` : 'نُقلت الخريطة إلى المحذوفات (تبقى 30 يوماً)');
 }
 
 /* ---------- home screen: stats, folders and recent maps; the app opens here and «close map» comes back here ---------- */
@@ -5256,7 +5350,7 @@ function homeData() {
   for (let i = 6; i >= 0; i--) D.days.push({ name: names[new Date(t0.getTime() - i * DAY).getDay()], c: dc[6 - i], today: i === 0 });
   const arr = [...tc.entries()].sort((a, b) => b[1] - a[1]); const top = arr.slice(0, 3), rest = arr.slice(3).reduce((a, x) => a + x[1], 0);
   D.tpl = top.map(([name, c]) => ({ name, c })); if (rest) D.tpl.push({ name: 'أخرى', c: rest });
-  D.empty = maps.filter(m => isBlankTree(treeOf(m)));
+  D.empty = maps.filter(m => isBlankTree(treeOf(m))); D.maps = maps.filter(m => !parOf(m)); // statistics count everything, the cards and the map count only top-level maps
   return D;
 }
 function homeRing(a, s = 30) { const tot = a.todo + a.doing + a.done; if (!tot) return ''; const p = Math.round(100 * (a.done + a.doing / 2) / tot), C = 2 * Math.PI * 15, full = p === 100;
@@ -5264,7 +5358,7 @@ function homeRing(a, s = 30) { const tot = a.todo + a.doing + a.done; if (!tot) 
 function homeMapCard(m, D) {
   const t = TEMPLATES[m.template] || TEMPLATES.radial, p = D.per.get(m.id) || { n: 1, a: { todo: 0, doing: 0, done: 0 } };
   return `<div class="hm-map" role="button" tabindex="0" data-hmap="${esc(m.id)}"><span class="hm-th"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg><button type="button" class="hm-org" data-horg="${esc(m.id)}" aria-label="المجلد والوسوم">${hsv(H_FOLDER, 18)}</button></span>`
-    + `<span class="hm-mm"><span class="a"><b>${esc(m.title || 'بدون عنوان')}</b>${homeRing(p.a)}</span><small>${esc(t.name)} · ${p.n} عقدة · ${esc(ago(usedAt(m)))}</small>${m.folder ? `<em>📁 ${esc(m.folder)}</em>` : ''}</span></div>`;
+    + `<span class="hm-mm"><span class="a"><b>${esc(m.title || 'بدون عنوان')}</b>${homeRing(p.a)}</span><small>${esc(t.name)} · ${p.n} عقدة${subCount(m.id) ? ' · ' + subCount(m.id) + ' فرعية' : ''} · ${esc(ago(usedAt(m)))}</small>${m.folder ? `<em>📁 ${esc(m.folder)}</em>` : ''}</span></div>`;
 }
 const appBuild = () => { const m = document.querySelector('meta[name="app-build"]'), d = document.querySelector('meta[name="app-built"]'), v = document.querySelector('meta[name="app-version"]'); return m ? { id: m.content, date: d ? d.content : '', n: v && /^\d+$/.test(v.content) ? v.content : '' } : null; };
 const verText = () => { const v = appBuild(); if (!v) return ''; let dt = ''; try { if (v.date) dt = new Date(v.date + 'T00:00:00').toLocaleDateString('ar', { day: 'numeric', month: 'long' }); } catch (_) {} return (v.n ? 'الإصدار ' + v.n : 'نسخة ' + v.id.slice(0, 6)) + (dt ? ' · ' + dt : ''); };
@@ -5318,7 +5412,7 @@ function scheduleHome() { scheduleTasks(); if (!homeOn || homeRaf) return; homeR
 const homeFlag = v => { try { if (v) sessionStorage.setItem('zakerati.view', 'home'); else sessionStorage.removeItem('zakerati.view'); } catch (_) {} }; // a reload on the home screen comes back to it
 function showHome() {
   closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
-  const c = lib.maps[lib.current]; if (c && c.tmp) { const other = byRecent()[0]; if (other) openMap(other.id, false, true, true); } // an untouched new map is simply dropped (openMap removes it)
+  const c = lib.maps[lib.current]; if (c && c.tmp) { const other = topRecent()[0]; if (other) openMap(other.id, false, true, true); } // an untouched new map is simply dropped (openMap removes it)
   homeOn = true; homeFlag(true); homeFolder = null; homeRen = homeFDel = homeNewF = false; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = homeScroll; homeScroll = 0; persistLib(); // the folder groups keep the state they had when you left (they start folded only when the site is opened)
 }
 let homeScroll = 0;
@@ -5329,7 +5423,7 @@ function newBlankMap(folder) { // the new map is temporary: it is kept only once
 }
 function purgeMaps(ids) {
   ids.forEach(id => { const m = lib.maps[id]; if (!m) return; delete lib.maps[id]; if (m.synced && !lib.tomb.includes(id)) lib.tomb.push(id); });
-  if (!lib.maps[lib.current]) { const n = byRecent()[0]; if (n) openMap(n.id, false, true, true); else { const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; openMap(r.id, false, true, true); } }
+  if (!lib.maps[lib.current]) { const n = topRecent()[0]; if (n) openMap(n.id, false, true, true); else { const r = newRec(blankTree(), 'radial'); r.tmp = true; r.dirty = false; openMap(r.id, false, true, true); } }
   persistLib(); schedulePush(200); renderHome();
 }
 function homeAddFolder() { const i = $('#hmFN'), name = cleanName(i && i.value); if (!name) { toast('اكتب اسماً للمجلد'); return; } if (!allFolders().includes(name)) setFolderList((lib.folders || []).concat(name)); homeNewF = false; homeFolder = name; homeOpen.add('f:' + name); renderHome(); }
@@ -5522,7 +5616,7 @@ function bindTxt() {
   }
   let impMsg = '';
   try { const raw = localStorage.getItem('zakerati.share.import'); if (raw) { localStorage.removeItem('zakerati.share.import'); const r = parseProjectFile(raw); if (r.maps) { const x = r.maps[0], rec = newRec(x.tree, x.template, x.palette); rec.title = x.title || rec.title; rec.dirty = true; rec.synced = false; lib.current = rec.id; impMsg = 'أُضيفت الخريطة المشاركة إلى خرائطك'; } } } catch (_) {}
-  if (!lib.maps[lib.current]) lib.current = (byRecent()[0] || newRec(sampleTree(), 'radial')).id;
+  if (!lib.maps[lib.current]) lib.current = (topRecent()[0] || newRec(sampleTree(), 'radial')).id;
   let startFresh = false;
   try { const first = !sessionStorage.getItem('zakerati.sess'); sessionStorage.setItem('zakerati.sess', '1'); startFresh = first && state.startNew !== false && !/^#edit/.test(location.hash); } catch (e) {} // a link ending in #edit skips the home screen // only a cold start, never a reload or a return from the background
   const cur = lib.maps[lib.current]; state.tree = cur.tree; state.template = cur.template; state.palette = PALETTES[cur.palette] ? cur.palette : 'default'; applyPalette(); persistLib();
