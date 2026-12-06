@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!--API_BASE-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b050c">
 <title>تطبيق البث الحسيني</title>
@@ -120,6 +121,8 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
 .dlg p{color:var(--mut);font-size:13.5px;line-height:1.7;white-space:pre-line}
 .dlg input,.dlg select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;margin-top:8px}
 .dlg .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tile:focus-visible{outline-offset:-3px}
 .toast{position:fixed;bottom:84px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#222228;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13px;z-index:60;opacity:0;transition:.2s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
@@ -260,7 +263,7 @@ function pump() {
 async function doCheck(c, my, soft) {
   let data = null, err = null;
   try {
-    const r = await fetch("/api/live?channel=" + encodeURIComponent(c.src) + "&resolved=" + encodeURIComponent(c.resolved || ""));
+    const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) + "&resolved=" + encodeURIComponent(c.resolved || ""));
     data = await r.json();
     if (!r.ok) { err = data.error || ("HTTP " + r.status); data = null; }
   } catch (e) { err = "تعذر الاتصال"; }
@@ -295,10 +298,10 @@ function cellHtml(c, i) {
   const live = c.state === "live";
   let tile;
   if (live) {
-    tile = '<a class="tile live" data-play="' + i + '"><img loading="lazy" referrerpolicy="no-referrer" src="' + esc(c.thumb) + '" alt=""><span class="badge">' + (S.mode === 0 ? "●" : "● مباشر") + '</span></a>';
+    tile = '<a class="tile live" tabindex="0" data-play="' + i + '"><img loading="lazy" referrerpolicy="no-referrer" src="' + esc(c.thumb) + '" alt=""><span class="badge">' + (S.mode === 0 ? "●" : "● مباشر") + '</span></a>';
   } else {
     const msg = c.state === "checking" ? "جارٍ الفحص…" : c.state === "error" ? "تعذر الفحص · اضغط للإعادة" : "لا يوجد بث";
-    tile = '<div class="tile off" ' + (c.state === "error" ? 'data-retry="' + i + '" style="cursor:pointer;color:#f59e0b"' : "") + '><div class="nosig"></div><span>' + msg + '</span></div>';
+    tile = '<div class="tile off" ' + (c.state === "error" ? 'tabindex="0" data-retry="' + i + '" style="cursor:pointer;color:#f59e0b"' : "") + '><div class="nosig"></div><span>' + msg + '</span></div>';
   }
   return '<div class="cell">' + tile + '<div class="meta"><div class="info"><div class="nm' + (live ? "" : " dim") + '" dir="auto">' + esc(label(c)) + '</div>' +
     (c.region ? '<div class="rg">📍 ' + esc(c.region) + '</div>' : "") +
@@ -567,7 +570,11 @@ $("others").onclick = (e) => { const b = e.target.closest("button"); if (b) show
 function closePlayer() { $("player").classList.remove("on"); if (ytp && ytp.stopVideo) ytp.stopVideo(); }
 $("pClose").onclick = closePlayer;
 $("player").onclick = (e) => { if (e.target.id === "player") closePlayer(); };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePlayer(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" || e.key === "GoBack" || e.keyCode === 4) closePlayer();
+  // ريموت التلفاز: زر الإدخال على بطاقة يفتح البث
+  if ((e.key === "Enter" || e.key === " ") && e.target && e.target.matches && e.target.matches("[data-play],[data-retry]")) { e.preventDefault(); e.target.click(); }
+});
 
 /* ---------- بدء ---------- */
 renderChips(); render(); schedule();

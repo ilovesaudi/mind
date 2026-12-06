@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>window.API_BASE = "https://live.qatif.link";</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b050c">
+<title>تطبيق البث الحسيني</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b0b0d' stroke='%23b3122b' stroke-width='3'/%3E%3Cpath d='M20 42c0-12 5-18 12-20 7 2 12 8 12 20z' fill='%23d4a84b'/%3E%3Ccircle cx='48' cy='16' r='6' fill='%23e11d48'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0d;--card:#16161a;--line:#26262c;--red:#b3122b;--red2:#e11d48;--gold:#d4a84b;--txt:#f4f1ea;--mut:#9a968c}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--txt);font-family:Tajawal,system-ui,sans-serif}
+body{min-height:100vh;padding-bottom:84px}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+input,textarea,select{font-family:inherit;color:var(--txt)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(180deg,#2b050c,var(--bg));padding:18px 0 14px}
+header h1{font-family:Cairo,sans-serif;font-weight:800;font-size:24px}
+header .sub{color:var(--gold);font-size:13px;font-weight:500;margin-top:4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{padding:7px 14px;border-radius:9px;color:var(--mut);font-weight:500;font-size:13px}
+.seg button.on{background:var(--gold);color:#000}
+.btn{background:var(--red);color:#fff;border-radius:12px;padding:9px 16px;font-weight:700;font-size:13px}
+.btn.ghost{background:var(--bg);border:1px solid var(--gold);color:var(--gold)}
+.btn.small{padding:7px 12px;font-size:12px}
+select.sel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:500;min-width:0}
+select.sel option{background:var(--card);color:var(--txt)}
+.sec{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;font-weight:500;margin:18px 2px 10px}
+.sec i{width:7px;height:7px;border-radius:50%;background:var(--red2)}
+.sec:after{content:"";flex:1;height:1px;background:linear-gradient(270deg,#ffffff1c,transparent)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:13px}
+.m0{--cols:3}.m1{--cols:2}.m2{--cols:1}
+@media(min-width:700px){.m0{--cols:5}.m1{--cols:3}.m2{--cols:2}}
+@media(min-width:1000px){.m0{--cols:6}.m1{--cols:4}.m2{--cols:3}}
+.cell{position:relative;padding:0 6px 12px;margin-bottom:12px}
+.cell:before{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#ffffff1e,transparent)}
+.cell:after{content:"";position:absolute;inset-inline-start:-7px;top:4px;bottom:16px;width:1px;background:linear-gradient(180deg,transparent,#ffffff14,transparent)}
+.tile{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line);display:block;width:100%}
+.m0 .tile{border-radius:10px}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile.live{cursor:pointer}
+.badge{position:absolute;top:7px;right:7px;background:var(--red2);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
+.m0 .badge{padding:3px 6px;font-size:9px}
+.off{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#8a8a92;font-size:12px;font-weight:500;text-align:center}
+.nosig{width:34px;height:34px;border:2px solid #4a4a52;border-radius:50%;position:relative}
+.nosig:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:#4a4a52;transform:rotate(45deg)}
+.m2 .nosig{width:50px;height:50px}.m0 .nosig{width:24px;height:24px}
+.meta{display:flex;align-items:center;gap:6px;margin-top:7px;padding:0 2px}
+.info{flex:1;min-width:0}
+.nm{font-family:Cairo,sans-serif;font-weight:600;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.m0 .nm{font-size:11px}.m2 .nm{font-size:16px}
+.nm.dim{color:#9c9ca3}
+.rg{color:var(--mut);font-size:11px;margin-top:1px}.m0 .rg{display:none}
+.tt{color:var(--mut);font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+.m2 .tt{display:block}
+.sh{width:32px;height:32px;border-radius:50%;background:#ffffff14;display:flex;align-items:center;justify-content:center;flex:none}
+.m0 .sh{width:24px;height:24px}
+.sh svg{width:55%;height:55%;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.empty{color:var(--mut);text-align:center;padding:40px 0;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.add{display:flex;gap:8px;align-items:center;padding:8px}
+.add textarea{flex:1;background:none;border:0;outline:0;font-size:14px;resize:none;padding:8px 6px;height:42px;min-width:0}
+.lbl{color:var(--mut);font-size:12px;font-weight:500;margin:14px 4px 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:7px 13px;font-size:12px;font-weight:500;color:var(--mut)}
+.chip.on{background:var(--gold);color:#000;border-color:var(--gold)}
+.chip.new{background:var(--bg);border-color:var(--gold);color:var(--gold);font-weight:700}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #ffffff0d}
+.opt:last-child{border:0}.opt .t{flex:1}.opt .t b{font-weight:500;font-size:14px;display:block}.opt .t small{color:var(--mut);font-size:11px}
+.tg{width:42px;height:24px;border-radius:12px;background:#33333a;position:relative;flex:none}
+.tg.on{background:var(--red)}
+.tg:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.tg.on:after{inset-inline-start:21px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--red),#4a0912);display:flex;align-items:center;justify-content:center;font-family:Cairo,sans-serif;font-weight:800;color:var(--gold);flex:none}
+.cm{flex:1;min-width:0}
+.cm .n{font-family:Cairo,sans-serif;font-weight:600;font-size:14.5px}
+.cm .r{color:var(--gold);font-size:11px;font-weight:500}
+.cm .s{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm .s a{color:#6aa7ff;text-decoration:none;direction:ltr;unicode-bidi:plaintext}
+.cm .s.err{color:#f59e0b}
+.act button{padding:6px 8px;font-size:18px;color:#7b7b83}
+.act .star.on{color:var(--gold)}
+nav{position:fixed;bottom:0;inset-inline:0;background:#101013;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mut);font-size:12px;font-weight:500;position:relative}
+nav button .ic{font-size:19px}
+nav button.on{color:var(--gold)}
+nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;background:var(--red2);border-radius:0 0 4px 4px}
+.page{display:none}.page.on{display:block}
+/* مشغّل منبثق */
+.modal{position:fixed;inset:0;background:#000d;z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
+.modal.on{display:flex}
+.pbox{width:min(1280px,100%);max-height:100%;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column}
+.pmain{flex:1;min-width:0}
+.pside{padding:4px 16px 16px}
+.pbox.hide .pside,.pbox.noothers .pside{display:none}
+.pbox.noothers #pSide{display:none}
+.others button{display:flex;align-items:center;gap:10px}
+.others img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:#000}
+.others span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(min-width:900px){
+  .pbox{flex-direction:row;align-items:flex-start;width:min(1280px,100%)}
+  .pframe{max-height:calc(100vh - 250px);aspect-ratio:16/9;width:100%}
+  .pside{width:330px;flex:none;max-height:calc(100vh - 24px);overflow:auto;border-inline-start:1px solid var(--line);padding:14px}
+}
+.pframe{position:relative;aspect-ratio:16/9;background:#000}
+.pframe iframe,.pframe #ytp{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pinfo{padding:14px 16px}
+.pinfo h2{font-family:Cairo,sans-serif;font-size:19px;font-weight:800}
+.pinfo p{color:var(--mut);font-size:13px;margin-top:4px}
+.perr{color:#f59e0b;font-size:13px;margin-top:10px;display:none}
+.others button{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:8px;font-family:Cairo,sans-serif;font-weight:600;font-size:14px}
+.dlg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(420px,100%)}
+.dlg h3{font-family:Cairo,sans-serif;font-size:17px;margin-bottom:10px}
+.dlg p{color:var(--mut);font-size:13.5px;line-height:1.7;white-space:pre-line}
+.dlg input,.dlg select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;margin-top:8px}
+.dlg .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tile:focus-visible{outline-offset:-3px}
+.toast{position:fixed;bottom:84px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#222228;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13px;z-index:60;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>تطبيق البث الحسيني</h1>
+  <div class="sub" id="sub"></div>
+</div></header>
+
+<main class="wrap">
+  <!-- تبويب البث -->
+  <section class="page on" id="pLive">
+    <div class="row" style="margin-top:6px">
+      <div class="seg" id="modeSeg"><button data-m="0">صغيرة</button><button data-m="1">وسط</button><button data-m="2">كبيرة</button></div>
+      <span class="grow"></span>
+      <button class="btn" id="refresh">⟳ تحديث</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <select class="sel grow" id="regionSel"></select>
+      <button class="btn ghost" id="shareAll">📤 مشاركة</button>
+    </div>
+    <div id="grid"></div>
+  </section>
+
+  <!-- تبويب القنوات -->
+  <section class="page" id="pManage">
+    <div class="card add" style="margin-top:14px">
+      <textarea id="input" placeholder="الصق رابطًا أو عدة روابط…" rows="1"></textarea>
+      <button class="btn ghost small" id="pasteBtn">لصق</button>
+      <button class="btn" id="addBtn">إضافة</button>
+    </div>
+    <div class="lbl">المنطقة</div>
+    <div class="chips" id="regionChips"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="chip" id="importBtn">⬆ استيراد ملف</button>
+      <button class="chip" id="exportBtn">⬇ تصدير ملف</button>
+      <input type="file" id="file" accept=".json,application/json,text/plain,*/*" hidden>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="opt"><div class="t"><b>المباشر أولًا</b><small>رفع القنوات التي لديها بث للأعلى</small></div><div class="tg" id="tgSort"></div></div>
+      <div class="opt"><div class="t"><b>عرض القنوات الأخرى في المشغّل</b><small>إيقافه يُبقي شاشة المشاهدة للبث الحالي فقط</small></div><div class="tg" id="tgOthers"></div></div>
+      <div class="opt"><div class="t"><b>تحديث تلقائي</b><small>أثناء فتح الصفحة</small></div><div class="seg" id="autoSeg"><button data-a="0">إيقاف</button><button data-a="3">3 د</button><button data-a="5">5 د</button></div></div>
+    </div>
+    <div class="lbl" id="cnt" style="margin-top:18px"></div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<nav>
+  <button id="tabLive" class="on"><span class="ic">▶</span>البث</button>
+  <button id="tabManage"><span class="ic">＋</span>القنوات</button>
+</nav>
+
+<div class="modal" id="player"><div class="pbox" id="pbox">
+  <div class="pmain">
+    <div class="pframe"><div id="ytp"></div></div>
+    <div class="pinfo">
+      <h2 id="pName"></h2><p id="pTitle"></p><p id="pRegion" style="color:var(--gold)"></p>
+      <div class="perr" id="pErr"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost small" id="pShare">مشاركة</button>
+        <a class="btn small" id="pYt" target="_blank" rel="noopener" style="text-decoration:none">فتح في يوتيوب</a>
+        <button class="btn ghost small" id="pSide">☰ القنوات الأخرى</button>
+        <span class="grow"></span>
+        <button class="btn ghost small" id="pClose">✕ إغلاق</button>
+      </div>
+    </div>
+  </div>
+  <aside class="pside" id="pside">
+    <div class="lbl" style="margin-top:6px">قنوات أخرى مباشرة</div>
+    <div class="others" id="others"></div>
+  </aside>
+</div></div>
+
+<div class="modal" id="dlgWrap"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const DEFAULT_REGIONS = ["القطيف", "سيهات", "صفوى", "العوامية", "تاروت", "الجش", "أم الحمام", "الدمام", "الخبر", "الأحساء", "أخرى"];
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const wa = (t) => String(t || "").replace(/[*_~]/g, " ").trim();
+const cut = (t, n) => (t.length <= n ? t : t.slice(0, n - 1).trim() + "…");
+
+let channels = LS.get("channels", [{ src: "@aljazeera", name: "", region: "", pinned: false, customName: false, resolved: "" }]);
+let regions = LS.get("regions", DEFAULT_REGIONS);
+let S = Object.assign({ mode: 1, sortLive: true, auto: 0, filter: "*", selRegion: "" }, LS.get("settings", {}));
+let noEmbed = new Set(LS.get("noembed", []));
+channels.forEach((c) => { c.state = c.state || "checking"; c.token = 0; });
+
+function save() {
+  LS.set("channels", channels.map((c) => ({ src: c.src, name: c.name, region: c.region, pinned: !!c.pinned,
+    customName: !!c.customName, resolved: c.resolved || "", state: c.state === "checking" ? "none" : c.state,
+    url: c.url || "", title: c.title || "", thumb: c.thumb || "", vid: c.vid || "" })));
+  LS.set("regions", regions);
+  LS.set("settings", S);
+}
+const label = (c) => c.name || c.src;
+const visible = () => (S.filter === "*" ? channels : channels.filter((c) => c.region === S.filter));
+const pinnedFirst = (l) => l.filter((c) => c.pinned).concat(l.filter((c) => !c.pinned));
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200);
+}
+function dialog(html, buttons) {
+  const d = $("dlg"); d.innerHTML = html + '<div class="btns"></div>';
+  const b = d.querySelector(".btns");
+  buttons.forEach((x) => {
+    const el = document.createElement("button");
+    el.className = "btn small" + (x.ghost ? " ghost" : ""); el.textContent = x.t;
+    el.onclick = () => { $("dlgWrap").classList.remove("on"); if (x.f) x.f(d); };
+    b.appendChild(el);
+  });
+  $("dlgWrap").classList.add("on");
+}
+
+/* ---------- الفحص ---------- */
+let queue = [], running = 0;
+function check(c, soft) {
+  const my = ++c.token;
+  if (!soft) { c.state = "checking"; }
+  render();
+  queue.push(() => doCheck(c, my, soft)); pump();
+}
+function pump() {
+  while (running < 3 && queue.length) {
+    const job = queue.shift(); running++;
+    job().finally(() => { running--; pump(); });
+  }
+}
+async function doCheck(c, my, soft) {
+  let data = null, err = null;
+  try {
+    const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) + "&resolved=" + encodeURIComponent(c.resolved || ""));
+    data = await r.json();
+    if (!r.ok) { err = data.error || ("HTTP " + r.status); data = null; }
+  } catch (e) { err = "تعذر الاتصال"; }
+  if (c.token !== my || !channels.includes(c)) return;
+  if (err) {
+    if (soft && (c.state === "live" || c.state === "none")) return;
+    c.state = "error"; c.err = err;
+  } else {
+    if (data.resolved) c.resolved = data.resolved;
+    if (data.channel && !c.customName) c.name = data.channel;
+    if (data.live) { c.state = "live"; c.url = data.url; c.title = data.title; c.thumb = data.thumb; c.vid = data.videoId; }
+    else { c.state = "none"; c.url = c.title = c.thumb = c.vid = ""; }
+  }
+  save(); render();
+}
+function refreshAll(soft) {
+  channels.forEach((c) => { if (!soft) { c.state = "checking"; } c.token++; });
+  render();
+  channels.forEach((c) => { const my = c.token; queue.push(() => doCheck(c, my, soft)); });
+  pump();
+}
+let autoH = null;
+function schedule() {
+  clearInterval(autoH);
+  if (S.auto > 0) autoH = setInterval(() => { if (!document.hidden) refreshAll(true); }, S.auto * 60000);
+}
+
+/* ---------- العرض ---------- */
+const SHARE_SVG = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>';
+
+function cellHtml(c, i) {
+  const live = c.state === "live";
+  let tile;
+  if (live) {
+    tile = '<a class="tile live" tabindex="0" data-play="' + i + '"><img loading="lazy" referrerpolicy="no-referrer" src="' + esc(c.thumb) + '" alt=""><span class="badge">' + (S.mode === 0 ? "●" : "● مباشر") + '</span></a>';
+  } else {
+    const msg = c.state === "checking" ? "جارٍ الفحص…" : c.state === "error" ? "تعذر الفحص · اضغط للإعادة" : "لا يوجد بث";
+    tile = '<div class="tile off" ' + (c.state === "error" ? 'tabindex="0" data-retry="' + i + '" style="cursor:pointer;color:#f59e0b"' : "") + '><div class="nosig"></div><span>' + msg + '</span></div>';
+  }
+  return '<div class="cell">' + tile + '<div class="meta"><div class="info"><div class="nm' + (live ? "" : " dim") + '" dir="auto">' + esc(label(c)) + '</div>' +
+    (c.region ? '<div class="rg">📍 ' + esc(c.region) + '</div>' : "") +
+    (live && c.title ? '<div class="tt" dir="auto">' + esc(c.title) + '</div>' : "") + '</div>' +
+    (live ? '<button class="sh" data-share="' + i + '" title="مشاركة">' + SHARE_SVG + '</button>' : "") + '</div></div>';
+}
+function gridSection(title, dot, list) {
+  if (!list.length) return "";
+  return '<div class="sec">' + (dot ? '<i style="background:' + dot + '"></i>' : "") + title + '</div><div class="grid m' + S.mode + '">' +
+    list.map((c) => cellHtml(c, channels.indexOf(c))).join("") + "</div>";
+}
+function renderGrid() {
+  const vis = visible();
+  let html;
+  if (!channels.length) html = '<div class="empty">أضف قنوات من تبويب «القنوات» لتظهر هنا.</div>';
+  else if (!vis.length) html = '<div class="empty">لا توجد قنوات في هذه المنطقة.</div>';
+  else if (S.sortLive) {
+    html = gridSection("مباشر الآن", "var(--red2)", pinnedFirst(vis.filter((c) => c.state === "live"))) +
+           gridSection("لا يوجد بث", "#666670", pinnedFirst(vis.filter((c) => c.state !== "live")));
+  } else html = '<div style="height:14px"></div><div class="grid m' + S.mode + '">' + pinnedFirst(vis).map((c) => cellHtml(c, channels.indexOf(c))).join("") + "</div>";
+  $("grid").innerHTML = html;
+  document.querySelectorAll("#modeSeg button").forEach((b) => b.classList.toggle("on", +b.dataset.m === S.mode));
+  // قائمة المناطق
+  const all = ["*"].concat(regions);
+  channels.forEach((c) => { if (c.region && !all.includes(c.region)) all.push(c.region); });
+  all.push("");
+  const sel = $("regionSel"); let opts = "";
+  all.forEach((v) => {
+    let n = 0, live = 0;
+    channels.forEach((c) => { if (v === "*" || c.region === v) { n++; if (c.state === "live") live++; } });
+    if (n === 0 && v !== "*" && v !== S.filter) return;
+    opts += '<option value="' + esc(v) + '"' + (v === S.filter ? " selected" : "") + ">📍 المنطقة: " +
+      (v === "*" ? "الكل" : v === "" ? "غير محددة" : esc(v)) + " (" + n + (live ? " · " + live + " مباشر" : "") + ")</option>";
+  });
+  sel.innerHTML = opts;
+}
+function renderList() {
+  $("cnt").textContent = "القنوات المضافة (" + channels.length + ")";
+  if (!channels.length) { $("list").innerHTML = '<div class="empty">لم تُضف أي قناة بعد.</div>'; return; }
+  $("list").innerHTML = channels.map((c, i) => {
+    const nm = label(c), letter = (nm.replace(/^[@\s]+/, "")[0] || "؟");
+    let sub;
+    if (c.state === "live") sub = '<div class="s"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">● ' + esc(c.url) + "</a></div>";
+    else if (c.state === "error") sub = '<div class="s err">⚠ ' + esc(c.err || "") + "</div>";
+    else if (c.state === "checking") sub = '<div class="s">جارٍ الفحص…</div>';
+    else sub = '<div class="s">لا يوجد بث حاليا</div>';
+    return '<div class="card crow"><div class="av">' + esc(letter) + '</div><div class="cm"><div class="n" dir="auto">' + esc(nm) + "</div>" +
+      (c.region ? '<div class="r">📍 ' + esc(c.region) + "</div>" : "") + sub + '</div><div class="act">' +
+      '<button class="star' + (c.pinned ? " on" : "") + '" data-pin="' + i + '">' + (c.pinned ? "★" : "☆") + '</button>' +
+      '<button data-edit="' + i + '">✎</button><button data-del="' + i + '">✕</button></div></div>';
+  }).join("");
+}
+function renderChips() {
+  let h = '<button class="chip' + (S.selRegion === "" ? " on" : "") + '" data-r="">غير محددة</button>';
+  regions.forEach((r) => { h += '<button class="chip' + (S.selRegion === r ? " on" : "") + '" data-r="' + esc(r) + '">' + esc(r) + "</button>"; });
+  h += '<button class="chip new" id="newRegion">＋ جديدة</button>';
+  $("regionChips").innerHTML = h;
+  $("tgSort").classList.toggle("on", S.sortLive);
+  $("tgOthers").classList.toggle("on", S.showOthers !== false);
+  document.querySelectorAll("#autoSeg button").forEach((b) => b.classList.toggle("on", +b.dataset.a === S.auto));
+}
+function render() {
+  renderGrid(); renderList();
+  const vis = visible(), live = vis.filter((c) => c.state === "live").length;
+  $("sub").textContent = curTab === 0
+    ? "البث المباشر الآن · " + live + " من " + vis.length + (S.filter !== "*" ? " · " + (S.filter || "غير محددة") : "")
+    : "إدارة القنوات";
+}
+
+/* ---------- تبويبات ---------- */
+let curTab = 0;
+function showTab(t) {
+  curTab = t;
+  $("pLive").classList.toggle("on", t === 0); $("pManage").classList.toggle("on", t === 1);
+  $("tabLive").classList.toggle("on", t === 0); $("tabManage").classList.toggle("on", t === 1);
+  render(); window.scrollTo(0, 0);
+}
+$("tabLive").onclick = () => showTab(0);
+$("tabManage").onclick = () => showTab(1);
+
+/* ---------- إضافة / استيراد / تصدير ---------- */
+const exists = (src) => channels.some((c) => c.src.toLowerCase() === src.toLowerCase());
+function newChannel(src, extra) {
+  return Object.assign({ src, name: "", region: "", pinned: false, customName: false, resolved: "", state: "checking", token: 0 }, extra || {});
+}
+function addFromInput() {
+  const text = $("input").value.trim(); if (!text) return;
+  let added = 0, dup = 0;
+  text.split(/\s+/).forEach((q) => {
+    if (!q) return;
+    if (exists(q)) { dup++; return; }
+    channels.push(newChannel(q, { region: S.selRegion })); added++;
+  });
+  $("input").value = "";
+  if (dup) toast(dup + " مضافة مسبقًا");
+  save(); render();
+  channels.forEach((c) => { if (c.state === "checking") check(c, false); });
+}
+$("addBtn").onclick = addFromInput;
+$("pasteBtn").onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { $("input").value = t; return; } } catch (e) {}
+  toast("تعذر اللصق، الصق يدويًا في الخانة");
+};
+$("regionChips").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "newRegion") {
+    dialog("<h3>منطقة جديدة</h3><input id=\"nr\" placeholder=\"اسم المنطقة\">", [
+      { t: "إلغاء", ghost: 1 },
+      { t: "إضافة", f: (d) => { const v = d.querySelector("#nr").value.trim(); if (!v) return; if (!regions.includes(v)) regions.push(v); S.selRegion = v; save(); renderChips(); } },
+    ]);
+    return;
+  }
+  S.selRegion = b.dataset.r; save(); renderChips();
+};
+$("tgOthers").onclick = () => { S.showOthers = !(S.showOthers !== false); save(); renderChips(); };
+$("tgSort").onclick = () => { S.sortLive = !S.sortLive; save(); renderChips(); renderGrid(); };
+$("autoSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; S.auto = +b.dataset.a; save(); renderChips(); schedule(); };
+$("modeSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; S.mode = +b.dataset.m; save(); renderGrid(); };
+$("regionSel").onchange = (e) => { S.filter = e.target.value; save(); render(); };
+$("refresh").onclick = () => refreshAll(false);
+
+function exportJson() {
+  return JSON.stringify({ app: "البث الحسيني", version: 1, date: new Date().toISOString().slice(0, 16).replace("T", " "), regions,
+    channels: channels.map((c) => ({ link: c.src, name: c.name, region: c.region, pinned: !!c.pinned, customName: !!c.customName })) }, null, 2);
+}
+$("exportBtn").onclick = () => {
+  if (!channels.length) return toast("لا توجد قنوات للتصدير");
+  const blob = new Blob([exportJson()], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "husseini-channels-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
+$("importBtn").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const text = await f.text();
+  let parsed = [], regs = [];
+  try {
+    const t = text.replace(/^﻿/, "").trim();
+    if (t.startsWith("{")) {
+      const o = JSON.parse(t); regs = o.regions || [];
+      (o.channels || []).forEach((j) => { if (j.link) parsed.push(newChannel(String(j.link).trim(), { name: j.name || "", region: j.region || "", pinned: !!j.pinned, customName: !!j.customName })); });
+    } else {
+      t.split("\n").forEach((line) => {
+        if (!line.trim()) return; const p = line.split("\t");
+        if (p.length >= 3) parsed.push(newChannel(p[2].trim(), { region: p[0].trim(), name: p[1].trim() }));
+        else line.trim().split(/\s+/).forEach((q) => parsed.push(newChannel(q)));
+      });
+    }
+  } catch (err) { return toast("الملف غير صالح"); }
+  const seen = new Set(); parsed = parsed.filter((c) => c.src && !seen.has(c.src.toLowerCase()) && seen.add(c.src.toLowerCase()));
+  if (!parsed.length) return toast("لا توجد قنوات في هذا الملف");
+  const fresh = parsed.filter((c) => !exists(c.src)).length;
+  const apply = (replace) => {
+    if (replace) { channels.forEach((c) => c.token++); channels = []; }
+    let n = 0;
+    parsed.forEach((c) => { if (exists(c.src)) return; channels.push(c); n++; if (c.region && !regions.includes(c.region)) regions.push(c.region); });
+    regs.forEach((r) => { if (r && !regions.includes(r)) regions.push(r); });
+    save(); render(); renderChips();
+    channels.forEach((c) => { if (c.state === "checking") check(c, false); });
+    toast((replace ? "تم الاستبدال: " : "تمت الإضافة: ") + n + " قناة");
+  };
+  dialog("<h3>استيراد القنوات</h3><p>في الملف " + parsed.length + " قناة، منها " + fresh + " جديدة.\n«دمج»: يضيف الجديدة ويُبقي قائمتك.\n«استبدال»: يستبدل قائمتك بقائمة الملف.</p>", [
+    { t: "إلغاء", ghost: 1 }, { t: "استبدال", ghost: 1, f: () => apply(true) }, { t: "دمج", f: () => apply(false) },
+  ]);
+};
+
+/* ---------- أزرار القائمة والبطاقات ---------- */
+$("list").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.pin != null) { const c = channels[+d.pin]; c.pinned = !c.pinned; save(); render(); }
+  else if (d.del != null) {
+    const c = channels[+d.del];
+    dialog("<h3>حذف القناة؟</h3><p>" + esc(label(c)) + "</p>", [{ t: "إلغاء", ghost: 1 }, { t: "حذف", f: () => { c.token++; channels.splice(channels.indexOf(c), 1); save(); render(); } }]);
+  } else if (d.edit != null) {
+    const c = channels[+d.edit];
+    let opts = '<option value="">غير محددة</option>' + regions.map((r) => '<option value="' + esc(r) + '"' + (r === c.region ? " selected" : "") + ">" + esc(r) + "</option>").join("");
+    dialog('<h3>تعديل القناة</h3><input id="en" value="' + esc(label(c)) + '"><select id="er">' + opts + "</select>", [
+      { t: "إلغاء", ghost: 1 },
+      { t: "حفظ", f: (dl) => {
+        const nn = dl.querySelector("#en").value.trim();
+        if (!nn || nn === c.src) c.customName = false; else { c.name = nn; c.customName = true; }
+        c.region = dl.querySelector("#er").value; save(); render();
+      } },
+    ]);
+  }
+};
+function shareChannel(c) { doShare(label(c) + "\n" + c.url); }
+function doShare(text) {
+  if (navigator.share) { navigator.share({ text }).catch(() => {}); return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+$("grid").onclick = (e) => {
+  const sh = e.target.closest("[data-share]");
+  if (sh) { e.preventDefault(); shareChannel(channels[+sh.dataset.share]); return; }
+  const rt = e.target.closest("[data-retry]");
+  if (rt) { check(channels[+rt.dataset.retry], false); return; }
+  const pl = e.target.closest("[data-play]");
+  if (pl) { e.preventDefault(); openPlayer(channels[+pl.dataset.play]); }
+};
+
+/* ---------- مشاركة قائمة المباشر برسالة منسقة ---------- */
+$("shareAll").onclick = () => {
+  const live = visible().filter((c) => c.state === "live" && c.url);
+  if (!live.length) return toast("لا توجد بثوث مباشرة الآن");
+  const order = regions.slice(); live.forEach((c) => { if (c.region && !order.includes(c.region)) order.push(c.region); }); order.push("");
+  const bar = "━━━━━━━━━━━━━━━";
+  const when = new Intl.DateTimeFormat("ar", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date());
+  let m = "🔴 *البث المباشر الآن*\n🗓 " + when + "\n🟢 " + live.length + (live.length === 1 ? " بث مباشر" : " بثوث مباشرة") + "\n";
+  order.forEach((r) => {
+    const g = pinnedFirst(live.filter((c) => c.region === r)); if (!g.length) return;
+    m += "\n" + bar + "\n" + (r ? "📍 *" + wa(r) + "*" : "🌐 *أخرى*") + "  (" + g.length + ")\n";
+    g.forEach((c) => {
+      m += "\n" + (c.pinned ? "⭐ " : "🔸 ") + "*" + wa(label(c)) + "*\n";
+      if (c.title && c.title !== label(c)) m += "📝 _" + wa(cut(c.title, 60)) + "_\n";
+      m += "▶️ " + c.url + "\n";
+    });
+  });
+  m += "\n" + bar + "\n📲 _أُرسلت من تطبيق البث الحسيني_";
+  doShare(m);
+};
+
+/* ---------- المشغّل ---------- */
+let ytReady = null, ytp = null, curVid = null, curList = [];
+function loadYT() {
+  if (ytReady) return ytReady;
+  ytReady = new Promise((res) => {
+    if (window.YT && YT.Player) return res();
+    window.onYouTubeIframeAPIReady = res;
+    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+  });
+  return ytReady;
+}
+function openPlayer(c) {
+  if (!c.vid || noEmbed.has(c.vid)) { window.open(c.url, "_blank"); return; }
+  curList = pinnedFirst(visible().filter((x) => x.state === "live" && x.vid));
+  showVideo(c);
+  $("player").classList.add("on");
+}
+async function showVideo(c) {
+  curVid = c.vid;
+  $("pName").textContent = label(c); $("pTitle").textContent = c.title || "";
+  $("pRegion").textContent = c.region ? "📍 " + c.region : "";
+  $("pYt").href = c.url; $("pErr").style.display = "none";
+  $("pShare").onclick = () => shareChannel(c);
+  const others = curList.filter((x) => x !== c);
+  $("others").innerHTML = others.length ? others.map((x) => '<button data-o="' + channels.indexOf(x) + '"><img loading="lazy" referrerpolicy="no-referrer" src="' + esc(x.thumb) + '" alt=""><span dir="auto">🔴 ' + esc(label(x)) + "</span></button>").join("")
+    : '<div class="empty" style="padding:14px 0">لا توجد قنوات أخرى مباشرة الآن.</div>';
+  $("pbox").classList.toggle("hide", S.sideHide === true);
+  $("pbox").classList.toggle("noothers", S.showOthers === false);
+  await loadYT();
+  if (ytp && ytp.loadVideoById) { ytp.loadVideoById(c.vid); return; }
+  ytp = new YT.Player("ytp", { width: "100%", height: "100%", videoId: c.vid,
+    playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+    events: { onError: (ev) => {
+      noEmbed.add(curVid); LS.set("noembed", Array.from(noEmbed));
+      $("pErr").textContent = "هذه القناة لا تسمح بالتشغيل داخل الصفحة (رمز " + ev.data + "). اضغط «فتح في يوتيوب».";
+      $("pErr").style.display = "block";
+    } } });
+}
+$("pSide").onclick = () => { S.sideHide = !(S.sideHide === true); save(); $("pbox").classList.toggle("hide", S.sideHide); };
+$("others").onclick = (e) => { const b = e.target.closest("button"); if (b) showVideo(channels[+b.dataset.o]); };
+function closePlayer() { $("player").classList.remove("on"); if (ytp && ytp.stopVideo) ytp.stopVideo(); }
+$("pClose").onclick = closePlayer;
+$("player").onclick = (e) => { if (e.target.id === "player") closePlayer(); };
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" || e.key === "GoBack" || e.keyCode === 4) closePlayer();
+  // ريموت التلفاز: زر الإدخال على بطاقة يفتح البث
+  if ((e.key === "Enter" || e.key === " ") && e.target && e.target.matches && e.target.matches("[data-play],[data-retry]")) { e.preventDefault(); e.target.click(); }
+});
+
+/* ---------- بدء ---------- */
+renderChips(); render(); schedule();
+refreshAll(true);
+</script>
+</body>
+</html>

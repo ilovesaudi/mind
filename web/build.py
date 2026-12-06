@@ -8,3 +8,8 @@ out = src.replace("__HTML__", json.dumps(html, ensure_ascii=False))
 (here / "dist").mkdir(exist_ok=True)
 (here / "dist" / "worker.js").write_text(out, encoding="utf-8")
 print("dist/worker.js", len(out), "bytes")
+# نسخة مستقلة للتضمين في تطبيق آخر: تتصل بالفاحص عبر العنوان الكامل
+base = "https://live.qatif.link"
+standalone = html.replace("<!--API_BASE-->", '<script>window.API_BASE = "%s";</script>' % base)
+(here / "dist" / "standalone.html").write_text(standalone, encoding="utf-8")
+print("dist/standalone.html", len(standalone), "chars")

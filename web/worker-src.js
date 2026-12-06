@@ -172,7 +172,7 @@ async function lookup(input, resolved) {
 function json(obj, status = 200, extra = {}) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...extra },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", ...extra },
   });
 }
 
@@ -201,6 +201,9 @@ const HTML = __HTML__;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (request.method === "OPTIONS" && url.pathname === "/api/live") {
+      return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Max-Age": "86400" } });
+    }
     if (url.pathname === "/api/live") return api(url, ctx);
     if (url.pathname === "/favicon.ico") return new Response(null, { status: 204 });
     return new Response(HTML, {
