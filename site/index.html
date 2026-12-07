@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="eac04125">
-<meta name="app-built" content="2026-12-05">
-<meta name="app-version" content="94">
+<meta name="app-build" content="72d0c111">
+<meta name="app-built" content="2026-12-06">
+<meta name="app-version" content="95">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -4950,7 +4950,11 @@ function onSnap(snap) {
     const t = parseRemote(r); if (!t) return;
     const ru = +r.updatedAt || 0, m = lib.maps[id];
     if (!m) { lib.maps[id] = { id, title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', tree: t, palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), updatedAt: ru, ct: +r.ct || ru, dirty: false, synced: true, sh: cleanSh(r.sh), par: cleanPar(r.par) }; return; }
-    if (ru === m.updatedAt) { if (!m.dirty) m.synced = true; return; }
+    if (ru === m.updatedAt) {
+      const rp = cleanPar(r.par), lp = cleanPar(m.par); // same edit time: still reconcile the sub-map link (docs written by an older version carry none)
+      if (JSON.stringify(rp || null) !== JSON.stringify(lp || null)) { if (rp && !m.dirty) { m.par = rp; } else if (lp) m.dirty = true; else if (rp) m.par = rp; }
+      if (!m.dirty) m.synced = true; return;
+    }
     if (ru < m.updatedAt) { m.dirty = true; return; }
     // the copy in the account is newer
     if (id === lib.current && (editing || (g && g.type === 'drag'))) return; // never pull the map out from under a hand that is editing
