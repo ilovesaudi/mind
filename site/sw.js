@@ -1,5 +1,5 @@
 /* ذاكرتي service worker: offline copy of the app. New versions are picked up when online. */
-const V = 'zakerati-e0cfea1c5a', ASSETS = ['/', '/manifest.webmanifest', '/icon.svg?v=2', '/icon-192.png?v=2', '/icon-512.png?v=2', '/icon-180.png?v=2', '/privacy.html', '/fonts/fonts.css', '/fb.js'];
+const V = 'zakerati-06734be5cd', ASSETS = ['/', '/manifest.webmanifest', '/icon.svg?v=2', '/icon-192.png?v=2', '/icon-512.png?v=2', '/icon-180.png?v=2', '/privacy.html', '/fonts/fonts.css', '/fb.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

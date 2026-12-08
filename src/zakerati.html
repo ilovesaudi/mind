@@ -401,6 +401,44 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
   display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
 .zoom .ib{border-radius:0;width:42px;height:42px}
 .zoom .ib+.ib{border-top:1px solid var(--line)}
+/* edge tabs: scratch pad + calculator (optional, movable, collapse when you leave them) */
+#etabs{position:absolute;inset:0;z-index:24;pointer-events:none}
+.app.homeon #etabs,.app.viewer #etabs{display:none}
+.et-tab{pointer-events:auto;position:absolute;width:36px;height:66px;padding:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 3px 12px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;transition:transform .24s cubic-bezier(.2,.8,.2,1),top .2s}
+.et-tab[hidden]{display:none}
+.et-tab.l{left:0;border-left:0;border-radius:0 15px 15px 0}
+.et-tab.r{right:0;border-right:0;border-radius:15px 0 0 15px}
+.et-tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.et-tab.drag{transition:none;cursor:grabbing;opacity:.9;border-radius:15px;border-width:1px}
+.et-panel{pointer-events:auto;position:absolute;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:6px 8px 34px rgba(0,0,0,.28);direction:rtl;font-family:var(--font);overflow:hidden;visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s .24s}
+.et-panel.l{left:0;border-left:0;border-radius:0 20px 20px 0;transform:translateX(-106%)}
+.et-panel.r{right:0;border-right:0;border-radius:20px 0 0 20px;transform:translateX(106%)}
+.et-panel.open{visibility:visible;transform:none;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.et-panel.full{left:12px!important;right:12px!important;border:1px solid var(--line);border-radius:20px;width:auto!important}
+.et-h{display:flex;align-items:center;gap:2px;padding:8px 10px 4px 8px;flex:none}
+.et-h h5{margin:0 4px 0 auto;font-size:15px;display:flex;align-items:center;gap:7px;font-weight:700}
+.et-h button{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;font:700 14px var(--font);cursor:pointer;padding:0}
+.et-h button:hover{background:var(--accent-soft);color:var(--ink)}
+.et-h button.on{background:var(--accent-soft);color:var(--accent)}
+.et-pad{flex:1;min-height:0;margin:2px 12px 0;border:1px dashed var(--line);border-radius:14px;resize:none;outline:0;background:var(--bg) repeating-linear-gradient(transparent 0,transparent calc(var(--lh) - 1px),var(--line) calc(var(--lh) - 1px),var(--line) var(--lh)) 0 8px local;background-attachment:local;color:var(--ink);font:var(--fs) / var(--lh) var(--font);padding:8px 14px 8px;direction:auto;white-space:pre-wrap;overflow:auto}
+.et-pad:focus{border-color:var(--accent)}
+.et-f{display:flex;align-items:center;gap:8px;padding:8px 12px 10px;color:var(--muted);font-size:12.5px;flex:none}
+.et-f span{margin-inline-end:auto}
+.et-f button,.et-ins{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 13px;font:600 13px var(--font);cursor:pointer}
+.et-f button.warn{border-color:var(--danger);color:var(--danger)}
+.et-grip{position:absolute;bottom:2px;width:30px;height:30px;touch-action:none;cursor:nwse-resize;color:var(--muted);display:flex;align-items:flex-end;justify-content:flex-end;padding:7px}
+.et-panel.l .et-grip{right:2px}.et-panel.r .et-grip{left:2px;transform:scaleX(-1)}
+.et-panel.full .et-grip{display:none}
+.et-calc{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.et-disp{border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--bg);direction:ltr;text-align:right;overflow:hidden}
+.et-disp small{display:block;color:var(--muted);font-size:13px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.et-disp div{font:700 34px/1.25 var(--font);white-space:nowrap;overflow:hidden}
+.et-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+.et-keys button{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px var(--font);cursor:pointer;padding:0}
+.et-keys button:active{transform:scale(.96)}
+.et-keys .op{background:var(--accent-soft);color:var(--accent)}
+.et-keys .eq{background:var(--accent);color:#fff;border-color:var(--accent)}
+.et-ins{border-color:var(--accent);color:var(--accent);border-radius:12px;height:44px;font-size:14.5px;font-weight:700}
 
 .dock{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:2px;padding:6px;
   background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
@@ -887,6 +925,9 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <button class="ib" id="bFull" aria-label="وضع ملء الشاشة"></button>
   </div>
 
+  <div id="etabs" role="group" aria-label="أدوات التفريغ الذهني"></div>
+
+
   <div class="vbar" id="vbar" hidden><div class="vt"><b id="vTitle"></b><small>عرض فقط · مشاركة من ذاكرتي</small></div><button class="vcp" id="vCopy" type="button">نسخ إلى خرائطي</button></div>
   <div class="vgate" id="vgate" hidden></div>
 
@@ -976,6 +1017,8 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <button id="mExp" role="menuitem" hidden></button>
     <button id="mShare" role="menuitem"></button>
     <button id="mStart" role="menuitem"></button>
+    <button id="mTabP" role="menuitem"></button>
+    <button id="mTabC" role="menuitem"></button>
     <button id="mTheme" role="menuitem"></button>
     <div class="menuver" id="menuVer"></div>
   </div>
@@ -1195,6 +1238,7 @@ const newId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).s
 const usedAt = m => m.ct || m.updatedAt || 0; // when the map was last really worked on — colour, tag and folder changes do not count
 const byRecent = () => Object.values(lib.maps).filter(m => !m.tmp).sort((x, y) => usedAt(y) - usedAt(x)); // every map, sub-maps included (backup, export, sync)
 /* ---------- sub-maps: a map that belongs to a node of another map (par = { m: parent map id, n: node id }); it is a normal record, just nested under its parent everywhere ---------- */
+const cleanPad = v => typeof v === 'string' && v.trim() ? v.slice(0, 60000) : undefined; // the scratch pad kept with a map
 const cleanPar = o => o && typeof o === 'object' && typeof o.m === 'string' && o.m && typeof o.n === 'string' && o.n ? { m: o.m.slice(0, 64), n: o.n.slice(0, 64) } : undefined;
 const parOf = m => { // the parent record, or null (a top-level map; also when the parent is gone, so the child just shows as a normal map)
   if (!m || !m.par) return null; const p = lib.maps[m.par.m]; if (!p || p.tmp || p.id === m.id) return null;
@@ -1221,11 +1265,11 @@ const TRASH_DAYS = 30, TRASH_MAX = 30; // deleted maps wait here (on this device
 function trashLoad(a) { const lim = Date.now() - TRASH_DAYS * 864e5; return (Array.isArray(a) ? a : []).map(x => { const r = x && x.rec, t = r && sanitize(r.tree); if (!t || !(+x.at > lim)) return null; t.id = 'root'; return { id: String(x.id), at: +x.at, rec: { id: String(r.id || x.id), title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), tree: t, par: cleanPar(r.par), updatedAt: +r.updatedAt || 0, ct: +r.ct || +r.updatedAt || 0 } }; }).filter(Boolean).slice(0, TRASH_MAX); }
 function trashAdd(m) {
   const tree = m.id === lib.current ? state.tree : m.tree; if (JSON.stringify(tree).length > 600000) return; // too big to keep a second copy on the device
-  lib.trash = [{ id: m.id, at: Date.now(), rec: clone({ id: m.id, title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, par: m.par, updatedAt: m.updatedAt, ct: m.ct || m.updatedAt }) }].concat((lib.trash || []).filter(x => x.id !== m.id)).slice(0, TRASH_MAX);
+  lib.trash = [{ id: m.id, at: Date.now(), rec: clone({ id: m.id, title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, par: m.par, pad: m.pad, updatedAt: m.updatedAt, ct: m.ct || m.updatedAt }) }].concat((lib.trash || []).filter(x => x.id !== m.id)).slice(0, TRASH_MAX);
 }
 function trashRestore(id, quiet, parNew) {
   const x = (lib.trash || []).find(t => t.id === id); if (!x) return; const r = x.rec, nid = lib.maps[r.id] ? uid() : r.id;
-  lib.maps[nid] = { id: nid, title: r.title, template: r.template, tree: clone(r.tree), palette: r.palette, folder: r.folder, nc: r.nc, tags: (r.tags || []).slice(), par: cleanPar(r.par), updatedAt: Date.now(), ct: r.ct || Date.now(), dirty: true, synced: false };
+  lib.maps[nid] = { id: nid, title: r.title, template: r.template, tree: clone(r.tree), palette: r.palette, folder: r.folder, nc: r.nc, tags: (r.tags || []).slice(), par: cleanPar(r.par), pad: cleanPad(r.pad), updatedAt: Date.now(), ct: r.ct || Date.now(), dirty: true, synced: false };
   if (parNew) lib.maps[nid].par = { m: parNew, n: (cleanPar(r.par) || {}).n || '' }; if (!cleanPar(lib.maps[nid].par)) delete lib.maps[nid].par;
   lib.tomb = (lib.tomb || []).filter(i => i !== nid); lib.trash = lib.trash.filter(t => t.id !== id);
   const kids = lib.trash.filter(t => t.rec.par && t.rec.par.m === r.id); kids.forEach(k => trashRestore(k.id, true, nid)); // its sub-maps come back with it
@@ -1236,7 +1280,7 @@ function readLib(key) {
     const s = JSON.parse(localStorage.getItem(key) || 'null');
     if (!s || !s.maps) return null;
     const out = { maps: {}, current: s.current, tomb: Array.isArray(s.tomb) ? s.tomb : [], trash: trashLoad(s.trash), folders: cleanFolders(s.folders), foldersT: +s.foldersT || 0, metaDirty: !!s.metaDirty };
-    Object.values(s.maps).forEach(m => { const t = sanitize(m && m.tree); if (t) { t.id = 'root'; out.maps[m.id] = { id: String(m.id), title: String(m.title || t.text || ''), template: TEMPLATES[m.template] ? m.template : 'radial', tree: t, palette: PALETTES[m.palette] ? m.palette : 'default', folder: cleanName(m.folder), nc: cleanNc(m.nc), tags: cleanTags(m.tags), updatedAt: +m.updatedAt || 0, ct: +m.ct || +m.updatedAt || 0, dirty: !!m.dirty, synced: !!m.synced, auto: !!m.auto, sh: cleanSh(m.sh), par: cleanPar(m.par) }; } });
+    Object.values(s.maps).forEach(m => { const t = sanitize(m && m.tree); if (t) { t.id = 'root'; out.maps[m.id] = { id: String(m.id), title: String(m.title || t.text || ''), template: TEMPLATES[m.template] ? m.template : 'radial', tree: t, palette: PALETTES[m.palette] ? m.palette : 'default', folder: cleanName(m.folder), nc: cleanNc(m.nc), tags: cleanTags(m.tags), updatedAt: +m.updatedAt || 0, ct: +m.ct || +m.updatedAt || 0, dirty: !!m.dirty, synced: !!m.synced, auto: !!m.auto, sh: cleanSh(m.sh), par: cleanPar(m.par), pad: cleanPad(m.pad) }; } });
     return out;
   } catch (e) { return null; }
 }
@@ -1249,8 +1293,8 @@ function migrateOld() { // the single map saved by the earlier prototype
     return true;
   } catch (e) { return false; }
 }
-function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; if (p && (p.sm === 'cards' || p.sm === 'badge')) homeSub = p.sm; if (p && Array.isArray(p.hh)) homeHide = new Set(p.hh.filter(k => typeof k === 'string').slice(0, 20)); } catch (e) {} }
-function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false, sm: homeSub, hh: [...homeHide] })); } catch (e) {} }
+function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; if (p && (p.sm === 'cards' || p.sm === 'badge')) homeSub = p.sm; if (p && Array.isArray(p.hh)) homeHide = new Set(p.hh.filter(k => typeof k === 'string').slice(0, 20)); if (p && p.et) etLoad(p.et); } catch (e) {} }
+function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false, sm: homeSub, hh: [...homeHide], et: ET })); } catch (e) {} }
 function touchMap(m) { if (viewing) return; if (!m.ct) m.ct = m.updatedAt || Date.now(); m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; persistLib(); schedulePush(); updateSyncUI(); }
 function setFolderList(list) { lib.folders = cleanFolders(list); lib.foldersT = Date.now(); lib.metaDirty = true; persistLib(); schedulePush(); }
 const allFolders = () => { const ord = lib.folders || [], ex = [...new Set(Object.values(lib.maps).map(m => m.folder).filter(f => f && !ord.includes(f)))].sort((a, b) => a.localeCompare(b, 'ar')); return [...new Set([...ord, ...ex])]; }; // the order the user arranged, then folders that only maps mention
@@ -1265,10 +1309,11 @@ function save() { // the open map changed
 }
 let navStack = []; // trail of maps visited through map links, for the way back
 function openMap(id, animate, keepNav, keepHome) {
+  etFlush();
   const m = lib.maps[id]; if (!m) return; if (!keepNav) navStack = []; if (!keepHome) hideHome();
   { const prev = lib.maps[lib.current]; if (prev && prev.tmp && prev.id !== id) delete lib.maps[prev.id]; } // an untouched temporary map just disappears
   focusId = null; lib.current = id; state.tree = m.tree; state.template = TEMPLATES[m.template] ? m.template : 'radial'; state.palette = PALETTES[m.palette] ? m.palette : 'default'; applyPalette(); state.sel = null;
-  hist = []; redoSt = []; persistLib(); render(); fitView(!!animate); userMoved = false; syncNav();
+  hist = []; redoSt = []; persistLib(); render(); fitView(!!animate); userMoved = false; syncNav(); etPadLoad(true);
 }
 /* ---------- links between maps (declutter: split a big map into several and move between them) ---------- */
 const mapRec = l => { const m = l && lib.maps[l.id]; if (m && !m.tmp) return m; const t = String((l && l.t) || '').trim(); if (!t) return null; const c = Object.values(lib.maps).filter(x => !x.tmp && x.title === t); return c.length === 1 ? c[0] : null; };
@@ -4121,7 +4166,7 @@ function fileStamp() { const d = new Date(), z = v => String(v).padStart(2, '0')
 const fileNm = (title, ext, extra) => `${fileTitle(title)}_${fileStamp()}${extra ? '_' + extra : ''}.${ext}`;
 function fileSlug(t) { const x = String(t || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40); return x || 'map'; }
 const withSubs = recs => { const out = [], seen = new Set(); recs.forEach(m => { if (!seen.has(m.id)) { seen.add(m.id); out.push(m); } descendants(m).forEach(c => { if (!seen.has(c.id)) { seen.add(c.id); out.push(c); } }); }); return out; }; // a parent always travels with its sub-maps
-const exportOne = (m, cur, ids) => { const o = { title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree }; if (ids) { o.mid = m.id; if (m.par && ids.has(m.par.m) && parOf(m)) o.par = { m: m.par.m, n: m.par.n }; } return o; };
+const exportOne = (m, cur, ids) => { const o = { title: m.title, template: m.template, palette: m === cur ? state.palette : (m.palette || 'default'), folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], updatedAt: m.updatedAt, tree: m === cur ? state.tree : m.tree }; if (m.pad) o.pad = m.pad; if (ids) { o.mid = m.id; if (m.par && ids.has(m.par.m) && parOf(m)) o.par = { m: m.par.m, n: m.par.n }; } return o; };
 async function exportMaps(recs, single) {
   if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
   recs = withSubs(recs.filter(Boolean)); if (!recs.length) return;
@@ -4229,7 +4274,7 @@ function parseProjectFile(text) {
   const out = [];
   for (const m of list.slice(0, 200)) {
     const tree = cleanTree(m && m.tree); if (!tree) continue;
-    out.push({ title: String((m && m.title) || tree.text || '').slice(0, 200), template: TEMPLATES[m && m.template] ? m.template : 'radial', palette: PALETTES[m && m.palette] ? m.palette : 'default', folder: cleanName(m && m.folder), nc: cleanNc(m && m.nc), tags: cleanTags(m && m.tags), tree, mid: m && typeof m.mid === 'string' ? m.mid.slice(0, 64) : '', par: cleanPar(m && m.par) });
+    out.push({ title: String((m && m.title) || tree.text || '').slice(0, 200), template: TEMPLATES[m && m.template] ? m.template : 'radial', palette: PALETTES[m && m.palette] ? m.palette : 'default', folder: cleanName(m && m.folder), nc: cleanNc(m && m.nc), tags: cleanTags(m && m.tags), tree, mid: m && typeof m.mid === 'string' ? m.mid.slice(0, 64) : '', par: cleanPar(m && m.par), pad: cleanPad(m && m.pad) });
   }
   return out.length ? { maps: out, newer: version > FORMAT_VERSION } : { error: 'empty' };
 }
@@ -4456,7 +4501,7 @@ const mapFp = (title, tree) => String(title || '').trim() + '|' + treeFp(tree);
 async function importFiles(files) {
   const report = [], added = []; let skippedAny = false, dupAll = 0;
   const have = new Map(Object.values(lib.maps).filter(m => !m.tmp).map(m => [mapFp(m.title, m === lib.maps[lib.current] ? state.tree : m.tree), m.id])), midMap = new Map(), pend = [];
-  const mkRec = (sr, m, tree, fp) => { const rec = newRec(tree, m.template, m.palette); rec.updatedAt = Date.now() + added.length; rec.ct = rec.updatedAt; if (m.folder) rec.folder = m.folder; if (m.nc) rec.nc = m.nc; if (m.tags && m.tags.length) rec.tags = m.tags;
+  const mkRec = (sr, m, tree, fp) => { const rec = newRec(tree, m.template, m.palette); rec.updatedAt = Date.now() + added.length; rec.ct = rec.updatedAt; if (m.folder) rec.folder = m.folder; if (m.nc) rec.nc = m.nc; if (m.tags && m.tags.length) rec.tags = m.tags; if (m.pad) rec.pad = m.pad;
     rec.title = (sr.own && m.title) ? m.title : tree.text; if (sr.maps.length > 1 && !sr.own && m.sheet && m.sheet !== tree.text) rec.title = `${tree.text} (${m.sheet})`;
     have.set(fp, rec.id); if (sr.own && m.mid) midMap.set(m.mid, rec.id); added.push(rec); return rec; };
   for (let i = 0; i < files.length; i++) {
@@ -4832,6 +4877,7 @@ function wire() {
     importFiles(fl);
   });
   $('#resume').addEventListener('click', e => { const b = e.target.closest('[data-resume]'); if (b) openMap(b.dataset.resume, true); });
+  $('#mTabP').onclick = () => { closeMenu(); etToggleKind('p'); }; $('#mTabC').onclick = () => { closeMenu(); etToggleKind('c'); };
   $('#mStart').onclick = () => { closeMenu(); state.startNew = state.startNew === false; savePref(); refreshStartItem(); toast(state.startNew === false ? 'سيفتح التطبيق على آخر خريطة' : 'سيفتح التطبيق على الصفحة الرئيسية'); };
   $('#mTheme').onclick = () => { closeMenu(); state.theme = effectiveDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = state.theme; savePref(); refreshThemeItem(); applyPalette(); };
   bindDet();
@@ -4914,7 +4960,7 @@ function onSnap(snap) {
     if (lib.tomb.includes(id)) return;
     const t = parseRemote(r); if (!t) return;
     const ru = +r.updatedAt || 0, m = lib.maps[id];
-    if (!m) { lib.maps[id] = { id, title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', tree: t, palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), updatedAt: ru, ct: +r.ct || ru, dirty: false, synced: true, sh: cleanSh(r.sh), par: cleanPar(r.par) }; return; }
+    if (!m) { lib.maps[id] = { id, title: String(r.title || t.text || ''), template: TEMPLATES[r.template] ? r.template : 'radial', tree: t, palette: PALETTES[r.palette] ? r.palette : 'default', folder: cleanName(r.folder), nc: cleanNc(r.nc), tags: cleanTags(r.tags), updatedAt: ru, ct: +r.ct || ru, dirty: false, synced: true, sh: cleanSh(r.sh), par: cleanPar(r.par), pad: cleanPad(r.pad) }; return; }
     if (ru === m.updatedAt) {
       const rp = cleanPar(r.par), lp = cleanPar(m.par); // same edit time: still reconcile the sub-map link (docs written by an older version carry none)
       if (JSON.stringify(rp || null) !== JSON.stringify(lp || null)) { if (rp && !m.dirty) { m.par = rp; } else if (lp) m.dirty = true; else if (rp) m.par = rp; }
@@ -4926,7 +4972,7 @@ function onSnap(snap) {
     if (m.dirty && JSON.stringify(m.tree) !== JSON.stringify(t)) { // both sides changed: keep this device's version as a copy
       const cp = newRec(clone(m.tree), m.template); cp.tree.text = (m.title || 'خريطة') + ' (نسخة من هذا الجهاز)'; cp.title = cp.tree.text; conflict = true;
     }
-    m.folder = cleanName(r.folder); m.nc = cleanNc(r.nc); m.sh = cleanSh(r.sh); m.par = cleanPar(r.par); m.ct = +r.ct || ru; m.tags = cleanTags(r.tags); m.palette = PALETTES[r.palette] ? r.palette : 'default'; m.tree = t; m.template = TEMPLATES[r.template] ? r.template : 'radial'; m.title = String(r.title || t.text || ''); m.updatedAt = ru; m.dirty = false; m.synced = true;
+    m.folder = cleanName(r.folder); m.nc = cleanNc(r.nc); m.sh = cleanSh(r.sh); m.par = cleanPar(r.par); m.pad = cleanPad(r.pad); m.ct = +r.ct || ru; m.tags = cleanTags(r.tags); m.palette = PALETTES[r.palette] ? r.palette : 'default'; m.tree = t; m.template = TEMPLATES[r.template] ? r.template : 'radial'; m.title = String(r.title || t.text || ''); m.updatedAt = ru; m.dirty = false; m.synced = true;
     if (id === lib.current) { state.tree = t; state.template = m.template; state.palette = m.palette; applyPalette(); hist = []; redoSt = []; curChanged = true; }
   });
   if (definitive) {
@@ -4937,7 +4983,7 @@ function onSnap(snap) {
     cloud.firstDef = true;
     if (!lib.maps[lib.current]) { const n = topRecent()[0]; if (n) { lib.current = n.id; state.tree = n.tree; state.template = n.template; hist = []; redoSt = []; curChanged = true; } else { const r = newRec(blankTree(), 'radial'); lib.current = r.id; state.tree = r.tree; state.template = r.template; curChanged = true; } }
   }
-  persistLib();
+  persistLib(); etPadLoad(false);
   if (curChanged) { fixSel(); render(); if (!conflict) toast('تحدّثت هذه الخريطة من جهاز آخر'); }
   if (conflict) toast('عُدّلت الخريطة على جهازين، فحُفظت نسخة هذا الجهاز كخريطة جديدة');
   if (definitive) { if (dirtyCount() || lib.tomb.length || lib.metaDirty) { setStatus('syncing'); schedulePush(150); } else { cloud.lastSync = Date.now(); setStatus('synced'); } }
@@ -4956,7 +5002,7 @@ async function pushAll() {
     for (const m of todo) {
       const ver = m.updatedAt, tree = JSON.stringify(m.tree, compactReplacer);
       if (tree.length > 230000) { m.tooLarge = true; toast('خريطة «' + m.title + '» كبيرة جداً للمزامنة وستبقى على هذا الجهاز'); continue; }
-      await cloud.col.doc(m.id).set({ title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, updatedAt: ver, ct: m.ct || ver, sh: m.sh || null, par: m.par || null });
+      await cloud.col.doc(m.id).set({ title: m.title, template: m.template, palette: m.palette || 'default', folder: m.folder || '', nc: m.nc || '', tags: m.tags || [], tree, updatedAt: ver, ct: m.ct || ver, sh: m.sh || null, par: m.par || null, pad: m.pad || null });
       if (m.updatedAt === ver) { m.dirty = false; m.synced = true; } else again = true;
     }
     persistLib(); cloud.lastSync = Date.now(); setStatus(dirtyCount() || lib.metaDirty ? 'syncing' : 'synced');
@@ -5325,7 +5371,7 @@ function bindOrg() {
 }
 function dupMap(m, top) { // a copy of the map and of all its sub-maps
   const t = clone(m.id === lib.current ? state.tree : m.tree); if (top) t.text = (t.text || '') + ' (نسخة)';
-  const r = newRec(t, m.template, m.palette); r.folder = top ? (m.folder || '') : ''; r.nc = m.nc || ''; r.tags = (m.tags || []).slice(); if (!top) r.title = m.title; if (top && parOf(m)) r.par = { m: m.par.m, n: m.par.n };
+  const r = newRec(t, m.template, m.palette); r.folder = top ? (m.folder || '') : ''; r.nc = m.nc || ''; r.tags = (m.tags || []).slice(); if (m.pad) r.pad = m.pad; if (!top) r.title = m.title; if (top && parOf(m)) r.par = { m: m.par.m, n: m.par.n };
   subsOf(m.id).forEach(c => { const rc = dupMap(c, false); rc.par = { m: r.id, n: c.par.n }; });
   return r;
 }
@@ -5433,7 +5479,7 @@ function showHomeSubPop() { // the small list of sub-maps under a parent card (t
 function scheduleHome() { scheduleTasks(); if (!homeOn || homeRaf) return; homeRaf = requestAnimationFrame(() => { homeRaf = 0; if (homeOn) { const y = $('#home').scrollTop; renderHome(); $('#home').scrollTop = y; } }); }
 const homeFlag = v => { try { if (v) sessionStorage.setItem('zakerati.view', 'home'); else sessionStorage.removeItem('zakerati.view'); } catch (_) {} }; // a reload on the home screen comes back to it
 function showHome() {
-  closeHomeSubPop(); closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
+  etShut(); closeHomeSubPop(); closePops(); closeSheets(); closeMenu(); if (editing) editing.t.blur(); navStack = []; syncNav(); if (fullOn) setFull(false); homeConfirm = false;
   const c = lib.maps[lib.current]; if (c && c.tmp) { const other = topRecent()[0]; if (other) openMap(other.id, false, true, true); } // an untouched new map is simply dropped (openMap removes it)
   homeOn = true; homeFlag(true); homeFolder = null; homeRen = homeFDel = homeNewF = false; $('#home').hidden = false; $('#app').classList.add('homeon'); renderHome(); $('#home').scrollTop = homeScroll; homeScroll = 0; persistLib(); // the folder groups keep the state they had when you left (they start folded only when the site is opened)
 }
@@ -5623,11 +5669,165 @@ function bindTxt() {
   });
 }
 
+/* ---------- edge tabs: scratch pad + calculator (optional; drag a tab to move it; they fold away when you touch the map) ---------- */
+const ETI = {
+  note: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h5"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7.5h8M8 12h2M12 12h4M8 16h2M12 16h4"/>',
+  pin: '<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/>', full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  grip: '<path d="M20 11 11 20M20 16l-4 4"/>'
+};
+const eti = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ETI[k]}</svg>`;
+let ET = { p: { on: false, s: 'l', y: .3 }, c: { on: false, s: 'l', y: .3 }, w: 0, h: 0, fs: 17, pin: false }, etOpen = '', etFull = false, etBuilt = false, padFor = '', padT = 0, padClr = 0;
+const etName = { p: 'الخربشة', c: 'الحاسبة' };
+const etClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function etLoad(e) { // the saved settings (this device only)
+  const one = (x, d) => ({ on: !!(x && x.on), s: x && x.s === 'r' ? 'r' : 'l', y: etClamp(isFinite(+(x && x.y)) && x && x.y != null ? +x.y : d, 0, 1) });
+  if (!e || typeof e !== 'object') return;
+  ET.p = one(e.p, .3); ET.c = one(e.c, .3); ET.w = etClamp(+e.w || 0, 0, 2000); ET.h = etClamp(+e.h || 0, 0, 2000); ET.fs = etClamp(+e.fs || 17, 14, 30); ET.pin = !!e.pin;
+}
+function etDims() {
+  const W = appEl.clientWidth, vv = window.visualViewport, H = Math.min(appEl.clientHeight, vv ? Math.round(vv.height) : 9999);
+  return { W, H, top: 62, bot: 12 };
+}
+function etTop(k, D) { // the tab's top in px: its saved place along the edge; by default the calculator steps aside for the pad
+  const span = Math.max(1, D.H - D.top - 78), me = ET[k], o = ET[k === 'p' ? 'c' : 'p']; let t = D.top + me.y * span;
+  if (k === 'c' && o.on && o.s === me.s) { const ot = D.top + o.y * span; if (Math.abs(t - ot) < 72) t = ot + 72 > D.H - 90 ? ot - 72 : ot + 72; }
+  return etClamp(t, D.top, D.H - 78);
+}
+function etBuild() {
+  if (etBuilt) return; etBuilt = true; const root = $('#etabs');
+  root.innerHTML = ['p', 'c'].map(k => `<button type="button" class="et-tab" data-et="${k}" aria-label="${etName[k]}" hidden>${eti(k === 'p' ? 'note' : 'calc')}</button>`).join('') +
+    `<section class="et-panel" data-etp="p" inert aria-label="الخربشة"><div class="et-h"><h5>${eti('note', 18)}خربشة</h5><button type="button" data-ea="fs-" aria-label="تصغير الخط">أ−</button><button type="button" data-ea="fs+" aria-label="تكبير الخط">أ+</button><button type="button" data-ea="pin" aria-label="تثبيت اللوحة مفتوحة">${eti('pin', 18)}</button><button type="button" data-ea="full" aria-label="ملء الشاشة">${eti('full', 18)}</button><button type="button" data-ea="close" aria-label="طيّ">${eti('x', 18)}</button></div>` +
+    `<textarea class="et-pad" id="etPad" dir="auto" spellcheck="false" placeholder="اكتب أفكارك هنا بحرية…&#10;ما تكتبه يُحفظ مع هذه الخريطة"></textarea><div class="et-f"><span id="etCnt"></span><button type="button" data-ea="copy">نسخ</button><button type="button" data-ea="clr">مسح</button></div><div class="et-grip" data-egrip>${eti('grip', 16)}</div></section>` +
+    `<section class="et-panel" data-etp="c" inert aria-label="الحاسبة"><div class="et-h"><h5>${eti('calc', 18)}حاسبة</h5><button type="button" data-ea="close" aria-label="طيّ">${eti('x', 18)}</button></div><div class="et-calc"><div class="et-disp"><small id="etEx"></small><div id="etRes">0</div></div>` +
+    `<div class="et-keys">${[['C', 'op'], ['±', 'op'], ['%', 'op'], ['÷', 'op'], ['7'], ['8'], ['9'], ['×', 'op'], ['4'], ['5'], ['6'], ['−', 'op'], ['1'], ['2'], ['3'], ['+', 'op'], ['0'], ['.'], ['⌫'], ['=', 'eq']].map(([t, c]) => `<button type="button" data-ck="${t}"${c ? ` class="${c}"` : ''}>${t}</button>`).join('')}</div><button type="button" class="et-ins" data-ea="ins">＋ أدرج الناتج كعقدة</button></div></section>`;
+  const ta = $('#etPad');
+  ta.addEventListener('input', () => { clearTimeout(padT); padT = setTimeout(etPadSave, 500); etCount(); });
+  ta.addEventListener('blur', etPadSave);
+  root.addEventListener('click', etClick);
+  root.addEventListener('pointerdown', etDown);
+  const grip = root.querySelector('[data-egrip]'); grip.addEventListener('pointerdown', etGrip);
+  document.addEventListener('pointerdown', e => { if (!etOpen || ET.pin) return; if (e.target.closest && e.target.closest('.et-panel,.et-tab')) return; etShut(); }, true);
+  document.addEventListener('keydown', etKey, true);
+  window.addEventListener('resize', etLayout); if (window.visualViewport) visualViewport.addEventListener('resize', etLayout);
+}
+function etCount() { const v = $('#etPad').value, c = $('#etCnt'); if (!c) return; const w = v.trim() ? v.trim().split(/\s+/).length : 0; c.textContent = v.trim() ? `${v.split('\n').length} سطر · ${w} كلمة` : 'لا شيء بعد'; }
+function etPadSave() { // the pad is kept with the map it was opened for
+  clearTimeout(padT); const m = padFor && lib.maps[padFor]; if (!m || viewing || !etBuilt) return; const v = $('#etPad').value.slice(0, 60000); if (v === (m.pad || '')) return;
+  if (v.trim()) { m.pad = v; delete m.tmp; } else delete m.pad; touchMap(m);
+}
+function etPadLoad(force) { // show the pad of the open map (not while the hand is typing in it)
+  if (!etBuilt) return; const ta = $('#etPad'), m = lib.maps[lib.current]; if (!force && document.activeElement === ta && padFor === lib.current) return;
+  padFor = m ? m.id : ''; ta.value = (m && m.pad) || ''; etCount();
+}
+function etFlush() { if (etBuilt) etPadSave(); }
+function etLayout() {
+  if (!etBuilt) return; const D = etDims();
+  ['p', 'c'].forEach(k => {
+    const tab = $(`[data-et="${k}"]`), p = $(`[data-etp="${k}"]`), me = ET[k], open = etOpen === k;
+    tab.hidden = !me.on; p.classList.toggle('l', me.s === 'l'); p.classList.toggle('r', me.s === 'r'); tab.classList.toggle('l', me.s === 'l'); tab.classList.toggle('r', me.s === 'r');
+    if (!me.on) { p.classList.remove('open'); p.inert = true; return; }
+    const full = open && etFull && k === 'p', w = full ? D.W - 24 : k === 'p' ? etClamp(ET.w || Math.min(640, Math.round(D.W * .46)), Math.min(280, D.W - 24), D.W - 24) : Math.min(300, D.W - 24);
+    const hmax = D.H - D.top - D.bot; let h = full ? hmax : k === 'p' ? etClamp(ET.h || Math.round(hmax * .72), Math.min(240, hmax), hmax) : 0;
+    p.classList.toggle('full', full); p.style.width = full ? '' : w + 'px'; p.style.height = h ? h + 'px' : '';
+    const tt = etTop(k, D); tab.style.top = tt + 'px'; if (!h) h = p.offsetHeight || 380;
+    p.style.top = (full ? D.top : etClamp(tt - 8, D.top, Math.max(D.top, D.H - h - D.bot))) + 'px';
+    p.classList.toggle('open', open); p.inert = !open; tab.classList.toggle('on', open); tab.hidden = !me.on || (full && open);
+    tab.style.transform = open ? `translateX(${me.s === 'l' ? w : -w}px)` : '';
+  });
+  const pn = $('[data-ea="pin"]'); if (pn) pn.classList.toggle('on', ET.pin);
+  const fb = $('[data-ea="full"]'); if (fb) fb.innerHTML = eti(etFull ? 'shrink' : 'full', 18);
+  const t = $('#etPad'); if (t) { t.style.setProperty('--fs', ET.fs + 'px'); t.style.setProperty('--lh', Math.round(ET.fs * 2) + 'px'); }
+}
+function etRender() { // after a setting changed
+  if (!etBuilt) etBuild(); if (etOpen && !ET[etOpen].on) etOpen = ''; etLayout(); etPadLoad(true);
+}
+function etShow(k) { if (!ET[k].on) return; etOpen = k; etFull = false; etLayout(); if (k === 'p') { etPadLoad(false); } else etCalcShow(); }
+function etShut() { if (!etOpen) return; etFlush(); const was = etOpen; etOpen = ''; etFull = false; etLayout(); if (document.activeElement && document.activeElement.blur && $('#etabs').contains(document.activeElement)) document.activeElement.blur(); return was; }
+function etToggle(k) { if (etOpen === k) etShut(); else { if (etOpen) etShut(); etShow(k); if (k === 'p') setTimeout(() => { const ta = $('#etPad'); if (ta && matchMedia('(pointer:fine)').matches) ta.focus(); }, 280); } }
+/* drag a tab along the edge (or to the other edge); a short touch opens it */
+let etDrag = null;
+function etDown(e) {
+  const tab = e.target.closest && e.target.closest('.et-tab'); if (!tab || e.button) return; const k = tab.dataset.et, r = tab.getBoundingClientRect();
+  etDrag = { k, tab, id: e.pointerId, x0: e.clientX, y0: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false }; try { tab.setPointerCapture(e.pointerId); } catch (_) {}
+  tab.addEventListener('pointermove', etMove); tab.addEventListener('pointerup', etUp); tab.addEventListener('pointercancel', etUp);
+}
+function etMove(e) {
+  const d = etDrag; if (!d || e.pointerId !== d.id) return;
+  if (!d.moved) { if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 9) return; d.moved = true; if (etOpen) etShut(); d.tab.classList.add('drag'); d.tab.style.transform = ''; d.tab.classList.remove('l', 'r'); }
+  const a = appEl.getBoundingClientRect(); d.tab.style.left = (e.clientX - a.left - d.ox) + 'px'; d.tab.style.right = 'auto'; d.tab.style.top = (e.clientY - a.top - d.oy) + 'px';
+}
+function etUp(e) {
+  const d = etDrag; if (!d || e.pointerId !== d.id) return; etDrag = null; const tab = d.tab;
+  tab.removeEventListener('pointermove', etMove); tab.removeEventListener('pointerup', etUp); tab.removeEventListener('pointercancel', etUp); try { tab.releasePointerCapture(e.pointerId); } catch (_) {}
+  if (!d.moved) { if (e.type === 'pointerup') etToggle(d.k); return; }
+  const D = etDims(), a = appEl.getBoundingClientRect(), cx = e.clientX - a.left, cy = e.clientY - a.top - d.oy, span = Math.max(1, D.H - D.top - 78);
+  ET[d.k].s = cx < D.W / 2 ? 'l' : 'r'; ET[d.k].y = etClamp((cy - D.top) / span, 0, 1);
+  const o = ET[d.k === 'p' ? 'c' : 'p']; if (o.on && o.s === ET[d.k].s && Math.abs(o.y - ET[d.k].y) * span < 72) ET[d.k].y = etClamp(ET[d.k].y + (ET[d.k].y >= o.y ? 72 : -72) / span, 0, 1);
+  tab.classList.remove('drag'); tab.style.left = tab.style.right = ''; savePref(); etLayout();
+}
+/* resize the pad from its inner bottom corner */
+function etGrip(e) {
+  e.preventDefault(); const k = 'p', p = $('[data-etp="p"]'), g = e.currentTarget, s = ET.p.s, x0 = e.clientX, y0 = e.clientY, w0 = p.offsetWidth, h0 = p.offsetHeight; try { g.setPointerCapture(e.pointerId); } catch (_) {}
+  const mv = ev => { ET.w = Math.round(w0 + (s === 'l' ? 1 : -1) * (ev.clientX - x0)); ET.h = Math.round(h0 + (ev.clientY - y0)); etLayout(); };
+  const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); savePref(); };
+  g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+}
+function etClick(e) {
+  const b = e.target.closest && e.target.closest('[data-ea],[data-ck]'); if (!b) return;
+  if (b.dataset.ck) { calKey(b.dataset.ck); return; }
+  const a = b.dataset.ea;
+  if (a === 'close') etShut();
+  else if (a === 'pin') { ET.pin = !ET.pin; savePref(); etLayout(); toast(ET.pin ? 'ستبقى الخربشة مفتوحة حتى تطويها' : 'ستنطوي الخربشة عند لمس الخريطة'); }
+  else if (a === 'full') { etFull = !etFull; etLayout(); }
+  else if (a === 'fs+' || a === 'fs-') { ET.fs = etClamp(ET.fs + (a === 'fs+' ? 2 : -2), 14, 30); savePref(); etLayout(); }
+  else if (a === 'copy') { const v = $('#etPad').value; if (!v.trim()) { toast('لا يوجد نص لنسخه'); return; } (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('نُسخ النص'), () => { const t = $('#etPad'); t.select(); toast('حدّد النص وانسخه'); }); }
+  else if (a === 'clr') {
+    const v = $('#etPad').value; if (!v.trim()) return;
+    if (!padClr) { b.textContent = 'تأكيد المسح؟'; b.classList.add('warn'); padClr = setTimeout(() => { padClr = 0; b.textContent = 'مسح'; b.classList.remove('warn'); }, 3000); return; }
+    clearTimeout(padClr); padClr = 0; b.textContent = 'مسح'; b.classList.remove('warn'); $('#etPad').value = ''; etCount(); etPadSave(); toast('تم مسح الخربشة');
+  } else if (a === 'ins') calInsert();
+}
+/* the calculator */
+let cal = { toks: [], cur: '0', fresh: false, ex: '' };
+const calFmt = s => { if (s === 'خطأ') return s; const neg = s[0] === '-', t = neg ? s.slice(1) : s, [i, f] = t.split('.'); return (neg ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f !== undefined ? '.' + f : ''); };
+const calNum = x => { if (!isFinite(x)) return 'خطأ'; let r = Number(x.toPrecision(12)); let s = String(r); if (/e/i.test(s)) s = r.toLocaleString('en', { useGrouping: false, maximumFractionDigits: 8 }); return s; };
+function calEval(t) { // × and ÷ first, then + and −; null when it cannot be worked out
+  const a = t.slice(); for (let i = 1; i < a.length; i += 2) if (a[i] === '×' || a[i] === '÷') { const x = parseFloat(a[i - 1]), y = parseFloat(a[i + 1]); if (a[i] === '÷' && y === 0) return null; a.splice(i - 1, 3, String(a[i] === '×' ? x * y : x / y)); i -= 2; }
+  let r = parseFloat(a[0]); for (let i = 1; i < a.length; i += 2) { const y = parseFloat(a[i + 1]); r = a[i] === '+' ? r + y : r - y; } return r;
+}
+function calShow() { const r = $('#etRes'), x = $('#etEx'); if (!r) return; r.textContent = calFmt(cal.cur); const n = cal.cur.length; r.style.fontSize = n > 13 ? '22px' : n > 9 ? '28px' : ''; x.textContent = cal.fresh ? cal.ex : cal.toks.map(t => /\d/.test(t) ? calFmt(t) : t).join(' '); }
+function calKey(k) {
+  if (cal.fresh && '+−×÷%±'.includes(k)) { cal.fresh = false; cal.ex = ''; }
+  if (/^[0-9]$/.test(k)) { if (cal.fresh) { cal = { toks: [], cur: '0', fresh: false, ex: '' }; } if (cal.cur === 'خطأ') cal.cur = '0'; if (cal.cur === '' || cal.cur === '0') cal.cur = k; else if (cal.cur.replace(/[-.]/g, '').length < 15) cal.cur += k; }
+  else if (k === '.') { if (cal.fresh) cal = { toks: [], cur: '0', fresh: false, ex: '' }; if (cal.cur === '') cal.cur = '0'; if (!cal.cur.includes('.')) cal.cur += '.'; }
+  else if (k === 'C') cal = { toks: [], cur: '0', fresh: false, ex: '' };
+  else if (k === '⌫') { if (cal.fresh) cal = { toks: [], cur: '0', fresh: false, ex: '' }; else if (cal.cur !== '') cal.cur = cal.cur.length > 1 && cal.cur !== '-0' ? cal.cur.slice(0, -1) : '0'; }
+  else if (k === '±') { if (cal.cur && cal.cur !== '0' && cal.cur !== 'خطأ') cal.cur = cal.cur[0] === '-' ? cal.cur.slice(1) : '-' + cal.cur; }
+  else if (k === '%') { if (cal.cur === '' || cal.cur === 'خطأ') return calShow(); const v = parseFloat(cal.cur), op = cal.toks[cal.toks.length - 1]; let base = null; if ((op === '+' || op === '−') && cal.toks.length >= 2) base = calEval(cal.toks.slice(0, -1)); cal.cur = calNum(base !== null ? base * v / 100 : v / 100); }
+  else if ('+−×÷'.includes(k)) { if (cal.cur === 'خطأ') return calShow(); if (cal.cur === '') cal.toks[cal.toks.length - 1] = k; else { cal.toks.push(cal.cur, k); cal.cur = ''; } cal.fresh = false; }
+  else if (k === '=') { if (!cal.toks.length) return calShow(); if (cal.cur === '') cal.toks.pop(); else cal.toks.push(cal.cur); const t = cal.toks.slice(), r = calEval(t); cal.ex = t.map(x => /\d/.test(x) ? calFmt(x) : x).join(' ') + ' ='; cal.cur = r === null ? 'خطأ' : calNum(r); cal.toks = []; cal.fresh = true; }
+  calShow();
+}
+const calKeyMap = { '*': '×', '/': '÷', '-': '−', 'x': '×', ',': '.', 'Enter': '=', 'Backspace': '⌫', 'Delete': 'C', 'c': 'C' };
+function etCalcShow() { calShow(); }
+function calInsert() {
+  if (cal.toks.length && !cal.fresh) calKey('='); if (cal.cur === '' || cal.cur === 'خطأ') { toast('لا يوجد ناتج لإدراجه'); return; }
+  const f = find(state.sel || (viewRoot ? viewRoot.id : 'root')); if (!f) return; const txt = calFmt(cal.cur), ex = cal.ex ? cal.ex + ' ' + txt : ''; let nn;
+  mutate(() => { nn = mkN(txt); if (ex) nn.desc = ex; f.n.collapsed = false; f.n.children.push(nn); }); reveal(nn.id); toast(`أُدرج «${txt}» تحت «${fieldsPlain(f.n.text || '').slice(0, 24) || 'الخريطة'}»`);
+}
+function etKey(e) {
+  if (e.key === 'Escape' && etOpen && !ET.pin && !e.defaultPrevented) { etShut(); return; }
+  if (etOpen !== 'c') return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return; if (e.ctrlKey || e.metaKey || e.altKey) return;
+  let k = e.key; k = calKeyMap[k] || k; if (/^[0-9.]$/.test(k) || '+−×÷=%⌫C'.includes(k) && k.length === 1) { e.preventDefault(); e.stopPropagation(); calKey(k); }
+}
+function etToggleKind(k) { ET[k].on = !ET[k].on; if (!ET[k].on && etOpen === k) etShut(); savePref(); etRender(); refreshTabsItems(); toast(ET[k].on ? `فُعّل لسان ${etName[k]} — اسحبه لتغيير مكانه` : `أُلغي لسان ${etName[k]}`); }
+function refreshTabsItems() { const a = $('#mTabP'), b = $('#mTabC'); if (a) a.innerHTML = eti('note', 20) + `<span>لسان الخربشة: ${ET.p.on ? 'مفعّل' : 'معطّل'}</span>`; if (b) b.innerHTML = eti('calc', 20) + `<span>لسان الحاسبة: ${ET.c.on ? 'مفعّل' : 'معطّل'}</span>`; }
+
 /* ---------- boot ---------- */
 (async () => {
   loadPref();
   if (state.theme) document.documentElement.dataset.theme = state.theme;
-  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); bindHome(); bindTasks(); bindTxt(); bindShare(); applyView();
+  initChrome(); wire(); bindLib(); bindOrg(); bindRels(); bindSums(); bindSty(); bindHome(); bindTasks(); bindTxt(); bindShare(); applyView(); etBuild(); etRender(); refreshTabsItems();
   if (SHARE_ID) { await bootViewer(SHARE_ID); return; }
   const uid = await Promise.race([bootAccount(), sleep(3500).then(() => null)]);
   LKEY = 'zakerati.v2.' + (uid || 'local');
