@@ -48,6 +48,16 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await p.textContent('#etRes')) === 'خطأ', 'division by zero shows an error');
   for (const k of ['C', '1', '2', '5', '0', '×', '3', '6', '=']) await p.click(`[data-ck="${k}"]`);
   await p.screenshot({ path: '/tmp/et_calc.png' });
+  const cb0 = await p.locator('[data-etp="c"]').boundingBox(), gb = await p.locator('[data-etp="c"] [data-egrip]').boundingBox();
+  await p.mouse.move(gb.x + 15, gb.y + 15); await p.mouse.down(); await p.mouse.move(gb.x + 15 + 120, gb.y + 15 + 120, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300);
+  const cb1 = await p.locator('[data-etp="c"]').boundingBox();
+  ok(Math.abs(Math.abs(cb1.width - cb0.width) - 120) < 6 && cb1.height - cb0.height > 100, 'calculator resizes from its corner (' + Math.round(cb0.width) + '×' + Math.round(cb0.height) + ' -> ' + Math.round(cb1.width) + '×' + Math.round(cb1.height) + ')');
+  await p.screenshot({ path: '/tmp/et_calc_big.png' });
+  await p.click('[data-etp="c"] [data-ea="full"]'); await p.waitForTimeout(300);
+  const cf = await p.locator('[data-etp="c"]').boundingBox(); ok(cf.width > 780, 'calculator full-screen (' + Math.round(cf.width) + ')');
+  await p.click('[data-ck="C"]'); await p.click('[data-ck="7"]'); ok((await p.textContent('#etRes')) === '7', 'keys still work in full screen');
+  await p.click('[data-etp="c"] [data-ea="full"]'); await p.waitForTimeout(200);
+  for (const k of ['C', '1', '2', '5', '0', '×', '3', '6', '=']) await p.click(`[data-ck="${k}"]`);
   await p.click('[data-ea="ins"]'); await p.waitForTimeout(500);
   ok(await p.locator('#nodes').getByText('45,000').count() >= 1, 'result inserted as a node');
   // reload keeps everything

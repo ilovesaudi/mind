@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="e63f13d3">
+<meta name="app-build" content="98b2b1b0">
 <meta name="app-built" content="2026-12-08">
-<meta name="app-version" content="97">
+<meta name="app-version" content="98">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -462,16 +462,16 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .et-grip{position:absolute;bottom:2px;width:30px;height:30px;touch-action:none;cursor:nwse-resize;color:var(--muted);display:flex;align-items:flex-end;justify-content:flex-end;padding:7px}
 .et-panel.l .et-grip{right:2px}.et-panel.r .et-grip{left:2px;transform:scaleX(-1)}
 .et-panel.full .et-grip{display:none}
-.et-calc{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.et-calc{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
 .et-disp{border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--bg);direction:ltr;text-align:right;overflow:hidden}
 .et-disp small{display:block;color:var(--muted);font-size:13px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.et-disp div{font:700 34px/1.25 var(--font);white-space:nowrap;overflow:hidden}
-.et-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
-.et-keys button{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px var(--font);cursor:pointer;padding:0}
+.et-disp div{font:700 var(--df,34px)/1.25 var(--font);white-space:nowrap;overflow:hidden}
+.et-keys{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:8px;direction:ltr;flex:1;min-height:0}
+.et-keys button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 var(--kf,20px) var(--font);cursor:pointer;padding:0}
 .et-keys button:active{transform:scale(.96)}
 .et-keys .op{background:var(--accent-soft);color:var(--accent)}
 .et-keys .eq{background:var(--accent);color:#fff;border-color:var(--accent)}
-.et-ins{border-color:var(--accent);color:var(--accent);border-radius:12px;height:44px;font-size:14.5px;font-weight:700}
+.et-ins{border-color:var(--accent);color:var(--accent);border-radius:12px;height:44px;font-size:14.5px;font-weight:700;flex:none}
 
 .dock{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:2px;padding:6px;
   background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
@@ -5706,18 +5706,18 @@ function bindTxt() {
 
 /* ---------- edge tabs: scratch pad + calculator (optional; drag a tab to move it; they fold away when you touch the map) ---------- */
 const ETI = {
-  note: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h5"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7.5h8M8 12h2M12 12h4M8 16h2M12 16h4"/>',
+  note: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h5"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3" rx=".6"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01" stroke-width="2.6"/>',
   pin: '<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/>', full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
   grip: '<path d="M20 11 11 20M20 16l-4 4"/>'
 };
 const eti = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ETI[k]}</svg>`;
-let ET = { p: { on: false, s: 'l', y: .3 }, c: { on: false, s: 'l', y: .3 }, w: 0, h: 0, fs: 17, pin: false }, etOpen = '', etFull = false, etBuilt = false, padFor = '', padT = 0, padClr = 0;
+let ET = { p: { on: false, s: 'l', y: .3 }, c: { on: false, s: 'l', y: .3 }, w: 0, h: 0, cw: 0, ch: 0, fs: 17, pin: false }, etOpen = '', etFull = false, etBuilt = false, padFor = '', padT = 0, padClr = 0;
 const etName = { p: 'الخربشة', c: 'الحاسبة' };
 const etClamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function etLoad(e) { // the saved settings (this device only)
   const one = (x, d) => ({ on: !!(x && x.on), s: x && x.s === 'r' ? 'r' : 'l', y: etClamp(isFinite(+(x && x.y)) && x && x.y != null ? +x.y : d, 0, 1) });
   if (!e || typeof e !== 'object') return;
-  ET.p = one(e.p, .3); ET.c = one(e.c, .3); ET.w = etClamp(+e.w || 0, 0, 2000); ET.h = etClamp(+e.h || 0, 0, 2000); ET.fs = etClamp(+e.fs || 17, 14, 30); ET.pin = !!e.pin;
+  ET.p = one(e.p, .3); ET.c = one(e.c, .3); ET.w = etClamp(+e.w || 0, 0, 2000); ET.h = etClamp(+e.h || 0, 0, 2000); ET.cw = etClamp(+e.cw || 0, 0, 2000); ET.ch = etClamp(+e.ch || 0, 0, 2000); ET.fs = etClamp(+e.fs || 17, 14, 30); ET.pin = !!e.pin;
 }
 function etDims() {
   const W = appEl.clientWidth, vv = window.visualViewport, H = Math.min(appEl.clientHeight, vv ? Math.round(vv.height) : 9999);
@@ -5733,14 +5733,14 @@ function etBuild() {
   root.innerHTML = ['p', 'c'].map(k => `<button type="button" class="et-tab" data-et="${k}" aria-label="${etName[k]}" hidden>${eti(k === 'p' ? 'note' : 'calc')}</button>`).join('') +
     `<section class="et-panel" data-etp="p" inert aria-label="الخربشة"><div class="et-h"><h5>${eti('note', 18)}خربشة</h5><button type="button" data-ea="fs-" aria-label="تصغير الخط">أ−</button><button type="button" data-ea="fs+" aria-label="تكبير الخط">أ+</button><button type="button" data-ea="pin" aria-label="تثبيت اللوحة مفتوحة">${eti('pin', 18)}</button><button type="button" data-ea="full" aria-label="ملء الشاشة">${eti('full', 18)}</button><button type="button" data-ea="close" aria-label="طيّ">${eti('x', 18)}</button></div>` +
     `<textarea class="et-pad" id="etPad" dir="auto" spellcheck="false" placeholder="اكتب أفكارك هنا بحرية…&#10;ما تكتبه يُحفظ مع هذه الخريطة"></textarea><div class="et-f"><span id="etCnt"></span><button type="button" data-ea="copy">نسخ</button><button type="button" data-ea="clr">مسح</button></div><div class="et-grip" data-egrip>${eti('grip', 16)}</div></section>` +
-    `<section class="et-panel" data-etp="c" inert aria-label="الحاسبة"><div class="et-h"><h5>${eti('calc', 18)}حاسبة</h5><button type="button" data-ea="close" aria-label="طيّ">${eti('x', 18)}</button></div><div class="et-calc"><div class="et-disp"><small id="etEx"></small><div id="etRes">0</div></div>` +
-    `<div class="et-keys">${[['C', 'op'], ['±', 'op'], ['%', 'op'], ['÷', 'op'], ['7'], ['8'], ['9'], ['×', 'op'], ['4'], ['5'], ['6'], ['−', 'op'], ['1'], ['2'], ['3'], ['+', 'op'], ['0'], ['.'], ['⌫'], ['=', 'eq']].map(([t, c]) => `<button type="button" data-ck="${t}"${c ? ` class="${c}"` : ''}>${t}</button>`).join('')}</div><button type="button" class="et-ins" data-ea="ins">＋ أدرج الناتج كعقدة</button></div></section>`;
+    `<section class="et-panel" data-etp="c" inert aria-label="الحاسبة"><div class="et-h"><h5>${eti('calc', 18)}حاسبة</h5><button type="button" data-ea="full" aria-label="ملء الشاشة">${eti('full', 18)}</button><button type="button" data-ea="close" aria-label="طيّ">${eti('x', 18)}</button></div><div class="et-calc"><div class="et-disp"><small id="etEx"></small><div id="etRes">0</div></div>` +
+    `<div class="et-keys">${[['C', 'op'], ['±', 'op'], ['%', 'op'], ['÷', 'op'], ['7'], ['8'], ['9'], ['×', 'op'], ['4'], ['5'], ['6'], ['−', 'op'], ['1'], ['2'], ['3'], ['+', 'op'], ['0'], ['.'], ['⌫'], ['=', 'eq']].map(([t, c]) => `<button type="button" data-ck="${t}"${c ? ` class="${c}"` : ''}>${t}</button>`).join('')}</div><button type="button" class="et-ins" data-ea="ins">＋ أدرج الناتج كعقدة</button></div><div class="et-grip" data-egrip>${eti('grip', 16)}</div></section>`;
   const ta = $('#etPad');
   ta.addEventListener('input', () => { clearTimeout(padT); padT = setTimeout(etPadSave, 500); etCount(); });
   ta.addEventListener('blur', etPadSave);
   root.addEventListener('click', etClick);
   root.addEventListener('pointerdown', etDown);
-  const grip = root.querySelector('[data-egrip]'); grip.addEventListener('pointerdown', etGrip);
+  root.querySelectorAll('[data-egrip]').forEach(g => g.addEventListener('pointerdown', etGrip));
   document.addEventListener('pointerdown', e => { if (!etOpen || ET.pin) return; if (e.target.closest && e.target.closest('.et-panel,.et-tab')) return; etShut(); }, true);
   document.addEventListener('keydown', etKey, true);
   window.addEventListener('resize', etLayout); if (window.visualViewport) visualViewport.addEventListener('resize', etLayout);
@@ -5761,16 +5761,17 @@ function etLayout() {
     const tab = $(`[data-et="${k}"]`), p = $(`[data-etp="${k}"]`), me = ET[k], open = etOpen === k;
     tab.hidden = !me.on; p.classList.toggle('l', me.s === 'l'); p.classList.toggle('r', me.s === 'r'); tab.classList.toggle('l', me.s === 'l'); tab.classList.toggle('r', me.s === 'r');
     if (!me.on) { p.classList.remove('open'); p.inert = true; return; }
-    const full = open && etFull && k === 'p', w = full ? D.W - 24 : k === 'p' ? etClamp(ET.w || Math.min(640, Math.round(D.W * .46)), Math.min(280, D.W - 24), D.W - 24) : Math.min(300, D.W - 24);
-    const hmax = D.H - D.top - D.bot; let h = full ? hmax : k === 'p' ? etClamp(ET.h || Math.round(hmax * .72), Math.min(240, hmax), hmax) : 0;
+    const full = open && etFull, w = full ? D.W - 24 : k === 'p' ? etClamp(ET.w || Math.min(640, Math.round(D.W * .46)), Math.min(280, D.W - 24), D.W - 24) : etClamp(ET.cw || 300, Math.min(240, D.W - 24), D.W - 24);
+    const hmax = D.H - D.top - D.bot; let h = full ? hmax : k === 'p' ? etClamp(ET.h || Math.round(hmax * .72), Math.min(240, hmax), hmax) : etClamp(ET.ch || 500, Math.min(340, hmax), hmax);
     p.classList.toggle('full', full); p.style.width = full ? '' : w + 'px'; p.style.height = h ? h + 'px' : '';
     const tt = etTop(k, D); tab.style.top = tt + 'px'; if (!h) h = p.offsetHeight || 380;
     p.style.top = (full ? D.top : etClamp(tt - 8, D.top, Math.max(D.top, D.H - h - D.bot))) + 'px';
+    if (k === 'c') { const kk = etClamp(Math.min(w / 12, h / 17), 17, 40), dd = etClamp(Math.min(w / 8.5, h / 9), 30, 80); p.style.setProperty('--kf', Math.round(kk) + 'px'); p.style.setProperty('--df', Math.round(dd) + 'px'); calBase = Math.round(dd); calShow(); }
     p.classList.toggle('open', open); p.inert = !open; tab.classList.toggle('on', open); tab.hidden = !me.on || (full && open);
     tab.style.transform = open ? `translateX(${me.s === 'l' ? w : -w}px)` : '';
   });
   const pn = $('[data-ea="pin"]'); if (pn) pn.classList.toggle('on', ET.pin);
-  const fb = $('[data-ea="full"]'); if (fb) fb.innerHTML = eti(etFull ? 'shrink' : 'full', 18);
+  document.querySelectorAll('[data-ea="full"]').forEach(fb => { fb.innerHTML = eti(etFull ? 'shrink' : 'full', 18); });
   const t = $('#etPad'); if (t) { t.style.setProperty('--fs', ET.fs + 'px'); t.style.setProperty('--lh', Math.round(ET.fs * 2) + 'px'); }
 }
 function etRender() { // after a setting changed
@@ -5802,8 +5803,8 @@ function etUp(e) {
 }
 /* resize the pad from its inner bottom corner */
 function etGrip(e) {
-  e.preventDefault(); const k = 'p', p = $('[data-etp="p"]'), g = e.currentTarget, s = ET.p.s, x0 = e.clientX, y0 = e.clientY, w0 = p.offsetWidth, h0 = p.offsetHeight; try { g.setPointerCapture(e.pointerId); } catch (_) {}
-  const mv = ev => { ET.w = Math.round(w0 + (s === 'l' ? 1 : -1) * (ev.clientX - x0)); ET.h = Math.round(h0 + (ev.clientY - y0)); etLayout(); };
+  e.preventDefault(); const p = e.currentTarget.closest('.et-panel'), k = p.dataset.etp, g = e.currentTarget, s = ET[k].s, x0 = e.clientX, y0 = e.clientY, w0 = p.offsetWidth, h0 = p.offsetHeight; try { g.setPointerCapture(e.pointerId); } catch (_) {}
+  const mv = ev => { const nw = Math.round(w0 + (s === 'l' ? 1 : -1) * (ev.clientX - x0)), nh = Math.round(h0 + (ev.clientY - y0)); if (k === 'p') { ET.w = nw; ET.h = nh; } else { ET.cw = nw; ET.ch = nh; } etLayout(); };
   const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); savePref(); };
   g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
 }
@@ -5823,14 +5824,14 @@ function etClick(e) {
   } else if (a === 'ins') calInsert();
 }
 /* the calculator */
-let cal = { toks: [], cur: '0', fresh: false, ex: '' };
+let cal = { toks: [], cur: '0', fresh: false, ex: '' }, calBase = 34;
 const calFmt = s => { if (s === 'خطأ') return s; const neg = s[0] === '-', t = neg ? s.slice(1) : s, [i, f] = t.split('.'); return (neg ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f !== undefined ? '.' + f : ''); };
 const calNum = x => { if (!isFinite(x)) return 'خطأ'; let r = Number(x.toPrecision(12)); let s = String(r); if (/e/i.test(s)) s = r.toLocaleString('en', { useGrouping: false, maximumFractionDigits: 8 }); return s; };
 function calEval(t) { // × and ÷ first, then + and −; null when it cannot be worked out
   const a = t.slice(); for (let i = 1; i < a.length; i += 2) if (a[i] === '×' || a[i] === '÷') { const x = parseFloat(a[i - 1]), y = parseFloat(a[i + 1]); if (a[i] === '÷' && y === 0) return null; a.splice(i - 1, 3, String(a[i] === '×' ? x * y : x / y)); i -= 2; }
   let r = parseFloat(a[0]); for (let i = 1; i < a.length; i += 2) { const y = parseFloat(a[i + 1]); r = a[i] === '+' ? r + y : r - y; } return r;
 }
-function calShow() { const r = $('#etRes'), x = $('#etEx'); if (!r) return; r.textContent = calFmt(cal.cur); const n = cal.cur.length; r.style.fontSize = n > 13 ? '22px' : n > 9 ? '28px' : ''; x.textContent = cal.fresh ? cal.ex : cal.toks.map(t => /\d/.test(t) ? calFmt(t) : t).join(' '); }
+function calShow() { const r = $('#etRes'), x = $('#etEx'); if (!r) return; r.textContent = calFmt(cal.cur); const n = cal.cur.length; r.style.fontSize = n > 13 ? Math.round(calBase * .62) + 'px' : n > 9 ? Math.round(calBase * .82) + 'px' : ''; x.textContent = cal.fresh ? cal.ex : cal.toks.map(t => /\d/.test(t) ? calFmt(t) : t).join(' '); }
 function calKey(k) {
   if (cal.fresh && '+−×÷%±'.includes(k)) { cal.fresh = false; cal.ex = ''; }
   if (/^[0-9]$/.test(k)) { if (cal.fresh) { cal = { toks: [], cur: '0', fresh: false, ex: '' }; } if (cal.cur === 'خطأ') cal.cur = '0'; if (cal.cur === '' || cal.cur === '0') cal.cur = k; else if (cal.cur.replace(/[-.]/g, '').length < 15) cal.cur += k; }
