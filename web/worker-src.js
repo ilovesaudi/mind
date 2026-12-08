@@ -124,7 +124,7 @@ async function channelFromVideo(vid) {
     const page = await fetchText("https://www.youtube.com/watch?v=" + vid);
     const id = firstChannelId(page);
     if (id) return "https://www.youtube.com/channel/" + id;
-    await sleep(1000);
+    await sleep(500);
   }
   throw new Err("تعذر استخراج القناة من هذا الرابط.");
 }
@@ -140,14 +140,14 @@ async function lookup(input, resolved) {
   }
   let page = "", url = "";
   // يوتيوب يرجع أحيانًا نسخة ناقصة من الصفحة (canonical = undefined): نعيد المحاولة
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 6; i++) {
     page = await fetchText(livePage(target));
     url = canonicalOf(page);
     if (url.startsWith("http")) break;
     url = "";
     const alt = altParse(page, resolved);
     if (alt) return alt;
-    await sleep(700 + Math.floor(Math.random() * 600));
+    await sleep(350 + Math.floor(Math.random() * 350));
   }
   if (!url) throw new Err("تعذر التحقق الآن، حاول مرة أخرى.");
   const ogTitle = meta(page, "og:title");

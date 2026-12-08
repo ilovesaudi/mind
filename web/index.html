@@ -62,6 +62,7 @@ select.sel option{background:var(--card);color:var(--txt)}
 .sh{width:32px;height:32px;border-radius:50%;background:#ffffff14;display:flex;align-items:center;justify-content:center;flex:none}
 .m0 .sh{width:24px;height:24px}
 .sh svg{width:55%;height:55%;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cell.busy .tile{opacity:.72}
 .empty{color:var(--mut);text-align:center;padding:40px 0;font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
 .add{display:flex;gap:8px;align-items:center;padding:8px}
@@ -248,28 +249,39 @@ function dialog(html, buttons) {
 
 /* ---------- الفحص ---------- */
 let queue = [], running = 0;
+const prog = { done: 0, total: 0 };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function check(c, soft) {
   const my = ++c.token;
-  if (!soft) { c.state = "checking"; }
+  if (!soft && c.state !== "live" && c.state !== "none") { c.state = "checking"; }
+  c.busy = true;
   render();
-  queue.push(() => doCheck(c, my, soft)); pump();
+  queue.push(() => doCheck(c, my, soft, false)); pump();
 }
 function pump() {
-  while (running < 3 && queue.length) {
+  while (running < 5 && queue.length) {
     const job = queue.shift(); running++;
     job().finally(() => { running--; pump(); });
   }
 }
-async function doCheck(c, my, soft) {
+async function doCheck(c, my, soft, retried) {
+  if (c.token !== my || !channels.includes(c)) return;   // طلب قديم ألغاه تحديث أحدث
   let data = null, err = null;
   try {
-    const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) + "&resolved=" + encodeURIComponent(c.resolved || ""));
+    const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) +
+      "&resolved=" + encodeURIComponent(c.resolved || "") + (retried ? "&_=" + Date.now() : ""));
     data = await r.json();
     if (!r.ok) { err = data.error || ("HTTP " + r.status); data = null; }
   } catch (e) { err = "تعذر الاتصال"; }
   if (c.token !== my || !channels.includes(c)) return;
+  // قناة كانت مباشرة وقيل الآن «لا بث»: نتأكد مرة ثانية قبل أن نغيّر حالتها
+  if (!err && data && !data.live && c.state === "live" && !retried) {
+    await sleep(1500);
+    return doCheck(c, my, soft, true);
+  }
+  c.busy = false; prog.done++;
   if (err) {
-    if (soft && (c.state === "live" || c.state === "none")) return;
+    if (soft && (c.state === "live" || c.state === "none")) { render(); return; }
     c.state = "error"; c.err = err;
   } else {
     if (data.resolved) c.resolved = data.resolved;
@@ -280,9 +292,14 @@ async function doCheck(c, my, soft) {
   save(); render();
 }
 function refreshAll(soft) {
-  channels.forEach((c) => { if (!soft) { c.state = "checking"; } c.token++; });
+  queue.length = 0;                                       // ألغِ ما لم يبدأ من تحديث سابق
+  prog.done = 0; prog.total = channels.length;
+  channels.forEach((c) => {
+    c.token++; c.busy = true;
+    if (c.state !== "live" && c.state !== "none") c.state = "checking";   // نُبقي آخر حالة معروفة
+  });
   render();
-  channels.forEach((c) => { const my = c.token; queue.push(() => doCheck(c, my, soft)); });
+  channels.forEach((c) => { const my = c.token; queue.push(() => doCheck(c, my, soft, false)); });
   pump();
 }
 let autoH = null;
@@ -303,7 +320,7 @@ function cellHtml(c, i) {
     const msg = c.state === "checking" ? "جارٍ الفحص…" : c.state === "error" ? "تعذر الفحص · اضغط للإعادة" : "لا يوجد بث";
     tile = '<div class="tile off" ' + (c.state === "error" ? 'tabindex="0" data-retry="' + i + '" style="cursor:pointer;color:#f59e0b"' : "") + '><div class="nosig"></div><span>' + msg + '</span></div>';
   }
-  return '<div class="cell">' + tile + '<div class="meta"><div class="info"><div class="nm' + (live ? "" : " dim") + '" dir="auto">' + esc(label(c)) + '</div>' +
+  return '<div class="cell' + (c.busy ? " busy" : "") + '">' + tile + '<div class="meta"><div class="info"><div class="nm' + (live ? "" : " dim") + '" dir="auto">' + esc(label(c)) + '</div>' +
     (c.region ? '<div class="rg">📍 ' + esc(c.region) + '</div>' : "") +
     (live && c.title ? '<div class="tt" dir="auto">' + esc(c.title) + '</div>' : "") + '</div>' +
     (live ? '<button class="sh" data-share="' + i + '" title="مشاركة">' + SHARE_SVG + '</button>' : "") + '</div></div>';
@@ -366,8 +383,9 @@ function renderChips() {
 function render() {
   renderGrid(); renderList();
   const vis = visible(), live = vis.filter((c) => c.state === "live").length;
+  const busy = prog.done < prog.total ? " · ⏳ جارٍ الفحص " + prog.done + "/" + prog.total : "";
   $("sub").textContent = curTab === 0
-    ? "البث المباشر الآن · " + live + " من " + vis.length + (S.filter !== "*" ? " · " + (S.filter || "غير محددة") : "")
+    ? "البث المباشر الآن · " + live + " من " + vis.length + (S.filter !== "*" ? " · " + (S.filter === "★" ? "المثبّتة" : (S.filter || "غير محددة")) : "") + busy
     : "إدارة القنوات";
 }
 
