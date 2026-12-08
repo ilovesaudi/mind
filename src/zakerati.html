@@ -445,6 +445,11 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
   background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
   transform:translate(-50%,28px);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .2s ease;max-width:calc(100% - 16px)}
 .dock.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.lvbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:19;display:flex;align-items:center;gap:6px;padding:5px 8px 5px 10px;max-width:calc(100% - 150px);overflow-x:auto;scrollbar-width:none;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);direction:rtl;font-size:12px;color:var(--muted);white-space:nowrap}
+.lvbar::-webkit-scrollbar{display:none}
+.lvbar[hidden],.app.kb .lvbar,.app.homeon .lvbar,.app.viewer .lvbar{display:none}
+.lvbar button{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px var(--font);cursor:pointer;padding:0}
+.lvbar button.cur{background:var(--accent);border-color:var(--accent);color:#fff}
 .dk{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:50px;flex:none;padding:9px 6px 7px;border:0;border-radius:16px;background:none;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap}
 .dk:hover{background:var(--bg)}
 .dk[disabled]{opacity:.32;pointer-events:none}
@@ -932,6 +937,8 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
   <div class="vbar" id="vbar" hidden><div class="vt"><b id="vTitle"></b><small>عرض فقط · مشاركة من ذاكرتي</small></div><button class="vcp" id="vCopy" type="button">نسخ إلى خرائطي</button></div>
   <div class="vgate" id="vgate" hidden></div>
 
+  <div class="lvbar" id="lvbar" role="toolbar" aria-label="إضافة فرع عند مستوى" hidden></div>
+
   <div class="hint" id="hint">المس عقدة لتحديدها · مرتين للكتابة</div>
 
   <div class="dock" id="dock" role="toolbar" aria-label="أدوات العقدة">
@@ -1018,6 +1025,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
     <button id="mExp" role="menuitem" hidden></button>
     <button id="mShare" role="menuitem"></button>
     <button id="mStart" role="menuitem"></button>
+    <button id="mLv" role="menuitem"></button>
     <button id="mTabP" role="menuitem"></button>
     <button id="mTabC" role="menuitem"></button>
     <button id="mTheme" role="menuitem"></button>
@@ -1294,8 +1302,8 @@ function migrateOld() { // the single map saved by the earlier prototype
     return true;
   } catch (e) { return false; }
 }
-function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; if (p && (p.sm === 'cards' || p.sm === 'badge')) homeSub = p.sm; if (p && Array.isArray(p.hh)) homeHide = new Set(p.hh.filter(k => typeof k === 'string').slice(0, 20)); if (p && p.et) etLoad(p.et); } catch (e) {} }
-function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false, sm: homeSub, hh: [...homeHide], et: ET })); } catch (e) {} }
+function loadPref() { try { const p = JSON.parse(localStorage.getItem(PREF) || 'null'); if (p && (p.theme === 'dark' || p.theme === 'light')) state.theme = p.theme; if (p && typeof p.startNew === 'boolean') state.startNew = p.startNew; if (p && (p.sm === 'cards' || p.sm === 'badge')) homeSub = p.sm; if (p && Array.isArray(p.hh)) homeHide = new Set(p.hh.filter(k => typeof k === 'string').slice(0, 20)); if (p && p.et) etLoad(p.et); if (p && typeof p.lv === 'boolean') lvOn = p.lv; } catch (e) {} }
+function savePref() { try { localStorage.setItem(PREF, JSON.stringify({ theme: state.theme, startNew: state.startNew !== false, sm: homeSub, hh: [...homeHide], et: ET, lv: lvOn })); } catch (e) {} }
 function touchMap(m) { if (viewing) return; if (!m.ct) m.ct = m.updatedAt || Date.now(); m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1); m.dirty = true; persistLib(); schedulePush(); updateSyncUI(); }
 function setFolderList(list) { lib.folders = cleanFolders(list); lib.foldersT = Date.now(); lib.metaDirty = true; persistLib(); schedulePush(); }
 const allFolders = () => { const ord = lib.folders || [], ex = [...new Set(Object.values(lib.maps).map(m => m.folder).filter(f => f && !ord.includes(f)))].sort((a, b) => a.localeCompare(b, 'ar')); return [...new Set([...ord, ...ex])]; }; // the order the user arranged, then folders that only maps mention
@@ -3037,7 +3045,7 @@ function btn(el, icon, label) { el.innerHTML = ic(icon) + `<span>${label}</span>
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyPalette()); } catch (e) {}
 function effectiveDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 function updateUI() {
-  syncFoldBtn(); syncFocusBar(); syncResume();
+  syncFoldBtn(); syncFocusBar(); syncResume(); syncLvBar();
   const f = state.sel && find(state.sel), tl = isTL(), isRoot = f && isRootId(f.n.id);
   $dock.classList.toggle('on', !!f);
   $('#bChild').lastElementChild.textContent = 'فرع فرعي';
@@ -3092,6 +3100,24 @@ function addChild() {
   const f = find(state.sel || (viewRoot ? viewRoot.id : 'root')); if (!f) return; let nn;
   mutate(() => { nn = mkN(isTL() && f.n.id === 'root' ? 'خطوة جديدة' : 'فرع جديد'); f.n.collapsed = false; f.n.children.push(nn); });
   select(nn.id); reveal(nn.id); startEdit(nn.id, true);
+}
+/* level shortcuts: the number is the level of a node on the selected path (the main node is 1); it adds a branch to that node (next to the branch you are in when the level is above you) */
+let lvOn = true;
+function lvPath() {
+  const f = state.sel && find(state.sel); if (!f) return []; let p = pathTo(f.n.id).concat(f.n);
+  if (viewRoot) { const i = p.findIndex(n => n.id === viewRoot.id); if (i > 0) p = p.slice(i); }
+  return p.slice(0, 9);
+}
+function addAtLevel(lv) {
+  if (viewing) return; const p = lvPath(); if (lv < 1 || lv > p.length) return; const par = p[lv - 1], nxt = p[lv]; let nn;
+  mutate(() => { const q = find(par.id).n; nn = mkN(isTL() && q.id === 'root' ? 'خطوة جديدة' : 'فرع جديد'); q.collapsed = false; const k = nxt ? q.children.findIndex(c => c.id === nxt.id) : -1; q.children.splice(k >= 0 ? k + 1 : q.children.length, 0, nn); });
+  select(nn.id); reveal(nn.id); startEdit(nn.id, true);
+}
+function syncLvBar() {
+  const b = $('#lvbar'); if (!b) return; const p = lvPath(); b.hidden = !(lvOn && p.length && !viewing && !homeOn); if (b.hidden) return;
+  const key = p.map(n => n.id).join('>'); if (b.dataset.k === key) return; b.dataset.k = key; b.textContent = '';
+  const l = document.createElement('span'); l.textContent = 'أضف فرعاً إلى'; b.appendChild(l);
+  p.forEach((n, i) => { const x = document.createElement('button'); x.type = 'button'; x.dataset.lv = String(i + 1); x.textContent = String(i + 1); x.title = fieldsPlain(n.text || '').slice(0, 40); if (i === p.length - 1) x.classList.add('cur'); b.appendChild(x); });
 }
 function addSibling() {
   const f = find(state.sel); if (!f || !f.p) return; let nn;
@@ -4878,6 +4904,8 @@ function wire() {
     importFiles(fl);
   });
   $('#resume').addEventListener('click', e => { const b = e.target.closest('[data-resume]'); if (b) openMap(b.dataset.resume, true); });
+  $('#mLv').onclick = () => { closeMenu(); lvOn = !lvOn; savePref(); refreshTabsItems(); syncLvBar(); toast(lvOn ? 'شريط المستويات ظاهر عند تحديد عقدة' : 'أُخفي شريط المستويات (أرقام لوحة المفاتيح تعمل دائماً)'); };
+  $('#lvbar').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) addAtLevel(+b.dataset.lv); });
   $('#mTabP').onclick = () => { closeMenu(); etToggleKind('p'); }; $('#mTabC').onclick = () => { closeMenu(); etToggleKind('c'); };
   $('#mStart').onclick = () => { closeMenu(); state.startNew = state.startNew === false; savePref(); refreshStartItem(); toast(state.startNew === false ? 'سيفتح التطبيق على آخر خريطة' : 'سيفتح التطبيق على الصفحة الرئيسية'); };
   $('#mTheme').onclick = () => { closeMenu(); state.theme = effectiveDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = state.theme; savePref(); refreshThemeItem(); applyPalette(); };
@@ -4891,6 +4919,7 @@ function wire() {
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
     else if (mod && e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch(); }
     else if (!state.sel) return;
+    else if (!mod && !e.altKey && !e.shiftKey && !e.repeat && !tasksOn && /^(Digit|Numpad)[1-9]$/.test(e.code)) { e.preventDefault(); addAtLevel(+e.code.slice(-1)); }
     else if (mod && e.key.toLowerCase() === 'c') { e.preventDefault(); copyNode(false); }
     else if (mod && e.key.toLowerCase() === 'x') { e.preventDefault(); copyNode(true); }
     else if (mod && e.key.toLowerCase() === 'v') { e.preventDefault(); pasteNode(); }
@@ -5823,7 +5852,7 @@ function etKey(e) {
   let k = e.key; k = calKeyMap[k] || k; if (/^[0-9.]$/.test(k) || '+−×÷=%⌫C'.includes(k) && k.length === 1) { e.preventDefault(); e.stopPropagation(); calKey(k); }
 }
 function etToggleKind(k) { ET[k].on = !ET[k].on; if (!ET[k].on && etOpen === k) etShut(); savePref(); etRender(); refreshTabsItems(); toast(ET[k].on ? `فُعّل لسان ${etName[k]} — اسحبه لتغيير مكانه` : `أُلغي لسان ${etName[k]}`); }
-function refreshTabsItems() { const a = $('#mTabP'), b = $('#mTabC'); if (a) a.innerHTML = eti('note', 20) + `<span>لسان الخربشة: ${ET.p.on ? 'مفعّل' : 'معطّل'}</span>`; if (b) b.innerHTML = eti('calc', 20) + `<span>لسان الحاسبة: ${ET.c.on ? 'مفعّل' : 'معطّل'}</span>`; }
+function refreshTabsItems() { const lv = $('#mLv'); if (lv) lv.innerHTML = eti('note', 20).replace(/<path.*<\/svg>/, '<path d="M4 6h6M7 12h8M10 18h10"/></svg>') + `<span>شريط المستويات: ${lvOn ? 'مفعّل' : 'معطّل'}</span>`; const a = $('#mTabP'), b = $('#mTabC'); if (a) a.innerHTML = eti('note', 20) + `<span>لسان الخربشة: ${ET.p.on ? 'مفعّل' : 'معطّل'}</span>`; if (b) b.innerHTML = eti('calc', 20) + `<span>لسان الحاسبة: ${ET.c.on ? 'مفعّل' : 'معطّل'}</span>`; }
 
 /* ---------- boot ---------- */
 (async () => {
