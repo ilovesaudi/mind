@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="98b2b1b0">
+<meta name="app-build" content="16499c52">
 <meta name="app-built" content="2026-12-08">
-<meta name="app-version" content="98">
+<meta name="app-version" content="99">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -457,21 +457,22 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .et-pad:focus{border-color:var(--accent)}
 .et-f{display:flex;align-items:center;gap:8px;padding:8px 12px 10px;color:var(--muted);font-size:12.5px;flex:none}
 .et-f span{margin-inline-end:auto}
-.et-f button,.et-ins{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 13px;font:600 13px var(--font);cursor:pointer}
+.et-f button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 13px;font:600 13px var(--font);cursor:pointer}
 .et-f button.warn{border-color:var(--danger);color:var(--danger)}
-.et-grip{position:absolute;bottom:2px;width:30px;height:30px;touch-action:none;cursor:nwse-resize;color:var(--muted);display:flex;align-items:flex-end;justify-content:flex-end;padding:7px}
+.et-grip{position:absolute;bottom:2px;width:28px;height:28px;touch-action:none;cursor:nwse-resize;color:var(--muted);display:flex;align-items:flex-end;justify-content:flex-end;padding:7px}
 .et-panel.l .et-grip{right:2px}.et-panel.r .et-grip{left:2px;transform:scaleX(-1)}
 .et-panel.full .et-grip{display:none}
-.et-calc{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.et-calc{padding:2px 14px 30px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:hidden}
+.et-h button.ins{width:auto;padding:0 12px;border-radius:999px;color:var(--accent);background:var(--accent-soft);font-size:13px;margin-inline-end:4px}
+.et-disp{flex:none}
 .et-disp{border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--bg);direction:ltr;text-align:right;overflow:hidden}
 .et-disp small{display:block;color:var(--muted);font-size:13px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .et-disp div{font:700 var(--df,34px)/1.25 var(--font);white-space:nowrap;overflow:hidden}
 .et-keys{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:8px;direction:ltr;flex:1;min-height:0}
-.et-keys button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 var(--kf,20px) var(--font);cursor:pointer;padding:0}
+.et-keys button{height:100%;min-height:0;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 var(--kf,20px) var(--font);cursor:pointer;padding:0}
 .et-keys button:active{transform:scale(.96)}
 .et-keys .op{background:var(--accent-soft);color:var(--accent)}
 .et-keys .eq{background:var(--accent);color:#fff;border-color:var(--accent)}
-.et-ins{border-color:var(--accent);color:var(--accent);border-radius:12px;height:44px;font-size:14.5px;font-weight:700;flex:none}
 
 .dock{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:2px;padding:6px;
   background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
@@ -5733,8 +5734,8 @@ function etBuild() {
   root.innerHTML = ['p', 'c'].map(k => `<button type="button" class="et-tab" data-et="${k}" aria-label="${etName[k]}" hidden>${eti(k === 'p' ? 'note' : 'calc')}</button>`).join('') +
     `<section class="et-panel" data-etp="p" inert aria-label="الخربشة"><div class="et-h"><h5>${eti('note', 18)}خربشة</h5><button type="button" data-ea="fs-" aria-label="تصغير الخط">أ−</button><button type="button" data-ea="fs+" aria-label="تكبير الخط">أ+</button><button type="button" data-ea="pin" aria-label="تثبيت اللوحة مفتوحة">${eti('pin', 18)}</button><button type="button" data-ea="full" aria-label="ملء الشاشة">${eti('full', 18)}</button><button type="button" data-ea="close" aria-label="طيّ">${eti('x', 18)}</button></div>` +
     `<textarea class="et-pad" id="etPad" dir="auto" spellcheck="false" placeholder="اكتب أفكارك هنا بحرية…&#10;ما تكتبه يُحفظ مع هذه الخريطة"></textarea><div class="et-f"><span id="etCnt"></span><button type="button" data-ea="copy">نسخ</button><button type="button" data-ea="clr">مسح</button></div><div class="et-grip" data-egrip>${eti('grip', 16)}</div></section>` +
-    `<section class="et-panel" data-etp="c" inert aria-label="الحاسبة"><div class="et-h"><h5>${eti('calc', 18)}حاسبة</h5><button type="button" data-ea="full" aria-label="ملء الشاشة">${eti('full', 18)}</button><button type="button" data-ea="close" aria-label="طيّ">${eti('x', 18)}</button></div><div class="et-calc"><div class="et-disp"><small id="etEx"></small><div id="etRes">0</div></div>` +
-    `<div class="et-keys">${[['C', 'op'], ['±', 'op'], ['%', 'op'], ['÷', 'op'], ['7'], ['8'], ['9'], ['×', 'op'], ['4'], ['5'], ['6'], ['−', 'op'], ['1'], ['2'], ['3'], ['+', 'op'], ['0'], ['.'], ['⌫'], ['=', 'eq']].map(([t, c]) => `<button type="button" data-ck="${t}"${c ? ` class="${c}"` : ''}>${t}</button>`).join('')}</div><button type="button" class="et-ins" data-ea="ins">＋ أدرج الناتج كعقدة</button></div><div class="et-grip" data-egrip>${eti('grip', 16)}</div></section>`;
+    `<section class="et-panel" data-etp="c" inert aria-label="الحاسبة"><div class="et-h"><h5>${eti('calc', 18)}حاسبة</h5><button type="button" class="ins" data-ea="ins" aria-label="أدرج الناتج كعقدة">＋ عقدة</button><button type="button" data-ea="full" aria-label="ملء الشاشة">${eti('full', 18)}</button><button type="button" data-ea="close" aria-label="طيّ">${eti('x', 18)}</button></div><div class="et-calc"><div class="et-disp"><small id="etEx"></small><div id="etRes">0</div></div>` +
+    `<div class="et-keys">${[['C', 'op'], ['±', 'op'], ['%', 'op'], ['÷', 'op'], ['7'], ['8'], ['9'], ['×', 'op'], ['4'], ['5'], ['6'], ['−', 'op'], ['1'], ['2'], ['3'], ['+', 'op'], ['0'], ['.'], ['⌫'], ['=', 'eq']].map(([t, c]) => `<button type="button" data-ck="${t}"${c ? ` class="${c}"` : ''}>${t}</button>`).join('')}</div></div><div class="et-grip" data-egrip>${eti('grip', 16)}</div></section>`;
   const ta = $('#etPad');
   ta.addEventListener('input', () => { clearTimeout(padT); padT = setTimeout(etPadSave, 500); etCount(); });
   ta.addEventListener('blur', etPadSave);
@@ -5762,7 +5763,7 @@ function etLayout() {
     tab.hidden = !me.on; p.classList.toggle('l', me.s === 'l'); p.classList.toggle('r', me.s === 'r'); tab.classList.toggle('l', me.s === 'l'); tab.classList.toggle('r', me.s === 'r');
     if (!me.on) { p.classList.remove('open'); p.inert = true; return; }
     const full = open && etFull, w = full ? D.W - 24 : k === 'p' ? etClamp(ET.w || Math.min(640, Math.round(D.W * .46)), Math.min(280, D.W - 24), D.W - 24) : etClamp(ET.cw || 300, Math.min(240, D.W - 24), D.W - 24);
-    const hmax = D.H - D.top - D.bot; let h = full ? hmax : k === 'p' ? etClamp(ET.h || Math.round(hmax * .72), Math.min(240, hmax), hmax) : etClamp(ET.ch || 500, Math.min(340, hmax), hmax);
+    const hmax = D.H - D.top - D.bot; let h = full ? hmax : k === 'p' ? etClamp(ET.h || Math.round(hmax * .72), Math.min(240, hmax), hmax) : etClamp(ET.ch || 480, Math.min(300, hmax), hmax);
     p.classList.toggle('full', full); p.style.width = full ? '' : w + 'px'; p.style.height = h ? h + 'px' : '';
     const tt = etTop(k, D); tab.style.top = tt + 'px'; if (!h) h = p.offsetHeight || 380;
     p.style.top = (full ? D.top : etClamp(tt - 8, D.top, Math.max(D.top, D.H - h - D.bot))) + 'px';
