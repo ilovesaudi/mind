@@ -20,7 +20,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // tools
   await p.tap('#bTools'); await p.waitForTimeout(400);
   ok(await title() === 'الأدوات' && await act() === 'bTools', 'spanner opens «الأدوات»');
-  ok(await p.locator('.tgrid [data-tool]').count() === 9 && await p.locator('[data-cmd]').count() === 8, '9 add-ons (with sub-map) + 8 commands');
+  ok(await p.locator('.tgrid [data-tool]').count() === 10 && await p.locator('[data-cmd]').count() === 8, '10 add-ons (with sub-map and the A4 line-start tool) + 8 commands');
   await p.tap('[data-tool="note"]'); await p.waitForTimeout(250); await p.fill('[data-pnote]', 'ملاحظة تجريبية'); await p.waitForTimeout(300);
   ok(await p.locator('#toolEd').count() === 1, 'note editor opens');
   await p.tap('[data-tool="task"]'); await p.waitForTimeout(250); ok(await p.locator('[data-tool="note"] em').count() === 1, 'note dot indicator'); await p.tap('[data-task="todo"]'); await p.waitForTimeout(300); ok(await p.locator('[data-tool="task"] em').count() === 1, 'task dot');

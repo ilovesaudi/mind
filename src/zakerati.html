@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .tn.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
 .tn.lv3.sel{background:var(--accent-soft)}
 .tn.sel{outline:2px solid var(--accent);outline-offset:4px}
-.tn .t{display:block}
+.t{white-space:pre-line}.t.editing{white-space:pre-wrap}.tn .t{display:block}
 .tg{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--ink);
   border:1.5px solid var(--c);display:none;align-items:center;justify-content:center;font:600 12px var(--font);padding:0;cursor:pointer;z-index:2}
 .tg::after{content:"";position:absolute;inset:-9px}
@@ -94,7 +94,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .pill.time.sel{background:var(--accent);color:#fff}
 .num.sel{background:var(--accent);border-color:var(--accent);color:#fff}
 .pgp{color:#1f2430;line-height:32px;font-size:17px;font-weight:400;text-shadow:none;cursor:pointer}
-.pgp .t{white-space:normal;display:inline-block;vertical-align:top;max-width:100%}.pgp .bdg[data-badge="link"]{display:none}
+.pgp .t{white-space:pre-line;display:inline-block;vertical-align:top;max-width:100%}.pgp .bdg[data-badge="link"]{display:none}
 .pgr{font-size:30px;font-weight:800;text-align:center;line-height:40px;color:#14161b}
 .pgh{font-size:21px;font-weight:800;color:#14161b}
 .pgd{font-size:calc(15px*var(--lfz,1));color:#566070;white-space:pre-wrap}.pgdr{text-align:center;font-size:calc(16px*var(--lfz,1))}
@@ -111,7 +111,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .wcard .wci.yt::after{content:'';position:absolute;left:50%;top:50%;width:40px;height:28px;margin:-14px 0 0 -20px;border-radius:9px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/16px no-repeat}
 .wcard .wcb2{display:flex;flex-direction:column;gap:4px;padding:8px 12px 10px;flex:1;min-width:0}
 .wcard .wcc{align-self:flex-start;color:#fff;font:600 10px/1.6 var(--font);padding:0 9px;border-radius:99px}
-.wcard .wct{font-weight:700;font-size:14px;color:#1f2430;white-space:normal}.wcard .wct .t{white-space:normal;display:inline-block;max-width:100%}
+.wcard .wct{font-weight:700;font-size:14px;color:#1f2430;white-space:normal}.wcard .wct .t{white-space:pre-line;display:inline-block;max-width:100%}
 .wcard .wcd{color:#6b7280;font-size:11.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
 .wcard .wcs{display:flex;flex-direction:column;gap:1px;color:#4a5262;font-size:11.5px}.wcard .wcs span{padding-inline-start:12px;position:relative;white-space:normal}.wcard .wcs span::before{content:'';position:absolute;inset-inline-start:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--pc,#8ea0b8)}.wcard .wcs .m{color:#8b93a1}.wcard .wcs .m::before{display:none}
 .wcard .wcf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px;direction:ltr;font-size:10.5px;color:#8b93a1}.wcard .wch{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -352,6 +352,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .lbl .lcf{margin-top:6px;align-self:auto}.lbl.c .lcf{margin-inline:auto}.lbl .lcf.l{margin-top:8px}
 .lkseg.wrap{flex-wrap:wrap}.lkt{display:flex;gap:6px;margin:10px 0 4px}.lkt button{flex:1;border:0;border-radius:12px;background:var(--chip,rgba(127,127,127,.14));color:inherit;font:700 13px/1.25 var(--font);padding:8px 3px;cursor:pointer}.lkt button small{display:block;font:500 10.5px var(--font);opacity:.7;margin-top:2px}.lkt button.on{background:var(--accent);color:#fff}.lkt button.on small{opacity:.85}
 .wcard .wcbs[hidden]{display:none}.wcard .wci.yt img{object-fit:contain;background:#000}.wcard .wcch{font:600 11px var(--font);color:#6b7385;margin-top:-2px}.wcard.m-i .wcch{display:none}
+#nlbtn{position:fixed;z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation;padding:0}#nlbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nlbtn[hidden]{display:none}
 #vpl{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px}#vpl .vbox{width:min(94vw,880px);background:#14171f;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #vpl .vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff;font:600 13px var(--font)}#vpl .vbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vpl .vbar button,#vpl .vbar a{border:0;border-radius:9px;background:#2b303d;color:#fff;font:600 12.5px var(--font);padding:7px 11px;text-decoration:none;cursor:pointer}
 #vpl .vfr{position:relative;aspect-ratio:16/9;background:#000}#vpl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -3524,16 +3525,19 @@ function startEdit(id, fresh) {
   t.setAttribute('contenteditable', 'plaintext-only'); if (t.contentEditable !== 'plaintext-only') t.setAttribute('contenteditable', 'true');
   t.classList.add('editing'); t.focus();
   const rg = document.createRange(); rg.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(rg);
-  t.addEventListener('beforeinput', ev => { if (ev.inputType === 'insertParagraph' || ev.inputType === 'insertLineBreak') { ev.preventDefault(); t.blur(); } });
+  t.addEventListener('beforeinput', ev => { if (ev.inputType === 'insertParagraph' || ev.inputType === 'insertLineBreak') { ev.preventDefault(); if (ed.nl) ed.nl = false; else t.blur(); } });
+  ed.newline = () => { ed.nl = true; const done = document.execCommand && document.execCommand('insertText', false, '\n'); ed.nl = false; if (done) return; const r = getSelection().getRangeAt(0); r.deleteContents(); const tn = document.createTextNode('\n'); r.insertNode(tn); r.setStartAfter(tn); r.collapse(true); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }; // «سطر جديد» inside the node: Shift+Enter, or the round button (touch screens)
+  showNlBtn(t, ed);
   t.addEventListener('keydown', ev => {
     ev.stopPropagation();
-    if (ev.key === 'Enter') { ev.preventDefault(); t.blur(); }
+    if (ev.key === 'Enter' && ev.shiftKey) { ev.preventDefault(); ed.newline(); }
+    else if (ev.key === 'Enter') { ev.preventDefault(); t.blur(); }
     else if (ev.key === 'Escape') { ev.preventDefault(); ed.cancel = true; t.blur(); }
     else if (ev.key === 'Tab') { ev.preventDefault(); ed.tab = true; t.blur(); }
   });
   t.addEventListener('blur', () => {
-    if (editing !== ed) return; editing = null; appEl.classList.remove('kb');
-    const v = t.textContent.replace(/\s+/g, ' ').trim();
+    if (editing !== ed) return; editing = null; appEl.classList.remove('kb'); hideNlBtn();
+    const v = t.textContent.replace(/[ \t\f\v\u00a0]+/g, ' ').replace(/ *\r?\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     t.removeAttribute('contenteditable'); t.removeAttribute('dir'); t.classList.remove('editing');
     if (ed.cancel || !v || v === ed.before) { if (ed.shownHtml) t.innerHTML = ed.shownHtml; else t.textContent = ed.before; }
     else if (ed.fresh) { find(id).n.text = v; save(); render(); } // same undo step as the add
@@ -3541,6 +3545,15 @@ function startEdit(id, fresh) {
     if (ed.tab) addChild();
   }, { once: true });
 }
+let nlBtn = null;
+function showNlBtn(t, ed) { // the round «سطر جديد» button sits over the node being written, so a line break is one touch on any device
+  if (!nlBtn) { nlBtn = document.createElement('button'); nlBtn.id = 'nlbtn'; nlBtn.type = 'button'; nlBtn.setAttribute('aria-label', 'سطر جديد داخل العقدة'); nlBtn.title = 'سطر جديد داخل العقدة (Shift+Enter)'; nlBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v7a3 3 0 0 1-3 3H6"/><path d="M10 11l-4 4 4 4"/></svg>';
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => nlBtn.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
+    nlBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (editing && editing.newline) { editing.t.focus(); editing.newline(); placeNlBtn(); } }); document.body.append(nlBtn); }
+  nlBtn.hidden = false; placeNlBtn(); t.addEventListener('input', placeNlBtn); window.addEventListener('resize', placeNlBtn); if (window.visualViewport) visualViewport.addEventListener('resize', placeNlBtn);
+}
+function placeNlBtn() { if (!nlBtn || nlBtn.hidden || !editing) return; const r = editing.t.getBoundingClientRect(), vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vt = vv ? vv.offsetTop : 0; nlBtn.style.left = Math.max(8, Math.min(vw - 48, r.left + r.width / 2 - 20)) + 'px'; nlBtn.style.top = Math.max(vt + 62, r.top - 50) + 'px'; }
+function hideNlBtn() { if (nlBtn) nlBtn.hidden = true; }
 function focusKb(id) { // keep the node in the upper part of the screen, above the on-screen keyboard
   const b = layout.bounds[id]; if (!b) return; const r = vp.getBoundingClientRect();
   const cy = (b.y0 + b.y1) / 2 * view.k + view.y, cx = (b.x0 + b.x1) / 2 * view.k + view.x, goal = r.height * .27;
@@ -3909,7 +3922,7 @@ function toolBody(k, n, isRoot) {
 function styTools(n, isRoot) {
   const cur = n && toolOpen && (toolOpen === 'maps' || !toolOff(toolOpen, n, isRoot)) ? toolOpen : '';
   const nm = { maps: 'ربط بخريطة أخرى' }; TOOLS.forEach(([k, t]) => { nm[k] = t; });
-  const cards = TOOLS.map(([k, t, i]) => { const off = toolOff(k, n, isRoot); return `<button type="button" class="tcard${cur === k ? ' on' : ''}" data-tool="${k}"${off ? ' disabled' : ''}>${!off && toolDot(k, n) ? '<em></em>' : ''}${ic(i, 22)}<span>${t}</span></button>`; }).join('');
+  const cards = TOOLS.filter(([k]) => k !== 'lb' || state.template === 'page').map(([k, t, i]) => { const off = toolOff(k, n, isRoot); return `<button type="button" class="tcard${cur === k ? ' on' : ''}" data-tool="${k}"${off ? ' disabled' : ''}>${!off && toolDot(k, n) ? '<em></em>' : ''}${ic(i, 22)}<span>${t}</span></button>`; }).join('');
   const ed = cur ? `<div class="tmini" id="toolEd"><div class="t1"><span>${nm[cur]}</span><button type="button" class="cact" data-tool="">تم ✓</button></div>${toolBody(cur, n, isRoot)}</div>` : '';
   const cmds = [['aCopy', 'نسخ', 'copy'], ['aCut', 'قص', 'cut'], ['aPaste', 'لصق', 'paste'], ['aDup', 'تكرار', 'sib'], ['aRel', 'علاقة', 'relg'], ['aSum', 'ملخّص', 'brace'], ['aFocus', 'تركيز', 'focus'], ['aMaps', 'ربط بخريطة أخرى', 'link']];
   return `<div class="tsec" style="margin-top:6px">إضافة للعقدة</div>${n ? '' : '<p class="note">اختر عقدة أولاً لإضافة محتوى لها.</p>'}<div class="tgrid">${cards}</div>${ed}`
@@ -4531,7 +4544,7 @@ function pEnd(e) {
   if (ptrs.size === 0) { g = null; vp.classList.remove('panning'); }
   else if (ptrs.size === 1 && g && g.type === 'pinch') { const p = [...ptrs.values()][0]; g = { type: 'pan', sx: p.x, sy: p.y, vx: view.x, vy: view.y }; }
 }
-document.addEventListener('pointerdown', e => { if (editing && !e.target.closest('.t.editing') && !vp.contains(e.target)) editing.t.blur(); }, true);
+document.addEventListener('pointerdown', e => { if (editing && !e.target.closest('.t.editing,#nlbtn') && !vp.contains(e.target)) editing.t.blur(); }, true);
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false })); // Safari page pinch-zoom
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 /* a finger lifted outside the map, or an event lost on iPad, must not leave a phantom pointer behind: the next single touch would look like a two-finger pinch and zoom the map */
