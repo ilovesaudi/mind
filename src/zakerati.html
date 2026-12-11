@@ -118,6 +118,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .wcard .wcn{display:none}
 .wcard.wt{border-radius:18px;padding-inline-end:32px}.wcard.wt::after{content:'';position:absolute;inset-block:0;inset-inline-end:0;width:32px;background:linear-gradient(var(--pc),color-mix(in srgb,var(--pc) 55%,#fff))}
 .wcard.wt .wcn{display:block;position:absolute;inset-inline-end:0;top:0;width:32px;height:32px;z-index:1;color:#fff;text-align:center;line-height:32px;font:600 14px var(--font)}
+.wcard.wg{background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 24%,#fff),rgba(255,255,255,.88));border:1.5px solid #fff;box-shadow:0 8px 22px rgba(70,80,140,.16)}
+.wcard.wg .wci{margin:8px 8px 0;border-radius:12px}.wcard.wg .wcn{display:none}
+.wcard.wh .wch0{display:block;position:relative;height:56px;background:var(--pc);flex:none;margin-bottom:34px}
+.wcard.wh .wcn{display:block;position:absolute;inset-inline-end:10px;top:6px;color:#fff;font:700 13px var(--font)}
+.wcard.wh .wcp{position:absolute;inset-inline-start:8px;top:6px;width:20px;height:20px;border-radius:50%;background:#fff;color:#4a5262;text-align:center;line-height:20px;font:600 11px var(--font)}
+.wcard.wh .wav{position:absolute;left:50%;bottom:-34px;width:68px;height:68px;margin-left:-34px;border-radius:50%;border:4px solid #fff;background:var(--pc);box-shadow:0 2px 8px rgba(0,0,0,.2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font:700 24px var(--font)}
+.wcard.wh .wav img{width:100%;height:100%;object-fit:cover;display:block}
+.wcard.wh .wav.yt::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:18px;margin:-9px 0 0 -13px;border-radius:6px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/10px no-repeat}
+.wcard .wcb2.c{align-items:center;text-align:center;padding-top:4px}.wcard .wcb2.c .wcc{align-self:center}.wcard .wcb2.c .wcf{width:100%}.wcard .wcb2.c .wcs{align-items:center}
+.pgbar .wcpb{border-inline-start:10px solid var(--pbc)}
 .wcard.sel{outline:2px dashed var(--accent);outline-offset:3px}
 .tn.wctitle{max-width:520px}
 .pgcard .pgct{object-fit:cover;border-radius:8px;flex:none;display:block}.pgcty{position:relative;flex:none;line-height:0}.pgcty.yt::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:15px;margin:-7px 0 0 -11px;border-radius:5px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/8px no-repeat}
@@ -2939,17 +2949,21 @@ function layoutPage() {
 
 /* ---------- web cards: each first-level node is a link card on A4 sheets, the root node is the page title ---------- */
 const wcSrc = u => { const h = lkHost(u).toLowerCase(); if (ytId(u) || /(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(h)) return { k: 'yt', c: '#e62117', t: 'يوتيوب' }; if (/(^|\.)(t\.me|telegram\.(me|org))$/.test(h)) return { k: 'tg', c: '#229ed9', t: 'تلجرام' }; if (/(^|\.)(wa\.me|whatsapp\.com)$/.test(h)) return { k: 'wa', c: '#25a85a', t: 'واتساب' }; return { k: 'web', c: '#697386', t: 'موقع' }; };
-const wcStyle = () => mst().wk === 't' ? 't' : 'c', wcCols = () => mst().wn === 3 ? 3 : 2;
+const WC_PAPER = { a: '#e6ecfa', b: '#8d86b8', c: '#f6efe3', d: '#dfe3ea' }, wcStyle = () => ['t', 'g', 'h'].includes(mst().wk) ? mst().wk : 'c', wcPaper = () => WC_PAPER[mst().wb] || '#ffffff', wcCols = () => mst().wn === 3 ? 3 : 2;
 function layoutWebCards() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), cols = wcCols(), sty = wcStyle(), W = PGM.W, H = PGM.H, M = 34, GX = 14, GY = 14, late = [];
   const cw = Math.floor((W - 2 * M - (cols - 1) * GX) / cols), title = treeNode(root, 0, 0, 'x'); title.classList.add('wctitle'); title._pw = W - 2 * M - 40; all.push(title);
   const cards = kids.map((k, i) => {
-    const ci = k.color != null ? k.color : i % 6, ln = safeUrl(k.link), src = ln ? wcSrc(k.link) : null, pic = isImg(k.lki) ? k.lki : isImg(k.img) ? k.img : '', ph = Math.round(cw * .4);
+    const ci = k.color != null ? k.color : i % 6, ln = safeUrl(k.link), src = ln ? wcSrc(k.link) : null, pic = isImg(k.lki) ? k.lki : isImg(k.img) ? k.img : '', ph = Math.round(cw * (sty === 'g' ? .38 : .4));
     const th = pic ? `<span class="wci${src && src.k === 'yt' ? ' yt' : ''}" style="height:${ph}px"><img class="nimg" src="${pic}" alt="" draggable="false"></span>` : ln ? `<span class="wci ph" style="height:${Math.round(ph * .55)}px;--pc:${pgCol(ci)}">${esc(lkHost(k.link))}</span>` : '';
     const subs = kidsOf(k), more = subs.length - 4;
     const ds = k.desc ? `<span class="wcd">${esc(k.desc)}</span>` : '', sb = subs.length ? `<span class="wcs">${subs.slice(0, 4).map(s => `<span>${esc(s.text || '')}</span>`).join('')}${more > 0 ? `<span class="m">+${more}</span>` : ''}</span>` : '';
     const ft = ln ? `<span class="wcf"><a class="wcb" data-badge="link" href="${esc(k.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1">فتح ↗</a><span class="wch" data-lkdrag="1">${esc(lkHost(k.link))}</span></span>` : '';
-    const e = part('pgp wcard w' + sty, k.id, `<span class="wcn">${pgDig(i + 1)}</span>${th}<span class="wcb2">${src ? `<span class="wcc" style="background:${src.c}">${src.t}</span>` : ''}<span class="wct">${tSpan(k, true)}</span>${ds}${sb}${ft}</span>`);
+    const chip = src ? `<span class="wcc" style="background:${src.c}">${src.t}</span>` : '', bodyHtml = `${chip}<span class="wct">${tSpan(k, true)}</span>${ds}${sb}${ft}`;
+    let inner;
+    if (sty === 'h') { const av = pic ? `<img class="nimg" src="${pic}" alt="" draggable="false">` : ln ? `<b>${esc((lkHost(k.link)[0] || '#').toUpperCase())}</b>` : ''; inner = `<span class="wch0"><span class="wcn">${pgDig(i + 1)}</span><span class="wav${src && src.k === 'yt' && pic ? ' yt' : ''}">${av}</span>${ln ? '<span class="wcp">↗</span>' : ''}</span><span class="wcb2 c">${bodyHtml}</span>`; }
+    else inner = `<span class="wcn">${pgDig(i + 1)}</span>${th}<span class="wcb2">${bodyHtml}</span>`;
+    const e = part('pgp wcard w' + sty, k.id, inner);
     e.style.setProperty('--pc', pgCol(ci)); e._pw = cw; all.push(e); return e;
   });
   mountAll(all); all.forEach(e => { if (e._pw) setW(e, e._pw); });
@@ -2962,7 +2976,7 @@ function layoutWebCards() {
   const N = pgs.length, pages = []; C.pages = pages;
   pgs.forEach((pg, p) => {
     const x = -W / 2, oy = p * (H + PGM.GAP); pages.push({ x, y: oy, w: W, h: H });
-    C.lines.push({ d: rrect(x, oy, W, H, 3), w: 1, c: '#c9cfd9', f: '#ffffff' }); C.ext(x, oy); C.ext(x + W, oy + H);
+    C.lines.push({ d: rrect(x, oy, W, H, 3), w: 1, c: '#c9cfd9', f: wcPaper() }); C.ext(x, oy); C.ext(x + W, oy + H);
     if (p === 0) put(C, title, 0, oy + 24 + title._h / 2);
     else { const hh = part('pgp pgf pgf0', '', esc(root.text || '')); hh._pw = W - 2 * M; hh._top = oy + 16; hh._lx = x + M; late.push(hh); }
     const ft = part('pgp pgf', '', `ورقة ${pgDig(p + 1)} من ${pgDig(N)}`); ft._pw = W; ft._top = oy + H - 34; ft._lx = x; late.push(ft);
@@ -4554,7 +4568,7 @@ function cleanNode(n, d, ctx) {
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if ((FONTS[m.ff] || /^u_[a-z0-9]{1,24}$/.test(m.ff)) && m.ff !== 'plex') q.ff = m.ff; if (['g', 'k', 'w'].includes(m.pb)) q.pb = m.pb; if (PAPERS[m.pc]) q.pc = m.pc; if ((FONTS[m.nf] || /^u_[a-z0-9]{1,24}$/.test(m.nf)) && m.nf !== 'plex') q.nf = m.nf; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
-    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if (m.cm === 's' || m.cm === 'h') q.cm = m.cm; if (m.cf === 1) q.cf = 1; if (m.cs === 1) q.cs = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr); if (m.pp === 'l' || m.pp === 'g') q.pp = m.pp; if (m.wk === 't') q.wk = 't'; if (+m.wn === 3) q.wn = 3;
+    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if (m.cm === 's' || m.cm === 'h') q.cm = m.cm; if (m.cf === 1) q.cf = 1; if (m.cs === 1) q.cs = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr); if (m.pp === 'l' || m.pp === 'g') q.pp = m.pp; if (['t', 'g', 'h'].includes(m.wk)) q.wk = m.wk; if (['a', 'b', 'c', 'd'].includes(m.wb)) q.wb = m.wb; if (+m.wn === 3) q.wn = 3;
     if (Object.keys(q).length) o.mst = q;
   }
   const idmap = {};
@@ -5234,11 +5248,11 @@ async function runExport(id, btn) {
 let PG_LINES = true;
 function syncPgBar() {
   const b = $('#pgbar'); if (!b) return; const on = isPgT() && !homeOn; b.hidden = !on; if (!on) return; const wc = state.template === 'webcards'; b.classList.toggle('wcm', wc);
-  b.querySelectorAll('[data-wk]').forEach(x => x.classList.toggle('on', x.dataset.wk === wcStyle())); b.querySelectorAll('[data-wn]').forEach(x => x.classList.toggle('on', +x.dataset.wn === wcCols()));
+  b.querySelectorAll('[data-wk]').forEach(x => x.classList.toggle('on', x.dataset.wk === wcStyle())); b.querySelectorAll('[data-wb]').forEach(x => x.classList.toggle('on', x.dataset.wb === (mst().wb || ''))); b.querySelectorAll('[data-wn]').forEach(x => x.classList.toggle('on', +x.dataset.wn === wcCols()));
   const p = pgPaper(); b.querySelectorAll('[data-pp]').forEach(x => x.classList.toggle('on', x.dataset.pp === p)); b.querySelector('[data-pl]').classList.toggle('on', PG_LINES);
 }
 function buildPgBar() {
-  $('#pgbar').innerHTML = '<span class="ed wcx">البطاقة</span>' + [['c', 'نظيفة'], ['t', 'بشريط']].map(([k, t]) => `<button type="button" class="ed wcx" data-wk="${k}">${t}</button>`).join('') + [[2, '٢ أعمدة'], [3, '٣ أعمدة']].map(([k, t]) => `<button type="button" class="ed wcx" data-wn="${k}">${t}</button>`).join('') + '<i class="pgsep wcx"></i><span class="ed pgx">الورقة</span>' + [['w', 'أبيض'], ['l', 'مسطّر'], ['g', 'مربعات']].map(([k, t]) => `<button type="button" class="ed pgx" data-pp="${k}">${t}</button>`).join('')
+  $('#pgbar').innerHTML = '<span class="ed wcx">البطاقة</span>' + [['c', 'نظيفة'], ['t', 'بشريط'], ['g', 'زجاجية'], ['h', 'ترويسة']].map(([k, t]) => `<button type="button" class="ed wcx" data-wk="${k}">${t}</button>`).join('') + [[2, '٢ أعمدة'], [3, '٣ أعمدة']].map(([k, t]) => `<button type="button" class="ed wcx" data-wn="${k}">${t}</button>`).join('') + '<i class="pgsep wcx"></i><span class="ed wcx">لون الورقة</span>' + [['', 'أبيض', '#ffffff'], ['a', 'أزرق', '#e6ecfa'], ['b', 'بنفسجي', '#8d86b8'], ['c', 'كريمي', '#f6efe3'], ['d', 'رمادي', '#dfe3ea']].map(([k, t, c]) => `<button type="button" class="ed wcx wcpb" data-wb="${k}" style="--pbc:${c}">${t}</button>`).join('') + '<i class="pgsep wcx"></i><span class="ed pgx">الورقة</span>' + [['w', 'أبيض'], ['l', 'مسطّر'], ['g', 'مربعات']].map(([k, t]) => `<button type="button" class="ed pgx" data-pp="${k}">${t}</button>`).join('')
     + '<i class="pgsep pgx"></i><button type="button" class="pgx" data-pl title="تصدير الأسطر والمربعات مع الصفحة">الأسطر</button><button type="button" data-pdf title="ملف PDF بصفحات A4 للطباعة">PDF</button>';
 }
 async function pageCanvases(noLines) { const out = []; for (const pg of (layout.pages || [])) out.push((await renderCanvas({ light: true, longest: 1754, clip: pg, noLines })).cv); return out; }
@@ -5272,7 +5286,8 @@ function initPgBar() {
   const b = $('#pgbar'); if (!b) return; buildPgBar();
   b.addEventListener('click', e => {
     const x = e.target.closest('button'); if (!x) return;
-    if (x.dataset.wk) { setMst(m => { if (x.dataset.wk === 'c') delete m.wk; else m.wk = 't'; }); return; }
+    if (x.dataset.wk) { setMst(m => { if (x.dataset.wk === 'c') delete m.wk; else m.wk = x.dataset.wk; }); return; }
+    if (x.dataset.wb !== undefined) { setMst(m => { if (!x.dataset.wb) delete m.wb; else m.wb = x.dataset.wb; }); return; }
     if (x.dataset.wn) { setMst(m => { if (+x.dataset.wn === 2) delete m.wn; else m.wn = 3; }); return; }
     if (x.dataset.pp) { setMst(m => { if (x.dataset.pp === 'w') delete m.pp; else m.pp = x.dataset.pp; }); return; }
     if (x.hasAttribute('data-pl')) { PG_LINES = !PG_LINES; syncPgBar(); toast(PG_LINES ? 'ستُصدَّر الأسطر مع الورقة' : 'ستُصدَّر الصفحة بلا أسطر'); return; }

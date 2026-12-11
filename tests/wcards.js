@@ -16,6 +16,10 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxA
   await p.screenshot({ path: process.env.SHOT || '/tmp/wc1.png' });
   await p.click('[data-wk="t"]'); await p.waitForTimeout(500); ok(await p.locator('.wcard.wt').count() === 24, 'tab style switches'); await p.screenshot({ path: '/tmp/wc2.png' });
   await p.click('[data-wn="3"]'); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/wc3.png' });
+  await p.click('[data-wk="g"]'); await p.waitForTimeout(500); ok(await p.locator('.wcard.wg').count() === 24, 'glass style'); await p.click('[data-wb="a"]'); await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/wc4.png' });
+  await p.click('[data-wk="h"]'); await p.waitForTimeout(500); ok(await p.locator('.wcard.wh .wav').count() === 24, 'header + round picture style'); await p.click('[data-wb="b"]'); await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/wc5.png' });
+  ok(await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current].tree.mst; return m && m.wk === 'h' && m.wb === 'b' && m.wn === 3; }), 'style, paper and columns are saved');
+  await p.click('[data-wk="c"]'); await p.click('[data-wb=""]'); await p.waitForTimeout(300);
   // root node: shapes + highlight work on the title; PDF has one page per sheet
   await p.locator('.wctitle').first().click(); await p.waitForTimeout(200); await p.click('#bSty'); await A.openAll(p); await p.waitForTimeout(300);
   const shBtn = p.locator('[data-sh]').first(); const hasSh = await shBtn.count() > 0; ok(hasSh, 'shape buttons are offered for the title node');
