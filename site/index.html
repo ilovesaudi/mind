@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="05d1893a">
+<meta name="app-build" content="064ced6a">
 <meta name="app-built" content="2026-12-11">
-<meta name="app-version" content="103">
+<meta name="app-version" content="104">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -126,6 +126,31 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .pill.topic.sel{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .pill.time.sel{background:var(--accent);color:#fff}
 .num.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.mk{background:var(--mk);color:#1b1b1b;border-radius:3px;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pgp{color:#1f2430;line-height:32px;font-size:17px;font-weight:400;text-shadow:none;cursor:pointer}
+.pgp .t{white-space:normal}.pgp .bdg[data-badge="link"]{display:none}
+.pgr{font-size:30px;font-weight:800;text-align:center;line-height:40px;color:#14161b}.pgr .t{display:inline}
+.pgh{font-size:21px;font-weight:800;color:#14161b}
+.pgd{font-size:15px;color:#566070;white-space:pre-wrap}.pgdr{text-align:center;font-size:16px}
+.pgn{width:28px;height:28px;border-radius:50%;background:var(--pc);color:#fff;font:800 15px/28px var(--font);text-align:center;cursor:pointer}
+.pgb{width:8px;height:8px;border-radius:50%;background:var(--pc)}.pgb.o{background:transparent;border:2px solid var(--pc);box-sizing:border-box}
+.pgc{height:26px;line-height:26px;padding:0 10px;border-radius:99px;background:#eef1f6;color:#4a5262;font-size:13px;font-weight:700;text-align:center;box-sizing:border-box;white-space:nowrap}
+.pgl a,.pgcard a{text-decoration:none}.pgl a{font-size:13px;color:#2f6bff;display:inline-flex;gap:6px;align-items:center;direction:ltr}
+.pgl svg,.pgcard svg.pgi3{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
+.pgcard a{display:flex;align-items:center;gap:12px;height:100%;box-sizing:border-box;border:1.5px solid #d6dbe4;border-radius:12px;padding:8px 12px;color:#1f2430;background:#fff;overflow:hidden}
+.pgcard .pgct{width:78px;height:78px;object-fit:cover;border-radius:8px;flex:none}.pgcard.l .pgct{width:140px;height:140px}
+.pgcm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.5}.pgcm b{font-size:15px}.pgcm i{font-style:normal;font-size:12px;color:#697386;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgcq{flex:none;line-height:0}.pgqr{display:block}
+.pgf{font-size:13px;color:#8a92a3;text-align:center;line-height:20px;cursor:default}.pgf0{text-align:right;font-size:12px}
+.pgi2 .nimg{display:block;border-radius:8px;object-fit:contain}
+.pgt.sel{outline:2px dashed var(--accent);outline-offset:2px;border-radius:6px}
+.vp.mkmode .pgt,.vp.mkmode .pgt .t{cursor:text}
+.pgbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:19;display:flex;align-items:center;gap:6px;padding:6px 10px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);direction:rtl;font-size:12px;color:var(--muted);white-space:nowrap}
+.pgbar::-webkit-scrollbar{display:none}.pgbar[hidden],.app.kb .pgbar,.app.homeon .pgbar{display:none}.app.viewer .pgbar .ed{display:none}
+.pgbar button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 12.5px var(--font);cursor:pointer;padding:0 11px;height:34px;border-radius:99px}
+.pgbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pgbar button.mkd{width:28px;height:28px;padding:0;border-radius:50%;background:var(--mk);border:2px solid transparent}.pgbar button.mkd.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset;background:var(--mk);color:inherit}
+.pgbar .pgsep{width:1px;height:20px;background:var(--line);flex:none}
 .lbl.sel,.bigtitle.sel,.desc.sel{outline:2px dashed var(--accent);outline-offset:6px;border-radius:10px}
 .t.editing{background:var(--surface);color:var(--ink);border-radius:6px;padding:0 6px;box-shadow:0 0 0 2px var(--accent);outline:none;
   user-select:text;-webkit-user-select:text;cursor:text;overflow:visible!important;text-overflow:clip!important}
@@ -995,6 +1020,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
   <div class="vgate" id="vgate" hidden></div>
 
   <div class="lvbar" id="lvbar" role="toolbar" aria-label="إضافة فرع عند مستوى" hidden></div>
+  <div class="pgbar" id="pgbar" role="toolbar" aria-label="أدوات ورقة A4" hidden></div>
 
   <div class="hint" id="hint">المس عقدة لتحديدها · مرتين للكتابة</div>
 
@@ -1457,7 +1483,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.mk, n.pm, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -1561,6 +1587,60 @@ const safeUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u)
 /* the link of a node can show three ways: small (the badge, as always), medium (a horizontal card: a thumbnail beside the title and the site name) or large (a card: the preview picture above the title / description and the site name) */
 const lkMode = n => safeUrl(n.link) && (n.lm === 'm' || n.lm === 'l') ? n.lm : 's';
 const lkHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; } };
+/* QR code (byte mode, versions 1-10, level L) → an SVG path in module units */
+/* QR code (byte mode, versions 1-10, error level L): returns an SVG path in module units, or null when the text is too long */
+function qrPath(text) {
+  const data = Array.from(new TextEncoder().encode(String(text))), ECC = [7, 10, 15, 20, 26, 18, 20, 24, 30, 18], NB = [1, 1, 1, 1, 1, 2, 2, 2, 2, 4];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v >= 7) r -= 36; } return r; };
+  let ver = 1; for (; ver <= 10; ver++) { const cap = Math.floor(raw(ver) / 8) - ECC[ver - 1] * NB[ver - 1]; if (4 + (ver < 10 ? 8 : 16) + data.length * 8 <= cap * 8) break; } if (ver > 10) return null;
+  const capBits = (Math.floor(raw(ver) / 8) - ECC[ver - 1] * NB[ver - 1]) * 8, bits = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(data.length, ver < 10 ? 8 : 16); data.forEach(b => put(b, 8)); put(0, Math.min(4, capBits - bits.length)); while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2)); for (let p = 0xEC; cw.length < capBits / 8; p ^= 0xEC ^ 0x11) cw.push(p);
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const ec = ECC[ver - 1], nb = NB[ver - 1], div = new Array(ec).fill(0); div[ec - 1] = 1; { let root = 1; for (let i = 0; i < ec; i++) { for (let j = 0; j < ec; j++) { div[j] = mul(div[j], root); if (j + 1 < ec) div[j] ^= div[j + 1]; } root = mul(root, 2); } }
+  const rem = d => { const r = new Array(ec).fill(0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); }); return r; };
+  const total = Math.floor(raw(ver) / 8), nShort = nb - total % nb, shortLen = Math.floor(total / nb), blocks = []; for (let i = 0, k = 0; i < nb; i++) { const d = cw.slice(k, k + shortLen - ec + (i < nShort ? 0 : 1)); k += d.length; const e = rem(d); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+  const out = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - ec || j >= nShort) out.push(b[i]); });
+  const N = ver * 4 + 17, M = Array.from({ length: N }, () => new Array(N).fill(false)), F = Array.from({ length: N }, () => new Array(N).fill(false)), set = (x, y, v) => { if (x >= 0 && y >= 0 && x < N && y < N) { M[y][x] = v; F[y][x] = true; } };
+  for (let i = 0; i < N; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  [[3, 3], [N - 4, 3], [3, N - 4]].forEach(([cx, cy]) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)); set(cx + dx, cy + dy, d !== 2 && d !== 4); } });
+  const na = ver === 1 ? 0 : Math.floor(ver / 7) + 2, step = ver === 1 ? 0 : Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2, pos = ver === 1 ? [] : [6]; for (let p = N - 7; pos.length < na; p -= step) pos.splice(1, 0, p);
+  pos.forEach((a, i) => pos.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  const fmt = mask => { const d = (1 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, g(i)); set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+    for (let i = 0; i < 8; i++) set(N - 1 - i, 8, g(i)); for (let i = 8; i < 15; i++) set(8, N - 15 + i, g(i)); set(8, N - 8, true); };
+  fmt(0); if (ver >= 7) { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = (ver << 12) | r; for (let i = 0; i < 18; i++) { const v = ((b >>> i) & 1) === 1, a = N - 11 + i % 3, c = Math.floor(i / 3); set(a, c, v); set(c, a, v); } }
+  for (let i = 0, right = N - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let vert = 0; vert < N; vert++) for (let j = 0; j < 2; j++) { const x = right - j, y = ((right + 1) & 2) === 0 ? N - 1 - vert : vert; if (!F[y][x] && i < out.length * 8) { M[y][x] = ((out[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; } } }
+  const MASK = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const apply = m => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!F[y][x] && MASK[m](x, y)) M[y][x] = !M[y][x]; };
+  const pen = () => { let s = 0, dark = 0; for (let t = 0; t < 2; t++) for (let a = 0; a < N; a++) { let run = 1; for (let b = 1; b < N; b++) { const p = t ? M[b - 1][a] : M[a][b - 1], c = t ? M[b][a] : M[a][b]; if (c === p) { run++; if (run === 5) s += 3; else if (run > 5) s++; } else run = 1; } } M.forEach(r => r.forEach(v => { if (v) dark++; })); return s + Math.floor(Math.abs(dark * 20 - N * N * 10) / (N * N)) * 10; };
+  let best = 0, bp = 1e9; for (let m = 0; m < 8; m++) { apply(m); fmt(m); const p = pen(); if (p < bp) { bp = p; best = m; } apply(m); }
+  apply(best); fmt(best);
+  let d = ''; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (M[y][x]) d += `M${x} ${y}h1v1h-1z`;
+  return { n: N, d };
+}
+
+
+/* marker pen: n.mk = [[from,to,colour]...] ranges of the node text, painted like a highlighter (all templates; the A4 page also prints them) */
+const MKC = ['#fde047', '#86efac', '#f9a8d4', '#93c5fd', '#fdba74', '#c4b5fd', '#fca5a5', '#d1d5db', '#5eead4', '#bef264'], MKN = ['أصفر', 'أخضر', 'وردي', 'أزرق', 'برتقالي', 'بنفسجي', 'أحمر', 'رمادي', 'تيلي', 'ليموني'];
+const mkOk = n => n.mk && n.mk.length && n.text && n.text.indexOf('{{') < 0 && n.text.indexOf('=') < 0;
+function mkHtml(n) { // the text with its marked ranges, or '' when the node has none (formulas and live fields are never marked)
+  if (!mkOk(n)) return ''; const t = n.text; let o = '', p = 0;
+  n.mk.slice().sort((a, b) => a[0] - b[0]).forEach(r => { if (r[0] < p || r[1] > t.length || r[1] <= r[0]) return; o += esc(t.slice(p, r[0])) + `<mark class="mk" style="--mk:${MKC[r[2]] || MKC[0]}">${esc(t.slice(r[0], r[1]))}</mark>`; p = r[1]; });
+  return o + esc(t.slice(p));
+}
+function mkPaint(n, s, e, ci) { // paint (colour index) or erase (ci < 0) the range [s,e) — overlapping old ranges are cut around it
+  const out = []; (n.mk || []).forEach(r => { if (r[1] <= s || r[0] >= e) out.push(r); else { if (r[0] < s) out.push([r[0], s, r[2]]); if (r[1] > e) out.push([e, r[1], r[2]]); } });
+  if (ci >= 0 && e > s) out.push([s, e, ci]); out.sort((a, b) => a[0] - b[0]);
+  const m = []; out.forEach(r => { const l = m[m.length - 1]; if (l && l[1] === r[0] && l[2] === r[2]) l[1] = r[1]; else m.push(r.slice()); });
+  if (m.length) n.mk = m.slice(0, 60); else delete n.mk;
+}
+function mkShift(n, nt) { // the text was edited: keep the marks on the words that survived (common prefix / suffix), drop the rest
+  const ot = n.text; if (!n.mk || ot === nt) return; let a = 0; const L = Math.min(ot.length, nt.length); while (a < L && ot[a] === nt[a]) a++;
+  let b = 0; while (b < L - a && ot[ot.length - 1 - b] === nt[nt.length - 1 - b]) b++; const oe = ot.length - b, d = nt.length - ot.length, out = [];
+  n.mk.forEach(r => { let s = r[0], e = r[1]; if (e <= a) out.push([s, e, r[2]]); else if (s >= oe) out.push([s + d, e + d, r[2]]); else { const s2 = Math.min(s, a), e2 = Math.max(e, oe) + d; if (s2 < a && e > oe) out.push([s2, e2, r[2]]); else { if (s < a) out.push([s, a, r[2]]); if (e > oe) out.push([oe + d, e + d, r[2]]); } } });
+  if (out.length) n.mk = out.filter(r => r[1] > r[0] && r[1] <= nt.length); else delete n.mk; if (n.mk && !n.mk.length) delete n.mk;
+}
 const lkTop = n => lkMode(n) !== 's' && isImg(n.lki) ? `<a class="lci ${lkMode(n)}" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" aria-label="فتح الرابط"><img class="nimg" src="${n.lki}" width="${lkMode(n) === 'l' ? 224 : 84}" height="${lkMode(n) === 'l' ? 118 : 84}" alt="" draggable="false"></a>` : '';
 const lkFoot = n => { const m = lkMode(n); return m === 's' ? '' : `<a class="lcf ${m}" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}" aria-label="فتح الرابط"><span>${esc(lkHost(n.link))}</span>${bdg('link')}</a>`; };
 function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(due + 'T00:00:00'), n = Math.round((d - t0) / 864e5);
@@ -1696,7 +1776,7 @@ function bodyHtml0(n) { // with the map option «عرض ناتج المعادل�
   if (pre.trim()) return esc(n.text); // with a label the line keeps its natural Arabic order: "مصروف = 460+575"
   return esc(pre) + `<bdi class="fx" dir="ltr">${esc(n.text.slice(r.k, r.end))}</bdi>` + esc(tail); // a bare "=120+30" reads left to right as typed
 }
-const txtHtml = n => n.sty && isHex(n.sty.hl) ? `<mark class="hlm" style="--hl:${n.sty.hl}">${bodyHtml(n)}</mark>` : bodyHtml(n); // marker-pen highlight behind the words
+const txtHtml = n => { const b = mkHtml(n) || bodyHtml(n); return n.sty && isHex(n.sty.hl) ? `<mark class="hlm" style="--hl:${n.sty.hl}">${b}</mark>` : b; }; // marker-pen highlight behind the words
 const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${txtHtml(n)}</span>` + badgesHtml(n, noImg);
 
 function treeNode(n, depth, ci, side, deep) {
@@ -2819,6 +2899,67 @@ function layoutDayPlan() {
   return C;
 }
 
+/* ---------- A4 page: the whole map as printed sheets ---------- */
+const PGM = { W: 600, H: 848, ROW: 32, NR: 23, TOP: 52, XR: 52, GAP: 48 }, PGCW = PGM.W - PGM.XR - 46;
+const pgDig = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const pgPaper = () => { const p = mst().pp; return p === 'l' || p === 'g' ? p : 'w'; };
+const pgCol = ci => typeof ci === 'number' ? palCols(PALETTES[state.palette] ? state.palette : 'default', false)[ci % 6] : ci;
+function qrSvg(url, px) { const q = qrPath(url); return q ? `<svg class="pgqr" viewBox="-2 -2 ${q.n + 4} ${q.n + 4}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${q.n + 4}" height="${q.n + 4}" fill="#fff"/><path d="${q.d}" fill="#000"/></svg>` : ''; }
+function layoutPage() {
+  const C = ctxNew(), root = rootNode(), all = [], B = [], ROW = PGM.ROW, XR = PGM.W / 2 - PGM.XR, PL = -PGM.W / 2, paper = pgPaper();
+  const mk = (cls, id, html, w) => { const e = part('pgp ' + cls, id, html); e._pw = w; all.push(e); return e; };
+  const rowsOf = e => Math.max(1, Math.ceil((e._h - 6) / ROW));
+  function nodeBlock(n, d, ci, idx) {
+    const hd = d === 1, r0 = d === 0, ind = r0 || hd ? 0 : (d - 2) * 24, lead = r0 ? 0 : hd ? 42 : 22, full = PGCW - ind, mode = lkMode(n), ln = safeUrl(n.link);
+    const pic = isImg(n.img) ? { src: n.img, w: n.iw || 160, h: n.ih || 120 } : stkOf(n) ? { src: stkSrc(stkOf(n)), w: 1, h: 1 } : null, wide = !!pic && (r0 || n.pm === 'w'), side = !!pic && !wide;
+    let pw = 0, ph = 0; if (pic) { const bw = wide ? full : hd ? 112 : 80, bh = wide ? 224 : hd ? 96 : 64, k = Math.min(bw / pic.w, bh / pic.h, 2.5); pw = Math.max(8, Math.round(pic.w * k)); ph = Math.max(8, Math.round(pic.h * k)); }
+    const chip = !r0 && n.time ? Math.min(130, 22 + 9 * Array.from(n.time).length) : 0, tw = full - lead - (side ? pw + 14 : 0) - (chip ? chip + 10 : 0), card = ln && mode !== 's', cw = full - lead;
+    const t = mk('pgt ' + (r0 ? 'pgr' : hd ? 'pgh' : 'pgi'), n.id, tSpan(n, true), tw);
+    const bd = hd ? mk('pgn', n.id, pgDig(idx + 1)) : null, bl = !hd && !r0 ? mk('pgb' + (d > 2 ? ' o' : ''), n.id, '') : null;
+    if (bd) bd.style.setProperty('--pc', pgCol(ci)); if (bl) bl.style.setProperty('--pc', pgCol(ci)); if (hd) t.style.setProperty('--pc', pgCol(ci));
+    const ch = chip ? mk('pgc', n.id, esc(n.time), chip) : null, ds = n.desc ? mk('pgd' + (r0 ? ' pgdr' : ''), n.id, esc(n.desc), r0 ? full : tw) : null;
+    const lk = ln && mode === 's' ? mk('pgl', n.id, `<a data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}">${bdg('link')}<span>${esc(lkHost(n.link))}</span></a>`, tw) : null;
+    const cr = card ? mk('pgcard ' + mode, n.id, `<a data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}">${isImg(n.lki) ? `<img class="pgct" src="${n.lki}" alt="" draggable="false">` : ''}<span class="pgcm"><b>${esc(lkHost(n.link))}</b><i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i></span><span class="pgcq">${qrSvg(n.link, mode === 'l' ? 100 : 70)}</span></a>`, cw) : null;
+    if (cr) cr._ph = mode === 'l' ? 5 : 3;
+    const im = pic ? mk('pgi2', n.id, `<img class="nimg" src="${pic.src}" width="${pw}" height="${ph}" alt="" draggable="false">`) : null;
+    return { keep: hd, pre: hd ? 1 : 0, rule: r0, fin() {
+      const it = [], r1 = rowsOf(t), r2 = ds ? rowsOf(ds) : 0, r3 = lk ? 1 : 0, rs = r1 + r2 + r3; let y = Math.max(rs, side ? Math.ceil(ph / ROW) : 0);
+      it.push({ e: t, off: ind + lead, row: 0, dy: 0 }); if (bd) it.push({ e: bd, off: ind, row: 0, dy: 2 }); if (bl) it.push({ e: bl, off: ind + 5, row: 0, dy: 12 });
+      if (ch) it.push({ e: ch, off: full - chip - (side ? pw + 10 : 0), row: 0, dy: 3 });
+      if (ds) it.push({ e: ds, off: r0 ? ind : ind + lead, row: r1, dy: 0 }); if (lk) it.push({ e: lk, off: ind + lead, row: r1 + r2, dy: 0 });
+      if (side) it.push({ e: im, off: full - pw, row: 0, dy: Math.max(0, Math.round((Math.ceil(ph / ROW) * ROW - ph) / 2)) });
+      if (cr) { cr.style.height = cr._ph * ROW - 6 + 'px'; it.push({ e: cr, off: ind + lead, row: y, dy: 3 }); y += cr._ph; }
+      if (wide) { const r = Math.ceil(ph / ROW); it.push({ e: im, off: ind + Math.round((full - pw) / 2), row: y, dy: Math.round((r * ROW - ph) / 2) }); y += r; }
+      if (r0) y += 1;
+      return { rows: Math.min(PGM.NR, y), items: it };
+    } };
+  }
+  const walkP = (n, d, ci, idx) => { B.push(nodeBlock(n, d, ci, idx)); kidsOf(n).forEach((k, i) => walkP(k, d + 1, d === 0 ? (k.color != null ? k.color : i % 6) : (k.color != null ? k.color : ci), i)); };
+  walkP(root, 0, 0, 0);
+  mountAll(all); all.forEach(e => { if (e._pw) setW(e, e._pw); });
+  B.forEach(b => Object.assign(b, b.fin()));
+  let pg = 0, row = 0; // blocks are never cut: a heading stays with the block after it, and a block that does not fit starts the next sheet
+  B.forEach((b, i) => {
+    let pre = row > 0 ? b.pre : 0; const nx = B[i + 1], need = pre + b.rows + (b.keep && nx ? Math.min(4, nx.rows) : 0);
+    if (row > 0 && row + need > PGM.NR) { pg++; row = 0; pre = 0; }
+    b.pg = pg; b.row = row + pre; row += pre + b.rows;
+  });
+  const N = pg + 1, pages = [], late = []; C.pages = pages;
+  for (let p = 0; p < N; p++) {
+    const x = PL, y = p * (PGM.H + PGM.GAP), top = y + PGM.TOP; pages.push({ x, y, w: PGM.W, h: PGM.H });
+    C.lines.push({ d: rrect(x, y, PGM.W, PGM.H, 3), w: 1, c: '#c9cfd9', f: '#ffffff' }); C.ext(x, y); C.ext(x + PGM.W, y + PGM.H);
+    if (paper === 'l') { let d = ''; for (let r = 0; r <= PGM.NR; r++) d += `M${x} ${top + r * ROW}H${x + PGM.W}`; C.lines.push({ d, w: 1, c: '#c5d5ee', f: 'none', k: 'pl' }); C.lines.push({ d: `M${XR + 16} ${y}V${y + PGM.H}`, w: 1.4, c: '#f3a5a5', f: 'none', k: 'pl' }); }
+    else if (paper === 'g') { let d = ''; for (let r = 0; r <= PGM.NR; r++) d += `M${x + 8} ${top + r * ROW}H${x + PGM.W - 8}`; for (let v = XR - ROW * Math.floor((XR - x - 8) / ROW); v <= x + PGM.W - 8; v += ROW) d += `M${v} ${top}V${top + PGM.NR * ROW}`; C.lines.push({ d, w: 1, c: '#d3deef', f: 'none', k: 'pl' }); }
+    const ft = part('pgp pgf', '', `ورقة ${pgDig(p + 1)} من ${pgDig(N)}`); ft._pw = PGM.W; ft._top = y + PGM.H - 40; ft._lx = x; late.push(ft);
+    if (p > 0) { const hh = part('pgp pgf pgf0', '', esc(root.text || '')); hh._pw = PGCW; hh._top = y + 18; hh._lx = XR - PGCW; late.push(hh); }
+  }
+  mountAll(late); late.forEach(e => { setW(e, e._pw); e.style.left = e._lx + 'px'; e.style.top = e._top + 'px'; });
+  const tl = (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; const id = e.dataset.id; if (id) { const b = C.bounds[id], r = { x0: x, y0: y, x1: x + e._w, y1: y + e._h }; if (!b) C.bounds[id] = r; else { b.x0 = Math.min(b.x0, r.x0); b.y0 = Math.min(b.y0, r.y0); b.x1 = Math.max(b.x1, r.x1); b.y1 = Math.max(b.y1, r.y1); } } };
+  B.forEach(b => b.items.forEach(it => tl(it.e, XR - it.off - it.e._w, b.pg * (PGM.H + PGM.GAP) + PGM.TOP + (b.row + it.row) * ROW + it.dy)));
+  const r0 = B[0]; if (r0) { const y = r0.pg * 0 + PGM.TOP + (r0.rows - 1) * ROW + 12; C.lines.push({ d: `M${-60} ${y}H60`, w: 3, c: pgCol(0), f: 'none', k: 'pl2' }); }
+  return C;
+}
+
 /* gantt: every node of every level is a row; bars follow the order of the leaves, or the range typed in the time field (e.g. 2-4) */
 const digitsEn = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 function layoutGantt() {
@@ -3081,6 +3222,7 @@ const TEMPLATES = {
   xtable: { group: 'plan', name: 'جدول مقارنة', layout: layoutXTable, thumb: `<rect x="8" y="8" width="104" height="64" rx="4"/><path d="M8 24H112M8 40H112M8 56H112M40 8V72M72 8V72"/>` },
   habit: { group: 'plan', name: 'متتبّع العادات', layout: layoutHabit, thumb: `<circle cx="28" cy="20" r="7"/><circle cx="52" cy="20" r="7"/><circle cx="76" cy="20" r="7"/><circle cx="100" cy="20" r="7"/><circle cx="28" cy="40" r="7"/><circle cx="52" cy="40" r="7"/><circle cx="28" cy="60" r="7"/><circle cx="76" cy="60" r="7"/><path d="M24.5 20l2.5 2.5 4.5-5M48.5 20l2.5 2.5 4.5-5M96.5 20l2.5 2.5 4.5-5M24.5 40l2.5 2.5 4.5-5M72.5 60l2.5 2.5 4.5-5" stroke-width="1.6"/>` },
   dayplan: { group: 'plan', name: 'خطة اليوم', layout: layoutDayPlan, thumb: `<rect x="62" y="6" width="50" height="68" rx="4"/><path d="M68 18H106M68 28H106M68 38H106M68 48H106M68 58H106"/><rect x="8" y="6" width="46" height="20" rx="4"/><rect x="8" y="30" width="46" height="20" rx="4"/><rect x="8" y="54" width="46" height="20" rx="4"/>` },
+  page: { group: 'plan', name: 'ورقة A4', layout: layoutPage, thumb: `<rect x="30" y="4" width="60" height="72" rx="3"/><path d="M40 16H80M40 26H70M44 36H80M44 44H72M40 56H80" /><rect x="40" y="22" width="26" height="7" rx="2" fill="currentColor" opacity=".25" stroke="none"/>` },
   calendar: { group: 'plan', name: 'تقويم', tl: true, layout: layoutCalendar, thumb: `<rect x="66" y="8" width="44" height="30" rx="4"/><rect x="10" y="8" width="44" height="30" rx="4"/><rect x="66" y="44" width="44" height="30" rx="4"/><rect x="10" y="44" width="44" height="30" rx="4"/><path d="M66 18H110M10 18H54M66 54H110M10 54H54"/><path d="M74 26h28M74 31h18M18 26h28M18 31h18M74 62h28M18 62h28"/>` },
   journey: { group: 'plan', name: 'رحلة العميل', tl: true, layout: layoutJourney, thumb: `<path d="M112 6H98L92 15L98 24H112Z"/><path d="M84 6H70L64 15L70 24H84Z"/><path d="M56 6H42L36 15L42 24H56Z"/><path d="M104 44C90 32 80 58 66 46S44 34 22 46" stroke-width="2.2"/><rect x="92" y="56" width="20" height="18" rx="3"/><rect x="58" y="56" width="20" height="18" rx="3"/><rect x="24" y="56" width="20" height="18" rx="3"/>` },
   sunburst: { group: 'radial', name: 'شمس هرمية', layout: () => layoutRadial('sun'), thumb: `<circle cx="60" cy="40" r="9"/><circle cx="60" cy="40" r="21"/><circle cx="60" cy="40" r="34"/><path d="M60 6V19M60 74V61M26 40H39M94 40H81M84 16L75 25M36 64L45 55M84 64L75 55M36 16L45 25" stroke-width="1.4"/>` },
@@ -3104,9 +3246,9 @@ function applyView() {
 function animate() { worldEl.classList.add('anim'); clearTimeout(animT); animT = setTimeout(() => worldEl.classList.remove('anim'), 560); }
 function fitView(anim) {
   if (!layout) return;
-  const r = vp.getBoundingClientRect(), b = layout.bb;
+  const r = vp.getBoundingClientRect(), pg0 = state.template === 'page' && layout.pages && layout.pages[0], b = pg0 ? { x0: pg0.x, y0: pg0.y, x1: pg0.x + pg0.w, y1: pg0.y + pg0.h } : layout.bb; // the A4 template opens on the first sheet
   if (!isFinite(b.x0)) return;
-  const padX = 24, topP = 72, botP = 118, bw = Math.max(1, b.x1 - b.x0), bh = Math.max(1, b.y1 - b.y0);
+  const padX = 24, topP = 72, botP = pg0 ? 196 : 118, bw = Math.max(1, b.x1 - b.x0), bh = Math.max(1, b.y1 - b.y0);
   const aw = Math.max(80, r.width - padX * 2), ah = Math.max(80, r.height - topP - botP);
   const k = Math.min(viewRoot ? 2.2 : 1.25, Math.max(.12, Math.min(aw / bw, ah / bh))); // a focused node may zoom in further
   view.k = k; view.x = r.width / 2 - (b.x0 + bw / 2) * k; view.y = topP + ah / 2 - (b.y0 + bh / 2) * k;
@@ -3148,6 +3290,7 @@ function syncFocusBar() {
   const b = $('#fbar'); if (!b) return; b.hidden = !viewRoot; if (viewRoot) $('#fbT').textContent = viewRoot.text || '';
 }
 const mst = () => (state.tree && state.tree.mst) || {};
+const setMst = fn => mutate(() => { const t = state.tree; t.mst = t.mst || {}; fn(t.mst); if (!Object.keys(t.mst).length) delete t.mst; });
 function applyMapStyle() { // font family + font scales as css variables on the world
   const m = mst(), w = worldEl.style, fl = m.fl || [100, 100, 100, 100];
   w.setProperty('--fz', ((m.fg || 100) / 100).toString()); fl.forEach((v, i) => w.setProperty('--fz' + i, (v / 100).toString()));
@@ -3206,7 +3349,7 @@ function btn(el, icon, label) { el.innerHTML = ic(icon) + `<span>${label}</span>
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyPalette()); } catch (e) {}
 function effectiveDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 function updateUI() {
-  syncFoldBtn(); syncFocusBar(); syncResume(); syncLvBar();
+  syncFoldBtn(); syncFocusBar(); syncResume(); syncLvBar(); syncPgBar();
   const f = state.sel && find(state.sel), tl = isTL(), isRoot = f && isRootId(f.n.id);
   $dock.classList.toggle('on', !!f);
   $('#bChild').lastElementChild.textContent = 'فرع فرعي';
@@ -3300,7 +3443,7 @@ function startEdit(id, fresh) {
   endSheetsForEdit();
   const t = nodesEl.querySelector(`[data-title="${CSS.escape(id)}"]`); if (!t) return;
   if (coarse) { appEl.classList.add('kb'); setTimeout(() => focusKb(id), 140); }
-  const rawN = find(id), shownHtml = t.querySelector('.cres,.fx,.fld') ? t.innerHTML : ''; if (shownHtml && rawN) { t.textContent = rawN.n.text; if (/^\s*=/.test(rawN.n.text) && !/\{\{/.test(rawN.n.text)) t.dir = 'ltr'; } // the formula itself is edited, not its result
+  const rawN = find(id), shownHtml = t.querySelector('.cres,.fx,.fld,.mk') ? t.innerHTML : ''; if (shownHtml && rawN) { t.textContent = rawN.n.text; if (/^\s*=/.test(rawN.n.text) && !/\{\{/.test(rawN.n.text)) t.dir = 'ltr'; } // the formula itself is edited, not its result
   const ed = { id, before: t.textContent, t, cancel: false, tab: false, fresh: !!fresh, shownHtml }; editing = ed; userMoved = true;
   t.setAttribute('contenteditable', 'plaintext-only'); if (t.contentEditable !== 'plaintext-only') t.setAttribute('contenteditable', 'true');
   t.classList.add('editing'); t.focus();
@@ -3317,8 +3460,8 @@ function startEdit(id, fresh) {
     const v = t.textContent.replace(/\s+/g, ' ').trim();
     t.removeAttribute('contenteditable'); t.removeAttribute('dir'); t.classList.remove('editing');
     if (ed.cancel || !v || v === ed.before) { if (ed.shownHtml) t.innerHTML = ed.shownHtml; else t.textContent = ed.before; }
-    else if (ed.fresh) { find(id).n.text = v; save(); render(); } // same undo step as the add
-    else mutate(() => { find(id).n.text = v; });
+    else if (ed.fresh) { const q = find(id).n; mkShift(q, v); q.text = v; save(); render(); } // same undo step as the add
+    else mutate(() => { const q = find(id).n; mkShift(q, v); q.text = v; });
     if (ed.tab) addChild();
   }, { once: true });
 }
@@ -3420,7 +3563,7 @@ async function setNodeImage(id, file) {
 function bindDet() {
   const live = fn => () => { const f = find(detId); if (!f) return; fn(f.n); render(); };
   const setOrDel = (n, k, v) => { if (v) n[k] = v; else delete n[k]; };
-  $('#fTitle').addEventListener('input', live(n => { n.text = $('#fTitle').value; }));
+  $('#fTitle').addEventListener('input', live(n => { mkShift(n, $('#fTitle').value); n.text = $('#fTitle').value; }));
   $('#fTime').addEventListener('input', live(n => { n.time = $('#fTime').value; }));
   $('#fDesc').addEventListener('input', live(n => { n.desc = $('#fDesc').value; }));
   $('#fEmoji').addEventListener('input', () => { const f = find(detId); if (!f) return; const v = Array.from($('#fEmoji').value.trim()).slice(0, 6).join(''); if (v) f.n.emoji = v; else delete f.n.emoji; buildEmoRow(f.n); render(); });
@@ -3646,7 +3789,7 @@ function toolBody(k, n, isRoot) {
     return `<div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${ok ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>`
       + (ok ? `<div class="lkh">شكل الرابط في العقدة</div><div class="lkseg">${[['s', 'صغير'], ['m', 'وسط'], ['l', 'كبير']].map(([v, t]) => `<button type="button" data-lm="${v}" class="${lm === v ? 'on' : ''}">${t}</button>`).join('')}</div>`
         + (lm !== 's' ? `<div class="srow">${pv ? `<button type="button" class="cact" data-lkfetch>${isImg(n.lki) ? 'تحديث المعاينة' : 'جلب المعاينة'}</button>` : ''}${isImg(n.lki) ? '<button type="button" class="cact" data-lkclr>إزالة الصورة</button>' : ''}</div><div class="lkn">${pv ? 'تُجلب الصورة والعنوان والوصف من الموقع، وتبقى قابلة للتعديل.' : 'الصورة تأخذها من صورة العقدة (أداة «صورة»)، والعنوان من نص العقدة، والوصف من أداة «وصف». ويُملأ هذا تلقائياً حين يُربط خادم المعاينة.'}</div>` : '') : ''); }
-  if (k === 'img') return `<div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
+  if (k === 'img') return (has && state.template === 'page' ? `<div class="lkh">مكان الصورة في الورقة A4</div><div class="lkseg">${[['s', 'بجانب العنوان'], ['w', 'عريضة تحته']].map(([v, t]) => `<button type="button" data-pm="${v}" class="${(n.pm === 'w' ? 'w' : 's') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : '') + `<div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
   if (k === 'date') return `<div class="srow"><label>العنوان</label><input class="fsel" data-ptitle type="text" value="${esc(n.text)}" autocomplete="off"></div>`
   + `<div class="sgrp">حقول التاريخ والوقت</div><div class="sdesc" style="padding-bottom:4px">تُدرَج داخل عنوان العقدة مع كلامك، في مكان المؤشر.</div><div class="srow"><label>طريقة الإدراج</label>${seg([['', 'حيّ (يتجدد)'], ['f', 'ثابت (يُختم الآن)']], fldMode, 'data-fmode')}</div>
   <div class="fbtns"><button type="button" class="cact" data-fin="today">تاريخ اليوم</button><button type="button" class="cact" data-fin="today:day">اسم اليوم</button><button type="button" class="cact" data-fin="today:hijri">الهجري</button><button type="button" class="cact" data-fin="now">الوقت</button></div>
@@ -3818,6 +3961,7 @@ function bindSty() {
     if ((b = q('[data-pe]'))) { upd(n => { if (n.emoji === b.dataset.pe) delete n.emoji; else n.emoji = b.dataset.pe; }); buildSty(); return; }
     if ((b = q('[data-nc]'))) { upd(n => { if (b.dataset.nc === 'y') delete n.nc; else n.nc = b.dataset.nc; }); buildSty(); refreshNoteCard(true); return; }
     if (q('[data-imgadd]')) { if (node()) { styImgId = node().id; $('#imgIn').click(); } return; }
+    if ((b = q('[data-pm]'))) { upd(n => { if (b.dataset.pm === 'w') n.pm = 'w'; else delete n.pm; }); buildSty(); return; }
     if (q('[data-imgdel]')) { upd(n => { delete n.img; delete n.iw; delete n.ih; }); buildSty(); return; }
     if (q('[data-nreset]')) { upd(n => { delete n.sty; }); buildSty(); return; }
     if ((b = q('[data-ls]'))) { setM(m => { if (b.dataset.ls) m.ls = b.dataset.ls; else delete m.ls; }); buildSty(); return; }
@@ -3854,7 +3998,7 @@ function bindSty() {
     if (t.matches('[data-mapq]')) { mapQ = t.value; applyMapQ(); return; }
     if (t.matches('[data-fdate]')) { fldDate = t.value; return; }
     if (t.matches('[data-ftime]')) { fldTime = t.value; return; }
-    if (t.matches('[data-ptitle]') && n) { n.text = oneLine(t.value).slice(0, 500); save(); render(); return; }
+    if (t.matches('[data-ptitle]') && n) { const nt = oneLine(t.value).slice(0, 500); mkShift(n, nt); n.text = nt; save(); render(); return; }
     if (t.matches('[data-ptime]') && n) { n.time = t.value.slice(0, 80); save(); render(); return; }
     if (t.matches('[data-pdesc]') && n) { n.desc = t.value.slice(0, 2000); save(); render(); return; }
     if (t.matches('[data-pnote]') && n) { const v = t.value.slice(0, 5000); if (v.trim()) n.note = v; else delete n.note; save(); render(); return; }
@@ -4341,6 +4485,8 @@ function cleanNode(n, d, ctx) {
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
   if (n.collapsed === true) o.collapsed = true;
+  if (n.pm === 'w') o.pm = 'w';
+  if (Array.isArray(n.mk)) { const t = o.text, mk = n.mk.slice(0, 60).filter(r => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 0 && r[1] > r[0] && r[1] <= t.length && Number.isInteger(r[2]) && r[2] >= 0 && r[2] < MKC.length).map(r => [r[0], r[1], r[2]]); if (mk.length) o.mk = mk; }
   if (typeof n.bst === 'string' && n.bst.trim()) { o.bst = n.bst.trim().slice(0, 24); if (STCOL[n.bsc]) o.bsc = n.bsc; } if (BSHAPES[n.bs]) o.bs = n.bs;
   if (n.bp && isFinite(n.bp.x) && isFinite(n.bp.y)) o.bp = { x: Math.max(-6000, Math.min(6000, Math.round(+n.bp.x))), y: Math.max(-6000, Math.min(6000, Math.round(+n.bp.y))) };
   if (n.sty && typeof n.sty === 'object') { // text style of the node
@@ -4359,7 +4505,7 @@ function cleanNode(n, d, ctx) {
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if ((FONTS[m.ff] || /^u_[a-z0-9]{1,24}$/.test(m.ff)) && m.ff !== 'plex') q.ff = m.ff; if (['g', 'k', 'w'].includes(m.pb)) q.pb = m.pb; if (PAPERS[m.pc]) q.pc = m.pc; if ((FONTS[m.nf] || /^u_[a-z0-9]{1,24}$/.test(m.nf)) && m.nf !== 'plex') q.nf = m.nf; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
-    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if (m.cm === 's' || m.cm === 'h') q.cm = m.cm; if (m.cf === 1) q.cf = 1; if (m.cs === 1) q.cs = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr);
+    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if (m.cm === 's' || m.cm === 'h') q.cm = m.cm; if (m.cf === 1) q.cf = 1; if (m.cs === 1) q.cs = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr); if (m.pp === 'l' || m.pp === 'g') q.pp = m.pp;
     if (Object.keys(q).length) o.mst = q;
   }
   const idmap = {};
@@ -4775,7 +4921,7 @@ const stkCache = new Map();
 async function stkData(id) { if (stkCache.has(id)) return stkCache.get(id); let u = ''; try { const r = await fetch(stkSrc(id)); if (r.ok) u = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(await r.text()))); } catch (_) {} stkCache.set(id, u); return u; }
 async function inlineStk(root) { await Promise.all([...root.querySelectorAll('img[data-stkr]')].map(async e => { const u = await stkData(e.dataset.stkr); if (u) e.setAttribute('src', u); })); }
 async function renderCanvas(o) { // o.light: white print palette, o.longest: target size of the longest side in pixels
-  const b = layout.bb, pad = layout.page ? 0 : 56, W = Math.ceil(b.x1 - b.x0 + pad * 2), H = Math.ceil(b.y1 - b.y0 + pad * 2);
+  const b = o.clip ? { x0: o.clip.x, y0: o.clip.y, x1: o.clip.x + o.clip.w, y1: o.clip.y + o.clip.h } : layout.bb, pad = o.clip || layout.page ? 0 : 56, W = Math.ceil(b.x1 - b.x0 + pad * 2), H = Math.ceil(b.y1 - b.y0 + pad * 2);
   const cs = getComputedStyle(document.documentElement), lp = palCols(state.palette, false), V = n => o.light ? (/^--b\d$/.test(n) ? lp[+n[3]] : LIGHT[n]) : cs.getPropertyValue(n).trim();
   const vars = Object.keys(LIGHT).map(v => `${v}:${V(v)}`).join(';');
   const clone = worldEl.cloneNode(true);
@@ -4783,6 +4929,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   clone.style.cssText = `position:absolute;left:${pad - b.x0}px;top:${pad - b.y0}px;width:0;height:0`;
   mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt').forEach(e => e.classList.remove('sel', 'lifted', 'dropt'));
+  if (o.noLines) clone.querySelectorAll('path[data-k="pl"]').forEach(e => e.remove());
   clone.querySelectorAll('.xs').forEach(e => e.remove()); clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
   clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); await inlineStk(clone); // stickers are files: embed them so the picture / vector export carries them
@@ -4933,8 +5080,9 @@ async function buildSvg() {
       const r = rel(el.getBoundingClientRect()), o = parseFloat(cs.opacity); if (o === 0) return;
       if (o < 1) out.push(`<g opacity="${f(o)}">`);
       if (el.classList && el.classList.contains('hlm')) { const hc = el.style.getPropertyValue('--hl'); [...el.getClientRects()].forEach(q0 => { const rr = rel(q0); out.push(`<rect x="${f(rr.x)}" y="${f(rr.y + rr.h * .24)}" width="${f(rr.w)}" height="${f(rr.h * .66)}" rx="2" fill="${X(hc)}"/>`); }); }
+      const isMk = el.classList && el.classList.contains('mk'); if (isMk) { const hc = el.style.getPropertyValue('--mk'); [...el.getClientRects()].forEach(q0 => { const rr = rel(q0); out.push(`<rect x="${f(rr.x)}" y="${f(rr.y)}" width="${f(rr.w)}" height="${f(rr.h)}" rx="3" fill="${X(hc)}"/>`); }); }
       if (tag === 'img') { const src = el.getAttribute('src'); if (src) out.push(`<image href="${X(src)}" x="${f(r.x)}" y="${f(r.y)}" width="${f(r.w)}" height="${f(r.h)}" preserveAspectRatio="none"/>`); }
-      else { if (r.w > 0 && r.h > 0) { box(el, cs, r); pseudo(el, cs, r); } }
+      else if (!isMk) { if (r.w > 0 && r.h > 0) { box(el, cs, r); pseudo(el, cs, r); } }
       const c2 = cs.overflowX !== 'visible' || cs.overflowY !== 'visible' ? isect(clip, r) : clip;
       for (const ch of el.childNodes) { if (ch.nodeType === 3) text(ch, cs, c2); else if (ch.nodeType === 1) visit(ch, c2); }
       if (o < 1) out.push('</g>');
@@ -5000,6 +5148,7 @@ const EXPORTS = [
   { id: 'png', icon: 'image', title: 'صورة PNG', sub: 'للمشاركة والعرض، بألوان الشاشة الحالية' },
   { id: 'svg', icon: 'image', title: 'رسم متجهي (SVG)', sub: 'أشكال ونصوص قابلة للتحرير في Figma وIllustrator وInkscape، بخلفية بيضاء' },
   { id: 'pdfa4', icon: 'doc', title: 'PDF للطباعة (A4)', sub: 'صفحة واحدة بخلفية بيضاء تتسع للخريطة كلها' },
+  { id: 'pdfpg', pg: 1, icon: 'doc', title: 'PDF صفحات A4', sub: 'كل ورقة في صفحة، جاهزة للطباعة' },
   { id: 'pdf', icon: 'doc', title: 'PDF بحجم الخريطة', sub: 'صفحة واحدة بحجم الخريطة، مناسبة للتكبير' },
   { id: 'md', icon: 'list', title: 'مخطط نصي (Markdown)', sub: 'يُستورد في XMind وObsidian وبرامج أخرى' },
   { id: 'csv', icon: 'table', title: 'جدول (CSV)', sub: 'يفتح في Excel وGoogle Sheets، صف لكل عقدة' },
@@ -5007,7 +5156,7 @@ const EXPORTS = [
 ];
 function openExport() {
   closeMenu(); if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; }
-  $('#expBody').innerHTML = (viewRoot ? `<div class="note" style="margin:0 0 8px">وضع التركيز: الصورة وPDF وSVG والنصوص تُصدَّر للعقدة «${esc(viewRoot.text || '')}» وفروعها فقط. أما ملف ذاكرتي فيحفظ الخريطة كلها.</div>` : '') + EXPORTS.map(x => `<button class="xrow" data-exp="${x.id}"><span class="xi">${ic(x.icon, 22)}</span><span><b>${x.title}</b><small>${x.sub}</small></span></button>`).join('');
+  $('#expBody').innerHTML = (viewRoot ? `<div class="note" style="margin:0 0 8px">وضع التركيز: الصورة وPDF وSVG والنصوص تُصدَّر للعقدة «${esc(viewRoot.text || '')}» وفروعها فقط. أما ملف ذاكرتي فيحفظ الخريطة كلها.</div>` : '') + EXPORTS.filter(x => !x.pg || state.template === 'page').map(x => `<button class="xrow" data-exp="${x.id}"><span class="xi">${ic(x.icon, 22)}</span><span><b>${x.title}</b><small>${x.sub}</small></span></button>`).join('');
   openSheet('shExp');
 }
 async function runExport(id, btn) {
@@ -5020,6 +5169,7 @@ async function runExport(id, btn) {
     let name, data;
     if (id === 'png') { const { cv } = await renderCanvas({}); data = await canvasBlob(cv, 'image/png'); name = fileNm(mt, 'png'); }
     else if (id === 'svg') { data = new Blob([await buildSvg()], { type: 'image/svg+xml' }); name = fileNm(mt, 'svg'); }
+    else if (id === 'pdfpg') { data = await makePagesPdf(); name = fileNm(mt, 'pdf', 'A4'); }
     else if (id === 'pdfa4' || id === 'pdf') { data = await makePdf(id === 'pdf' ? 'map' : 'a4'); name = fileNm(mt, 'pdf', id === 'pdf' ? 'كبير' : ''); }
     else if (id === 'md') { data = toMarkdown(viewRoot || state.tree); name = fileNm(mt, 'md'); }
     else { data = toCsv(viewRoot || state.tree); name = fileNm(mt, 'csv'); }
@@ -5032,8 +5182,88 @@ async function runExport(id, btn) {
 }
 (async () => { try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (_) {} $('#mExp').hidden = !dl; $('#mBackup').hidden = !dl; $('#mDrive').hidden = !(dl && driveOk()); bkLabel(); if ($('#shLib').classList.contains('on')) renderLib(); })();
 
+/* ---------- A4 page: tool bar (paper, marker, PDF, print) ---------- */
+let PG_LINES = true; const MKS = { on: false, ci: 0 };
+function syncPgBar() {
+  const b = $('#pgbar'); if (!b) return; const on = state.template === 'page' && !homeOn; b.hidden = !on; if (!on) MKS.on = false;
+  vp.classList.toggle('mkmode', on && MKS.on); if (!on) return;
+  const p = pgPaper(); b.querySelectorAll('[data-pp]').forEach(x => x.classList.toggle('on', x.dataset.pp === p));
+  b.querySelectorAll('[data-mk]').forEach(x => x.classList.toggle('on', MKS.on && +x.dataset.mk === MKS.ci)); b.querySelector('[data-pl]').classList.toggle('on', PG_LINES);
+}
+function buildPgBar() {
+  $('#pgbar').innerHTML = '<span class="ed">الورقة</span>' + [['w', 'أبيض'], ['l', 'مسطّر'], ['g', 'مربعات']].map(([k, t]) => `<button type="button" class="ed" data-pp="${k}">${t}</button>`).join('')
+    + '<i class="pgsep ed"></i><span class="ed">ماركر</span>' + MKC.map((c, i) => `<button type="button" class="mkd ed" data-mk="${i}" style="--mk:${c}" aria-label="${MKN[i]}" title="${MKN[i]}"></button>`).join('') + '<button type="button" class="ed" data-mk="-1">ممحاة</button>'
+    + '<i class="pgsep"></i><button type="button" data-pl title="طباعة الأسطر والمربعات على الورق">الأسطر</button><button type="button" data-pdf>PDF</button><button type="button" data-print>طباعة</button>';
+}
+async function pageCanvases(noLines) { const out = []; for (const pg of (layout.pages || [])) out.push((await renderCanvas({ light: true, longest: 1754, clip: pg, noLines })).cv); return out; }
+function buildPdfPages(pages, pw, ph, title) { // one A4 sheet per JPEG
+  const te = new TextEncoder(), parts = [], offs = []; let len = 0; const N = pages.length;
+  const push = u => { parts.push(u); len += u.length; }, str = t => push(te.encode(t)), f = n => n.toFixed(2);
+  const obj = (n, body) => { offs[n] = len; str(`${n} 0 obj\n${body}\nendobj\n`); }, hex = t => Array.from(String(t)).map(c => c.charCodeAt(0).toString(16).padStart(4, '0')).join('').toUpperCase();
+  str('%PDF-1.4\n'); push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, `<< /Type /Pages /Kids [${pages.map((_, i) => `${3 + 3 * i} 0 R`).join(' ')}] /Count ${N} >>`);
+  pages.forEach((p, i) => { const b = 3 + 3 * i;
+    obj(b, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Resources << /XObject << /Im0 ${b + 1} 0 R >> >> /Contents ${b + 2} 0 R >>`);
+    offs[b + 1] = len; str(`${b + 1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.iw} /Height ${p.ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`); push(p.jpeg); str('\nendstream\nendobj\n');
+    const c = `q ${f(pw)} 0 0 ${f(ph)} 0 0 cm /Im0 Do Q`; obj(b + 2, `<< /Length ${c.length} >>\nstream\n${c}\nendstream`); });
+  const info = 3 + 3 * N; obj(info, `<< /Title <FEFF${hex(title)}> /Creator <FEFF${hex('ذاكرتي')}> >>`);
+  const xr = len; str(`xref\n0 ${info + 1}\n0000000000 65535 f \n` + Array.from({ length: info }, (_, k) => String(offs[k + 1]).padStart(10, '0') + ' 00000 n \n').join(''));
+  str(`trailer\n<< /Size ${info + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function makePagesPdf() {
+  const cvs = await pageCanvases(!PG_LINES), pages = [];
+  for (const c of cvs) pages.push({ jpeg: new Uint8Array(await (await canvasBlob(c, 'image/jpeg', .92)).arrayBuffer()), iw: c.width, ih: c.height });
+  return buildPdfPages(pages, 595.28, 841.89, state.tree.text || 'ذاكرتي');
+}
+async function printPages() { // every sheet as a picture in a hidden frame, printed on A4 with no margins
+  const cvs = await pageCanvases(!PG_LINES), imgs = cvs.map(c => c.toDataURL('image/jpeg', .92));
+  const fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0'; document.body.appendChild(fr);
+  const d = fr.contentDocument; d.open(); d.write(`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>${esc(state.tree.text || 'ذاكرتي')}</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0}img{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>${imgs.map(s => `<img src="${s}" alt="">`).join('')}</body></html>`); d.close();
+  await Promise.all([...d.images].map(i => i.decode().catch(() => {}))); fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 180000);
+}
+async function pgAction(kind, btn) {
+  if (!layout.pages || !layout.pages.length) return; btn.disabled = true; toast('جارٍ تجهيز الصفحات…');
+  try {
+    if (kind === 'pdf') { if (!dl) { toast('التنزيل غير متاح في هذا العرض'); return; } const data = await makePagesPdf(); await dl.save({ filename: fileNm(state.tree.text, 'pdf', 'A4'), data }); toast('تم حفظ الملف'); }
+    else { await printPages(); $('#toast').classList.remove('on'); }
+  } catch (err) { if (err && err.code === 'declined') $('#toast').classList.remove('on'); else toast('تعذّر تجهيز الصفحات على هذا الجهاز'); } finally { btn.disabled = false; }
+}
+/* the marker works on the words of a node: a tap marks the word, a drag marks the phrase; the same colour again (or the eraser) takes it off */
+function mkOffAt(t, x, y) {
+  let nd = null, off = 0;
+  if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (p) { nd = p.offsetNode; off = p.offset; } }
+  else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { nd = r.startContainer; off = r.startOffset; } }
+  if (!nd || !t.contains(nd)) return null; const r = document.createRange(); r.setStart(t, 0); r.setEnd(nd, off); return r.toString().length;
+}
+const MK_SEP = /[\s،,.؛;:!?؟()\[\]{}«»"'\-–—\/\\|]/;
+function mkApply(id, s, e, tap) {
+  const f = find(id); if (!f) return; const n = f.n, tx = n.text; if (tx.indexOf('=') >= 0 || tx.indexOf('{{') >= 0) { toast('هذا النص فيه معادلة أو حقل ولا يقبل التظليل'); return; }
+  if (tap) { while (s > 0 && !MK_SEP.test(tx[s - 1])) s--; while (e < tx.length && !MK_SEP.test(tx[e])) e++; }
+  if (e <= s) return; const ci = MKS.ci, same = ci >= 0 && (n.mk || []).some(r => r[0] <= s && r[1] >= e && r[2] === ci);
+  mutate(() => mkPaint(n, s, e, same ? -1 : ci));
+}
+function initPgBar() {
+  const b = $('#pgbar'); if (!b) return; buildPgBar();
+  b.addEventListener('click', e => {
+    const x = e.target.closest('button'); if (!x) return;
+    if (x.dataset.pp) { setMst(m => { if (x.dataset.pp === 'w') delete m.pp; else m.pp = x.dataset.pp; }); return; }
+    if (x.dataset.mk != null) { const ci = +x.dataset.mk; if (MKS.on && MKS.ci === ci) MKS.on = false; else { MKS.on = true; MKS.ci = ci; toast(ci < 0 ? 'المس كلمة أو اسحب على عبارة لمسح التظليل' : 'المس كلمة أو اسحب على عبارة لتظليلها'); } syncPgBar(); return; }
+    if (x.hasAttribute('data-pl')) { PG_LINES = !PG_LINES; syncPgBar(); toast(PG_LINES ? 'ستُطبع الأسطر مع الورقة' : 'ستُطبع الصفحة بلا أسطر'); return; }
+    if (x.hasAttribute('data-pdf')) pgAction('pdf', x); else if (x.hasAttribute('data-print')) pgAction('print', x);
+  });
+  vp.addEventListener('pointerdown', e => {
+    if (!MKS.on || state.template !== 'page' || viewing || e.button > 0) return; const t = e.target.closest && e.target.closest('.pgt .t'); if (!t) return;
+    const id = t.dataset.title, f = find(id); if (!f || t.textContent !== f.n.text) return;
+    e.stopImmediatePropagation(); e.preventDefault(); const A = mkOffAt(t, e.clientX, e.clientY); if (A == null) return; let B = A, far = false;
+    const mv = ev => { const o = mkOffAt(t, ev.clientX, ev.clientY); if (o != null) B = o; if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 8) far = true; };
+    const up = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); if (far && B !== A) mkApply(id, Math.min(A, B), Math.max(A, B), false); else mkApply(id, A, A, true); };
+    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+  }, true);
+}
 /* ---------- wiring ---------- */
 function wire() {
+  initPgBar();
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
   $('#bTpl').onclick = () => { const g = TEMPLATES[state.template].group; tplTab = Object.keys(TPL_GROUPS).find(k => TPL_GROUPS[k].some(x => x[0] === g)) || 'maps'; buildTpl(); openSheet('shTpl'); };
   $('#tplBody').addEventListener('click', e => { const pb = e.target.closest('[data-pal]'); if (pb) { setPalette(pb.dataset.pal); return; } const t = e.target.closest('[data-tab]'); if (t) { tplTab = t.dataset.tab; buildTpl(); return; } const c = e.target.closest('[data-tpl]'); if (c) setTemplate(c.dataset.tpl); });
