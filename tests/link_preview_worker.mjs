@@ -21,7 +21,7 @@ ok(r.headers.get('access-control-allow-origin') === 'https://mind.qatif.link', '
 r = await req(q('https://adhan.qatif.link/'), {}); ok(r.status === 403, 'no Origin header: refused');
 r = await req(q('https://adhan.qatif.link/'), { Origin: 'https://evil.example' }); ok(r.status === 403 && !r.headers.get('access-control-allow-origin'), 'other origin: refused, no CORS header');
 for (const bad of ['http://localhost/', 'http://127.0.0.1/', 'http://192.168.1.1/x', 'file:///etc/passwd', 'ftp://adhan.qatif.link/', 'https://adhan.qatif.link:8443/', 'https://user:pw@adhan.qatif.link/', 'http://intranet/', 'http://box.local/', 'javascript:alert(1)', '']) { const n0 = calls.length; r = await req(q(bad)); ok(r.status === 400 && calls.length === n0, 'refused without fetching: ' + (bad || '(empty)')); }
-r = await req(q('https://youtu.be/abc123XYZ_-?si=1')); j = await r.json(); ok(r.status === 200 && j.t === 'عنوان الفيديو' && j.d === 'قناة القناة' && j.i === 'https://i.ytimg.com/vi/abc123XYZ_-/mqdefault.jpg', 'YouTube: title + channel + picture through oEmbed');
+r = await req(q('https://youtu.be/abc123XYZ_-?si=1')); j = await r.json(); ok(r.status === 200 && j.t === 'عنوان الفيديو' && j.a === 'القناة' && j.d === '' && j.i === 'https://i.ytimg.com/vi/abc123XYZ_-/mqdefault.jpg', 'YouTube: title + channel + picture through oEmbed');
 r = await req(q('https://www.youtube.com/watch?v=DESC1')); j = await r.json(); ok(j.d === 'وصف الفيديو الحقيقي' && j.t === 'عنوان الفيديو', 'YouTube: real description when the watch page is readable');
 r = await req(q('https://files.example.com/a.pdf')); ok(r.status === 415, 'non-HTML page: 415');
 r = await req(q('https://down.example.com/')); ok(r.status === 502, 'upstream error: 502');

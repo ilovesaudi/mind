@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="7c5d63fb">
+<meta name="app-build" content="c6aee8ef">
 <meta name="app-built" content="2026-12-11">
-<meta name="app-version" content="107">
+<meta name="app-version" content="108">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -130,14 +130,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .pgp .t{white-space:normal;display:inline-block;vertical-align:top;max-width:100%}.pgp .bdg[data-badge="link"]{display:none}
 .pgr{font-size:30px;font-weight:800;text-align:center;line-height:40px;color:#14161b}
 .pgh{font-size:21px;font-weight:800;color:#14161b}
-.pgd{font-size:15px;color:#566070;white-space:pre-wrap}.pgdr{text-align:center;font-size:16px}
+.pgd{font-size:calc(15px*var(--lfz,1));color:#566070;white-space:pre-wrap}.pgdr{text-align:center;font-size:calc(16px*var(--lfz,1))}
 .pgn{width:28px;height:28px;border-radius:50%;background:var(--pc);color:#fff;font:800 15px/28px var(--font);text-align:center;cursor:pointer}
 .pgb{width:8px;height:8px;border-radius:50%;background:var(--pc)}.pgb.o{background:transparent;border:2px solid var(--pc);box-sizing:border-box}
 .pgc{height:26px;line-height:26px;padding:0 10px;border-radius:99px;background:#eef1f6;color:#4a5262;font-size:13px;font-weight:700;text-align:center;box-sizing:border-box;white-space:nowrap}
 .pgl a{text-decoration:none}.pgl a{font-size:calc(13px*var(--lfz,1));color:#2f6bff;display:inline-flex;gap:6px;align-items:center;direction:ltr}
 .pgl svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
 .pgcin{position:relative;display:flex;align-items:center;gap:10px;height:100%;box-sizing:border-box;border:1.5px solid #d6dbe4;border-radius:12px;padding:5px 10px;color:#1f2430;background:#fff}.pgbt{position:absolute;top:-13px;left:14px;display:flex;gap:4px;background:#fff;border:1.5px solid #d6dbe4;border-radius:99px;padding:1px 4px}.pgbt .lkb{width:22px;height:22px;margin:0;color:#4a5262}.pgbt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
-.pgcard .pgct{object-fit:cover;border-radius:8px;flex:none}
+.pgcard .pgct{object-fit:cover;border-radius:8px;flex:none;display:block}.pgcty{position:relative;flex:none;line-height:0}.pgcty.yt::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:15px;margin:-7px 0 0 -11px;border-radius:5px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/8px no-repeat}
 .pgcm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.5}.pgcm b{font-size:calc(15px*var(--lfz,1))}.pgcm i{font-style:normal;font-size:calc(12px*var(--lfz,1));color:#697386;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pgcq{flex:none;line-height:0}.pgqr{display:block}
 .pgf{font-size:13px;color:#8a92a3;text-align:center;line-height:20px;cursor:default}.pgf0{text-align:right;font-size:12px}
@@ -333,6 +333,11 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .tn.has-lcm{flex-direction:row;gap:10px;text-align:start;align-items:center}.tn.has-lcm .lcmain{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.tn.has-lcm .lcmain .lcf{align-self:flex-start}
 .lcf{display:inline-flex;align-items:center;gap:5px;max-width:100%;box-sizing:border-box;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.14);color:inherit;font:600 calc(12px*var(--lfz,1))/1.4 var(--font);text-decoration:none;direction:ltr;align-self:center;white-space:nowrap}
 .lcf .lch{overflow:hidden;text-overflow:ellipsis}.lkb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-2px -4px -2px 0;border-radius:50%;color:inherit;cursor:pointer;flex:none}.lkb:hover{background:rgba(0,0,0,.1)}.lcf a.lkb{text-decoration:none}
+.lci.yt{position:relative}.lci.yt::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:18px;margin:-9px 0 0 -13px;border-radius:6px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/10px no-repeat}
+.lci.yt.x::after{width:20px;height:14px;margin:-7px 0 0 -10px;border-radius:5px;background-size:8px}.lci.yt.l::after{width:46px;height:32px;margin:-16px 0 0 -23px;border-radius:10px;background-size:16px}
+.lci.yt.l::before{content:'YouTube';position:absolute;right:10px;bottom:6px;z-index:1;color:#fff;font:700 12px/1 var(--font);text-shadow:0 1px 3px rgba(0,0,0,.6);direction:ltr}
+.lcy{display:flex;align-items:center;gap:6px;margin-bottom:6px;font:600 13px/1.4 var(--font);color:inherit}.lcy i{flex:none;width:18px;height:18px;border-radius:5px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/9px no-repeat}.lcy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbl.has-lc .dsc{font-size:calc(15px*var(--fz,1)*var(--lfz,1))}.tn.has-lc .dsc,.lbl.has-lc .dsc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .lci.x .nimg{width:50px;height:50px;aspect-ratio:1;object-fit:cover;border-radius:8px}.lbl .lci.x{float:inline-start;margin-inline-end:8px;margin-bottom:2px}.lkghost{position:fixed;left:0;top:0;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--accent);color:#fff;font:700 13px var(--font);box-shadow:var(--shadow);direction:ltr;pointer-events:none}.lkghost svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}.lcf svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lcf.l{display:flex;justify-content:space-between;width:100%;border-radius:8px;background:rgba(255,255,255,.4)}
 .lbl .lcf{margin-top:6px;align-self:auto}.lbl.c .lcf{margin-inline:auto}.lbl .lcf.l{margin-top:8px}
@@ -1482,7 +1487,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, n.lf, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, n.lf, n.lka, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -1622,8 +1627,10 @@ function qrPath(text) {
 
 const MKC = ['#fde047', '#86efac', '#f9a8d4', '#93c5fd', '#fdba74', '#c4b5fd', '#fca5a5', '#d1d5db', '#5eead4', '#bef264']; // highlighter colours: the text-highlight swatches in the style panel
 const LKCOPY = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.5A1.3 1.3 0 0 0 9.2 2.2H3.8A1.3 1.3 0 0 0 2.5 3.5v5.4a1.3 1.3 0 0 0 1.3 1.3"/></svg>';
-const lkBtns = n => `<span class="lkb" data-badge="lkcopy" role="button" aria-label="نسخ الرابط" title="نسخ الرابط">${LKCOPY}</span><a class="lkb" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="فتح الرابط" title="فتح الرابط">${bdg('link')}</a>`;
-const lkTop = n => { const m = lkMode(n); return m !== 's' && isImg(n.lki) ? `<span class="lci ${m}" data-lkdrag="1"><img class="nimg" src="${n.lki}" width="${m === 'l' ? 224 : m === 'x' ? 50 : 84}" height="${m === 'l' ? 118 : m === 'x' ? 50 : 84}" alt="" draggable="false"></span>` : ''; };
+const LKREF = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5v3h-3"/></svg>';
+const lkBtns = n => (pvHost() ? `<span class="lkb" data-badge="lkref" role="button" aria-label="تحديث المعاينة" title="تحديث المعاينة">${LKREF}</span>` : '') + `<span class="lkb" data-badge="lkcopy" role="button" aria-label="نسخ الرابط" title="نسخ الرابط">${LKCOPY}</span><a class="lkb" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="فتح الرابط" title="فتح الرابط">${bdg('link')}</a>`;
+const lkTop = n => { const m = lkMode(n); if (m === 's' || !isImg(n.lki)) return ''; const yt = !!ytId(n.link);
+  return (yt && m === 'l' && n.lka ? `<span class="lcy" data-lkdrag="1"><i></i><span>${esc(n.lka)}</span></span>` : '') + `<span class="lci ${m}${yt ? ' yt' : ''}" data-lkdrag="1"><img class="nimg" src="${n.lki}" width="${m === 'l' ? 224 : m === 'x' ? 50 : 84}" height="${m === 'l' ? 118 : m === 'x' ? 50 : 84}" alt="" draggable="false"></span>`; };
 const lkFz = n => ({ s: .9, l: 1.25 }[n.lf] || 1);
 const lkFoot = n => { const m = lkMode(n); return m === 's' ? '' : `<span class="lcf ${m}" data-lkdrag="1" style="--lfz:${lkFz(n)}" title="${esc(n.link)}"><span class="lch">${esc(lkHost(n.link))}</span>${lkBtns(n)}</span>`; };
 function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(due + 'T00:00:00'), n = Math.round((d - t0) / 864e5);
@@ -1782,7 +1789,7 @@ const titleEl = r => part('bigtitle', r.id, tSpan(r));
 function lblEl(n, o = {}) {
   const e = colorize(part('lbl' + (o.center ? ' c' : '') + (o.cls ? ' ' + o.cls : ''), n.id, ''), n);
   { const rv = CO_R.get(n.id); if (rv) { e.style.marginTop = e.style.marginBottom = rv + 'px'; e._mv = rv; } }
-  const lf = lkFoot(n); if (lf) e.classList.add('has-lc');
+  const lf = lkFoot(n); if (lf) { e.classList.add('has-lc'); e.style.setProperty('--lfz', lkFz(n)); }
   e.innerHTML = imgTag(n) + lkTop(n) + (o.time && n.time ? `<div class="tw"><span class="pill time sm">${esc(n.time)}</span></div>` : '')
     + `<div class="ttl">${tSpan(n, true)}</div>` + (o.desc !== false && n.desc ? `<div class="dsc">${esc(n.desc)}</div>` : '') + lf + (o.deep === false ? '' : deepHtml(n));
   return e;
@@ -2902,9 +2909,10 @@ function layoutPage() {
     if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none') && n.sty.bg !== 'none') { t.classList.add('pgbg'); t.style.setProperty('--fill', n.sty.bg); t.style.color = onc(n.sty.bg); }
     if (bd) bd.style.setProperty('--pc', pgCol(ci)); if (bl) bl.style.setProperty('--pc', pgCol(ci)); if (hd) t.style.setProperty('--pc', pgCol(ci));
     const ch = chip ? mk('pgc', n.id, esc(n.time), chip) : null, ds = n.desc ? mk('pgd' + (r0 ? ' pgdr' : ''), n.id, esc(n.desc), r0 ? full : tw) : null;
+    if (ds) ds.style.setProperty('--lfz', lkFz(n));
     const lk = ln && mode === 's' ? mk('pgl', n.id, `<a data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1" title="${esc(n.link)}">${bdg('link')}<span>${esc(lkHost(n.link))}</span></a>`, tw) : null;
     const SZ = { x: { r: 2, hh: 52, th: 40, q: 44 }, m: { r: 3, hh: 70, th: 54, q: 56 }, l: { r: 4, hh: 106, th: 88, q: 76 } }[mode] || null;
-    const cr = card ? mk('pgcard ' + mode, n.id, `<div class="pgcin" data-lkdrag="1" title="${esc(n.link)}">${isImg(n.lki) ? `<img class="pgct" src="${n.lki}" style="width:${SZ.th}px;height:${SZ.th}px" alt="" draggable="false">` : ''}<span class="pgcm"><b>${esc(lkHost(n.link))}</b>${mode === 'x' ? '' : `<i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i>`}</span><span class="pgcq">${qrSvg(n.link, SZ.q)}</span><span class="pgbt">${lkBtns(n)}</span></div>`, cw) : null;
+    const cr = card ? mk('pgcard ' + mode, n.id, `<div class="pgcin" data-lkdrag="1" title="${esc(n.link)}">${isImg(n.lki) ? `<span class="pgcty${ytId(n.link) ? ' yt' : ''}"><img class="pgct" src="${n.lki}" style="width:${SZ.th}px;height:${SZ.th}px" alt="" draggable="false"></span>` : ''}<span class="pgcm"><b>${esc(ytId(n.link) && n.lka ? n.lka : lkHost(n.link))}</b>${mode === 'x' ? '' : `<i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i>`}</span><span class="pgcq">${qrSvg(n.link, SZ.q)}</span><span class="pgbt">${lkBtns(n)}</span></div>`, cw) : null;
     if (cr) { cr._ph = SZ.r; cr._hh = SZ.hh; cr.style.setProperty('--lfz', lkFz(n)); }
     if (lk) lk.style.setProperty('--lfz', lkFz(n));
     const im = pic ? mk('pgi2', n.id, `<img class="nimg" src="${pic.src}" width="${pw}" height="${ph}" alt="" draggable="false">`) : null;
@@ -3515,7 +3523,7 @@ async function lkFetch(id) {
     if (!j) throw new Error('p'); let th = '';
     if (j && j.i) { try { th = await lkThumb(host + '/pi?u=' + encodeURIComponent(j.i)); } catch (_) {} }
     const g = find(id); if (!g || g.n.link !== url) return;
-    mutate(() => { const n = g.n; if (j.d && !n.desc) n.desc = String(j.d).slice(0, 300); if (j.t && (!n.text || /^(فرع جديد|خطوة جديدة)$/.test(n.text.trim()))) n.text = String(j.t).slice(0, 120); if (th) n.lki = th; });
+    mutate(() => { const n = g.n; if (j.d && !n.desc) n.desc = String(j.d).slice(0, 300); if (j.t && (!n.text || /^(فرع جديد|خطوة جديدة)$/.test(n.text.trim()))) n.text = String(j.t).slice(0, 120); if (j.a) n.lka = String(j.a).slice(0, 80); if (th) n.lki = th; });
     if (toolOpen === 'link') buildSty(); toast(th ? 'تمت تعبئة البطاقة' : 'جُلب العنوان والوصف (بلا صورة)');
   } catch (e) { toast('تعذّر جلب المعاينة. أدخلها يدوياً أو جرّب لاحقاً'); }
 }
@@ -4460,6 +4468,7 @@ function handleTap(t) {
   if (LKMOVE) { const from = LKMOVE; LKMOVE = null; $('#toast').classList.remove('on'); if (t.id && t.id !== from && !t.tg) moveLink(from, t.id); else toast('أُلغي نقل الرابط'); return; }
   if (state.template === 'faq') { if (t.id === '__faqall') { if (faqSel) { faqSel = ''; render(); } return; } if (t.id && faqTabs.has(t.id) && faqSel !== t.id) { faqSel = t.id; render(); } }
   if (t.badge === 'lkcopy' && t.id) { copyLink(t.id); return; }
+  if (t.badge === 'lkref' && t.id) { lkFetch(t.id); return; }
   if (viewing) { if (t.tg) toggleCollapse(t.tg); else if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); } else if (t.id) select(t.id); else select(null); return; }
   if (relPlace === 'a' || relPlace === 'b') { const r = relsOf().find(x => x.id === state.selRel), w = relPlace; if (r && t.id && t.id !== (w === 'a' ? r.b : r.a)) { r[w] = t.id; delete r.m; if (r.an) { delete r.an[w]; if (!r.an.a && !r.an.b) delete r.an; } save(); } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relPlace) { const r = relsOf().find(x => x.id === state.selRel), A = r && visBounds(r.a), B = r && visBounds(r.b); if (r && A && B) { const vr = vp.getBoundingClientRect(), wx = (t.sx - vr.left - view.x) / view.k, wy = (t.sy - vr.top - view.y) / view.k, sm = relGeom(A, B, relsOf().indexOf(r), null, r.an).sm; r.m = { x: Math.round(wx - sm.x), y: Math.round(wy - sm.y) }; } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
@@ -4501,7 +4510,7 @@ function cleanNode(n, d, ctx) {
   const o = { id, text: String(n.text == null ? '' : n.text).slice(0, 500), time: String(n.time == null ? '' : n.time).slice(0, 80), desc: String(n.desc == null ? '' : n.desc).slice(0, 2000), children: [] };
   if (Number.isInteger(n.color) && n.color >= 0 && n.color <= 5) o.color = n.color; else if (isHex(n.color)) o.color = n.color.toUpperCase();
   if (typeof n.note === 'string' && n.note.trim()) o.note = n.note.slice(0, 5000);
-  if (safeUrl(n.link) && n.link.length <= 2000) { o.link = n.link; if (n.lm === 'x' || n.lm === 'm' || n.lm === 'l') o.lm = n.lm; if (n.lf === 's' || n.lf === 'l') o.lf = n.lf; if (isImg(n.lki) && n.lki.length <= 150000) o.lki = n.lki; }
+  if (safeUrl(n.link) && n.link.length <= 2000) { o.link = n.link; if (n.lm === 'x' || n.lm === 'm' || n.lm === 'l') o.lm = n.lm; if (n.lf === 's' || n.lf === 'l') o.lf = n.lf; if (typeof n.lka === 'string' && n.lka.trim()) o.lka = n.lka.trim().slice(0, 80); if (isImg(n.lki) && n.lki.length <= 150000) o.lki = n.lki; }
   if (typeof n.emoji === 'string' && n.emoji.trim()) o.emoji = Array.from(n.emoji.trim()).slice(0, 6).join('');
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
