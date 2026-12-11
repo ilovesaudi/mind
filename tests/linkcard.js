@@ -21,7 +21,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxAAAAFUlEQVR
   ok(await p.locator('[data-lm]').count() === 4, 'four link forms offered (small, compact, medium, large)');
   ok(await p.locator('.tn .lcf, .tn .lci').count() === 0, 'small = no card (the badge only)');
   await p.click('[data-lm="l"]'); await p.waitForTimeout(1200);
-    let r = await rec(); ok(r && r.lm === 'l' && r.lki > 100 && r.desc === 'مواقيت الصلاة', 'large: preview fetched, picture + description stored');
+    let r = await rec(); ok(r && r.lm === 'l' && r.lki > 100 && !r.desc, 'large: picture stored, description is off by default');
   ok(await p.locator('.tn .lci.l img').count() === 1 && await p.locator('.tn .lcf.l').count() === 1, 'large card renders picture on top and a domain chip');
   await p.click('[data-lm="m"]'); await p.waitForTimeout(300);
   ok(await p.locator('.tn.has-lcm .lci.m img').count() === 1, 'medium card renders a side thumbnail');
@@ -46,6 +46,12 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxAAAAFUlEQVR
   ok(!mv['موقع'].link && mv['هدف'].link === 'https://adhan.qatif.link/' && mv['هدف'].lm === 'x' && mv['هدف'].lki, 'dragging the link moves it (with size + picture) to the other node');
   await p.keyboard.press('Control+z'); await p.waitForTimeout(300);
   const un = await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const t = l.maps[l.current].tree; let r = null; (function w(n) { if (n.text === 'موقع') r = n.link; (n.children || []).forEach(w); })(t); return r; }); ok(un === 'https://adhan.qatif.link/', 'undo puts the link back');
+  // the link options are the same fixed rows for every link, whatever the template: display mode works on map cards too
+  ok(await p.locator('[data-wdn]').count() === 4 && await p.locator('[data-lf]').count() === 3, 'fixed link rows are always offered (font size, what is shown)');
+  await p.locator('#nodes .tn', { hasText: 'موقع' }).first().click(); if (!(await p.locator('[data-wdn]').first().isVisible().catch(() => false))) { await p.click('#bDet').catch(() => {}); await p.waitForTimeout(300); await p.click('[data-tool="link"]').catch(() => {}); await p.waitForTimeout(250); }
+  await p.click('[data-lm="m"]'); await p.waitForTimeout(250); await p.click('[data-wdn="i"]'); await p.waitForTimeout(350);
+  ok(await p.locator('.tn.has-lc.wd-i').count() >= 1 && await p.locator('.tn.wd-i .trow:visible').count() === 0, 'picture only hides the node title on a map card');
+  await p.click('[data-wdn=""]'); await p.waitForTimeout(250);
   // YouTube: the Worker page fetch fails, the thumbnail still comes from the video id
   await p.locator('#nodes .tn', { hasText: 'هدف' }).first().click(); await p.click('#bDet'); await p.waitForTimeout(300); await p.click('[data-tool="link"]').catch(() => {}); await p.waitForTimeout(200);
   await p.fill('[data-plink]', 'https://youtu.be/abc123XYZ_-?si=1'); await p.dispatchEvent('[data-plink]', 'change'); await p.waitForTimeout(300); await p.click('[data-lm="m"]'); await p.waitForTimeout(1200);

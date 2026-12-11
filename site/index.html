@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="d857d189">
+<meta name="app-build" content="c24a6f29">
 <meta name="app-built" content="2026-12-11">
-<meta name="app-version" content="113">
+<meta name="app-version" content="114">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -380,6 +380,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .lci.x .nimg{width:50px;height:50px;aspect-ratio:1;object-fit:cover;border-radius:8px}.lbl .lci.x{float:inline-start;margin-inline-end:8px;margin-bottom:2px}.lkghost{position:fixed;left:0;top:0;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--accent);color:#fff;font:700 13px var(--font);box-shadow:var(--shadow);direction:ltr;pointer-events:none}.lkghost svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}.lcf svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lcf.l{display:flex;justify-content:space-between;width:100%;border-radius:8px;background:rgba(255,255,255,.4)}
 .lbl .lcf{margin-top:6px;align-self:auto}.lbl.c .lcf{margin-inline:auto}.lbl .lcf.l{margin-top:8px}
+.tn.wd-t .dsc,.tn.wd-i .dsc,.lbl.wd-t .dsc,.lbl.wd-i .dsc,.tn.wd-i .trow,.lbl.wd-i .ttl{display:none}
 .tn.has-lc{flex-direction:column;gap:5px}.tn.has-lc .trow{justify-content:center}
 .tn.has-lc .bdg[data-badge="link"],.lbl.has-lc .bdg[data-badge="link"]{display:none}
 .nimg{display:block;border-radius:9px;object-fit:cover;max-width:100%;pointer-events:none;-webkit-user-drag:none}
@@ -1809,7 +1810,7 @@ const txtHtml = n => { const b = bodyHtml(n); return n.sty && isHex(n.sty.hl) ? 
 const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${txtHtml(n)}</span>` + badgesHtml(n, noImg);
 
 function treeNode(n, depth, ci, side, deep) {
-  const lt = lkTop(n), lf = lkFoot(n), lm = lkMode(n), hi = bigPic(n) || (lm === 'l' && !!lt), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (lf ? ' has-lc' : '') + ((lm === 'm' || lm === 'x') && lt ? ' has-lcm' : '') + (dh ? ' has-outl' : ''), n.id, ((lm === 'm' || lm === 'x') && lt ? imgTag(n) + lt + `<span class="lcmain"><span class="trow">${tSpan(n, true)}</span>${lf}</span>` : hi ? imgTag(n) + lt + `<span class="trow">${tSpan(n, true)}</span>` + lf : dh || lf ? `<span class="trow">${tSpan(n)}</span>` + lf : tSpan(n)) + dh);
+  const lt = lkTop(n), lf = lkFoot(n), lm = lkMode(n), hi = bigPic(n) || (lm === 'l' && !!lt), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (lf ? ' has-lc' + (wcMode(n) !== 'f' ? ' wd-' + wcMode(n) : '') : '') + ((lm === 'm' || lm === 'x') && lt ? ' has-lcm' : '') + (dh ? ' has-outl' : ''), n.id, ((lm === 'm' || lm === 'x') && lt ? imgTag(n) + lt + `<span class="lcmain"><span class="trow">${tSpan(n, true)}</span>${lf}</span>` : hi ? imgTag(n) + lt + `<span class="trow">${tSpan(n, true)}</span>` + lf : dh || lf ? `<span class="trow">${tSpan(n)}</span>` + lf : tSpan(n)) + dh);
   { const rv = CO_R.get(n.id); if (rv) { e.style.marginTop = e.style.marginBottom = rv + 'px'; e._mv = rv; } }
   e.style.setProperty('--c', depth === 0 ? 'var(--ink)' : cv(ci)); if (depth > 0) e.style.setProperty('--on-c', onc(ci));
   if (n.sty && SHAPE_SVG[n.sty.sh]) e.insertAdjacentHTML('afterbegin', shapeSvg(n.sty.sh));
@@ -1828,7 +1829,7 @@ const titleEl = r => part('bigtitle', r.id, tSpan(r));
 function lblEl(n, o = {}) {
   const e = colorize(part('lbl' + (o.center ? ' c' : '') + (o.cls ? ' ' + o.cls : ''), n.id, ''), n);
   { const rv = CO_R.get(n.id); if (rv) { e.style.marginTop = e.style.marginBottom = rv + 'px'; e._mv = rv; } }
-  const lf = lkFoot(n); if (lf) { e.classList.add('has-lc'); e.style.setProperty('--lfz', lkFz(n)); }
+  const lf = lkFoot(n); if (lf) { e.classList.add('has-lc'); if (wcMode(n) !== 'f') e.classList.add('wd-' + wcMode(n)); e.style.setProperty('--lfz', lkFz(n)); }
   e.innerHTML = imgTag(n) + lkTop(n) + (o.time && n.time ? `<div class="tw"><span class="pill time sm">${esc(n.time)}</span></div>` : '')
     + `<div class="ttl">${tSpan(n, true)}</div>` + (o.desc !== false && n.desc ? `<div class="dsc">${esc(n.desc)}</div>` : '') + lf + (o.deep === false ? '' : deepHtml(n));
   return e;
@@ -2948,7 +2949,7 @@ function layoutPage() {
     const bd = hd ? mk('pgn', n.id, pgDig(idx + 1)) : null, bl = !hd && !r0 ? mk('pgb' + (d > 2 ? ' o' : ''), n.id, '') : null;
     if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none') && n.sty.bg !== 'none') { t.classList.add('pgbg'); t.style.setProperty('--fill', n.sty.bg); t.style.color = onc(n.sty.bg); }
     if (bd) bd.style.setProperty('--pc', pgCol(ci)); if (bl) bl.style.setProperty('--pc', pgCol(ci)); if (hd) t.style.setProperty('--pc', pgCol(ci));
-    const ch = chip ? mk('pgc', n.id, esc(n.time), chip) : null, ds = n.desc ? mk('pgd' + (r0 ? ' pgdr' : ''), n.id, esc(n.desc), r0 ? full : tw) : null;
+    const ch = chip ? mk('pgc', n.id, esc(n.time), chip) : null, ds = n.desc && !(card && wcMode(n) !== 'f') ? mk('pgd' + (r0 ? ' pgdr' : ''), n.id, esc(n.desc), r0 ? full : tw) : null;
     if (ds) ds.style.setProperty('--lfz', lkFz(n));
     const lk = ln && mode === 's' ? mk('pgl', n.id, `<a data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1" title="${esc(n.link)}">${bdg('link')}<span>${esc(lkHost(n.link))}</span></a>`, tw) : null;
     const SZ = { x: { r: 2, hh: 52, th: 40, q: 44 }, m: { r: 3, hh: 70, th: 54, q: 56 }, l: { r: 4, hh: 106, th: 88, q: 76 } }[mode] || null;
@@ -3887,8 +3888,8 @@ function toolBody(k, n, isRoot) {
   if (k === 'link') { const lm = lkMode(n), ok = safeUrl(n.link), pv = !!pvHost();
     return `<div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${ok ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>`
       + (ok ? `<div class="lkh">شكل الرابط في العقدة</div><div class="lkseg">${[['s', 'صغير'], ['x', 'مدمج'], ['m', 'وسط'], ['l', 'كبير']].map(([v, t]) => `<button type="button" data-lm="${v}" class="${lm === v ? 'on' : ''}">${t}</button>`).join('')}</div>`
-        + (lm !== 's' || state.template === 'page' ? `<div class="lkh">حجم خط البطاقة</div><div class="lkseg">${[['s', 'صغير'], ['', 'عادي'], ['l', 'كبير']].map(([v, t]) => `<button type="button" data-lf="${v}" class="${(n.lf || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : '') + (state.template === 'webcards' ? `<div class="lkh">ما يُعرض في بطاقة الويب</div><div class="lkseg">${[['', 'حسب الصفحة'], ['f', 'كامل'], ['t', 'صورة وعنوان'], ['i', 'صورة فقط']].map(([v, t]) => `<button type="button" data-wdn="${v}" class="${(n.wd || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : '') + `<div class="srow"><button type="button" class="cact" data-lkmove>نقل الرابط إلى عقدة أخرى</button></div>`
-        + (lm !== 's' || state.template === 'webcards' ? `<div class="srow">${pv ? `<button type="button" class="cact" data-lkfetch>${isImg(n.lki) ? 'تحديث المعاينة' : 'جلب المعاينة'}</button>` : ''}${isImg(n.lki) ? '<button type="button" class="cact" data-lkclr>إزالة الصورة</button>' : ''}</div>${pv ? `<div class="lkh">ما يُجلب من الموقع</div><div class="lkseg">${[['t', 'العنوان'], ['i', 'الصورة'], ['d', 'الوصف']].map(([v, t]) => `<button type="button" data-lkf="${v}" class="${lkFlags()[v] ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}<div class="lkn">${pv ? 'تُجلب البيانات المحددة أعلاه من الموقع، وتبقى قابلة للتعديل.' : 'الصورة تأخذها من صورة العقدة (أداة «صورة»)، والعنوان من نص العقدة، والوصف من أداة «وصف». ويُملأ هذا تلقائياً حين يُربط خادم المعاينة.'}</div>` : '') : ''); }
+        + (`<div class="lkh">حجم خط البطاقة</div><div class="lkseg">${[['s', 'صغير'], ['', 'عادي'], ['l', 'كبير']].map(([v, t]) => `<button type="button" data-lf="${v}" class="${(n.lf || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>`) + (true ? `<div class="lkh">ما يُعرض في البطاقة</div><div class="lkseg">${[['', 'حسب الصفحة'], ['f', 'كامل'], ['t', 'صورة وعنوان'], ['i', 'صورة فقط']].map(([v, t]) => `<button type="button" data-wdn="${v}" class="${(n.wd || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : '') + `<div class="srow"><button type="button" class="cact" data-lkmove>نقل الرابط إلى عقدة أخرى</button></div>`
+        + (true ? `<div class="srow">${pv ? `<button type="button" class="cact" data-lkfetch>${isImg(n.lki) ? 'تحديث المعاينة' : 'جلب المعاينة'}</button>` : ''}${isImg(n.lki) ? '<button type="button" class="cact" data-lkclr>إزالة الصورة</button>' : ''}</div>${pv ? `<div class="lkh">ما يُجلب من الموقع</div><div class="lkseg">${[['t', 'العنوان'], ['i', 'الصورة'], ['d', 'الوصف']].map(([v, t]) => `<button type="button" data-lkf="${v}" class="${lkFlags()[v] ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}<div class="lkn">${pv ? 'تُجلب البيانات المحددة أعلاه من الموقع، وتبقى قابلة للتعديل.' : 'الصورة تأخذها من صورة العقدة (أداة «صورة»)، والعنوان من نص العقدة، والوصف من أداة «وصف». ويُملأ هذا تلقائياً حين يُربط خادم المعاينة.'}</div>` : '') : ''); }
   if (k === 'img') return (has && state.template === 'page' ? `<div class="lkh">مكان الصورة في الورقة A4</div><div class="lkseg">${[['s', 'بجانب العنوان'], ['w', 'عريضة تحته']].map(([v, t]) => `<button type="button" data-pm="${v}" class="${(n.pm === 'w' ? 'w' : 's') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : '') + `<div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
   if (k === 'date') return `<div class="srow"><label>العنوان</label><input class="fsel" data-ptitle type="text" value="${esc(n.text)}" autocomplete="off"></div>`
   + `<div class="sgrp">حقول التاريخ والوقت</div><div class="sdesc" style="padding-bottom:4px">تُدرَج داخل عنوان العقدة مع كلامك، في مكان المؤشر.</div><div class="srow"><label>طريقة الإدراج</label>${seg([['', 'حيّ (يتجدد)'], ['f', 'ثابت (يُختم الآن)']], fldMode, 'data-fmode')}</div>
