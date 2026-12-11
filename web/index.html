@@ -270,7 +270,7 @@ async function doCheck(c, my, soft, retried) {
   let data = null, err = null;
   try {
     const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) +
-      "&resolved=" + encodeURIComponent(c.resolved || "") + (retried ? "&_=" + Date.now() : ""));
+      "&resolved=" + encodeURIComponent(c.resolved || "") + (retried ? "&_=" + Date.now() : ""), { cache: "no-store" });
     data = await r.json();
     if (!r.ok) { err = data.error || ("HTTP " + r.status); data = null; }
   } catch (e) { err = "تعذر الاتصال"; }

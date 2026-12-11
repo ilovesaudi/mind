@@ -184,13 +184,19 @@ async function api(url, ctx) {
   const key = new Request(url.toString());
   if (cache) {
     const hit = await cache.match(key);
-    if (hit) return hit;
+    if (hit) {
+      const h = new Response(hit.body, hit);
+      h.headers.set("Cache-Control", "no-store");   // المتصفح لا يحفظ؛ الحافة تحفظ فقط
+      return h;
+    }
   }
   try {
     const r = await lookup(ch, resolved);
     const resp = json(r, 200, { "Cache-Control": "public, max-age=45" });
     if (cache && ctx && ctx.waitUntil) ctx.waitUntil(cache.put(key, resp.clone()));
-    return resp;
+    const out = new Response(resp.clone().body, resp);
+    out.headers.set("Cache-Control", "no-store");
+    return out;
   } catch (e) {
     return json({ error: e.message || "خطأ" }, e.code || 502, { "Cache-Control": "no-store" });
   }
