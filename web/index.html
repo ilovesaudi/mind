@@ -281,7 +281,7 @@ async function doCheck(c, my, soft, retried) {
     const timer = setTimeout(() => ac.abort(), window.FETCH_TIMEOUT_MS || 40000);
     try {
       const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) +
-        "&resolved=" + encodeURIComponent(c.resolved || "") + (retried || bust ? "&_=" + Date.now() : ""), { signal: ac.signal });
+        "&resolved=" + encodeURIComponent(c.resolved || "") + (retried || bust ? "&_=" + Date.now() : ""), { signal: ac.signal, cache: "no-store" });
       const txt = await r.text();
       try { data = JSON.parse(txt); } catch (e) { data = null; err = "رد الخادم ليس JSON (HTTP " + r.status + "): " + txt.replace(/\s+/g, " ").slice(0, 40); }
       if (!err && !r.ok) { err = (data && data.error) || ("HTTP " + r.status); data = null; }
@@ -342,7 +342,7 @@ async function runDiag() {
   for (const q of tests) {
     const t0 = performance.now();
     try {
-      const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(q) + "&_=" + Date.now());
+      const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(q) + "&_=" + Date.now(), { cache: "no-store" });
       const txt = await r.text();
       L.push("فحص " + q + ": HTTP " + r.status + " في " + Math.round(performance.now() - t0) + " مللي ثانية | " + txt.replace(/\s+/g, " ").slice(0, 110));
     } catch (e) { L.push("فحص " + q + ": فشل (" + (e && e.message) + ") بعد " + Math.round(performance.now() - t0) + " مللي ثانية"); }
