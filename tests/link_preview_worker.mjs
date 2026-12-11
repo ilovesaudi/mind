@@ -6,6 +6,7 @@ globalThis.fetch = async (url, o = {}) => {
   calls.push(String(url)); const u = new URL(url);
   if (u.hostname === 'adhan.qatif.link' && u.pathname === '/') return new Response(PAGE, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
   if (u.hostname === 'adhan.qatif.link' && u.pathname === '/og.png') return new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]), { status: 200, headers: { 'content-type': 'image/png' } });
+  if (u.hostname === 'www.youtube.com' && u.pathname === '/oembed') return new Response(JSON.stringify({ title: 'عنوان الفيديو', author_name: 'القناة', thumbnail_url: 'https://i.ytimg.com/vi/abc123XYZ_-/hqdefault.jpg' }), { status: 200, headers: { 'content-type': 'application/json' } });
   if (u.hostname === 'files.example.com') return new Response('%PDF', { status: 200, headers: { 'content-type': 'application/pdf' } });
   if (u.hostname === 'down.example.com') return new Response('no', { status: 500 });
   return new Response('{}', { status: 403 });
@@ -19,6 +20,7 @@ ok(r.headers.get('access-control-allow-origin') === 'https://mind.qatif.link', '
 r = await req(q('https://adhan.qatif.link/'), {}); ok(r.status === 403, 'no Origin header: refused');
 r = await req(q('https://adhan.qatif.link/'), { Origin: 'https://evil.example' }); ok(r.status === 403 && !r.headers.get('access-control-allow-origin'), 'other origin: refused, no CORS header');
 for (const bad of ['http://localhost/', 'http://127.0.0.1/', 'http://192.168.1.1/x', 'file:///etc/passwd', 'ftp://adhan.qatif.link/', 'https://adhan.qatif.link:8443/', 'https://user:pw@adhan.qatif.link/', 'http://intranet/', 'http://box.local/', 'javascript:alert(1)', '']) { const n0 = calls.length; r = await req(q(bad)); ok(r.status === 400 && calls.length === n0, 'refused without fetching: ' + (bad || '(empty)')); }
+r = await req(q('https://youtu.be/abc123XYZ_-?si=1')); j = await r.json(); ok(r.status === 200 && j.t === 'عنوان الفيديو' && j.d === 'القناة' && j.i === 'https://i.ytimg.com/vi/abc123XYZ_-/mqdefault.jpg', 'YouTube: title + channel + picture through oEmbed');
 r = await req(q('https://files.example.com/a.pdf')); ok(r.status === 415, 'non-HTML page: 415');
 r = await req(q('https://down.example.com/')); ok(r.status === 502, 'upstream error: 502');
 r = await req('/pi?u=' + encodeURIComponent('https://adhan.qatif.link/og.png')); const b = new Uint8Array(await r.arrayBuffer());

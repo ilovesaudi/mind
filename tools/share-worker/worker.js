@@ -47,6 +47,10 @@ async function previewRoute(req, u, which) {
   const t = safeTarget(u.searchParams.get('u')); if (!t) return json(req, { e: 'url' }, 400);
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
   try {
+    if (which === 'p' && /^(www\.|m\.|music\.)?(youtube\.com|youtu\.be)$/.test(t.hostname.toLowerCase())) { // YouTube pages refuse servers: its oEmbed answers with the title, the channel and the picture
+      const o = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(t.href), { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ZakeratiPreview/1.0)' }, cf: { cacheTtl: 3600, cacheEverything: true } });
+      if (o.ok) { const j = await o.json(), th = String(j.thumbnail_url || '').replace(/\/(?:hq|sd|maxres)?default\.jpg/, '/mqdefault.jpg'); return json(req, { t: String(j.title || '').slice(0, 200), d: j.author_name ? String(j.author_name).slice(0, 120) : '', i: /^https:\/\/i\.ytimg\.com\//.test(th) ? th : '', h: 'youtube.com' }, 200, { 'Cache-Control': 'public, max-age=3600' }); }
+    }
     const r = await fetch(t.href, { signal: ctl.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ZakeratiPreview/1.0; +https://mind.qatif.link)', 'Accept': which === 'pi' ? 'image/*' : 'text/html,application/xhtml+xml', 'Accept-Language': 'ar,en;q=0.8' }, cf: { cacheTtl: 3600, cacheEverything: true } });
     if (!r.ok) return json(req, { e: 'status', s: r.status }, 502);
     const ct = (r.headers.get('content-type') || '').toLowerCase();
