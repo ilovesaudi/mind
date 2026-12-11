@@ -10,7 +10,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxAAAAFUlEQVR
     r.fulfill({ status: 404, body: '' });
   });
   await p.addInitScript(() => { try { localStorage.setItem('zakerati.pvhost', 'https://pv.test'); } catch (_) {} });
-  await p.goto('file://' + path.resolve(__dirname, '../src/zakerati.html') + '#edit'); await p.waitForTimeout(1700);
+  await p.goto(process.env.APP_URL || ('file://' + path.resolve(__dirname, '../src/zakerati.html') + '#edit')); await p.waitForTimeout(1700);
   await p.addStyleTag({ content: '#hint,#toast{display:none!important}' });
   const rec = () => p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const t = l.maps[l.current].tree; const f = x => x.text === 'موقع' ? x : (x.children || []).map(f).find(Boolean); const n = f(t); return n ? { text: n.text, desc: n.desc, link: n.link, lm: n.lm, lki: n.lki ? n.lki.length : 0 } : null; });
   await p.click('#nodes .tn'); await p.keyboard.press('Tab'); await p.keyboard.type('موقع'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
