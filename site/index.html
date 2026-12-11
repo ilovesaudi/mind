@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="825d6d14">
+<meta name="app-build" content="05d1893a">
 <meta name="app-built" content="2026-12-11">
-<meta name="app-version" content="102">
+<meta name="app-version" content="103">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -883,6 +883,16 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .gcell .t{font-size:17px;line-height:1.6;font-weight:700}.gcell .orow{font-size:14px;font-weight:500}
 .gcell.gempty{border-style:dashed;border-color:var(--muted);background:transparent}.gcell.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
 .gslot.gx,.gcell.gempty.gx{border:2.5px solid #1b1b1b!important;border-radius:4px;background:transparent!important}
+.xc{box-sizing:border-box;border:1.5px solid var(--xc);background:color-mix(in srgb,var(--xc) 11%,var(--surface));border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:6px;font-size:calc(15px*var(--fz,1)*var(--fz2,1));line-height:1.45;text-align:start;min-height:40px}
+.xc .t{flex:1;min-width:20px;min-height:1.4em}.xc.xe{border-style:dashed;background:transparent}
+.xc.xh{background:var(--xc);color:var(--on-xc,#fff);font-weight:700;justify-content:center;text-align:center}
+.xc.xl{font-weight:700;background:color-mix(in srgb,var(--xc) 22%,var(--surface))}.xc.xh .deep{display:none}.xc.hl .prog{display:none}
+.xc.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.xs{box-sizing:border-box;border:1.5px dashed color-mix(in srgb,var(--xc,var(--muted)) 55%,var(--line));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:300;color:var(--muted);cursor:pointer;min-height:40px;text-align:center}.xs:hover{border-color:var(--accent);color:var(--accent)}
+.viewer .xs{display:none}.xs.xw{font-size:15px;font-weight:600;padding:0 12px}
+.xt{font-size:12.5px;color:var(--muted);text-align:center;direction:ltr;display:flex;align-items:center;justify-content:center;font-weight:600}
+.hb{box-sizing:border-box;width:46px;height:46px;border-radius:50%;border:2px solid color-mix(in srgb,var(--xc) 40%,var(--line));background:var(--surface);display:grid;place-items:center;font-size:20px;font-weight:800;color:#fff;cursor:pointer;transition:background .12s}.hb.on{background:var(--xc);border-color:var(--xc)}.hb:hover{border-color:var(--xc)}
+.hp{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:5px;font-size:12.5px;color:var(--muted);font-weight:600;text-align:center}.hp i{display:block;height:100%;background:var(--xc);border-radius:6px}.hp .hpb{height:8px;border-radius:6px;background:var(--line);overflow:hidden}
 .gslot{box-sizing:border-box;border:2px dashed var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:300;color:var(--muted);cursor:pointer}.gslot:hover{border-color:var(--accent);color:var(--accent)}
 .lvseg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-inline-start:auto}.lvseg button{border:0;background:var(--surface);color:inherit;padding:6px 12px;font:600 12.5px var(--font);cursor:pointer}.lvseg button.on{background:var(--ink);color:var(--bg)}
 .mlist.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
@@ -2714,6 +2724,101 @@ function layoutKanban() {
   return C;
 }
 
+
+/* ---------- slot templates (ideas arrive in ready-made boxes): comparison table, habit tracker, day plan ---------- */
+const dayN = d => Object.assign(mkN(d), { icons: ['todo'] }); // a habit day starts as «todo» so the ring above it shows the real share
+const HDAYS = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'], XCORNER = '#495057';
+function xpart(cls, id, html, c) { const e = part(cls, id, html); if (c != null) { e.style.setProperty('--xc', cv(c)); e.style.setProperty('--on-xc', onc(c)); } return e; }
+function xslot(key, txt, c, cls) { const e = part('xs' + (cls ? ' ' + cls : ''), '', txt || '＋'); e.dataset.slot = key; if (c != null) e.style.setProperty('--xc', cv(c)); return e; }
+const xcell = (n, c, cls) => xpart('xc ' + (cls || '') + (!n.text && !n.children.length && !n.desc ? ' xe' : ''), n.id, tSpan(n) + (cls && /x[hl]/.test(cls) ? '' : deepHtml(n)), c);
+const ensureKid = (par, j, mk) => { while (par.children.length <= j) par.children.push(mk ? mk(par.children.length) : mkN('')); return par.children[j]; };
+function starterKids(k) {
+  if (k === 'xtable') return [mkN('المعايير', '', '', [mkN('المعيار ١'), mkN('المعيار ٢'), mkN('المعيار ٣')])].concat(['الخيار أ', 'الخيار ب', 'الخيار ج'].map(t => mkN(t, '', '', [mkN(''), mkN(''), mkN('')])));
+  if (k === 'habit') return ['الورد اليومي', 'رياضة', 'القراءة', 'شرب الماء', 'النوم المبكر'].map(t => mkN(t, '', '', HDAYS.map(dayN)));
+  return [mkN('الجدول'), mkN('أهم ٣ مهام', '', '', [mkN(''), mkN(''), mkN('')]), mkN('ملاحظات وأفكار', '', '', [mkN('')]), mkN('مراجعة اليوم', '', '', [mkN('')])];
+}
+const SLOT_TPL = { xtable: 1, habit: 1, dayplan: 1 };
+function slotAct(key) { // a «＋» box (or a habit circle) was tapped: make the missing node, then type in it
+  const a = key.split('|'); let nid = null, root = rootNode();
+  mutate(() => {
+    if (a[0] === 'S') { root.children = starterKids(a[1]); nid = null; return; }
+    if (a[0] === 'T') {
+      if (a[1] === 'c') { const h = root.children[0]; if (!h) return; nid = ensureKid(h, +a[2]).id; }
+      else if (a[1] === 'r') { const nn = mkN(''); root.children.push(nn); const h = root.children[0]; if (h) h.children.forEach(() => nn.children.push(mkN(''))); nid = nn.id; }
+      else { const f = find(a[2]); if (f) nid = ensureKid(f.n, +a[3]).id; }
+    } else if (a[0] === 'H') {
+      if (a[1] === 'r') { const nn = mkN(''); nn.children = HDAYS.map(dayN); root.children.push(nn); nid = nn.id; return; }
+      const f = find(a[1]); if (!f) return; const c = ensureKid(f.n, +a[2], j => dayN(HDAYS[j] || '')), had = (c.icons || []).includes('done'), ic = (c.icons || []).filter(x => !TASK_RE.test(x));
+      ic.unshift(had ? 'todo' : 'done'); c.icons = ic.slice(0, 6); buzz(had ? 8 : [8, 30, 8]);
+    } else if (a[0] === 'D') {
+      if (a[1] === 'b') { const f = find(a[2]); if (f) nid = ensureKid(f.n, f.n.children.length).id; }
+      else { const f = find(a[1]); if (f) nid = ensureKid(f.n, +a[2]).id; }
+    }
+  });
+  if (nid) { select(nid); setTimeout(() => startEdit(nid, true), 80); }
+}
+function slotStart(C, title, all, tpl, label) { // an empty map in a slot template: one box that builds the starter layout
+  const s = xslot('S|' + tpl, label, 4, 'xw'); all.push(s); mountAll(all); setW(s, 260); put(C, title, 0, -44 - title._h / 2); put(C, s, 0, 24); return C;
+}
+/* comparison table: first child of the root = the header row (its children are the criteria); the others are the options, each holding one cell per criterion */
+function layoutXTable() {
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); all.push(title);
+  if (!kids.length) return slotStart(C, title, all, 'xtable', '＋ ابدأ جدول المقارنة');
+  const head = kids[0], rows = kids.slice(1), hk = head.children, NC = Math.max(1, hk.length, ...rows.map(r => kidsOf(r).length)), LW = 130, CW = 150, G = 8;
+  const cc = j => hk[j] && hk[j].color != null ? hk[j].color : j % 6;
+  const corner = xcell(head, XCORNER, 'xh'); all.push(corner);
+  const hdr = []; for (let j = 0; j <= NC; j++) { const e = hk[j] ? xcell(hk[j], cc(j), 'xh') : xslot('T|c|' + j, '＋', j % 6); hdr.push(e); all.push(e); }
+  const body = rows.map((r, i) => { const rc = r.color != null ? r.color : (i + 2) % 6, lab = xcell(r, rc, 'xl'), ks = r.collapsed ? [] : r.children; all.push(lab);
+    const cs = []; for (let j = 0; j < NC; j++) { const e = ks[j] ? xcell(ks[j], cc(j)) : xslot('T|x|' + r.id + '|' + j, '＋', cc(j)); cs.push(e); all.push(e); } return { lab, cs }; });
+  const addRow = xslot('T|r', '＋ خيار', 5, 'xw'); all.push(addRow);
+  mountAll(all);
+  [corner, addRow].concat(body.map(b => b.lab)).forEach(e => setW(e, LW)); hdr.concat(...body.map(b => b.cs)).forEach(e => setW(e, CW));
+  const totalW = LW + G + (NC + 1) * (CW + G) - G, R = totalW / 2, cx = j => R - LW - G - CW / 2 - j * (CW + G); let y = 0;
+  const line = (els, cxs) => { const h = Math.max(40, ...els.map(e => e._h)); els.forEach((e, k) => { e.style.height = h + 'px'; e._h = h; put(C, e, cxs[k], y + h / 2); }); y += h + G; };
+  line([corner].concat(hdr), [R - LW / 2].concat(hdr.map((_, j) => cx(j))));
+  body.forEach(b => line([b.lab].concat(b.cs), [R - LW / 2].concat(b.cs.map((_, j) => cx(j)))));
+  line([addRow], [R - LW / 2]);
+  put(C, title, 0, -44 - title._h / 2);
+  return C;
+}
+/* habit tracker: each first-level node is a habit, its children are the days of the week; a day with the «done» icon is a ticked circle */
+function layoutHabit() {
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); all.push(title);
+  if (!kids.length) return slotStart(C, title, all, 'habit', '＋ ابدأ متتبّع العادات');
+  const LW = 150, DW = 60, PW = 96, G = 8, hd = HDAYS.map(d => { const e = xpart('xc xh', '', esc(d), 4); e.style.padding = '8px 2px'; all.push(e); return e; });
+  const rows = kids.map((r, i) => { const rc = r.color != null ? r.color : i % 6, lab = xcell(r, rc, 'xl hl'), ch = r.collapsed ? [] : r.children, on = HDAYS.map((_, j) => !!(ch[j] && (ch[j].icons || []).includes('done')));
+    const cs = on.map((d, j) => { const e = part('hb' + (d ? ' on' : ''), '', d ? '✓' : ''); e.dataset.slot = 'H|' + r.id + '|' + j; e.style.setProperty('--xc', cv(rc)); return e; }), n = on.filter(Boolean).length;
+    const pr = xpart('hp', '', `<div class="hpb"><i style="width:${Math.round(n / 7 * 100)}%"></i></div><span>${n}/7</span>`, rc); all.push(lab, pr, ...cs); return { lab, cs, pr }; });
+  const addRow = xslot('H|r', '＋ عادة', 5, 'xw'); all.push(addRow);
+  mountAll(all); [addRow].concat(rows.map(r => r.lab)).forEach(e => setW(e, LW)); hd.forEach(e => setW(e, DW)); rows.forEach(r => setW(r.pr, PW));
+  const totalW = LW + G + 7 * (DW + G) + PW, R = totalW / 2, cx = j => R - LW - G - DW / 2 - j * (DW + G), px = -R + PW / 2; let y = 0;
+  const hh = Math.max(...hd.map(e => e._h)); hd.forEach((e, j) => { e.style.height = hh + 'px'; e._h = hh; put(C, e, cx(j), hh / 2); }); y = hh + G;
+  rows.forEach(r => { const h = Math.max(50, r.lab._h); r.lab.style.height = h + 'px'; r.lab._h = h; put(C, r.lab, R - LW / 2, y + h / 2); r.cs.forEach((e, j) => { e._w = 46; e._h = 46; put(C, e, cx(j), y + h / 2); }); r.pr._h = h; r.pr._w = PW; r.pr.style.height = h + 'px'; put(C, r.pr, px, y + h / 2); y += h + G; });
+  addRow.style.height = '40px'; addRow._h = 40; put(C, addRow, R - LW / 2, y + 20);
+  put(C, title, 0, -44 - title._h / 2);
+  return C;
+}
+/* day plan: first child = the hours board (child i = the i-th hour from 6 am), the others are free boxes (top tasks, notes, review) */
+function layoutDayPlan() {
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); all.push(title);
+  if (!kids.length) return slotStart(C, title, all, 'dayplan', '＋ ابدأ خطة اليوم');
+  const sch = kids[0], others = kids.slice(1), H0 = 6, HN = 16, SW = 320, OW = 260, G = 16, PAD = 12, LB = 50, GAP = 8, sc = sch.color != null ? sch.color : 4;
+  const hour = i => { const h = (H0 + i) % 24; return i >= HN ? '' : `${((h + 11) % 12) + 1} ${h < 12 ? 'ص' : 'م'}`; };
+  const sh = xcell(sch, sc, 'xh'); all.push(sh); const sk = sch.collapsed ? [] : sch.children, NR = Math.max(HN, sk.length), srows = [];
+  for (let i = 0; i < NR; i++) { const lab = part('xt', '', hour(i)), c = sk[i] ? xcell(sk[i], sc) : xslot('D|' + sch.id + '|' + i, '', sc); if (!sk[i]) c.textContent = ''; srows.push({ lab, c }); all.push(lab, c); }
+  const ob = others.map((n, i) => { const ci = n.color != null ? n.color : (i + 1) % 6, he = xcell(n, ci, 'xh'), ks = (n.collapsed ? [] : n.children).map(k => xcell(k, ci)), sl = xslot('D|b|' + n.id, '＋', ci); all.push(he, ...ks, sl); return { n, ci, he, ks, sl }; });
+  mountAll(all);
+  const cw = SW - 2 * PAD - LB - GAP; setW(sh, SW - 2 * PAD); srows.forEach(r => { setW(r.lab, LB); setW(r.c, cw); }); ob.forEach(b => { [b.he, ...b.ks, b.sl].forEach(e => setW(e, OW - 2 * PAD)); });
+  const R = (SW + G + OW) / 2, sx0 = R - SW, ocx = -R + OW / 2, scx = R - SW / 2; let y = PAD; const col = cv(sc);
+  put(C, sh, scx, y + sh._h / 2); y += sh._h + 8;
+  srows.forEach(r => { const h = Math.max(36, r.c._h); r.c.style.height = h + 'px'; r.c._h = h; r.lab._h = h; put(C, r.lab, R - PAD - LB / 2, y + h / 2); put(C, r.c, R - PAD - LB - GAP - cw / 2, y + h / 2); y += h + 6; });
+  const sH = y + PAD - 6; C.lines.push({ d: rrect(sx0, 0, SW, sH, 16), w: 1.6, c: col, f: mixc(col, 7) }); C.ext(sx0, 0); C.ext(R, sH);
+  let oy = 0; ob.forEach(b => { const c2 = cv(b.ci); let yy = oy + PAD; put(C, b.he, ocx, yy + b.he._h / 2); yy += b.he._h + 8; b.ks.forEach(e => { put(C, e, ocx, yy + e._h / 2); yy += e._h + 6; }); put(C, b.sl, ocx, yy + b.sl._h / 2); yy += b.sl._h + PAD;
+    C.lines.push({ d: rrect(-R, oy, OW, yy - oy, 16), w: 1.6, c: c2, f: mixc(c2, 7) }); C.ext(-R, oy); C.ext(-R + OW, yy); oy = yy + G; });
+  put(C, title, 0, -44 - title._h / 2);
+  return C;
+}
+
 /* gantt: every node of every level is a row; bars follow the order of the leaves, or the range typed in the time field (e.g. 2-4) */
 const digitsEn = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 function layoutGantt() {
@@ -2973,6 +3078,9 @@ const TEMPLATES = {
   flow: { group: 'plan', name: 'مخطط انسيابي', tl: true, layout: layoutFlow, thumb: `<rect x="44" y="3" width="32" height="12" rx="6"/><path d="M60 15V22"/><rect x="40" y="22" width="40" height="12" rx="3"/><path d="M60 34V40"/><path d="M46 40h28l6 8-6 8H46l-6-8Z"/><path d="M80 48H96"/><rect x="96" y="42" width="18" height="12" rx="3"/><path d="M60 56V63"/><rect x="40" y="63" width="40" height="12" rx="3"/>` },
   kanban: { group: 'plan', name: 'كانبان', tl: true, layout: layoutKanban, thumb: `<rect x="82" y="6" width="30" height="68" rx="4"/><rect x="45" y="6" width="30" height="68" rx="4"/><rect x="8" y="6" width="30" height="68" rx="4"/><rect x="86" y="22" width="22" height="10" rx="2"/><rect x="86" y="36" width="22" height="10" rx="2"/><rect x="49" y="22" width="22" height="10" rx="2"/><rect x="12" y="22" width="22" height="10" rx="2"/><rect x="12" y="36" width="22" height="10" rx="2"/><rect x="12" y="50" width="22" height="10" rx="2"/><path d="M86 13H108M49 13H71M12 13H34" stroke-width="3"/>` },
   gantt: { group: 'plan', name: 'جدول زمني (جانت)', tl: true, layout: layoutGantt, thumb: `<path d="M34 6V74M54 6V74M74 6V74M94 6V74" stroke-width="1" opacity=".35"/><rect x="62" y="12" width="32" height="8" rx="3" fill="currentColor" stroke="none"/><rect x="42" y="26" width="28" height="8" rx="3"/><rect x="30" y="40" width="26" height="8" rx="3"/><rect x="14" y="54" width="24" height="8" rx="3"/><path d="M104 16h8M108 30h4M108 44h4M104 58h8"/>` },
+  xtable: { group: 'plan', name: 'جدول مقارنة', layout: layoutXTable, thumb: `<rect x="8" y="8" width="104" height="64" rx="4"/><path d="M8 24H112M8 40H112M8 56H112M40 8V72M72 8V72"/>` },
+  habit: { group: 'plan', name: 'متتبّع العادات', layout: layoutHabit, thumb: `<circle cx="28" cy="20" r="7"/><circle cx="52" cy="20" r="7"/><circle cx="76" cy="20" r="7"/><circle cx="100" cy="20" r="7"/><circle cx="28" cy="40" r="7"/><circle cx="52" cy="40" r="7"/><circle cx="28" cy="60" r="7"/><circle cx="76" cy="60" r="7"/><path d="M24.5 20l2.5 2.5 4.5-5M48.5 20l2.5 2.5 4.5-5M96.5 20l2.5 2.5 4.5-5M24.5 40l2.5 2.5 4.5-5M72.5 60l2.5 2.5 4.5-5" stroke-width="1.6"/>` },
+  dayplan: { group: 'plan', name: 'خطة اليوم', layout: layoutDayPlan, thumb: `<rect x="62" y="6" width="50" height="68" rx="4"/><path d="M68 18H106M68 28H106M68 38H106M68 48H106M68 58H106"/><rect x="8" y="6" width="46" height="20" rx="4"/><rect x="8" y="30" width="46" height="20" rx="4"/><rect x="8" y="54" width="46" height="20" rx="4"/>` },
   calendar: { group: 'plan', name: 'تقويم', tl: true, layout: layoutCalendar, thumb: `<rect x="66" y="8" width="44" height="30" rx="4"/><rect x="10" y="8" width="44" height="30" rx="4"/><rect x="66" y="44" width="44" height="30" rx="4"/><rect x="10" y="44" width="44" height="30" rx="4"/><path d="M66 18H110M10 18H54M66 54H110M10 54H54"/><path d="M74 26h28M74 31h18M18 26h28M18 31h18M74 62h28M18 62h28"/>` },
   journey: { group: 'plan', name: 'رحلة العميل', tl: true, layout: layoutJourney, thumb: `<path d="M112 6H98L92 15L98 24H112Z"/><path d="M84 6H70L64 15L70 24H84Z"/><path d="M56 6H42L36 15L42 24H56Z"/><path d="M104 44C90 32 80 58 66 46S44 34 22 46" stroke-width="2.2"/><rect x="92" y="56" width="20" height="18" rx="3"/><rect x="58" y="56" width="20" height="18" rx="3"/><rect x="24" y="56" width="20" height="18" rx="3"/>` },
   sunburst: { group: 'radial', name: 'شمس هرمية', layout: () => layoutRadial('sun'), thumb: `<circle cx="60" cy="40" r="9"/><circle cx="60" cy="40" r="21"/><circle cx="60" cy="40" r="34"/><path d="M60 6V19M60 74V61M26 40H39M94 40H81M84 16L75 25M36 64L45 55M84 64L75 55M36 16L45 25" stroke-width="1.4"/>` },
@@ -3243,12 +3351,13 @@ function buildTpl() {
     const t = TEMPLATES[k];
     return `<button class="tcard${k === state.template ? ' on' : ''}" data-tpl="${k}" aria-pressed="${k === state.template}"><span class="th"><svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.thumb}</svg></span><span class="tcl">${t.name}</span></button>`;
   }).join('') + '</div>'; };
-  const note = tplTab === 'dg' ? 'كل القوالب تعرض كل مستويات الخريطة: الفروع الأعمق تظهر كقائمة متداخلة تحت كل عنصر، ويمكنك لمسها وتعديلها وسحبها كأي عقدة.<br>• الانسيابي: خطوة ينتهي نصها بـ «؟» تصير قراراً وتتفرع أبناؤها جانباً.<br>• الجانت: اكتب في حقل «الوقت» مدى مثل 2-4 لتحديد موضع الشريط، وإلا تتتابع الأشرطة.<br>• التقويم: حقل «الوقت» للبند هو اليوم.<br>• رحلة العميل: ضع إيموجي على المرحلة ليرسم منحنى المشاعر.<br>• خريطة المفاهيم: اكتب كلمة الربط في حقل «الوقت» ليظهر على الخط، واستخدم الأسهم لربط مفاهيم متباعدة.' : tplTab === 'tl' ? 'الخطوات هي المستوى الأول، وتحت كل خطوة قائمة متداخلة بفروعها. لكل خطوة لون من زر «لون».' : 'المحتوى واحد في كل القوالب، فبدّل بينها وقت ما شئت.';
+  const note = tplTab === 'dg' ? 'كل القوالب تعرض كل مستويات الخريطة: الفروع الأعمق تظهر كقائمة متداخلة تحت كل عنصر، ويمكنك لمسها وتعديلها وسحبها كأي عقدة.<br>• الانسيابي: خطوة ينتهي نصها بـ «؟» تصير قراراً وتتفرع أبناؤها جانباً.<br>• الجانت: اكتب في حقل «الوقت» مدى مثل 2-4 لتحديد موضع الشريط، وإلا تتتابع الأشرطة.<br>• التقويم: حقل «الوقت» للبند هو اليوم.<br>• جدول المقارنة: أول فرع تحت الرئيسية هو صف العناوين (أبناؤه المعايير)، والباقي خيارات لكل منها خانة لكل معيار.<br>• متتبّع العادات: كل فرع عادة وأبناؤه أيام الأسبوع، والمس الدائرة لتصير ✓.<br>• خطة اليوم: أول فرع هو جدول الساعات (من ٦ صباحاً)، والبقية مربعات حرة.<br>• رحلة العميل: ضع إيموجي على المرحلة ليرسم منحنى المشاعر.<br>• خريطة المفاهيم: اكتب كلمة الربط في حقل «الوقت» ليظهر على الخط، واستخدم الأسهم لربط مفاهيم متباعدة.' : tplTab === 'tl' ? 'الخطوات هي المستوى الأول، وتحت كل خطوة قائمة متداخلة بفروعها. لكل خطوة لون من زر «لون».' : 'المحتوى واحد في كل القوالب، فبدّل بينها وقت ما شئت.';
   $('#tplBody').innerHTML = `<div class="tabs" role="tablist"><button role="tab" data-tab="maps" class="${tplTab === 'maps' ? 'on' : ''}">الخرائط</button><button role="tab" data-tab="dg" class="${tplTab === 'dg' ? 'on' : ''}">المخططات</button><button role="tab" data-tab="tl" class="${tplTab === 'tl' ? 'on' : ''}">الخطوط الزمنية</button></div>`
     + TPL_GROUPS[tplTab].map(([g, t]) => grp(t, g)).join('') + `<p class="note">${note}</p><div class="grp">لوحة ألوان الخريطة</div>${palChips()}`;
 }
 function setTemplate(k) {
   if (k === 'faq' && state.template !== 'faq') faqQuestionIds(rootNode()).forEach(id => { const f = find(id); if (f && (f.n.children.length || f.n.desc)) f.n.collapsed = true; }); // the questions start closed
+  if (SLOT_TPL[k] && !state.tree.children.length) { state.tree.children = starterKids(k); }
   state.template = k; fixSel(); save(); render(); fitView(true); closeSheets();
 }
 const EXTRA_COLORS = ['#E03131', '#F76707', '#F59F00', '#FCC419', '#74B816', '#2F9E44', '#0CA678', '#1098AD', '#1C7ED6', '#4263EB', '#7048E8', '#AE3EC9', '#D6336C', '#495057', '#ADB5BD'];
@@ -4103,7 +4212,7 @@ vp.addEventListener('pointerdown', e => {
     const bd = e.target.closest('[data-badge]'), rl = e.target.closest('[data-rel]'), sm = e.target.closest('[data-sum]'), co = e.target.closest('[data-co]');
     const rhh = e.target.closest('[data-rh]'); if (rhh) { e.preventDefault(); g = { type: 'relh', rel: rhh.dataset.rel, which: rhh.dataset.rh, pid: e.pointerId, sx: e.clientX, sy: e.clientY }; try { vp.setPointerCapture(e.pointerId); } catch (_) {} return; }
     const slotEl = e.target.closest('[data-slot]');
-    g = { type: 'tap', co: co ? co.dataset.co : null, slot: !!slotEl, id: el ? el.dataset.id : null, rel: rl ? rl.dataset.rel : null, sum: sm ? sm.dataset.sum : null, ico: (e.target.closest('[data-ico]') || {}).dataset ? e.target.closest('[data-ico]').dataset.ico : null, el, badge: bd ? bd.dataset.badge : null, tg: tg ? tg.dataset.toggle : null, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, pid: e.pointerId, mouse: e.pointerType === 'mouse' };
+    g = { type: 'tap', co: co ? co.dataset.co : null, slot: slotEl ? (slotEl.dataset.slot || '1') : false, id: el ? el.dataset.id : null, rel: rl ? rl.dataset.rel : null, sum: sm ? sm.dataset.sum : null, ico: (e.target.closest('[data-ico]') || {}).dataset ? e.target.closest('[data-ico]').dataset.ico : null, el, badge: bd ? bd.dataset.badge : null, tg: tg ? tg.dataset.toggle : null, sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, pid: e.pointerId, mouse: e.pointerType === 'mouse' };
     if (canDrag(g.id) && !g.tg && !g.mouse) lpT = setTimeout(() => { if (g && g.type === 'tap') beginDrag(); }, 380); // long-press to pick up
   } else { if (g && g.type === 'drag') endDrag(false); if (g && g.type === 'relh') return; if ([...ptrs.values()].some(q => q.mouse)) return; startPinch(); }
 });
@@ -4192,7 +4301,7 @@ function handleTap(t) {
   if (relMode) { if (t.id && t.id !== relMode.from) { const a = relMode.from; cancelRel(); addRel(a, t.id); } else cancelRel(); return; }
   if (t.co) { select(t.co); toolOpen = 'co'; openSty('tools'); setTimeout(() => { const i = $('#coIn'); if (i) i.focus(); }, 380); return; }
   if (state.template === 'interest' && t.id) { const f = find(t.id); if (f && f.p && f.p !== state.tree) { select(t.id); openTkCard(t.id); return; } }
-  if (t.slot) { addGridCell(); return; }
+  if (t.slot) { if (t.slot === '1') addGridCell(); else slotAct(t.slot); return; }
   if (t.rel) { selectRel(t.rel); return; }
   if (t.sum) { selectSum(t.sum); return; }
   if (t.ico && TASK_RE.test(t.ico) && t.id) { select(t.id); toggleTask(t.id); return; }
@@ -4674,7 +4783,7 @@ async function renderCanvas(o) { // o.light: white print palette, o.longest: tar
   clone.style.cssText = `position:absolute;left:${pad - b.x0}px;top:${pad - b.y0}px;width:0;height:0`;
   mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt').forEach(e => e.classList.remove('sel', 'lifted', 'dropt'));
-  clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
+  clone.querySelectorAll('.xs').forEach(e => e.remove()); clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
   clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.dropline').forEach(e => e.remove()); clone.querySelectorAll('.otg').forEach(e => { if (e.textContent.trim() === '−') e.remove(); }); // fold buttons are not part of the picture
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); await inlineStk(clone); // stickers are files: embed them so the picture / vector export carries them
   // blurred shadows turn into hard grey blocks in some browsers' picture export (Safari), so the picture gets crisp, zero-blur shadows instead
@@ -4732,7 +4841,7 @@ async function buildSvg() {
   const clone = worldEl.cloneNode(true); clone.classList.remove('anim'); clone.style.cssText = `position:absolute;left:${pad - b.x0}px;top:${pad - b.y0}px;width:0;height:0`;
   mapStyleVars().forEach(([k, v]) => clone.style.setProperty(k, v));
   clone.querySelectorAll('.sel,.lifted,.dropt,.hit,.hitc').forEach(e => e.classList.remove('sel', 'lifted', 'dropt', 'hit', 'hitc'));
-  clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
+  clone.querySelectorAll('.xs').forEach(e => e.remove()); clone.querySelectorAll('.gslot').forEach(e => { e.textContent = ''; e.classList.add('gx'); }); clone.querySelectorAll('.gempty').forEach(e => e.classList.add('gx')); // empty boxes come out as plain empty boxes, like a printed form
   clone.querySelectorAll('#relh').forEach(e => e.remove()); clone.querySelectorAll('.tg,.otg,.dropline').forEach(e => e.remove());
   clone.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); await inlineStk(clone); // stickers are files: embed them so the picture / vector export carries them
   host.append(clone); document.body.append(host);
@@ -5504,7 +5613,7 @@ function homeData() {
   const tc = new Map(), t0 = new Date(); t0.setHours(0, 0, 0, 0); const dayIdx = ts => ts >= t0.getTime() ? 6 : 6 - Math.ceil((t0.getTime() - ts) / DAY), dc = new Array(7).fill(0);
   maps.forEach(m => {
     const a = { todo: 0, doing: 0, done: 0 }; let n = 0, stamped = 0;
-    walk(treeOf(m), x => { n++; (x.icons || []).forEach(i => { if (TASK_RE.test(i)) a[i]++; }); (x.ml || []).forEach(l => { const r = mapRec(l); if (r) { D.links++; D.linked.add(m.id); D.linked.add(r.id); } });
+    walk(treeOf(m), (x, _p, _i, d) => { n++; (x.icons || []).forEach(i => { if (TASK_RE.test(i) && !(m.template === 'habit' && d >= 2)) a[i]++; }); (x.ml || []).forEach(l => { const r = mapRec(l); if (r) { D.links++; D.linked.add(m.id); D.linked.add(r.id); } });
       if (x.mt) { stamped++; const i = dayIdx(x.mt); if (i >= 0 && i <= 6) dc[i]++; } });
     if (!stamped) { const i = dayIdx(usedAt(m)); if (i >= 0 && i <= 6) dc[i]++; } // maps edited before activity was tracked count once
     D.nodes += n; D.per.set(m.id, { n, a }); D.tk.todo += a.todo; D.tk.doing += a.doing; D.tk.done += a.done;
@@ -5657,7 +5766,7 @@ const dayStr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,
 function allTasks() {
   const out = [], cur = lib.current;
   byRecent().forEach(m => { const t = m.id === cur ? state.tree : m.tree; let k = 0;
-    (function go(n, path) { (n.children || []).forEach(c => { const st = (c.icons || []).find(x => TASK_RE.test(x)); if (st) out.push({ mapId: m.id, map: m.title || 'بدون عنوان', id: c.id, text: c.text || 'بدون عنوان', st, due: c.due || '', path: path.join(' › '), k: k++ }); go(c, path.concat(c.text || '')); }); })(t, []);
+    (function go(n, path) { (n.children || []).forEach(c => { const st = (c.icons || []).find(x => TASK_RE.test(x)); if (st && !(m.template === 'habit' && path.length >= 1)) out.push({ mapId: m.id, map: m.title || 'بدون عنوان', id: c.id, text: c.text || 'بدون عنوان', st, due: c.due || '', path: path.join(' › '), k: k++ }); go(c, path.concat(c.text || '')); }); })(t, []);
   });
   return out;
 }
