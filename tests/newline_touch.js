@@ -1,0 +1,23 @@
+const { chromium } = require('playwright'); const path = require('path');
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch(); const errs = []; const c = await b.newContext({ viewport: { width: 820, height: 1100 }, hasTouch: true, isMobile: true }); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+  await p.goto(process.env.APP_URL || ('file://' + path.resolve(__dirname, '../src/zakerati.html') + '#edit')); await p.waitForTimeout(2200);
+  await p.addStyleTag({ content: '#hint,#toast{display:none!important}' });
+  const cdp = await c.newCDPSession(p);
+  const tap = async (x, y) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await p.waitForTimeout(60); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(250); };
+  const txt = () => p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const r = []; (function w(n) { r.push(n.text); (n.children || []).forEach(w); })(l.maps[l.current].tree); return r; });
+  await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; m.template = 'radial'; m.tree = { id: 'root', text: 'جذر', children: [{ id: 'a', text: 'السطر الأول', children: [] }] }; localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); });
+  await p.reload(); await p.waitForTimeout(2200);
+  const box = async sel => { const r = await p.locator(sel).first().boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
+  let q = await box('#nodes .t >> text=السطر الأول'); await tap(q.x, q.y); q = await box('#nodes .t >> text=السطر الأول'); await tap(q.x, q.y); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !!document.querySelector('.t.editing')), 'touch: double tap starts writing');
+  await p.keyboard.press('End'); await p.evaluate(() => { const t = document.querySelector('.t.editing'); const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+  ok(await p.locator('#nlbtn:not([hidden])').count() === 1, 'touch: the round button shows');
+  const bb = await box('#nlbtn'); await tap(bb.x, bb.y); await p.keyboard.type('الثاني'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !!document.querySelector('.t.editing')), 'touch: the edit stays open after tapping the button');
+  ok(await p.evaluate(() => document.querySelector('.t.editing').textContent.includes('\n')), 'touch: a line break was inserted');
+  const bb2 = await box('#nlbtn'); await tap(bb2.x, bb2.y); await p.keyboard.type('الثالث'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  const t = await txt(); ok(t.some(x => /الأول\nالثاني\nالثالث/.test(x)), 'touch: two taps = two lines ' + JSON.stringify(t[1]));
+  ok(errs.length === 0, 'no page errors ' + errs.join('|')); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
+})();

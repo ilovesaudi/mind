@@ -3548,8 +3548,10 @@ function startEdit(id, fresh) {
 let nlBtn = null;
 function showNlBtn(t, ed) { // the round «سطر جديد» button sits over the node being written, so a line break is one touch on any device
   if (!nlBtn) { nlBtn = document.createElement('button'); nlBtn.id = 'nlbtn'; nlBtn.type = 'button'; nlBtn.setAttribute('aria-label', 'سطر جديد داخل العقدة'); nlBtn.title = 'سطر جديد داخل العقدة (Shift+Enter)'; nlBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v7a3 3 0 0 1-3 3H6"/><path d="M10 11l-4 4 4 4"/></svg>';
-    ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => nlBtn.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
-    nlBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (editing && editing.newline) { editing.t.focus(); editing.newline(); placeNlBtn(); } }); document.body.append(nlBtn); }
+    // the action runs on pointerdown: a preventDefault on touchstart/pointerdown (needed to keep the keyboard and the caret) cancels the click on touch screens
+    const go = e => { e.preventDefault(); e.stopPropagation(); if (editing && editing.newline) { editing.t.focus(); editing.newline(); placeNlBtn(); } };
+    nlBtn.addEventListener('pointerdown', go); ['mousedown', 'touchstart', 'touchend', 'click'].forEach(ev => nlBtn.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
+    nlBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); }); document.body.append(nlBtn); }
   nlBtn.hidden = false; placeNlBtn(); t.addEventListener('input', placeNlBtn); window.addEventListener('resize', placeNlBtn); if (window.visualViewport) visualViewport.addEventListener('resize', placeNlBtn);
 }
 function placeNlBtn() { if (!nlBtn || nlBtn.hidden || !editing) return; const r = editing.t.getBoundingClientRect(), vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vt = vv ? vv.offsetTop : 0; nlBtn.style.left = Math.max(8, Math.min(vw - 48, r.left + r.width / 2 - 20)) + 'px'; nlBtn.style.top = Math.max(vt + 62, r.top - 50) + 'px'; }
