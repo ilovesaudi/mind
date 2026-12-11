@@ -333,7 +333,8 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .tn.has-img{flex-direction:column;gap:8px;padding-top:9px}
 .lkh{margin:12px 2px 6px;font:700 12.5px var(--font);color:var(--muted)}.lkseg{display:flex;gap:6px}.lkseg button{flex:1;padding:9px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 13.5px var(--font);cursor:pointer}.lkseg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .lkn{margin:8px 2px 0;font:12.5px/1.6 var(--font);color:var(--muted)}
-.lci{display:block;line-height:0;text-decoration:none;color:inherit}.lci{max-width:100%}.lci .nimg{width:224px;max-width:100%;height:auto;aspect-ratio:480/252;object-fit:cover;margin:0;border-radius:10px}
+.lci{display:block;line-height:0;text-decoration:none;color:inherit}.lci.yt .nimg{object-fit:contain;background:#000;aspect-ratio:16/9}.lci.yt.m .nimg{width:112px;height:63px}.lci.yt.x .nimg{width:76px;height:43px}.lci.yt.l .nimg{height:auto}
+.lci{max-width:100%}.lci .nimg{width:224px;max-width:100%;height:auto;aspect-ratio:480/252;object-fit:cover;margin:0;border-radius:10px}
 .lbl .lci.l{margin-bottom:8px}.lbl.c .lci.l{margin-inline:auto}
 .lci.m .nimg{width:84px;height:84px;aspect-ratio:1;object-fit:cover;border-radius:10px}.lbl .lci.m{float:inline-start;margin-inline-end:10px;margin-bottom:4px}
 .tn.has-lcm{flex-direction:row;gap:10px;text-align:start;align-items:center}.tn.has-lcm .lcmain{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.tn.has-lcm .lcmain .lcf{align-self:flex-start}
@@ -348,7 +349,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .lcf.l{display:flex;justify-content:space-between;width:100%;border-radius:8px;background:rgba(255,255,255,.4)}
 .lbl .lcf{margin-top:6px;align-self:auto}.lbl.c .lcf{margin-inline:auto}.lbl .lcf.l{margin-top:8px}
 .lkt{display:flex;gap:6px;margin:10px 0 4px}.lkt button{flex:1;border:0;border-radius:12px;background:var(--chip,rgba(127,127,127,.14));color:inherit;font:700 13px/1.25 var(--font);padding:8px 3px;cursor:pointer}.lkt button small{display:block;font:500 10.5px var(--font);opacity:.7;margin-top:2px}.lkt button.on{background:var(--accent);color:#fff}.lkt button.on small{opacity:.85}
-.wcard .wcbs[hidden]{display:none}.wcard .wcch{font:600 11px var(--font);color:#6b7385;margin-top:-2px}.wcard.m-i .wcch{display:none}
+.wcard .wcbs[hidden]{display:none}.wcard .wci.yt img{object-fit:contain;background:#000}.wcard .wcch{font:600 11px var(--font);color:#6b7385;margin-top:-2px}.wcard.m-i .wcch{display:none}
 #vpl{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px}#vpl .vbox{width:min(94vw,880px);background:#14171f;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #vpl .vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff;font:600 13px var(--font)}#vpl .vbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vpl .vbar button,#vpl .vbar a{border:0;border-radius:9px;background:#2b303d;color:#fff;font:600 12.5px var(--font);padding:7px 11px;text-decoration:none;cursor:pointer}
 #vpl .vfr{position:relative;aspect-ratio:16/9;background:#000}#vpl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -2930,7 +2931,7 @@ function layoutPage() {
     if (ds) ds.style.setProperty('--lfz', lkFz(n));
     const lk = ln && mode === 's' ? mk('pgl', n.id, `<a data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1" title="${esc(n.link)}">${bdg('link')}<span>${esc(lkHost(n.link))}</span></a>`, tw) : null;
     const SZ = { x: { r: 2, hh: 52, th: 40, q: 44 }, m: { r: 3, hh: 70, th: 54, q: 56 }, l: { r: 4, hh: 106, th: 88, q: 76 } }[mode] || null;
-    const cr = card ? mk('pgcard ' + mode, n.id, `<div class="pgcin" data-lkdrag="1" title="${esc(n.link)}">${isImg(n.lki) ? `<span class="pgcty${isVid(n) ? ' yt' : ''}"${isVid(n) ? ' data-badge="vplay"' : ''}><img class="pgct" src="${n.lki}" style="width:${SZ.th}px;height:${SZ.th}px" alt="" draggable="false"></span>` : ''}${card && wcMode(n) === 'i' ? '' : `<span class="pgcm"><b>${esc(lkTitle(n) && lkTitle(n) !== n.text ? lkTitle(n) : isVid(n) && n.lka ? n.lka : lkHost(n.link))}</b>${lkKind(n) === 'v' && n.lka && vHas(n, 'c') && mode !== 'x' ? `<i>${esc(n.lka)}</i>` : mode === 'x' || wcMode(n) !== 'f' ? '' : `<i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i>`}</span>`}<span class="pgcq">${qrSvg(n.link, SZ.q)}</span><span class="pgbt">${lkBtns(n)}</span></div>`, cw) : null;
+    const cr = card ? mk('pgcard ' + mode, n.id, `<div class="pgcin" data-lkdrag="1" title="${esc(n.link)}">${isImg(n.lki) ? `<span class="pgcty${isVid(n) ? ' yt' : ''}"${isVid(n) ? ' data-badge="vplay"' : ''}><img class="pgct" src="${n.lki}" style="width:${isVid(n) ? Math.round(SZ.th * 16 / 9) : SZ.th}px;height:${SZ.th}px${isVid(n) ? ';object-fit:contain;background:#000' : ''}" alt="" draggable="false"></span>` : ''}${card && wcMode(n) === 'i' ? '' : `<span class="pgcm"><b>${esc(lkTitle(n) && lkTitle(n) !== n.text ? lkTitle(n) : isVid(n) && n.lka ? n.lka : lkHost(n.link))}</b>${lkKind(n) === 'v' && n.lka && vHas(n, 'c') && mode !== 'x' ? `<i>${esc(n.lka)}</i>` : mode === 'x' || wcMode(n) !== 'f' ? '' : `<i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i>`}</span>`}<span class="pgcq">${qrSvg(n.link, SZ.q)}</span><span class="pgbt">${lkBtns(n)}</span></div>`, cw) : null;
     if (cr) { cr._ph = SZ.r; cr._hh = SZ.hh; cr.style.setProperty('--lfz', lkFz(n)); }
     if (lk) lk.style.setProperty('--lfz', lkFz(n));
     const im = pic ? mk('pgi2', n.id, `<img class="nimg" src="${pic.src}" width="${pw}" height="${ph}" alt="" draggable="false">`) : null;
@@ -2994,7 +2995,7 @@ function layoutWebCards() {
     if (en.sec) { const e = part('pgp wcsec' + (en.top ? '' : ' sub'), k.id, tSpan(k, true)); e.style.setProperty('--pc', pgCol(ci)); e._pw = W - 2 * M; e._sec = true; all.push(e); return e; }
     cn++;
     let md = wcMode(k); if (md === 'f' && (sty === 'p' || cnt >= 16)) md = 't'; // dense sheets and the picture grid keep the title only
-    const ln = safeUrl(k.link), src = ln ? wcSrc(k.link) : null, pic = isImg(k.lki) ? k.lki : isImg(k.img) ? k.img : '', ph = Math.round(cw * (sty === 'p' || md === 'i' ? .5625 : sty === 'g' ? .38 : .4));
+    const ln = safeUrl(k.link), src = ln ? wcSrc(k.link) : null, pic = isImg(k.lki) ? k.lki : isImg(k.img) ? k.img : '', ph = Math.round(cw * (sty === 'p' || md === 'i' || isVid(k) ? .5625 : sty === 'g' ? .38 : .4));
     const vd = isVid(k), th = pic ? `<span class="wci${vd ? ' yt' : ''}"${vd ? ' data-badge="vplay"' : ''}${nrow ? '' : ` style="height:${ph}px"`}><img class="nimg" src="${pic}" alt="" draggable="false"></span>` : ln ? `<span class="wci ph"${nrow ? '' : ` style="height:${Math.round(ph * (md === 'i' ? 1 : .55))}px"`}>${esc(lkHost(k.link))}</span>` : '';
     const subs = en.subs, more = subs.length - 4;
     const ds = k.desc ? `<span class="wcd">${esc(k.desc)}</span>` : '', sb = subs.length ? `<span class="wcs">${subs.slice(0, 4).map(s => `<span>${esc(s.text || '')}</span>`).join('')}${more > 0 ? `<span class="m">+${more}</span>` : ''}</span>` : '';
@@ -3586,10 +3587,10 @@ function swatchesHtml(n) {
 const parseColorAttr = c => c === '' ? null : /^\d$/.test(c) ? +c : c.toUpperCase();
 /* link previews (web cards): a small Worker (tools/share-worker) reads the page's title / description / picture; the picture is shrunk here and kept inside the node */
 const pvHost = () => SHARE_HOST || (location.protocol === 'file:' ? (() => { try { return localStorage.getItem('zakerati.pvhost') || ''; } catch (_) { return ''; } })() : '');
-async function lkThumb(url) { // the picture, fetched through the Worker (CORS), cut to 480×252 and stored as a small JPEG
+async function lkThumb(url, vid) { // the picture, fetched through the Worker (CORS), cut to 480×252 and stored as a small JPEG
   const r = await fetch(url); if (!r.ok) throw new Error('img'); const bmp = await createImageBitmap(await r.blob());
-  const W = 480, H = 252, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), k = Math.max(W / bmp.width, H / bmp.height), w = bmp.width * k, h = bmp.height * k;
-  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h); let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 90000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); } return d;
+  const W = 480, H = vid ? 270 : 252, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), k = (vid ? Math.min : Math.max)(W / bmp.width, H / bmp.height), w = bmp.width * k, h = bmp.height * k; // a video picture is kept whole (16:9), never cropped
+  x.fillStyle = vid ? '#000' : '#fff'; x.fillRect(0, 0, W, H); x.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h); let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 90000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); } return d;
 }
 const ytId = u => { try { const t = new URL(u), h = t.hostname.replace(/^(www|m|music)\./, ''); let v = ''; if (h === 'youtu.be') v = t.pathname.split('/')[1]; else if (h === 'youtube.com') v = t.pathname === '/watch' ? t.searchParams.get('v') : (t.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/?]+)/) || [])[1]; return /^[\w-]{6,15}$/.test(v || '') ? v : ''; } catch (_) { return ''; } };
 const lkFlags = () => { try { const j = JSON.parse(localStorage.getItem('zakerati.lkfetch') || ''); return { t: j.t !== 0, i: j.i !== 0, d: j.d === 1 }; } catch (_) { return { t: true, i: true, d: false }; } }; // what a fetch fills in: title, picture, description (the description is off by default)
@@ -3601,7 +3602,7 @@ async function lkFetch(id) {
     const yt = ytId(url); if (yt && (!j || !j.i)) j = Object.assign({}, j || {}, { i: 'https://i.ytimg.com/vi/' + yt + '/mqdefault.jpg' }); // YouTube pages block the Worker: the picture comes from the video id, the title from oEmbed (Worker)
     if (!j) throw new Error('p'); let th = '';
     const fl = lkFlags();
-    if (fl.i && j && j.i) { try { th = await lkThumb(host + '/pi?u=' + encodeURIComponent(j.i)); } catch (_) {} }
+    if (fl.i && j && j.i) { try { th = await lkThumb(host + '/pi?u=' + encodeURIComponent(j.i), isVid(f.n)); } catch (_) {} }
     const g = find(id); if (!g || g.n.link !== url) return;
     mutate(() => { const n = g.n; if (fl.d && j.d && !n.desc) n.desc = String(j.d).slice(0, 300); if (fl.t && j.t && (!n.text || /^(فرع جديد|خطوة جديدة)$/.test(n.text.trim()))) n.text = String(j.t).slice(0, 120); if (fl.t && j.a) n.lka = String(j.a).slice(0, 80); if (fl.t && j.t) n.lkt = String(j.t).slice(0, 160); if (th) n.lki = th; });
     if (toolOpen === 'link') buildSty(); toast(th ? 'تمت تعبئة البطاقة' : fl.i ? 'جُلبت البيانات (بلا صورة)' : 'تم الجلب');
