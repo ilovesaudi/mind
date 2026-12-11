@@ -252,7 +252,21 @@ public class MainActivity extends Activity {
         head.setPadding(px(18), px(14), px(18), px(14));
         head.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.parseColor("#2B050C"), BG}));
-        head.addView(tv("تطبيق البث الحسيني", 22, TXT, cairoB));
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        titleRow.addView(tv("تطبيق البث الحسيني", 22, TXT, cairoB));
+        String verName = "";
+        try { verName = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Throwable ignored) { }
+        if (!verName.isEmpty()) {
+            TextView ver = tv("v" + verName, 11, GOLD, tjM);
+            ver.setPadding(px(8), px(2), px(8), px(2));
+            ver.setBackground(box(BG, 10, Color.parseColor("#55D4A84B")));
+            LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-2, -2);
+            vlp.setMarginStart(px(8));
+            titleRow.addView(ver, vlp);
+        }
+        head.addView(titleRow);
         subtitle = tv("", 12, GOLD, tjM);
         subtitle.setPadding(0, px(4), 0, 0);
         head.addView(subtitle);
