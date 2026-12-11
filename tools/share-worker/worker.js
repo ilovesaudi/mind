@@ -1,4 +1,5 @@
-/* ذاكرتي: preview cards for shared-map links (Cloudflare Worker, runs on s.qatif.link).
+/* ذاكرتي: one small Cloudflare Worker (s.qatif.link) with two jobs: (1) preview cards for shared-map links, (2) link previews for web cards in nodes (/p and /pi, below).
+   (1) preview cards for shared-map links.
    Messaging apps read a link's preview from the server and never see the part after '#', so the share link is
    https://s.qatif.link/<id>[/<name>]: this Worker reads the share document (public, allowed by the Firestore rules),
    answers with a small page carrying the map's name / description / thumbnail as Open Graph tags, and sends the
@@ -15,9 +16,55 @@ async function load(id) { // → the document's fields, or null (missing, expire
   const j = await r.json(); return j && j.fields ? j.fields : null;
 }
 
+/* ---------- link preview for web cards in nodes: /p?u=<page url> (title, description, image url) and /pi?u=<image url> (the image, with CORS so the app can shrink it) ---------- */
+const ORIGINS = ['https://mind.qatif.link', 'http://localhost:8080'];
+const cors = req => { const o = req.headers.get('Origin') || ''; return ORIGINS.includes(o) ? { 'Access-Control-Allow-Origin': o, 'Vary': 'Origin' } : {}; };
+const json = (req, obj, status = 200, extra = {}) => new Response(JSON.stringify(obj), { status, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }, cors(req), extra) });
+function safeTarget(raw) { // http(s) on the normal ports, to a public-looking host only
+  let t; try { t = new URL(String(raw || '')); } catch (_) { return null; }
+  if (!/^https?:$/.test(t.protocol) || (t.port && t.port !== '80' && t.port !== '443') || t.username || t.password) return null;
+  const h = t.hostname.toLowerCase();
+  if (!h.includes('.') || h.startsWith('[') || /^\d+\.\d+\.\d+\.\d+$/.test(h) || /(^|\.)(localhost|local|internal|lan|home|corp|test|invalid)$/.test(h)) return null;
+  return t;
+}
+const decode = s => String(s || '').replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos|#39);/gi, (m, e) => { const l = e.toLowerCase(); if (l === 'amp') return '&'; if (l === 'lt') return '<'; if (l === 'gt') return '>'; if (l === 'quot') return '"'; if (l === 'apos' || l === '#39') return "'"; const c = l[1] === 'x' ? parseInt(l.slice(2), 16) : parseInt(l.slice(1), 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ''; }).replace(/\s+/g, ' ').trim();
+function readMeta(html, base) { // Open Graph first, then twitter / plain meta, then <title>
+  const meta = {}; const re = /<meta\b[^>]*>/gi; let m;
+  while ((m = re.exec(html))) { const tag = m[0], k = /(?:property|name)\s*=\s*["']([^"']+)["']/i.exec(tag), v = /content\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag); if (k && v && !(k[1].toLowerCase() in meta)) meta[k[1].toLowerCase()] = decode(v[1] != null ? v[1] : v[2]); }
+  const ti = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  const title = (meta['og:title'] || meta['twitter:title'] || (ti ? decode(ti[1]) : '')).slice(0, 200), desc = (meta['og:description'] || meta['twitter:description'] || meta['description'] || '').slice(0, 400);
+  let img = meta['og:image'] || meta['og:image:url'] || meta['twitter:image'] || meta['twitter:image:src'] || ''; if (img) { try { img = new URL(img, base).href; } catch (_) { img = ''; } }
+  return { t: title, d: desc, i: /^https?:\/\//.test(img) ? img : '' };
+}
+async function capped(resp, max) { // the body, read up to `max` bytes
+  const rd = resp.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; if (n >= max) { try { await rd.cancel(); } catch (_) {} break; } }
+  const out = new Uint8Array(Math.min(n, max)); let o = 0; for (const p of parts) { const take = Math.min(p.length, out.length - o); out.set(p.subarray(0, take), o); o += take; if (o >= out.length) break; } return out;
+}
+async function previewRoute(req, u, which) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: Object.assign({ 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Max-Age': '86400' }, cors(req)) });
+  if (!cors(req)['Access-Control-Allow-Origin']) return json(req, { e: 'origin' }, 403);
+  const t = safeTarget(u.searchParams.get('u')); if (!t) return json(req, { e: 'url' }, 400);
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
+  try {
+    const r = await fetch(t.href, { signal: ctl.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ZakeratiPreview/1.0; +https://mind.qatif.link)', 'Accept': which === 'pi' ? 'image/*' : 'text/html,application/xhtml+xml', 'Accept-Language': 'ar,en;q=0.8' }, cf: { cacheTtl: 3600, cacheEverything: true } });
+    if (!r.ok) return json(req, { e: 'status', s: r.status }, 502);
+    const ct = (r.headers.get('content-type') || '').toLowerCase();
+    if (which === 'pi') {
+      if (!/^image\/(jpeg|png|webp|gif|avif)/.test(ct)) return json(req, { e: 'type' }, 415);
+      if (+r.headers.get('content-length') > 6e6) return json(req, { e: 'big' }, 413);
+      const b = await capped(r, 6e6); return new Response(b, { status: 200, headers: Object.assign({ 'Content-Type': ct.split(';')[0], 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }, cors(req)) });
+    }
+    if (!/text\/html|application\/xhtml/.test(ct)) return json(req, { e: 'type' }, 415);
+    const html = new TextDecoder('utf-8').decode(await capped(r, 300000)), base = r.url || t.href, o = readMeta(html, base);
+    return json(req, { t: o.t, d: o.d, i: o.i, h: new URL(base).hostname.replace(/^www\./, '') }, 200, { 'Cache-Control': 'public, max-age=3600' });
+  } catch (e) { return json(req, { e: 'fetch' }, 504); } finally { clearTimeout(timer); }
+}
+
 export default {
   async fetch(req) {
     const u = new URL(req.url), parts = u.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'p' || parts[0] === 'pi') return previewRoute(req, u, parts[0]);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
     // the thumbnail: /i/<id>.jpg
     if (parts[0] === 'i' && parts[1]) {

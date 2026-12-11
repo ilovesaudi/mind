@@ -1,0 +1,32 @@
+const { chromium } = require('playwright'); const path = require('path');
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxAAAAFUlEQVR4nGNQmHCBbMQwqnlUMyEEAPm+LBDvWpQpAAAAAElFTkSuQmCC', 'base64');
+(async () => {
+  const b = await chromium.launch(); const errs = []; const c = await b.newContext({ viewport: { width: 1000, height: 800 } }); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+  await c.route('https://pv.test/**', r => {
+    const u = new URL(r.request().url());
+    if (u.pathname === '/p') return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ t: 'أذان القطيف', d: 'مواقيت الصلاة', i: 'https://x.test/og.png', h: 'adhan.qatif.link' }) });
+    if (u.pathname === '/pi') return r.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: PNG });
+    r.fulfill({ status: 404, body: '' });
+  });
+  await p.addInitScript(() => { try { localStorage.setItem('zakerati.pvhost', 'https://pv.test'); } catch (_) {} });
+  await p.goto('file://' + path.resolve(__dirname, '../src/zakerati.html') + '#edit'); await p.waitForTimeout(1700);
+  await p.addStyleTag({ content: '#hint,#toast{display:none!important}' });
+  const rec = () => p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const t = l.maps[l.current].tree; const f = x => x.text === 'موقع' ? x : (x.children || []).map(f).find(Boolean); const n = f(t); return n ? { text: n.text, desc: n.desc, link: n.link, lm: n.lm, lki: n.lki ? n.lki.length : 0 } : null; });
+  await p.click('#nodes .tn'); await p.keyboard.press('Tab'); await p.keyboard.type('موقع'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  await p.locator('#nodes .tn', { hasText: 'موقع' }).first().click(); await p.click('#bDet'); await p.waitForTimeout(400);
+  await p.click('[data-tool="link"]'); await p.waitForTimeout(250);
+  await p.fill('[data-plink]', 'https://adhan.qatif.link/'); await p.dispatchEvent('[data-plink]', 'change'); await p.waitForTimeout(400);
+  ok(await p.locator('[data-lm]').count() === 3, 'three link forms offered');
+  ok(await p.locator('.tn .lcf, .tn .lci').count() === 0, 'small = no card (the badge only)');
+  await p.click('[data-lm="l"]'); await p.waitForTimeout(1200);
+    let r = await rec(); ok(r && r.lm === 'l' && r.lki > 100 && r.desc === 'مواقيت الصلاة', 'large: preview fetched, picture + description stored');
+  ok(await p.locator('.tn .lci.l img').count() === 1 && await p.locator('.tn .lcf.l').count() === 1, 'large card renders picture on top and a domain chip');
+  await p.click('[data-lm="m"]'); await p.waitForTimeout(300);
+  ok(await p.locator('.tn.has-lcm .lci.m img').count() === 1, 'medium card renders a side thumbnail');
+  await p.click('[data-lm="s"]'); await p.waitForTimeout(300);
+  r = await rec(); ok(r.lm === undefined && await p.locator('.tn .lci').count() === 0, 'back to small clears the card');
+  await p.click('[data-lm="l"]'); await p.waitForTimeout(300); await p.click('[data-lkclr]'); await p.waitForTimeout(300);
+  r = await rec(); ok(r.lki === 0, 'removing the picture works');
+  console.log('errors', errs); ok(!errs.length, 'no page errors'); await b.close(); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
+})();

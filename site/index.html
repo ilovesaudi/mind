@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="71ddc561">
-<meta name="app-built" content="2026-12-08">
-<meta name="app-version" content="100">
+<meta name="app-build" content="a535b81b">
+<meta name="app-built" content="2026-12-10">
+<meta name="app-version" content="101">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -302,6 +302,18 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .bdg svg{width:16px;height:16px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .trow{display:inline-flex;align-items:center;justify-content:center}
 .tn.has-img{flex-direction:column;gap:8px;padding-top:9px}
+.lkh{margin:12px 2px 6px;font:700 12.5px var(--font);color:var(--muted)}.lkseg{display:flex;gap:6px}.lkseg button{flex:1;padding:9px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 13.5px var(--font);cursor:pointer}.lkseg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.lkn{margin:8px 2px 0;font:12.5px/1.6 var(--font);color:var(--muted)}
+.lci{display:block;line-height:0;text-decoration:none;color:inherit}.lci .nimg{width:224px;height:auto;aspect-ratio:480/252;margin:0;border-radius:10px;max-width:none}
+.lbl .lci.l{margin-bottom:8px}.lbl.c .lci.l{margin-inline:auto}
+.lci.m .nimg{width:84px;height:84px;aspect-ratio:1;object-fit:cover;border-radius:10px}.lbl .lci.m{float:inline-start;margin-inline-end:10px;margin-bottom:4px}
+.tn.has-lcm{flex-direction:row;gap:10px;text-align:start;align-items:center}.tn.has-lcm .lcmain{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.tn.has-lcm .lcmain .lcf{align-self:flex-start}
+.lcf{display:inline-flex;align-items:center;gap:5px;max-width:100%;box-sizing:border-box;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.14);color:inherit;font:600 12px/1.4 var(--font);text-decoration:none;direction:ltr;align-self:center;white-space:nowrap}
+.lcf span{overflow:hidden;text-overflow:ellipsis}.lcf svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lcf.l{display:flex;justify-content:space-between;width:100%;border-radius:8px;background:rgba(255,255,255,.4)}
+.lbl .lcf{margin-top:6px;align-self:auto}.lbl.c .lcf{margin-inline:auto}.lbl .lcf.l{margin-top:8px}
+.tn.has-lc{flex-direction:column;gap:5px}.tn.has-lc .trow{justify-content:center}
+.tn.has-lc .bdg[data-badge="link"],.lbl.has-lc .bdg[data-badge="link"]{display:none}
 .nimg{display:block;border-radius:9px;object-fit:cover;max-width:100%;pointer-events:none;-webkit-user-drag:none}
 .lbl .nimg{margin-bottom:8px;margin-inline-end:auto}
 .lbl.c .nimg{margin-inline:auto}
@@ -1435,7 +1447,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -1536,6 +1548,11 @@ const iconsHtml = n => { const hp = PROG.has(n.id), ic = (n.icons || []).filter(
 const BDG = { sub: '<rect x="2" y="2" width="12" height="12" rx="2.6"/><rect x="5" y="5.4" width="6" height="5.4" rx="1.4"/>', maps: '<rect x="2.2" y="2.6" width="7" height="5.6" rx="1.4"/><rect x="6.8" y="8" width="7" height="5.4" rx="1.4"/>', note: '<path d="M4 3h8a1 1 0 0 1 1 1v6.5L9.5 14H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9.5 14v-3a.5.5 0 0 1 .5-.5h3M5.5 6h5M5.5 8.5h3"/>', link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>', img: '<rect x="2" y="3" width="12" height="10" rx="1.6"/><circle cx="6" cy="7" r="1.2"/><path d="m3 12 3.4-3.2 2.4 2.2 1.8-1.6L13 12"/>' };
 const bdg = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${BDG[k]}</svg>`;
 const safeUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u);
+/* the link of a node can show three ways: small (the badge, as always), medium (a horizontal card: a thumbnail beside the title and the site name) or large (a card: the preview picture above the title / description and the site name) */
+const lkMode = n => safeUrl(n.link) && (n.lm === 'm' || n.lm === 'l') ? n.lm : 's';
+const lkHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; } };
+const lkTop = n => lkMode(n) !== 's' && isImg(n.lki) ? `<a class="lci ${lkMode(n)}" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" aria-label="فتح الرابط"><img class="nimg" src="${n.lki}" width="${lkMode(n) === 'l' ? 224 : 84}" height="${lkMode(n) === 'l' ? 118 : 84}" alt="" draggable="false"></a>` : '';
+const lkFoot = n => { const m = lkMode(n); return m === 's' ? '' : `<a class="lcf ${m}" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" title="${esc(n.link)}" aria-label="فتح الرابط"><span>${esc(lkHost(n.link))}</span>${bdg('link')}</a>`; };
 function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(due + 'T00:00:00'), n = Math.round((d - t0) / 864e5);
   if (n < 0) return { text: 'متأخرة', cls: 'late' }; if (n === 0) return { text: 'اليوم', cls: 'soon' }; if (n === 1) return { text: 'غداً', cls: 'soon' }; if (n <= 3) return { text: n + ' أيام', cls: 'soon' };
   return { text: d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }), cls: '' }; }
@@ -1673,7 +1690,7 @@ const txtHtml = n => n.sty && isHex(n.sty.hl) ? `<mark class="hlm" style="--hl:$
 const tSpan = (n, noImg) => (noImg ? '' : miniImg(n, 30)) + iconsHtml(n) + `<span class="t" data-title="${n.id}"${stAttr(n)}>${txtHtml(n)}</span>` + badgesHtml(n, noImg);
 
 function treeNode(n, depth, ci, side, deep) {
-  const hi = bigPic(n), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (dh ? ' has-outl' : ''), n.id, (hi ? imgTag(n) + `<span class="trow">${tSpan(n, true)}</span>` : dh ? `<span class="trow">${tSpan(n)}</span>` : tSpan(n)) + dh);
+  const lt = lkTop(n), lf = lkFoot(n), lm = lkMode(n), hi = bigPic(n) || (lm === 'l' && !!lt), dh = deep ? deepHtml(n) : '', e = part(`tn lv${Math.min(depth, 3)}` + (n.sty && SHAPES[n.sty.sh] ? ' sh-' + n.sty.sh : '') + (n.collapsed ? ' col' : '') + (depth > 0 && n.children.length ? ' has' : '') + (hi ? ' has-img' : '') + (lf ? ' has-lc' : '') + (lm === 'm' && lt ? ' has-lcm' : '') + (dh ? ' has-outl' : ''), n.id, (lm === 'm' && lt ? imgTag(n) + lt + `<span class="lcmain"><span class="trow">${tSpan(n, true)}</span>${lf}</span>` : hi ? imgTag(n) + lt + `<span class="trow">${tSpan(n, true)}</span>` + lf : dh || lf ? `<span class="trow">${tSpan(n)}</span>` + lf : tSpan(n)) + dh);
   { const rv = CO_R.get(n.id); if (rv) { e.style.marginTop = e.style.marginBottom = rv + 'px'; e._mv = rv; } }
   e.style.setProperty('--c', depth === 0 ? 'var(--ink)' : cv(ci)); if (depth > 0) e.style.setProperty('--on-c', onc(ci));
   if (n.sty && SHAPE_SVG[n.sty.sh]) e.insertAdjacentHTML('afterbegin', shapeSvg(n.sty.sh));
@@ -1692,8 +1709,9 @@ const titleEl = r => part('bigtitle', r.id, tSpan(r));
 function lblEl(n, o = {}) {
   const e = colorize(part('lbl' + (o.center ? ' c' : '') + (o.cls ? ' ' + o.cls : ''), n.id, ''), n);
   { const rv = CO_R.get(n.id); if (rv) { e.style.marginTop = e.style.marginBottom = rv + 'px'; e._mv = rv; } }
-  e.innerHTML = imgTag(n) + (o.time && n.time ? `<div class="tw"><span class="pill time sm">${esc(n.time)}</span></div>` : '')
-    + `<div class="ttl">${tSpan(n, true)}</div>` + (o.desc !== false && n.desc ? `<div class="dsc">${esc(n.desc)}</div>` : '') + (o.deep === false ? '' : deepHtml(n));
+  const lf = lkFoot(n); if (lf) e.classList.add('has-lc');
+  e.innerHTML = imgTag(n) + lkTop(n) + (o.time && n.time ? `<div class="tw"><span class="pill time sm">${esc(n.time)}</span></div>` : '')
+    + `<div class="ttl">${tSpan(n, true)}</div>` + (o.desc !== false && n.desc ? `<div class="dsc">${esc(n.desc)}</div>` : '') + lf + (o.deep === false ? '' : deepHtml(n));
   return e;
 }
 function subEl(n, o = {}) {
@@ -3243,6 +3261,23 @@ function swatchesHtml(n) {
     + `<label class="sw custom${hexOn ? ' on' : ''}" aria-label="لون مخصص"><input type="color" value="${isHex(n.color) ? n.color : '#4263EB'}"></label>`;
 }
 const parseColorAttr = c => c === '' ? null : /^\d$/.test(c) ? +c : c.toUpperCase();
+/* link previews (web cards): a small Worker (tools/share-worker) reads the page's title / description / picture; the picture is shrunk here and kept inside the node */
+const pvHost = () => SHARE_HOST || (location.protocol === 'file:' ? (() => { try { return localStorage.getItem('zakerati.pvhost') || ''; } catch (_) { return ''; } })() : '');
+async function lkThumb(url) { // the picture, fetched through the Worker (CORS), cut to 480×252 and stored as a small JPEG
+  const r = await fetch(url); if (!r.ok) throw new Error('img'); const bmp = await createImageBitmap(await r.blob());
+  const W = 480, H = 252, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), k = Math.max(W / bmp.width, H / bmp.height), w = bmp.width * k, h = bmp.height * k;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h); let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 90000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); } return d;
+}
+async function lkFetch(id) {
+  const host = pvHost(), f = find(id); if (!host || !f || !safeUrl(f.n.link)) return; const url = f.n.link; toast('جارٍ جلب معاينة الرابط…');
+  try {
+    const r = await fetch(host + '/p?u=' + encodeURIComponent(url)); if (!r.ok) throw new Error('p'); const j = await r.json(); let th = '';
+    if (j && j.i) { try { th = await lkThumb(host + '/pi?u=' + encodeURIComponent(j.i)); } catch (_) {} }
+    const g = find(id); if (!g || g.n.link !== url) return;
+    mutate(() => { const n = g.n; if (j.d && !n.desc) n.desc = String(j.d).slice(0, 300); if (j.t && (!n.text || /^(فرع جديد|خطوة جديدة)$/.test(n.text.trim()))) n.text = String(j.t).slice(0, 120); if (th) n.lki = th; });
+    if (toolOpen === 'link') buildSty(); toast(th ? 'تمت تعبئة البطاقة' : 'جُلب العنوان والوصف (بلا صورة)');
+  } catch (e) { toast('تعذّر جلب المعاينة. أدخلها يدوياً أو جرّب لاحقاً'); }
+}
 function normLink(v) { v = String(v || '').trim(); if (!v) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; return safeUrl(v) && v.length <= 2000 ? v : null; }
 function openDetails(id, tool) { if (id) select(id); toolOpen = tool || ''; openSty('tools'); } // the old details sheet now lives in the style panel (content tab)
 const EMOJIS = ['✅', '❗', '❓', '💡', '⭐', '🔥', '🎯', '🚀', '📌', '📅', '⏰', '💰', '👤', '👥', '📞', '✉️', '📎', '📝', '📊', '🔒', '🏁', '⚠️', '❤️', '👍', '🎉', '🌱', '🔧', '🏠'];
@@ -3498,7 +3533,10 @@ function toolBody(k, n, isRoot) {
   const has = isImg(n.img);
   if (k === 'note') return `<div class="srow"><textarea class="fsel" data-pnote rows="3" placeholder="اكتب ملاحظة تظهر عند لمس العقدة" style="min-height:72px">${esc(n.note || '')}</textarea></div>
   <div class="srow"><label>لون الورقة</label><div class="sws">${Object.entries(NOTE_COL).map(([k, c]) => `<button type="button" class="sw${(n.nc || 'y') === k ? ' on' : ''}" data-nc="${k}" style="--c:${c}" aria-label="لون الملاحظة"></button>`).join('')}</div></div>`;
-  if (k === 'link') return `<div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${safeUrl(n.link) ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>`;
+  if (k === 'link') { const lm = lkMode(n), ok = safeUrl(n.link), pv = !!pvHost();
+    return `<div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${ok ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>`
+      + (ok ? `<div class="lkh">شكل الرابط في العقدة</div><div class="lkseg">${[['s', 'صغير'], ['m', 'وسط'], ['l', 'كبير']].map(([v, t]) => `<button type="button" data-lm="${v}" class="${lm === v ? 'on' : ''}">${t}</button>`).join('')}</div>`
+        + (lm !== 's' ? `<div class="srow">${pv ? `<button type="button" class="cact" data-lkfetch>${isImg(n.lki) ? 'تحديث المعاينة' : 'جلب المعاينة'}</button>` : ''}${isImg(n.lki) ? '<button type="button" class="cact" data-lkclr>إزالة الصورة</button>' : ''}</div><div class="lkn">${pv ? 'تُجلب الصورة والعنوان والوصف من الموقع، وتبقى قابلة للتعديل.' : 'الصورة تأخذها من صورة العقدة (أداة «صورة»)، والعنوان من نص العقدة، والوصف من أداة «وصف». ويُملأ هذا تلقائياً حين يُربط خادم المعاينة.'}</div>` : '') : ''); }
   if (k === 'img') return `<div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
   if (k === 'date') return `<div class="srow"><label>العنوان</label><input class="fsel" data-ptitle type="text" value="${esc(n.text)}" autocomplete="off"></div>`
   + `<div class="sgrp">حقول التاريخ والوقت</div><div class="sdesc" style="padding-bottom:4px">تُدرَج داخل عنوان العقدة مع كلامك، في مكان المؤشر.</div><div class="srow"><label>طريقة الإدراج</label>${seg([['', 'حيّ (يتجدد)'], ['f', 'ثابت (يُختم الآن)']], fldMode, 'data-fmode')}</div>
@@ -3623,6 +3661,9 @@ function bindSty() {
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
     if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
+    if ((b = q('[data-lm]'))) { const v = b.dataset.lm; upd(n => { if (v === 's') delete n.lm; else n.lm = v; }); buildSty(); const n = node(); if (n && v !== 's' && !n.lki && pvHost()) lkFetch(n.id); return; }
+    if (q('[data-lkfetch]')) { const n = node(); if (n) lkFetch(n.id); return; }
+    if (q('[data-lkclr]')) { upd(n => { delete n.lki; }); buildSty(); return; }
     if ((b = q('[data-fmode]'))) { fldMode = b.dataset.fmode; buildSty(); return; }
     if ((b = q('[data-fin]'))) { let c = b.dataset.fin; const now = new Date(); if (fldMode === 'f') c = c === 'now' ? 't:' + p2(now.getHours()) + ':' + p2(now.getMinutes()) : 'd:' + isoOf(now) + c.slice(5); insertField(c); return; }
     if ((b = q('[data-fin2]'))) { const k = b.dataset.fin2, dd = (($('[data-fdate]') || {}).value || isoOf(new Date())), tt = ($('[data-ftime]') || {}).value || ''; if (k === 't') { if (!/^\d{2}:\d{2}/.test(tt)) { toast('اختر الوقت أولاً'); return; } insertField('t:' + tt.slice(0, 5)); } else if (k === 'in') insertField('in:' + dd); else insertField('d:' + dd + k.slice(1)); return; }
@@ -3712,7 +3753,7 @@ function bindSty() {
     if (t.matches('[data-pbst]') && n) { const v = oneLine(t.value).slice(0, 24); if (v.trim()) { n.bst = v; if (!STCOL[n.bsc]) n.bsc = (stampOf(n) || { c: 'r' }).c; } else { delete n.bst; delete n.bsc; } save(); render(); return; }
     if (t.matches('[data-pco]') && n) { const v = oneLine(t.value).slice(0, 160); if (v.trim()) n.co = v; else { delete n.co; delete n.cc; delete n.cp; } save(); render(); return; }
     if (t.matches('[data-pemo]') && n) { const v = Array.from(t.value.trim()).slice(0, 6).join(''); if (v) n.emoji = v; else delete n.emoji; save(); render(); return; }
-    if (t.matches('[data-plink]') && n) { const v = normLink(t.value); if (v) n.link = v; else if (!t.value.trim()) delete n.link; save(); render(); return; }
+    if (t.matches('[data-plink]') && n) { const v = normLink(t.value), old = n.link; if (v) n.link = v; else if (!t.value.trim()) { delete n.link; delete n.lm; delete n.lki; } if (v && v !== old) delete n.lki; save(); render(); if (!!safeUrl(old) !== !!safeUrl(n.link)) buildSty(); if (v && v !== old && lkMode(n) !== 's' && pvHost()) lkFetch(n.id); return; }
     if (!t.matches('[data-fz]')) return;
     if (!stySnap) stySnap = snapshot(); const v = +t.value, k = t.dataset.fz, m = state.tree.mst = state.tree.mst || {};
     if (k === 'g') { if (v === 100) delete m.fg; else m.fg = v; } else { m.fl = (m.fl || [100, 100, 100, 100]).slice(); m.fl[+k] = v; if (m.fl.every(x => x === 100)) delete m.fl; }
@@ -4186,7 +4227,7 @@ function cleanNode(n, d, ctx) {
   const o = { id, text: String(n.text == null ? '' : n.text).slice(0, 500), time: String(n.time == null ? '' : n.time).slice(0, 80), desc: String(n.desc == null ? '' : n.desc).slice(0, 2000), children: [] };
   if (Number.isInteger(n.color) && n.color >= 0 && n.color <= 5) o.color = n.color; else if (isHex(n.color)) o.color = n.color.toUpperCase();
   if (typeof n.note === 'string' && n.note.trim()) o.note = n.note.slice(0, 5000);
-  if (safeUrl(n.link) && n.link.length <= 2000) o.link = n.link;
+  if (safeUrl(n.link) && n.link.length <= 2000) { o.link = n.link; if (n.lm === 'm' || n.lm === 'l') o.lm = n.lm; if (isImg(n.lki) && n.lki.length <= 150000) o.lki = n.lki; }
   if (typeof n.emoji === 'string' && n.emoji.trim()) o.emoji = Array.from(n.emoji.trim()).slice(0, 6).join('');
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
@@ -5103,7 +5144,7 @@ const shPwGet = id => { try { return localStorage.getItem(shPwKey(id)) || ''; } 
 const shPwSet = (id, v) => { try { v ? localStorage.setItem(shPwKey(id), v) : localStorage.removeItem(shPwKey(id)); } catch (_) {} };
 function shBody(m) { // what the viewer receives: the map, minus whatever the owner chose to hide
   const o = m.sh, tree = clone(m.id === lib.current ? state.tree : m.tree);
-  walk(tree, n => { if (o.hn) { delete n.note; delete n.desc; delete n.nc; } if (o.hl) { delete n.link; delete n.ml; } if (o.hi) { delete n.img; delete n.iw; delete n.ih; } });
+  walk(tree, n => { if (o.hn) { delete n.note; delete n.desc; delete n.nc; } if (o.hl) { delete n.link; delete n.lm; delete n.lki; delete n.ml; } if (o.hi) { delete n.img; delete n.iw; delete n.ih; } });
   return JSON.stringify({ title: m.title, template: m.template, palette: m.id === lib.current ? state.palette : (m.palette || 'default'), tree }, compactReplacer);
 }
 const shThC = {}; // the last thumbnail made for each link (kept in memory only)
