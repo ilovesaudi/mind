@@ -35,6 +35,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.ScrollView;
+import android.webkit.WebView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -57,6 +58,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import org.json.JSONArray;
@@ -81,7 +83,8 @@ public class MainActivity extends Activity {
     static final String DEFAULT_REGIONS =
             "القطيف\nسيهات\nصفوى\nالعوامية\nتاروت\nالجش\nأم الحمام\nالدمام\nالخبر\nالأحساء\nأخرى";
 
-    final ExecutorService pool = Executors.newFixedThreadPool(3);
+    final ThreadPoolExecutor pool = (ThreadPoolExecutor) Executors.newFixedThreadPool(4);
+    int progDone, progTotal;
     final Handler handler = new Handler(Looper.getMainLooper());
     final List<Channel> channels = new ArrayList<>();
     final List<String> regions = new ArrayList<>();
@@ -134,7 +137,7 @@ public class MainActivity extends Activity {
         int state = CHECKING;
         String err = "", title = "", url = "";
         Bitmap thumb;
-        int token;
+        volatile int token;
         Channel(String s) { src = s; }
         String label() { return name.isEmpty() ? src : name; }
     }
@@ -401,6 +404,7 @@ public class MainActivity extends Activity {
             for (Channel c : vis) if (c.state == LIVE) live++;
             String t = "البث المباشر الآن · " + live + " من " + vis.size();
             if (!filterRegion.equals("*")) t += " · " + regionTitle(filterRegion);
+            if (progDone < progTotal) t += " · ⏳ " + progDone + "/" + progTotal;
             subtitle.setText(t);
         }
     }
@@ -426,6 +430,7 @@ public class MainActivity extends Activity {
         ref.setPadding(px(14), px(9), px(14), px(9));
         ref.setBackground(box(RED, 12, 0));
         ref.setOnClickListener(v -> refreshAll(false));
+        ref.setOnLongClickListener(v -> { resetChecks(); return true; });
         opt.addView(ref);
         box.addView(opt);
 
@@ -1020,6 +1025,12 @@ public class MainActivity extends Activity {
             scheduleAuto();
         });
         panel.addView(optRow("تحديث تلقائي", "أثناء فتح التطبيق", autoSeg.view), new LinearLayout.LayoutParams(-1, -2));
+        TextView resetBtn = tv("إعادة", 13, GOLD, tjB);
+        resetBtn.setPadding(px(16), px(8), px(16), px(8));
+        resetBtn.setBackground(box(BG, 10, GOLD));
+        resetBtn.setOnClickListener(v -> resetChecks());
+        panel.addView(optRow("مسح الذاكرة وإعادة الفحص", "إن علّق الفحص أو ظهرت نتائج قديمة (ضغطة مطوّلة على «تحديث» تفعل الشيء نفسه)", resetBtn),
+                new LinearLayout.LayoutParams(-1, -2));
         Seg prevSeg = new Seg(new String[]{"إيقاف", "المثبّتة ★", "2", "4"},
                 previewMax == 0 ? 0 : (previewPinnedOnly ? 1 : (previewMax == 2 ? 2 : 3)), i -> {
             previewPinnedOnly = i == 1;
@@ -1558,9 +1569,34 @@ public class MainActivity extends Activity {
     }
 
     void refreshAll(boolean soft) {
-        if (!soft) for (Channel c : channels) { c.state = CHECKING; c.token++; }
+        pool.getQueue().clear();                       // ألغِ ما لم يبدأ من تحديث سابق
+        progDone = 0;
+        progTotal = channels.size();
+        for (Channel c : channels) {
+            c.token++;
+            if (c.state != LIVE && c.state != NONE) c.state = CHECKING;   // نُبقي آخر حالة معروفة
+        }
         render();
         for (Channel c : new ArrayList<>(channels)) startCheck(c, soft);
+    }
+
+    /** مسح الذاكرة المؤقتة وإعادة فحص كل شيء من الصفر (القنوات والإعدادات تبقى). */
+    void resetChecks() {
+        pool.getQueue().clear();
+        for (Channel c : channels) {
+            c.token++;
+            c.state = CHECKING;
+            c.thumb = null; c.url = ""; c.title = ""; c.err = "";
+        }
+        noEmbed.clear();
+        for (String k : new ArrayList<>(previews.keySet())) destroyPreview(k);
+        try { WebView w = new WebView(this); w.clearCache(true); w.destroy(); } catch (Throwable ignored) { }
+        progDone = 0;
+        progTotal = channels.size();
+        save();
+        render();
+        for (Channel c : new ArrayList<>(channels)) startCheck(c, false);
+        Toast.makeText(this, "تم مسح الذاكرة المؤقتة وإعادة الفحص", Toast.LENGTH_SHORT).show();
     }
 
     void check(Channel c) {
@@ -1572,12 +1608,19 @@ public class MainActivity extends Activity {
     void startCheck(final Channel c, final boolean soft) {
         final int my = ++c.token;
         final String src = c.src, resolved = c.resolved;
+        final boolean wasLive = c.state == LIVE;
         pool.execute(() -> {
+            if (c.token != my) return;                 // طلب قديم ألغاه تحديث أحدث
             Result res = null;
             Bitmap bmp = null;
             String err = null;
             try {
                 res = lookup(src, resolved);
+                if (!res.live && wasLive) {            // كانت مباشرة: نتأكد مرة ثانية قبل أن نغيّر حالتها
+                    Thread.sleep(1500);
+                    if (c.token != my) return;
+                    res = lookup(src, resolved);
+                }
                 if (res.live) {
                     try {
                         byte[] raw = fetchBytes(res.thumb);
@@ -1594,8 +1637,9 @@ public class MainActivity extends Activity {
             final String fe = err;
             runOnUiThread(() -> {
                 if (c.token != my || !channels.contains(c)) return;
+                progDone++;
                 if (fe != null) {
-                    if (soft && c.state != CHECKING && c.state != ERROR) return; // نُبقي آخر حالة معروفة
+                    if (soft && c.state != CHECKING && c.state != ERROR) { updateSubtitle(); return; } // نُبقي آخر حالة معروفة
                     c.state = ERROR;
                     c.err = fe;
                 } else {
@@ -1675,8 +1719,8 @@ public class MainActivity extends Activity {
 
     static byte[] fetchBytes(String url) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(25000);
+        c.setConnectTimeout(8000);
+        c.setReadTimeout(12000);
         c.setRequestProperty("User-Agent", UA);
         c.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
         c.setRequestProperty("Cookie", "CONSENT=YES+1; SOCS=CAI");
@@ -1777,8 +1821,9 @@ public class MainActivity extends Activity {
             }
         }
         String page = null, url = "";
+        final long t0 = System.currentTimeMillis();
         Pattern canon = Pattern.compile("<link rel=\"canonical\" href=\"([^\"]+)\"");
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 6 && System.currentTimeMillis() - t0 < 25000; i++) {
             page = new String(fetchBytes(livePage(target)), StandardCharsets.UTF_8);
             Matcher m = canon.matcher(page);
             url = m.find() ? unescapeHtml(m.group(1)) : "";

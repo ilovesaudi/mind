@@ -161,6 +161,7 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
     <div class="row" style="margin-top:12px">
       <button class="chip" id="importBtn">⬆ استيراد ملف</button>
       <button class="chip" id="exportBtn">⬇ تصدير ملف</button>
+      <button class="chip" id="resetBtn">🧹 مسح الذاكرة وإعادة الفحص</button>
       <input type="file" id="file" accept=".json,application/json,text/plain,*/*" hidden>
     </div>
     <div class="card" style="margin-top:14px">
@@ -250,6 +251,7 @@ function dialog(html, buttons) {
 /* ---------- الفحص ---------- */
 let queue = [], running = 0;
 const prog = { done: 0, total: 0 };
+let bust = false;   // تجاوز ذاكرة الخادم المؤقتة بعد «المسح»
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function check(c, soft) {
   const my = ++c.token;
@@ -268,11 +270,16 @@ async function doCheck(c, my, soft, retried) {
   if (c.token !== my || !channels.includes(c)) return;   // طلب قديم ألغاه تحديث أحدث
   let data = null, err = null;
   try {
-    const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) +
-      "&resolved=" + encodeURIComponent(c.resolved || "") + (retried ? "&_=" + Date.now() : ""));
-    data = await r.json();
-    if (!r.ok) { err = data.error || ("HTTP " + r.status); data = null; }
-  } catch (e) { err = "تعذر الاتصال"; }
+    // مهلة للطلب: الطلب العالق لا يجوز أن يحجز خانة في الطابور إلى الأبد
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), window.FETCH_TIMEOUT_MS || 25000);
+    try {
+      const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) +
+        "&resolved=" + encodeURIComponent(c.resolved || "") + (retried || bust ? "&_=" + Date.now() : ""), { signal: ac.signal });
+      data = await r.json();
+      if (!r.ok) { err = data.error || ("HTTP " + r.status); data = null; }
+    } finally { clearTimeout(timer); }
+  } catch (e) { err = e && e.name === "AbortError" ? "انتهت مهلة الفحص" : "تعذر الاتصال"; }
   if (c.token !== my || !channels.includes(c)) return;
   // قناة كانت مباشرة وقيل الآن «لا بث»: نتأكد مرة ثانية قبل أن نغيّر حالتها
   if (!err && data && !data.live && c.state === "live" && !retried) {
@@ -301,6 +308,15 @@ function refreshAll(soft) {
   render();
   channels.forEach((c) => { const my = c.token; queue.push(() => doCheck(c, my, soft, false)); });
   pump();
+}
+function resetAll() {
+  queue.length = 0;
+  channels.forEach((c) => { c.token++; c.state = "checking"; c.url = c.title = c.thumb = c.vid = ""; c.err = ""; c.busy = false; });
+  noEmbed.clear(); LS.set("noembed", []);
+  bust = true; setTimeout(() => { bust = false; }, 120000);
+  save(); render();
+  refreshAll(false);
+  toast("تم مسح الذاكرة المؤقتة وإعادة الفحص");
 }
 let autoH = null;
 function schedule() {
@@ -455,6 +471,7 @@ $("exportBtn").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 };
 $("importBtn").onclick = () => $("file").click();
+$("resetBtn").onclick = resetAll;
 $("file").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   const text = await f.text();
