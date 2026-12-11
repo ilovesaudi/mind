@@ -263,10 +263,13 @@ function check(c, soft) {
   render();
   queue.push(() => doCheck(c, my, soft, false)); pump();
 }
+let lastStart = 0;
 function pump() {
-  while (running < 5 && queue.length) {
+  while (running < 2 && queue.length) {
     const job = queue.shift(); running++;
-    job().finally(() => { running--; pump(); });
+    const wait = Math.max(0, lastStart + (window.START_GAP_MS || 400) - Date.now());
+    lastStart = Date.now() + wait;
+    sleep(wait).then(job).finally(() => { running--; pump(); });
   }
 }
 async function doCheck(c, my, soft, retried) {
@@ -290,6 +293,13 @@ async function doCheck(c, my, soft, retried) {
     await sleep(1500);
     return doCheck(c, my, soft, true);
   }
+  if (err && /طلبات كثيرة|HTTP 429/.test(err) && (c.retryN || 0) < 3) {
+    c.retryN = (c.retryN || 0) + 1;
+    setTimeout(() => { if (c.token === my && channels.includes(c)) { queue.push(() => doCheck(c, my, soft, false)); pump(); } },
+      (window.RETRY_MS || 12000) + Math.random() * 5000);
+    render();
+    return;
+  }
   c.busy = false; prog.done++;
   if (err) {
     prog.errors++;
@@ -308,7 +318,7 @@ function refreshAll(soft) {
   queue.length = 0;                                       // ألغِ ما لم يبدأ من تحديث سابق
   prog.done = 0; prog.total = channels.length; prog.errors = 0;
   channels.forEach((c) => {
-    c.token++; c.busy = true;
+    c.token++; c.busy = true; c.retryN = 0;
     if (c.state !== "live" && c.state !== "none") c.state = "checking";   // نُبقي آخر حالة معروفة
   });
   render();
