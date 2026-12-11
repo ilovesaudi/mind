@@ -14,12 +14,12 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxA
   ok(await p.locator('.wcard .wci.yt').count() === 6 || await p.locator('.wcard .wci.yt').count() > 0, 'YouTube cards show the play button');
   ok(await p.locator('.wcc', { hasText: 'تلجرام' }).count() >= 1 && await p.locator('.wcc', { hasText: 'واتساب' }).count() >= 1, 'source chips (Telegram / WhatsApp)');
   await p.screenshot({ path: process.env.SHOT || '/tmp/wc1.png' });
-  await p.click('[data-wk="t"]'); await p.waitForTimeout(500); ok(await p.locator('.wcard.wt').count() === 24, 'tab style switches'); await p.screenshot({ path: '/tmp/wc2.png' });
-  await p.click('[data-wn="3"]'); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/wc3.png' });
-  await p.click('[data-wk="g"]'); await p.waitForTimeout(500); ok(await p.locator('.wcard.wg').count() === 24, 'glass style'); await p.click('[data-wb="a"]'); await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/wc4.png' });
-  await p.click('[data-wk="h"]'); await p.waitForTimeout(500); ok(await p.locator('.wcard.wh .wav').count() === 24, 'header + round picture style'); await p.click('[data-wb="b"]'); await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/wc5.png' });
-  ok(await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current].tree.mst; return m && m.wk === 'h' && m.wb === 'b' && m.wn === 3; }), 'style, paper and columns are saved');
-  await p.click('[data-wk="c"]'); await p.click('[data-wb=""]'); await p.waitForTimeout(300);
+  await p.selectOption('[data-ws="wk"]', 't'); await p.waitForTimeout(500); ok(await p.locator('.wcard.wt').count() === 24, 'tab style switches'); await p.screenshot({ path: '/tmp/wc2.png' });
+  await p.selectOption('[data-ws="wn"]', '9'); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/wc3.png' });
+  await p.selectOption('[data-ws="wk"]', 'g'); await p.waitForTimeout(500); ok(await p.locator('.wcard.wg').count() === 24, 'glass style'); await p.selectOption('[data-ws="wb"]', 'a'); await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/wc4.png' });
+  await p.selectOption('[data-ws="wk"]', 'h'); await p.waitForTimeout(500); ok(await p.locator('.wcard.wh .wav').count() === 24, 'header + round picture style'); await p.selectOption('[data-ws="wb"]', 'b'); await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/wc5.png' });
+  ok(await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current].tree.mst; return m && m.wk === 'h' && m.wb === 'b' && m.wn === 9; }), 'style, paper and columns are saved');
+  await p.selectOption('[data-ws="wk"]', 'c'); await p.selectOption('[data-ws="wb"]', ''); await p.waitForTimeout(300);
   // a map from the A4 template: links sit under headings; switching to web cards keeps every link
   await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; m.template = 'page'; delete m.tree.mst;
     m.tree = { id: 'root', text: 'عنوان', children: [{ id: 'h1', text: 'قسم أول', children: [{ id: 'a1', text: 'رابط ١', link: 'https://example.com/1' }, { id: 'a2', text: 'رابط ٢', link: 'https://t.me/x', children: [{ id: 'a2n', text: 'ملاحظة فرعية' }, { id: 'a2l', text: 'رابط داخلي', link: 'https://youtu.be/q' }] }, { id: 'a3', text: 'نص بلا رابط' }] }, { id: 'h2', text: 'قسم ثان', children: [{ id: 'b1', text: 'رابط ٣', link: 'https://wa.me/1' }] }, { id: 'h3', text: 'عقدة مفردة' }] };
