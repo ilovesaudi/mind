@@ -18,16 +18,18 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxAAAAFUlEQVR
   await p.locator('#nodes .tn', { hasText: 'موقع' }).first().click(); await p.click('#bDet'); await p.waitForTimeout(400);
   await p.click('[data-tool="link"]'); await p.waitForTimeout(250);
   await p.fill('[data-plink]', 'https://adhan.qatif.link/'); await p.dispatchEvent('[data-plink]', 'change'); await p.waitForTimeout(400);
-  ok(await p.locator('[data-lm]').count() === 4, 'four link forms offered (small, compact, medium, large)');
+  ok(await p.locator('[data-lkt]').count() === 3 && await p.locator('[data-lm]').count() === 0, 'three link types offered; a plain link has no card options');
+  await p.click('[data-lkt="w"]'); await p.waitForTimeout(1000); ok(await p.locator('[data-lm]').count() === 3, 'site card offers three sizes');
+  await p.click('[data-lkt="p"]'); await p.waitForTimeout(300);
   ok(await p.locator('.tn .lcf, .tn .lci').count() === 0, 'small = no card (the badge only)');
-  await p.click('[data-lm="l"]'); await p.waitForTimeout(1200);
+  await p.click('[data-lkt="w"]'); await p.waitForTimeout(400); await p.click('[data-lm="l"]'); await p.waitForTimeout(1200);
     let r = await rec(); ok(r && r.lm === 'l' && r.lki > 100 && !r.desc, 'large: picture stored, description is off by default');
   ok(await p.locator('.tn .lci.l img').count() === 1 && await p.locator('.tn .lcf.l').count() === 1, 'large card renders picture on top and a domain chip');
   await p.click('[data-lm="m"]'); await p.waitForTimeout(300);
   ok(await p.locator('.tn.has-lcm .lci.m img').count() === 1, 'medium card renders a side thumbnail');
-  await p.click('[data-lm="s"]'); await p.waitForTimeout(300);
+  await p.click('[data-lkt="p"]'); await p.waitForTimeout(300);
   r = await rec(); ok(r.lm === undefined && await p.locator('.tn .lci').count() === 0, 'back to small clears the card');
-  await p.click('[data-lm="l"]'); await p.waitForTimeout(300); await p.click('[data-lkclr]'); await p.waitForTimeout(300);
+  await p.click('[data-lkt="w"]'); await p.waitForTimeout(500); await p.click('[data-lm="l"]'); await p.waitForTimeout(300); await p.click('[data-lkclr]'); await p.waitForTimeout(300);
   r = await rec(); ok(r.lki === 0, 'removing the picture works');
   // compact size, copy + open buttons, no direct open on a tap, move the link by dragging
   await p.click('[data-lm="x"]'); await p.waitForTimeout(1300);
@@ -53,11 +55,11 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxAAAAFUlEQVR
   ok(await p.locator('.tn.has-lc.wd-i').count() >= 1 && await p.locator('.tn.wd-i .trow:visible').count() === 0, 'picture only hides the node title on a map card');
   await p.click('[data-wdn=""]'); await p.waitForTimeout(250);
   // YouTube: the Worker page fetch fails, the thumbnail still comes from the video id
-  await p.locator('#nodes .tn', { hasText: 'هدف' }).first().click(); await p.click('#bDet'); await p.waitForTimeout(300); await p.click('[data-tool="link"]').catch(() => {}); await p.waitForTimeout(200);
-  await p.fill('[data-plink]', 'https://youtu.be/abc123XYZ_-?si=1'); await p.dispatchEvent('[data-plink]', 'change'); await p.waitForTimeout(300); await p.click('[data-lm="m"]'); await p.waitForTimeout(1200);
+  await p.locator('#nodes .tn', { hasText: 'هدف' }).first().locator('.t').first().click(); await p.click('#bDet'); await p.waitForTimeout(300); await p.click('[data-tool="link"]').catch(() => {}); await p.waitForTimeout(200);
+  await p.fill('[data-plink]', 'https://youtu.be/abc123XYZ_-?si=1'); await p.dispatchEvent('[data-plink]', 'change'); await p.waitForTimeout(300); await p.click('[data-lkt="v"]'); await p.waitForTimeout(1200);
   const yt = await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const t = l.maps[l.current].tree; let r = null; (function w(n) { if (n.text === 'هدف') r = !!n.lki; (n.children || []).forEach(w); })(t); return r; }); ok(yt === true, 'YouTube link still gets a thumbnail when the page fetch fails');
   // font size row + «move the link» button (tap the target node)
-  await p.locator('#nodes .tn', { hasText: 'هدف' }).first().click(); await p.click('#bDet'); await p.waitForTimeout(300); await p.click('[data-tool="link"]').catch(() => {}); await p.waitForTimeout(200);
+  await p.locator('#nodes .tn', { hasText: 'هدف' }).first().locator('.t').first().click(); await p.click('#bDet'); await p.waitForTimeout(300); await p.click('[data-tool="link"]').catch(() => {}); await p.waitForTimeout(200);
   const fsz = () => p.locator('#nodes .tn', { hasText: 'هدف' }).first().locator('.lcf').evaluate(e => parseFloat(getComputedStyle(e).fontSize));
   const f0 = await fsz(); await p.click('[data-lf="l"]'); await p.waitForTimeout(250); const f1 = await fsz(); await p.click('[data-lf="s"]'); await p.waitForTimeout(250); const f2 = await fsz();
   ok(f1 > f0 && f2 < f0, 'card font size: small < normal < large (' + [f2, f0, f1].map(v => v.toFixed(1)).join(' / ') + ')');

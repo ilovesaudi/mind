@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="b10cf720">
+<meta name="app-build" content="75cc52d5">
 <meta name="app-built" content="2026-12-11">
-<meta name="app-version" content="116">
+<meta name="app-version" content="117">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -366,7 +366,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .tn.has-img{flex-direction:column;gap:8px;padding-top:9px}
 .lkh{margin:12px 2px 6px;font:700 12.5px var(--font);color:var(--muted)}.lkseg{display:flex;gap:6px}.lkseg button{flex:1;padding:9px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 13.5px var(--font);cursor:pointer}.lkseg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .lkn{margin:8px 2px 0;font:12.5px/1.6 var(--font);color:var(--muted)}
-.lci{display:block;line-height:0;text-decoration:none;color:inherit}.lci .nimg{width:224px;height:auto;aspect-ratio:480/252;margin:0;border-radius:10px;max-width:none}
+.lci{display:block;line-height:0;text-decoration:none;color:inherit}.lci{max-width:100%}.lci .nimg{width:224px;max-width:100%;height:auto;aspect-ratio:480/252;object-fit:cover;margin:0;border-radius:10px}
 .lbl .lci.l{margin-bottom:8px}.lbl.c .lci.l{margin-inline:auto}
 .lci.m .nimg{width:84px;height:84px;aspect-ratio:1;object-fit:cover;border-radius:10px}.lbl .lci.m{float:inline-start;margin-inline-end:10px;margin-bottom:4px}
 .tn.has-lcm{flex-direction:row;gap:10px;text-align:start;align-items:center}.tn.has-lcm .lcmain{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.tn.has-lcm .lcmain .lcf{align-self:flex-start}
@@ -374,12 +374,17 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .lcf .lch{overflow:hidden;text-overflow:ellipsis}.lkb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-2px -4px -2px 0;border-radius:50%;color:inherit;cursor:pointer;flex:none}.lkb:hover{background:rgba(0,0,0,.1)}.lcf a.lkb{text-decoration:none}
 .lci.yt{position:relative}.lci.yt::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:18px;margin:-9px 0 0 -13px;border-radius:6px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/10px no-repeat}
 .lci.yt.x::after{width:20px;height:14px;margin:-7px 0 0 -10px;border-radius:5px;background-size:8px}.lci.yt.l::after{width:46px;height:32px;margin:-16px 0 0 -23px;border-radius:10px;background-size:16px}
-.lci.yt.l::before{content:'YouTube';position:absolute;right:10px;bottom:6px;z-index:1;color:#fff;font:700 12px/1 var(--font);text-shadow:0 1px 3px rgba(0,0,0,.6);direction:ltr}
+.lci.yt.ytn.l::before{content:'YouTube';position:absolute;right:10px;bottom:6px;z-index:1;color:#fff;font:700 12px/1 var(--font);text-shadow:0 1px 3px rgba(0,0,0,.6);direction:ltr}
 .lcy{display:flex;align-items:center;gap:6px;margin-bottom:6px;font:600 13px/1.4 var(--font);color:inherit}.lcy i{flex:none;width:18px;height:18px;border-radius:5px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/9px no-repeat}.lcy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbl.has-lc .dsc{font-size:calc(15px*var(--fz,1)*var(--lfz,1))}.tn.has-lc .dsc,.lbl.has-lc .dsc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .lci.x .nimg{width:50px;height:50px;aspect-ratio:1;object-fit:cover;border-radius:8px}.lbl .lci.x{float:inline-start;margin-inline-end:8px;margin-bottom:2px}.lkghost{position:fixed;left:0;top:0;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--accent);color:#fff;font:700 13px var(--font);box-shadow:var(--shadow);direction:ltr;pointer-events:none}.lkghost svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}.lcf svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lcf.l{display:flex;justify-content:space-between;width:100%;border-radius:8px;background:rgba(255,255,255,.4)}
 .lbl .lcf{margin-top:6px;align-self:auto}.lbl.c .lcf{margin-inline:auto}.lbl .lcf.l{margin-top:8px}
+.lkt{display:flex;gap:6px;margin:10px 0 4px}.lkt button{flex:1;border:0;border-radius:12px;background:var(--chip,rgba(127,127,127,.14));color:inherit;font:700 13px/1.25 var(--font);padding:8px 3px;cursor:pointer}.lkt button small{display:block;font:500 10.5px var(--font);opacity:.7;margin-top:2px}.lkt button.on{background:var(--accent);color:#fff}.lkt button.on small{opacity:.85}
+.wcard .wcbs[hidden]{display:none}.wcard .wcch{font:600 11px var(--font);color:#6b7385;margin-top:-2px}.wcard.m-i .wcch{display:none}
+#vpl{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px}#vpl .vbox{width:min(94vw,880px);background:#14171f;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#vpl .vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff;font:600 13px var(--font)}#vpl .vbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vpl .vbar button,#vpl .vbar a{border:0;border-radius:9px;background:#2b303d;color:#fff;font:600 12.5px var(--font);padding:7px 11px;text-decoration:none;cursor:pointer}
+#vpl .vfr{position:relative;aspect-ratio:16/9;background:#000}#vpl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pgt.wdi{opacity:0}.tn.wd-t .lcf .lch,.tn.wd-i .lcf .lch,.lbl.wd-t .lcf .lch,.lbl.wd-i .lcf .lch{display:none}
 .tn.wd-t .dsc,.tn.wd-i .dsc,.lbl.wd-t .dsc,.lbl.wd-i .dsc,.tn.wd-i .trow,.lbl.wd-i .ttl{display:none}
 .tn.has-lc{flex-direction:column;gap:5px}.tn.has-lc .trow{justify-content:center}
@@ -1528,7 +1533,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.wd, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, n.lf, n.lka, n.lkt, n.lts, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.wd, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, n.lf, n.lka, n.lkt, n.lts, n.lt, n.vc, n.vh, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -1631,6 +1636,10 @@ const bdg = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${BDG[k]}</svg>`;
 const safeUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u);
 /* the link of a node can show three ways: small (the badge, as always), medium (a horizontal card: a thumbnail beside the title and the site name) or large (a card: the preview picture above the title / description and the site name) */
 const lkMode = n => safeUrl(n.link) && (n.lm === 'x' || n.lm === 'm' || n.lm === 'l') ? n.lm : 's';
+/* link kinds: p = plain link (badge only), w = site card (page title/picture/description), v = video (picture with a play button) */
+const lkKind = n => lkMode(n) === 's' ? 'p' : n.lt === 'v' || n.lt === 'w' ? n.lt : (ytId(n.link) ? 'v' : 'w');
+const isVid = n => !!safeUrl(n.link) && (lkKind(n) === 'v' || (lkKind(n) === 'p' && !!ytId(n.link)));
+const vHas = (n, k) => !(typeof n.vh === 'string' && n.vh.includes(k)); // what a video card shows: t title, c channel, b buttons
 const lkHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; } };
 /* QR code (byte mode, versions 1-10, level L) → an SVG path in module units */
 /* QR code (byte mode, versions 1-10, error level L): returns an SVG path in module units, or null when the text is too long */
@@ -1669,12 +1678,13 @@ function qrPath(text) {
 const MKC = ['#fde047', '#86efac', '#f9a8d4', '#93c5fd', '#fdba74', '#c4b5fd', '#fca5a5', '#d1d5db', '#5eead4', '#bef264']; // highlighter colours: the text-highlight swatches in the style panel
 const LKCOPY = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.5A1.3 1.3 0 0 0 9.2 2.2H3.8A1.3 1.3 0 0 0 2.5 3.5v5.4a1.3 1.3 0 0 0 1.3 1.3"/></svg>';
 const LKREF = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5v3h-3"/></svg>';
-const lkBtns = n => (pvHost() ? `<span class="lkb" data-badge="lkref" role="button" aria-label="تحديث المعاينة" title="تحديث المعاينة">${LKREF}</span>` : '') + `<span class="lkb" data-badge="lkcopy" role="button" aria-label="نسخ الرابط" title="نسخ الرابط">${LKCOPY}</span><a class="lkb" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="فتح الرابط" title="فتح الرابط">${bdg('link')}</a>`;
-const lkTop = n => { const m = lkMode(n); if (m === 's' || !isImg(n.lki)) return ''; const yt = !!ytId(n.link);
-  return (yt && m === 'l' && n.lka ? `<span class="lcy" data-lkdrag="1"><i></i><span>${esc(n.lka)}</span></span>` : '') + `<span class="lci ${m}${yt ? ' yt' : ''}" data-lkdrag="1"><img class="nimg" src="${n.lki}" width="${m === 'l' ? 224 : m === 'x' ? 50 : 84}" height="${m === 'l' ? 118 : m === 'x' ? 50 : 84}" alt="" draggable="false"></span>`; };
+const LKPLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z"/></svg>';
+const lkBtns = n => (isVid(n) ? `<span class="lkb" data-badge="vplayb" role="button" aria-label="تشغيل الفيديو" title="تشغيل الفيديو">${LKPLAY}</span>` : '') + (pvHost() ? `<span class="lkb" data-badge="lkref" role="button" aria-label="تحديث المعاينة" title="تحديث المعاينة">${LKREF}</span>` : '') + `<span class="lkb" data-badge="lkcopy" role="button" aria-label="نسخ الرابط" title="نسخ الرابط">${LKCOPY}</span><a class="lkb" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="فتح الرابط" title="فتح الرابط">${bdg('link')}</a>`;
+const lkTop = n => { const m = lkMode(n); if (m === 's' || !isImg(n.lki)) return ''; const yt = lkKind(n) === 'v', ytn = !!ytId(n.link);
+  return (yt && m === 'l' && n.lka && vHas(n, 'c') ? `<span class="lcy" data-lkdrag="1"><i></i><span>${esc(n.lka)}</span></span>` : '') + `<span class="lci ${m}${yt ? ' yt' : ''}${yt && ytn ? ' ytn' : ''}" data-lkdrag="1"${yt ? ' data-badge="vplay"' : ''}><img class="nimg" src="${n.lki}" width="${m === 'l' ? 224 : m === 'x' ? 50 : 84}" height="${m === 'l' ? 118 : m === 'x' ? 50 : 84}" alt="" draggable="false"></span>`; };
 const lkTitle = n => n.lkt && n.lts !== 'n' && safeUrl(n.link) ? n.lkt : ''; // the fetched page/video title shown on cards (the node's own text when none or when the user prefers it)
 const lkFz = n => ({ s: .9, l: 1.25 }[n.lf] || 1);
-const lkFoot = n => { const m = lkMode(n); return m === 's' ? '' : `<span class="lcf ${m}" data-lkdrag="1" style="--lfz:${lkFz(n)}" title="${esc(n.link)}"><span class="lch">${esc(lkHost(n.link))}</span>${lkBtns(n)}</span>`; };
+const lkFoot = n => { const m = lkMode(n); if (m === 's' || (lkKind(n) === 'v' && !vHas(n, 'b'))) return ''; return `<span class="lcf ${m}" data-lkdrag="1" style="--lfz:${lkFz(n)}" title="${esc(n.link)}"><span class="lch">${esc(lkKind(n) === 'v' && m !== 'l' && n.lka && vHas(n, 'c') ? n.lka : lkHost(n.link))}</span>${lkBtns(n)}</span>`; };
 function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(due + 'T00:00:00'), n = Math.round((d - t0) / 864e5);
   if (n < 0) return { text: 'متأخرة', cls: 'late' }; if (n === 0) return { text: 'اليوم', cls: 'soon' }; if (n === 1) return { text: 'غداً', cls: 'soon' }; if (n <= 3) return { text: n + ' أيام', cls: 'soon' };
   return { text: d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }), cls: '' }; }
@@ -2955,7 +2965,7 @@ function layoutPage() {
     if (ds) ds.style.setProperty('--lfz', lkFz(n));
     const lk = ln && mode === 's' ? mk('pgl', n.id, `<a data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1" title="${esc(n.link)}">${bdg('link')}<span>${esc(lkHost(n.link))}</span></a>`, tw) : null;
     const SZ = { x: { r: 2, hh: 52, th: 40, q: 44 }, m: { r: 3, hh: 70, th: 54, q: 56 }, l: { r: 4, hh: 106, th: 88, q: 76 } }[mode] || null;
-    const cr = card ? mk('pgcard ' + mode, n.id, `<div class="pgcin" data-lkdrag="1" title="${esc(n.link)}">${isImg(n.lki) ? `<span class="pgcty${ytId(n.link) ? ' yt' : ''}"><img class="pgct" src="${n.lki}" style="width:${SZ.th}px;height:${SZ.th}px" alt="" draggable="false"></span>` : ''}${card && wcMode(n) === 'i' ? '' : `<span class="pgcm"><b>${esc(lkTitle(n) && lkTitle(n) !== n.text ? lkTitle(n) : ytId(n.link) && n.lka ? n.lka : lkHost(n.link))}</b>${mode === 'x' || wcMode(n) !== 'f' ? '' : `<i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i>`}</span>`}<span class="pgcq">${qrSvg(n.link, SZ.q)}</span><span class="pgbt">${lkBtns(n)}</span></div>`, cw) : null;
+    const cr = card ? mk('pgcard ' + mode, n.id, `<div class="pgcin" data-lkdrag="1" title="${esc(n.link)}">${isImg(n.lki) ? `<span class="pgcty${isVid(n) ? ' yt' : ''}"${isVid(n) ? ' data-badge="vplay"' : ''}><img class="pgct" src="${n.lki}" style="width:${SZ.th}px;height:${SZ.th}px" alt="" draggable="false"></span>` : ''}${card && wcMode(n) === 'i' ? '' : `<span class="pgcm"><b>${esc(lkTitle(n) && lkTitle(n) !== n.text ? lkTitle(n) : isVid(n) && n.lka ? n.lka : lkHost(n.link))}</b>${lkKind(n) === 'v' && n.lka && vHas(n, 'c') && mode !== 'x' ? `<i>${esc(n.lka)}</i>` : mode === 'x' || wcMode(n) !== 'f' ? '' : `<i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i>`}</span>`}<span class="pgcq">${qrSvg(n.link, SZ.q)}</span><span class="pgbt">${lkBtns(n)}</span></div>`, cw) : null;
     if (cr) { cr._ph = SZ.r; cr._hh = SZ.hh; cr.style.setProperty('--lfz', lkFz(n)); }
     if (lk) lk.style.setProperty('--lfz', lkFz(n));
     const im = pic ? mk('pgi2', n.id, `<img class="nimg" src="${pic.src}" width="${pw}" height="${ph}" alt="" draggable="false">`) : null;
@@ -3000,7 +3010,7 @@ function layoutPage() {
 /* ---------- web cards: each first-level node is a link card on A4 sheets, the root node is the page title ---------- */
 const wcSrc = u => { const h = lkHost(u).toLowerCase(); if (ytId(u) || /(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(h)) return { k: 'yt', c: '#e62117', t: 'يوتيوب' }; if (/(^|\.)(t\.me|telegram\.(me|org))$/.test(h)) return { k: 'tg', c: '#229ed9', t: 'تلجرام' }; if (/(^|\.)(wa\.me|whatsapp\.com)$/.test(h)) return { k: 'wa', c: '#25a85a', t: 'واتساب' }; return { k: 'web', c: '#697386', t: 'موقع' }; };
 const WC_PAPER = { a: '#e6ecfa', b: '#8d86b8', c: '#f6efe3', d: '#dfe3ea' }, WC_GRID = { 6: [2, 3], 9: [3, 3], 12: [3, 4], 16: [4, 4], 20: [4, 5] };
-const wcStyle = () => ['t', 'g', 'h', 'p'].includes(mst().wk) ? mst().wk : 'c', wcPaper = () => WC_PAPER[mst().wb] || '#ffffff', wcCount = () => WC_GRID[mst().wn] ? +mst().wn : 0, wcMode = n => ['f', 't', 'i'].includes(n && n.wd) ? n.wd : (['t', 'i'].includes(mst().wd) ? mst().wd : 'f'), wcFrame = () => ['c', 'b'].includes(mst().wf) ? mst().wf : '';
+const wcStyle = () => ['t', 'g', 'h', 'p'].includes(mst().wk) ? mst().wk : 'c', wcPaper = () => WC_PAPER[mst().wb] || '#ffffff', wcCount = () => WC_GRID[mst().wn] ? +mst().wn : 0, wcMode = n => { let m = n && lkKind(n) === 'v' ? (vHas(n, 't') ? 't' : 'i') : ['f', 't', 'i'].includes(n && n.wd) ? n.wd : (['t', 'i'].includes(mst().wd) ? mst().wd : 'f'); if (m === 'i' && !(n && (isImg(n.lki) || isImg(n.img)))) m = 't'; return m; }, wcFrame = () => ['c', 'b'].includes(mst().wf) ? mst().wf : '';
 const LKOPEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3H3.5v9.5H13v-3M9.5 3H13v3.5M13 3L7.5 8.5"/></svg>';
 function layoutWebCards() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), cnt = wcCount(), G = WC_GRID[cnt], cols = G ? G[0] : 2, nrow = G ? G[1] : 0, sty = wcStyle(), fr = wcFrame(), pv = !!pvHost(), W = PGM.W, H = PGM.H, M = 34, GX = 14, GY = 14, late = [];
@@ -3020,13 +3030,13 @@ function layoutWebCards() {
     cn++;
     let md = wcMode(k); if (md === 'f' && (sty === 'p' || cnt >= 16)) md = 't'; // dense sheets and the picture grid keep the title only
     const ln = safeUrl(k.link), src = ln ? wcSrc(k.link) : null, pic = isImg(k.lki) ? k.lki : isImg(k.img) ? k.img : '', ph = Math.round(cw * (sty === 'p' || md === 'i' ? .5625 : sty === 'g' ? .38 : .4));
-    const th = pic ? `<span class="wci${src && src.k === 'yt' ? ' yt' : ''}"${nrow ? '' : ` style="height:${ph}px"`}><img class="nimg" src="${pic}" alt="" draggable="false"></span>` : ln ? `<span class="wci ph"${nrow ? '' : ` style="height:${Math.round(ph * (md === 'i' ? 1 : .55))}px"`}>${esc(lkHost(k.link))}</span>` : '';
+    const vd = isVid(k), th = pic ? `<span class="wci${vd ? ' yt' : ''}"${vd ? ' data-badge="vplay"' : ''}${nrow ? '' : ` style="height:${ph}px"`}><img class="nimg" src="${pic}" alt="" draggable="false"></span>` : ln ? `<span class="wci ph"${nrow ? '' : ` style="height:${Math.round(ph * (md === 'i' ? 1 : .55))}px"`}>${esc(lkHost(k.link))}</span>` : '';
     const subs = en.subs, more = subs.length - 4;
     const ds = k.desc ? `<span class="wcd">${esc(k.desc)}</span>` : '', sb = subs.length ? `<span class="wcs">${subs.slice(0, 4).map(s => `<span>${esc(s.text || '')}</span>`).join('')}${more > 0 ? `<span class="m">+${more}</span>` : ''}</span>` : '';
-    const ft = ln ? `<span class="wcf"><span class="wcbs"><a class="wcb" data-badge="link" href="${esc(k.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1" title="فتح في المتصفح أو التطبيق" aria-label="فتح الرابط">${LKOPEN}</a><span class="wcb" data-badge="lkcopy" role="button" title="نسخ الرابط" aria-label="نسخ الرابط">${LKCOPY}</span>${pv ? `<span class="wcb" data-badge="lkref" role="button" title="تحديث المعاينة" aria-label="تحديث المعاينة">${LKREF}</span>` : ''}</span><span class="wch" data-lkdrag="1">${esc(lkHost(k.link))}</span></span>` : '';
-    const chip = src ? `<span class="wcc" style="background:${src.c}">${src.t}</span>` : '', bodyHtml = `${chip}<span class="wct">${lkTitle(k) ? esc(lkTitle(k)) : tSpan(k, true)}</span>${ds}${sb}${ft}`;
+    const ft = ln ? `<span class="wcf"><span class="wcbs"${lkKind(k) === 'v' && !vHas(k, 'b') ? ' hidden' : ''}>${vd ? `<span class="wcb" data-badge="vplayb" role="button" title="تشغيل الفيديو" aria-label="تشغيل الفيديو">${LKPLAY}</span>` : ''}<a class="wcb" data-badge="link" href="${esc(k.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1" title="فتح في المتصفح أو التطبيق" aria-label="فتح الرابط">${LKOPEN}</a><span class="wcb" data-badge="lkcopy" role="button" title="نسخ الرابط" aria-label="نسخ الرابط">${LKCOPY}</span>${pv ? `<span class="wcb" data-badge="lkref" role="button" title="تحديث المعاينة" aria-label="تحديث المعاينة">${LKREF}</span>` : ''}</span><span class="wch" data-lkdrag="1">${esc(lkHost(k.link))}</span></span>` : '';
+    const chip = src ? `<span class="wcc" style="background:${src.c}">${src.t}</span>` : '', bodyHtml = `${chip}<span class="wct">${lkTitle(k) ? esc(lkTitle(k)) : tSpan(k, true)}</span>${lkKind(k) === 'v' && k.lka && vHas(k, 'c') ? `<span class="wcch">${esc(k.lka)}</span>` : ''}${ds}${sb}${ft}`;
     let inner;
-    if (sty === 'h') { const av = pic ? `<img class="nimg" src="${pic}" alt="" draggable="false">` : ln ? `<b>${esc((lkHost(k.link)[0] || '#').toUpperCase())}</b>` : ''; inner = `<span class="wch0"><span class="wcn">${pgDig(i + 1)}</span><span class="wav${src && src.k === 'yt' && pic ? ' yt' : ''}">${av}</span></span><span class="wcb2 c">${bodyHtml}</span>`; }
+    if (sty === 'h') { const av = pic ? `<img class="nimg" src="${pic}" alt="" draggable="false">` : ln ? `<b>${esc((lkHost(k.link)[0] || '#').toUpperCase())}</b>` : ''; inner = `<span class="wch0"><span class="wcn">${pgDig(i + 1)}</span><span class="wav${vd && pic ? ' yt' : ''}"${vd && pic ? ' data-badge="vplay"' : ''}>${av}</span></span><span class="wcb2 c">${bodyHtml}</span>`; }
     else inner = `<span class="wcn">${pgDig(i + 1)}</span>${th}<span class="wcb2">${bodyHtml}</span>`;
     const e = part(`pgp wcard w${sty} m-${md} c${cols}${nrow ? ' fx' : ''}${nrow && cnt >= 16 ? ' kx' : ''}${fr ? ' f' + fr : ''}`, k.id, `<span class="wcin">${inner}</span>`);
     e.style.setProperty('--pc', pgCol(ci)); e._pw = cw; all.push(e); return e;
@@ -3887,11 +3897,17 @@ function toolBody(k, n, isRoot) {
   const has = isImg(n.img);
   if (k === 'note') return `<div class="srow"><textarea class="fsel" data-pnote rows="3" placeholder="اكتب ملاحظة تظهر عند لمس العقدة" style="min-height:72px">${esc(n.note || '')}</textarea></div>
   <div class="srow"><label>لون الورقة</label><div class="sws">${Object.entries(NOTE_COL).map(([k, c]) => `<button type="button" class="sw${(n.nc || 'y') === k ? ' on' : ''}" data-nc="${k}" style="--c:${c}" aria-label="لون الملاحظة"></button>`).join('')}</div></div>`;
-  if (k === 'link') { const lm = lkMode(n), ok = safeUrl(n.link), pv = !!pvHost();
-    return `<div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${ok ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>`
-      + (ok ? `<div class="lkh">شكل الرابط في العقدة</div><div class="lkseg">${[['s', 'صغير'], ['x', 'مدمج'], ['m', 'وسط'], ['l', 'كبير']].map(([v, t]) => `<button type="button" data-lm="${v}" class="${lm === v ? 'on' : ''}">${t}</button>`).join('')}</div>`
-        + (`<div class="lkh">حجم خط البطاقة</div><div class="lkseg">${[['s', 'صغير'], ['', 'عادي'], ['l', 'كبير']].map(([v, t]) => `<button type="button" data-lf="${v}" class="${(n.lf || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>`) + `<div class="lkh">عنوان البطاقة</div><div class="lkseg">${[['', 'عنوان الرابط'], ['n', 'عنوان العقدة']].map(([v, t]) => `<button type="button" data-lts="${v}" class="${(n.lts || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` + (true ? `<div class="lkh">ما يُعرض في البطاقة</div><div class="lkseg">${[['', 'حسب الصفحة'], ['f', 'كامل'], ['t', 'صورة وعنوان'], ['i', 'صورة فقط']].map(([v, t]) => `<button type="button" data-wdn="${v}" class="${(n.wd || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : '') + `<div class="srow"><button type="button" class="cact" data-lkmove>نقل الرابط إلى عقدة أخرى</button></div>`
-        + (true ? `<div class="srow">${pv ? `<button type="button" class="cact" data-lkfetch>${isImg(n.lki) ? 'تحديث المعاينة' : 'جلب المعاينة'}</button>` : ''}${isImg(n.lki) ? '<button type="button" class="cact" data-lkclr>إزالة الصورة</button>' : ''}</div>${pv ? `<div class="lkh">ما يُجلب من الموقع</div><div class="lkseg">${[['t', 'العنوان'], ['i', 'الصورة'], ['d', 'الوصف']].map(([v, t]) => `<button type="button" data-lkf="${v}" class="${lkFlags()[v] ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}<div class="lkn">${pv ? 'تُجلب البيانات المحددة أعلاه من الموقع، وتبقى قابلة للتعديل.' : 'الصورة تأخذها من صورة العقدة (أداة «صورة»)، والعنوان من نص العقدة، والوصف من أداة «وصف». ويُملأ هذا تلقائياً حين يُربط خادم المعاينة.'}</div>` : '') : ''); }
+  if (k === 'link') { const lm = lkMode(n), ok = safeUrl(n.link), pv = !!pvHost(), kd = lkKind(n), sg = (a, f, v) => `<div class="lkseg">${a.map(([x, t]) => `<button type="button" ${f}="${x}" class="${v === x ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    const head = `<div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${ok ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>`;
+    if (!ok) return head;
+    const tabs = `<div class="lkt">${[['p', 'رابط', 'شارة فقط'], ['w', 'بطاقة موقع', 'صورة ووصف'], ['v', 'فيديو', 'يوتيوب وغيره']].map(([x, t, d]) => `<button type="button" data-lkt="${x}" class="${kd === x ? 'on' : ''}">${t}<small>${d}</small></button>`).join('')}</div>`;
+    const size = `<div class="lkh">الحجم</div>${sg([['x', 'صغير'], ['m', 'وسط'], ['l', 'كبير']], 'data-lm', lm)}`, fz = `<div class="lkh">حجم الخط</div>${sg([['s', 'صغير'], ['', 'عادي'], ['l', 'كبير']], 'data-lf', n.lf || '')}`, ttl = `<div class="lkh">عنوان البطاقة</div>${sg([['', kd === 'v' ? 'عنوان الفيديو' : 'عنوان الرابط'], ['n', 'عنوان العقدة']], 'data-lts', n.lts || '')}`;
+    const mv = `<div class="srow"><button type="button" class="cact" data-lkmove>نقل الرابط إلى عقدة أخرى</button><button type="button" class="cact" data-lkcp>نسخ الرابط</button></div>`;
+    const fe = `<div class="srow">${pv ? `<button type="button" class="cact" data-lkfetch>${isImg(n.lki) ? 'تحديث المعاينة' : 'جلب المعاينة'}</button>` : ''}${isImg(n.lki) ? '<button type="button" class="cact" data-lkclr>إزالة الصورة</button>' : ''}</div>`;
+    const fl = pv ? `<div class="lkh">ما يُجلب من الموقع</div><div class="lkseg">${[['t', 'العنوان'], ['i', 'الصورة'], ['d', 'الوصف']].map(([v, t]) => `<button type="button" data-lkf="${v}" class="${lkFlags()[v] ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
+    if (kd === 'p') return head + tabs + mv + `<div class="lkn">شارة صغيرة على العقدة تفتح الرابط. بلا جلب ولا بطاقة.</div>`;
+    if (kd === 'w') return head + tabs + `<div class="lkh">ما يُعرض في البطاقة</div>${sg([['', 'حسب الصفحة'], ['f', 'كامل'], ['t', 'صورة وعنوان'], ['i', 'صورة فقط']], 'data-wdn', n.wd || '')}` + ttl + size + fz + fe + fl + mv + `<div class="lkn">${pv ? 'تُجلب البيانات المحددة أعلاه من الموقع، وتبقى قابلة للتعديل.' : 'الصورة من أداة «صورة»، والوصف من أداة «وصف». وتُملأ تلقائياً حين يُربط خادم المعاينة.'}</div>`;
+    return head + tabs + `<div class="lkh">عند النقر على الفيديو</div>${sg([['', 'تشغيل داخل التطبيق'], ['e', 'فتح خارجي']], 'data-vc', n.vc === 'e' ? 'e' : '')}` + ttl + size + `<div class="lkh">يظهر مع الصورة</div><div class="lkseg">${[['t', 'العنوان'], ['c', 'اسم القناة'], ['b', 'الأزرار']].map(([x, t]) => `<button type="button" data-vh="${x}" class="${vHas(n, x) ? 'on' : ''}">${t}</button>`).join('')}</div>` + fz + fe + fl + mv; }
   if (k === 'img') return (has && state.template === 'page' ? `<div class="lkh">مكان الصورة في الورقة A4</div><div class="lkseg">${[['s', 'بجانب العنوان'], ['w', 'عريضة تحته']].map(([v, t]) => `<button type="button" data-pm="${v}" class="${(n.pm === 'w' ? 'w' : 's') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : '') + `<div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
   if (k === 'date') return `<div class="srow"><label>العنوان</label><input class="fsel" data-ptitle type="text" value="${esc(n.text)}" autocomplete="off"></div>`
   + `<div class="sgrp">حقول التاريخ والوقت</div><div class="sdesc" style="padding-bottom:4px">تُدرَج داخل عنوان العقدة مع كلامك، في مكان المؤشر.</div><div class="srow"><label>طريقة الإدراج</label>${seg([['', 'حيّ (يتجدد)'], ['f', 'ثابت (يُختم الآن)']], fldMode, 'data-fmode')}</div>
@@ -4022,6 +4038,10 @@ function bindSty() {
     if ((b = q('[data-lf]'))) { const v = b.dataset.lf; upd(n => { if (v) n.lf = v; else delete n.lf; }); buildSty(); return; }
     if (q('[data-lkmove]')) { const n0 = node(); if (n0) startLinkMove(n0.id); return; }
     if ((b = q('[data-lm]'))) { const v = b.dataset.lm; upd(n => { if (v === 's') delete n.lm; else n.lm = v; }); buildSty(); const n = node(); if (n && v !== 's' && !n.lki && pvHost()) lkFetch(n.id); return; }
+    if ((b = q('[data-lkt]'))) { const v = b.dataset.lkt; upd(n => { if (v === 'p') { delete n.lm; return; } n.lt = v; if (!n.lm) n.lm = 'm'; }); buildSty(); const n = node(); if (n && v !== 'p' && !n.lki && pvHost()) lkFetch(n.id); return; }
+    if ((b = q('[data-vc]'))) { const v = b.dataset.vc; upd(n => { if (v === 'e') n.vc = 'e'; else delete n.vc; }); buildSty(); return; }
+    if ((b = q('[data-vh]'))) { const v = b.dataset.vh; upd(n => { const h = typeof n.vh === 'string' ? n.vh : ''; const nh = h.includes(v) ? h.replace(v, '') : h + v; if (nh) n.vh = nh; else delete n.vh; }); buildSty(); return; }
+    if (q('[data-lkcp]')) { const n0 = node(); if (n0) copyLink(n0.id); return; }
     if (q('[data-lkfetch]')) { const n = node(); if (n) lkFetch(n.id); return; }
     if (q('[data-lkclr]')) { upd(n => { delete n.lki; }); buildSty(); return; }
     if ((b = q('[data-fmode]'))) { fldMode = b.dataset.fmode; buildSty(); return; }
@@ -4114,7 +4134,7 @@ function bindSty() {
     if (t.matches('[data-pbst]') && n) { const v = oneLine(t.value).slice(0, 24); if (v.trim()) { n.bst = v; if (!STCOL[n.bsc]) n.bsc = (stampOf(n) || { c: 'r' }).c; } else { delete n.bst; delete n.bsc; } save(); render(); return; }
     if (t.matches('[data-pco]') && n) { const v = oneLine(t.value).slice(0, 160); if (v.trim()) n.co = v; else { delete n.co; delete n.cc; delete n.cp; } save(); render(); return; }
     if (t.matches('[data-pemo]') && n) { const v = Array.from(t.value.trim()).slice(0, 6).join(''); if (v) n.emoji = v; else delete n.emoji; save(); render(); return; }
-    if (t.matches('[data-plink]') && n) { const v = normLink(t.value), old = n.link; if (v) n.link = v; else if (!t.value.trim()) { delete n.link; delete n.lm; delete n.lki; } if (v && v !== old) delete n.lki; save(); render(); if (!!safeUrl(old) !== !!safeUrl(n.link)) buildSty(); if (v && v !== old && lkMode(n) !== 's' && pvHost()) lkFetch(n.id); return; }
+    if (t.matches('[data-plink]') && n) { const v = normLink(t.value), old = n.link; if (v) n.link = v; else if (!t.value.trim()) { delete n.link; delete n.lm; delete n.lki; } if (v && v !== old) delete n.lki; if (v && !safeUrl(old) && ytId(v) && lkMode(n) === 's') { n.lt = 'v'; n.lm = 'm'; } save(); render(); if (!!safeUrl(old) !== !!safeUrl(n.link)) buildSty(); if (v && v !== old && lkMode(n) !== 's' && pvHost()) lkFetch(n.id); return; }
     if (!t.matches('[data-fz]')) return;
     if (!stySnap) stySnap = snapshot(); const v = +t.value, k = t.dataset.fz, m = state.tree.mst = state.tree.mst || {};
     if (k === 'g') { if (v === 100) delete m.fg; else m.fg = v; } else { m.fl = (m.fl || [100, 100, 100, 100]).slice(); m.fl[+k] = v; if (m.fl.every(x => x === 100)) delete m.fl; }
@@ -4414,9 +4434,20 @@ let LKMOVE = null; // «نقل الرابط»: the next tap on a node receives t
 function startLinkMove(id) { LKMOVE = id; closeSheets(); toast('المس العقدة التي تريد نقل الرابط إليها'); }
 function moveLink(fromId, toId) { // the link (with its card size and picture) goes to another node; a link already there is replaced
   const a = find(fromId), b = find(toId); if (!a || !b || a === b) return; const had = !!b.n.link;
-  mutate(() => { const s = a.n, t = b.n; t.link = s.link; if (s.lm) t.lm = s.lm; else delete t.lm; if (s.lki) t.lki = s.lki; else delete t.lki; for (const k of ['lf', 'wd', 'lka', 'lkt', 'lts']) { if (s[k]) t[k] = s[k]; else delete t[k]; delete s[k]; } delete s.link; delete s.lm; delete s.lki; });
+  mutate(() => { const s = a.n, t = b.n; t.link = s.link; if (s.lm) t.lm = s.lm; else delete t.lm; if (s.lki) t.lki = s.lki; else delete t.lki; for (const k of ['lf', 'wd', 'lka', 'lkt', 'lts', 'lt', 'vc', 'vh']) { if (s[k]) t[k] = s[k]; else delete t[k]; delete s[k]; } delete s.link; delete s.lm; delete s.lki; });
   select(toId); buzz([10, 30, 10]); toast(had ? 'نُقل الرابط واستُبدل رابط العقدة' : 'نُقل الرابط إلى العقدة');
 }
+let vplEl = null;
+function closeVideo() { if (vplEl) { vplEl.remove(); vplEl = null; } }
+function playVideo(id) { // «تشغيل داخل التطبيق»: an embedded player over the map; videos that cannot be embedded open outside
+  const f = find(id); if (!f || !safeUrl(f.n.link)) return; const n = f.n, y = ytId(n.link);
+  if (!y || n.vc === 'e') { window.open(n.link, '_blank', 'noopener,noreferrer'); return; }
+  closeVideo(); const d = document.createElement('div'); d.id = 'vpl'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'تشغيل الفيديو');
+  d.innerHTML = `<div class="vbox"><div class="vbar"><button type="button" data-vx="x" aria-label="إغلاق">✕</button><span>${esc(lkTitle(n) || n.text || '')}</span><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" data-vx="o">فتح خارجي</a><button type="button" data-vx="c">نسخ</button></div><div class="vfr"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(y)}?autoplay=1&rel=0&playsinline=1" title="video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`;
+  d.addEventListener('click', e => { const b = e.target.closest('[data-vx]'); if (e.target === d || (b && b.dataset.vx === 'x')) closeVideo(); else if (b && b.dataset.vx === 'c') copyLink(id); else if (b && b.dataset.vx === 'o') closeVideo(); });
+  document.body.append(d); vplEl = d;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && vplEl) { e.stopPropagation(); closeVideo(); } }, true);
 async function copyLink(id) {
   const f = find(id); if (!f || !safeUrl(f.n.link)) return; const u = f.n.link;
   try { await navigator.clipboard.writeText(u); } catch (_) { const t = document.createElement('textarea'); t.value = u; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (__) {} t.remove(); }
@@ -4578,6 +4609,8 @@ function handleTap(t) {
   if (state.template === 'faq') { if (t.id === '__faqall') { if (faqSel) { faqSel = ''; render(); } return; } if (t.id && faqTabs.has(t.id) && faqSel !== t.id) { faqSel = t.id; render(); } }
   if (t.badge === 'lkcopy' && t.id) { copyLink(t.id); return; }
   if (t.badge === 'lkref' && t.id) { lkFetch(t.id); return; }
+  if (t.badge === 'vplayb' && t.id && !LKMOVE) { playVideo(t.id); return; }
+  if (t.badge === 'vplay' && t.id && !LKMOVE && (viewing || state.sel === t.id)) { playVideo(t.id); return; } // the picture plays once the node is selected (the first tap only selects it)
   if (viewing) { if (t.tg) toggleCollapse(t.tg); else if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); } else if (t.id) select(t.id); else select(null); return; }
   if (relPlace === 'a' || relPlace === 'b') { const r = relsOf().find(x => x.id === state.selRel), w = relPlace; if (r && t.id && t.id !== (w === 'a' ? r.b : r.a)) { r[w] = t.id; delete r.m; if (r.an) { delete r.an[w]; if (!r.an.a && !r.an.b) delete r.an; } save(); } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
   if (relPlace) { const r = relsOf().find(x => x.id === state.selRel), A = r && visBounds(r.a), B = r && visBounds(r.b); if (r && A && B) { const vr = vp.getBoundingClientRect(), wx = (t.sx - vr.left - view.x) / view.k, wy = (t.sy - vr.top - view.y) / view.k, sm = relGeom(A, B, relsOf().indexOf(r), null, r.an).sm; r.m = { x: Math.round(wx - sm.x), y: Math.round(wy - sm.y) }; } cancelRel(); $('#rpop').hidden = false; syncPop(); drawRels(); return; }
@@ -4619,7 +4652,7 @@ function cleanNode(n, d, ctx) {
   const o = { id, text: String(n.text == null ? '' : n.text).slice(0, 500), time: String(n.time == null ? '' : n.time).slice(0, 80), desc: String(n.desc == null ? '' : n.desc).slice(0, 2000), children: [] };
   if (Number.isInteger(n.color) && n.color >= 0 && n.color <= 5) o.color = n.color; else if (isHex(n.color)) o.color = n.color.toUpperCase();
   if (typeof n.note === 'string' && n.note.trim()) o.note = n.note.slice(0, 5000);
-  if (safeUrl(n.link) && n.link.length <= 2000) { o.link = n.link; if (n.lm === 'x' || n.lm === 'm' || n.lm === 'l') o.lm = n.lm; if (n.lf === 's' || n.lf === 'l') o.lf = n.lf; if (n.wd === 'f' || n.wd === 't' || n.wd === 'i') o.wd = n.wd; if (typeof n.lka === 'string' && n.lka.trim()) o.lka = n.lka.trim().slice(0, 80); if (typeof n.lkt === 'string' && n.lkt.trim()) o.lkt = n.lkt.trim().slice(0, 160); if (n.lts === 'n') o.lts = 'n'; if (isImg(n.lki) && n.lki.length <= 150000) o.lki = n.lki; }
+  if (safeUrl(n.link) && n.link.length <= 2000) { o.link = n.link; if (n.lm === 'x' || n.lm === 'm' || n.lm === 'l') o.lm = n.lm; if (n.lf === 's' || n.lf === 'l') o.lf = n.lf; if (n.wd === 'f' || n.wd === 't' || n.wd === 'i') o.wd = n.wd; if (typeof n.lka === 'string' && n.lka.trim()) o.lka = n.lka.trim().slice(0, 80); if (typeof n.lkt === 'string' && n.lkt.trim()) o.lkt = n.lkt.trim().slice(0, 160); if (n.lts === 'n') o.lts = 'n'; if (n.lt === 'v' || n.lt === 'w') o.lt = n.lt; if (n.vc === 'e') o.vc = 'e'; if (typeof n.vh === 'string' && /^[tcb]{1,3}$/.test(n.vh)) o.vh = n.vh; if (isImg(n.lki) && n.lki.length <= 150000) o.lki = n.lki; }
   if (typeof n.emoji === 'string' && n.emoji.trim()) o.emoji = Array.from(n.emoji.trim()).slice(0, 6).join('');
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
@@ -5591,7 +5624,7 @@ const shPwGet = id => { try { return localStorage.getItem(shPwKey(id)) || ''; } 
 const shPwSet = (id, v) => { try { v ? localStorage.setItem(shPwKey(id), v) : localStorage.removeItem(shPwKey(id)); } catch (_) {} };
 function shBody(m) { // what the viewer receives: the map, minus whatever the owner chose to hide
   const o = m.sh, tree = clone(m.id === lib.current ? state.tree : m.tree);
-  walk(tree, n => { if (o.hn) { delete n.note; delete n.desc; delete n.nc; } if (o.hl) { delete n.link; delete n.lm; delete n.lki; delete n.lkt; delete n.lts; delete n.ml; } if (o.hi) { delete n.img; delete n.iw; delete n.ih; } });
+  walk(tree, n => { if (o.hn) { delete n.note; delete n.desc; delete n.nc; } if (o.hl) { delete n.link; delete n.lm; delete n.lki; delete n.lkt; delete n.lts; delete n.lt; delete n.vc; delete n.vh; delete n.ml; } if (o.hi) { delete n.img; delete n.iw; delete n.ih; } });
   return JSON.stringify({ title: m.title, template: m.template, palette: m.id === lib.current ? state.palette : (m.palette || 'default'), tree }, compactReplacer);
 }
 const shThC = {}; // the last thumbnail made for each link (kept in memory only)
