@@ -101,11 +101,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .pgn{width:28px;height:28px;border-radius:50%;background:var(--pc);color:#fff;font:800 15px/28px var(--font);text-align:center;cursor:pointer}
 .pgb{width:8px;height:8px;border-radius:50%;background:var(--pc)}.pgb.o{background:transparent;border:2px solid var(--pc);box-sizing:border-box}
 .pgc{height:26px;line-height:26px;padding:0 10px;border-radius:99px;background:#eef1f6;color:#4a5262;font-size:13px;font-weight:700;text-align:center;box-sizing:border-box;white-space:nowrap}
-.pgl a{text-decoration:none}.pgl a{font-size:13px;color:#2f6bff;display:inline-flex;gap:6px;align-items:center;direction:ltr}
+.pgl a{text-decoration:none}.pgl a{font-size:calc(13px*var(--lfz,1));color:#2f6bff;display:inline-flex;gap:6px;align-items:center;direction:ltr}
 .pgl svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
 .pgcin{position:relative;display:flex;align-items:center;gap:10px;height:100%;box-sizing:border-box;border:1.5px solid #d6dbe4;border-radius:12px;padding:5px 10px;color:#1f2430;background:#fff}.pgbt{position:absolute;top:-13px;left:14px;display:flex;gap:4px;background:#fff;border:1.5px solid #d6dbe4;border-radius:99px;padding:1px 4px}.pgbt .lkb{width:22px;height:22px;margin:0;color:#4a5262}.pgbt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
 .pgcard .pgct{object-fit:cover;border-radius:8px;flex:none}
-.pgcm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.5}.pgcm b{font-size:15px}.pgcm i{font-style:normal;font-size:12px;color:#697386;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgcm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.5}.pgcm b{font-size:calc(15px*var(--lfz,1))}.pgcm i{font-style:normal;font-size:calc(12px*var(--lfz,1));color:#697386;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pgcq{flex:none;line-height:0}.pgqr{display:block}
 .pgf{font-size:13px;color:#8a92a3;text-align:center;line-height:20px;cursor:default}.pgf0{text-align:right;font-size:12px}
 .pgi2 .nimg{display:block;border-radius:8px;object-fit:contain}
@@ -298,7 +298,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .lbl .lci.l{margin-bottom:8px}.lbl.c .lci.l{margin-inline:auto}
 .lci.m .nimg{width:84px;height:84px;aspect-ratio:1;object-fit:cover;border-radius:10px}.lbl .lci.m{float:inline-start;margin-inline-end:10px;margin-bottom:4px}
 .tn.has-lcm{flex-direction:row;gap:10px;text-align:start;align-items:center}.tn.has-lcm .lcmain{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.tn.has-lcm .lcmain .lcf{align-self:flex-start}
-.lcf{display:inline-flex;align-items:center;gap:5px;max-width:100%;box-sizing:border-box;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.14);color:inherit;font:600 12px/1.4 var(--font);text-decoration:none;direction:ltr;align-self:center;white-space:nowrap}
+.lcf{display:inline-flex;align-items:center;gap:5px;max-width:100%;box-sizing:border-box;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.14);color:inherit;font:600 calc(12px*var(--lfz,1))/1.4 var(--font);text-decoration:none;direction:ltr;align-self:center;white-space:nowrap}
 .lcf .lch{overflow:hidden;text-overflow:ellipsis}.lkb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-2px -4px -2px 0;border-radius:50%;color:inherit;cursor:pointer;flex:none}.lkb:hover{background:rgba(0,0,0,.1)}.lcf a.lkb{text-decoration:none}
 .lci.x .nimg{width:50px;height:50px;aspect-ratio:1;object-fit:cover;border-radius:8px}.lbl .lci.x{float:inline-start;margin-inline-end:8px;margin-bottom:2px}.lkghost{position:fixed;left:0;top:0;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--accent);color:#fff;font:700 13px var(--font);box-shadow:var(--shadow);direction:ltr;pointer-events:none}.lkghost svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}.lcf svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lcf.l{display:flex;justify-content:space-between;width:100%;border-radius:8px;background:rgba(255,255,255,.4)}
@@ -1447,7 +1447,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, n.lf, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -1589,7 +1589,8 @@ const MKC = ['#fde047', '#86efac', '#f9a8d4', '#93c5fd', '#fdba74', '#c4b5fd', '
 const LKCOPY = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.5A1.3 1.3 0 0 0 9.2 2.2H3.8A1.3 1.3 0 0 0 2.5 3.5v5.4a1.3 1.3 0 0 0 1.3 1.3"/></svg>';
 const lkBtns = n => `<span class="lkb" data-badge="lkcopy" role="button" aria-label="نسخ الرابط" title="نسخ الرابط">${LKCOPY}</span><a class="lkb" data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="فتح الرابط" title="فتح الرابط">${bdg('link')}</a>`;
 const lkTop = n => { const m = lkMode(n); return m !== 's' && isImg(n.lki) ? `<span class="lci ${m}" data-lkdrag="1"><img class="nimg" src="${n.lki}" width="${m === 'l' ? 224 : m === 'x' ? 50 : 84}" height="${m === 'l' ? 118 : m === 'x' ? 50 : 84}" alt="" draggable="false"></span>` : ''; };
-const lkFoot = n => { const m = lkMode(n); return m === 's' ? '' : `<span class="lcf ${m}" data-lkdrag="1" title="${esc(n.link)}"><span class="lch">${esc(lkHost(n.link))}</span>${lkBtns(n)}</span>`; };
+const lkFz = n => ({ s: .9, l: 1.25 }[n.lf] || 1);
+const lkFoot = n => { const m = lkMode(n); return m === 's' ? '' : `<span class="lcf ${m}" data-lkdrag="1" style="--lfz:${lkFz(n)}" title="${esc(n.link)}"><span class="lch">${esc(lkHost(n.link))}</span>${lkBtns(n)}</span>`; };
 function dueShort(due) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(due + 'T00:00:00'), n = Math.round((d - t0) / 864e5);
   if (n < 0) return { text: 'متأخرة', cls: 'late' }; if (n === 0) return { text: 'اليوم', cls: 'soon' }; if (n === 1) return { text: 'غداً', cls: 'soon' }; if (n <= 3) return { text: n + ' أيام', cls: 'soon' };
   return { text: d.toLocaleDateString('ar', { day: 'numeric', month: 'short' }), cls: '' }; }
@@ -2869,7 +2870,8 @@ function layoutPage() {
     const lk = ln && mode === 's' ? mk('pgl', n.id, `<a data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1" title="${esc(n.link)}">${bdg('link')}<span>${esc(lkHost(n.link))}</span></a>`, tw) : null;
     const SZ = { x: { r: 2, hh: 52, th: 40, q: 44 }, m: { r: 3, hh: 70, th: 54, q: 56 }, l: { r: 4, hh: 106, th: 88, q: 76 } }[mode] || null;
     const cr = card ? mk('pgcard ' + mode, n.id, `<div class="pgcin" data-lkdrag="1" title="${esc(n.link)}">${isImg(n.lki) ? `<img class="pgct" src="${n.lki}" style="width:${SZ.th}px;height:${SZ.th}px" alt="" draggable="false">` : ''}<span class="pgcm"><b>${esc(lkHost(n.link))}</b>${mode === 'x' ? '' : `<i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i>`}</span><span class="pgcq">${qrSvg(n.link, SZ.q)}</span><span class="pgbt">${lkBtns(n)}</span></div>`, cw) : null;
-    if (cr) { cr._ph = SZ.r; cr._hh = SZ.hh; }
+    if (cr) { cr._ph = SZ.r; cr._hh = SZ.hh; cr.style.setProperty('--lfz', lkFz(n)); }
+    if (lk) lk.style.setProperty('--lfz', lkFz(n));
     const im = pic ? mk('pgi2', n.id, `<img class="nimg" src="${pic.src}" width="${pw}" height="${ph}" alt="" draggable="false">`) : null;
     return { keep: hd, pre: hd ? 1 : 0, rule: r0, fin() {
       const it = [], r1 = rowsOf(t), r2 = ds ? rowsOf(ds) : 0, r3 = lk ? 1 : 0, rs = r1 + r2 + r3; let y = Math.max(rs, side ? Math.ceil(ph / ROW) : 0);
@@ -3740,6 +3742,7 @@ function toolBody(k, n, isRoot) {
   if (k === 'link') { const lm = lkMode(n), ok = safeUrl(n.link), pv = !!pvHost();
     return `<div class="srow"><input class="fsel" data-plink type="url" dir="ltr" value="${esc(n.link || '')}" placeholder="https://" autocomplete="off">${ok ? `<a class="cact" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}</div>`
       + (ok ? `<div class="lkh">شكل الرابط في العقدة</div><div class="lkseg">${[['s', 'صغير'], ['x', 'مدمج'], ['m', 'وسط'], ['l', 'كبير']].map(([v, t]) => `<button type="button" data-lm="${v}" class="${lm === v ? 'on' : ''}">${t}</button>`).join('')}</div>`
+        + (lm !== 's' || state.template === 'page' ? `<div class="lkh">حجم خط البطاقة</div><div class="lkseg">${[['s', 'صغير'], ['', 'عادي'], ['l', 'كبير']].map(([v, t]) => `<button type="button" data-lf="${v}" class="${(n.lf || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : '') + `<div class="srow"><button type="button" class="cact" data-lkmove>نقل الرابط إلى عقدة أخرى</button></div>`
         + (lm !== 's' ? `<div class="srow">${pv ? `<button type="button" class="cact" data-lkfetch>${isImg(n.lki) ? 'تحديث المعاينة' : 'جلب المعاينة'}</button>` : ''}${isImg(n.lki) ? '<button type="button" class="cact" data-lkclr>إزالة الصورة</button>' : ''}</div><div class="lkn">${pv ? 'تُجلب الصورة والعنوان والوصف من الموقع، وتبقى قابلة للتعديل.' : 'الصورة تأخذها من صورة العقدة (أداة «صورة»)، والعنوان من نص العقدة، والوصف من أداة «وصف». ويُملأ هذا تلقائياً حين يُربط خادم المعاينة.'}</div>` : '') : ''); }
   if (k === 'img') return (has && state.template === 'page' ? `<div class="lkh">مكان الصورة في الورقة A4</div><div class="lkseg">${[['s', 'بجانب العنوان'], ['w', 'عريضة تحته']].map(([v, t]) => `<button type="button" data-pm="${v}" class="${(n.pm === 'w' ? 'w' : 's') === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : '') + `<div class="srow">${has ? `<img class="styimg" src="${n.img}" alt="">` : '<span class="sval" style="min-width:0">لا توجد صورة</span>'}<button type="button" class="cact" data-imgadd>${has ? 'استبدال' : 'إضافة صورة'}</button>${has ? '<button type="button" class="cact danger" data-imgdel>إزالة</button>' : ''}</div>`;
   if (k === 'date') return `<div class="srow"><label>العنوان</label><input class="fsel" data-ptitle type="text" value="${esc(n.text)}" autocomplete="off"></div>`
@@ -3865,6 +3868,8 @@ function bindSty() {
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
     if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
+    if ((b = q('[data-lf]'))) { const v = b.dataset.lf; upd(n => { if (v) n.lf = v; else delete n.lf; }); buildSty(); return; }
+    if (q('[data-lkmove]')) { const n0 = node(); if (n0) startLinkMove(n0.id); return; }
     if ((b = q('[data-lm]'))) { const v = b.dataset.lm; upd(n => { if (v === 's') delete n.lm; else n.lm = v; }); buildSty(); const n = node(); if (n && v !== 's' && !n.lki && pvHost()) lkFetch(n.id); return; }
     if (q('[data-lkfetch]')) { const n = node(); if (n) lkFetch(n.id); return; }
     if (q('[data-lkclr]')) { upd(n => { delete n.lki; }); buildSty(); return; }
@@ -4253,6 +4258,8 @@ function beginLinkDrag() {
   vp.classList.add('panning'); appEl.classList.add('dragmode'); userMoved = true; try { vp.setPointerCapture(g.pid); } catch (_) {}
   buzz(18); updateDrag(); autoRaf = requestAnimationFrame(autoPan);
 }
+let LKMOVE = null; // «نقل الرابط»: the next tap on a node receives the link
+function startLinkMove(id) { LKMOVE = id; closeSheets(); toast('المس العقدة التي تريد نقل الرابط إليها'); }
 function moveLink(fromId, toId) { // the link (with its card size and picture) goes to another node; a link already there is replaced
   const a = find(fromId), b = find(toId); if (!a || !b || a === b) return; const had = !!b.n.link;
   mutate(() => { const s = a.n, t = b.n; t.link = s.link; if (s.lm) t.lm = s.lm; else delete t.lm; if (s.lki) t.lki = s.lki; else delete t.lki; delete s.link; delete s.lm; delete s.lki; });
@@ -4415,6 +4422,7 @@ function bindTk(c) {
   document.addEventListener('pointerdown', e => { if (!$('#tkcard').hidden && !e.target.closest('#tkcard') && !e.target.closest('.ichip')) closeTk(); }, true);
 }
 function handleTap(t) {
+  if (LKMOVE) { const from = LKMOVE; LKMOVE = null; $('#toast').classList.remove('on'); if (t.id && t.id !== from && !t.tg) moveLink(from, t.id); else toast('أُلغي نقل الرابط'); return; }
   if (state.template === 'faq') { if (t.id === '__faqall') { if (faqSel) { faqSel = ''; render(); } return; } if (t.id && faqTabs.has(t.id) && faqSel !== t.id) { faqSel = t.id; render(); } }
   if (t.badge === 'lkcopy' && t.id) { copyLink(t.id); return; }
   if (viewing) { if (t.tg) toggleCollapse(t.tg); else if (t.badge === 'note') { noteHide = null; select(t.id); refreshNoteCard(true); } else if (t.id) select(t.id); else select(null); return; }
@@ -4458,7 +4466,7 @@ function cleanNode(n, d, ctx) {
   const o = { id, text: String(n.text == null ? '' : n.text).slice(0, 500), time: String(n.time == null ? '' : n.time).slice(0, 80), desc: String(n.desc == null ? '' : n.desc).slice(0, 2000), children: [] };
   if (Number.isInteger(n.color) && n.color >= 0 && n.color <= 5) o.color = n.color; else if (isHex(n.color)) o.color = n.color.toUpperCase();
   if (typeof n.note === 'string' && n.note.trim()) o.note = n.note.slice(0, 5000);
-  if (safeUrl(n.link) && n.link.length <= 2000) { o.link = n.link; if (n.lm === 'x' || n.lm === 'm' || n.lm === 'l') o.lm = n.lm; if (isImg(n.lki) && n.lki.length <= 150000) o.lki = n.lki; }
+  if (safeUrl(n.link) && n.link.length <= 2000) { o.link = n.link; if (n.lm === 'x' || n.lm === 'm' || n.lm === 'l') o.lm = n.lm; if (n.lf === 's' || n.lf === 'l') o.lf = n.lf; if (isImg(n.lki) && n.lki.length <= 150000) o.lki = n.lki; }
   if (typeof n.emoji === 'string' && n.emoji.trim()) o.emoji = Array.from(n.emoji.trim()).slice(0, 6).join('');
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }

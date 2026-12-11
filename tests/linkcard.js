@@ -50,5 +50,14 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxAAAAFUlEQVR
   await p.locator('#nodes .tn', { hasText: 'هدف' }).first().click(); await p.click('#bDet'); await p.waitForTimeout(300); await p.click('[data-tool="link"]').catch(() => {}); await p.waitForTimeout(200);
   await p.fill('[data-plink]', 'https://youtu.be/abc123XYZ_-?si=1'); await p.dispatchEvent('[data-plink]', 'change'); await p.waitForTimeout(300); await p.click('[data-lm="m"]'); await p.waitForTimeout(1200);
   const yt = await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const t = l.maps[l.current].tree; let r = null; (function w(n) { if (n.text === 'هدف') r = !!n.lki; (n.children || []).forEach(w); })(t); return r; }); ok(yt === true, 'YouTube link still gets a thumbnail when the page fetch fails');
+  // font size row + «move the link» button (tap the target node)
+  await p.locator('#nodes .tn', { hasText: 'هدف' }).first().click(); await p.click('#bDet'); await p.waitForTimeout(300); await p.click('[data-tool="link"]').catch(() => {}); await p.waitForTimeout(200);
+  const fsz = () => p.locator('#nodes .tn', { hasText: 'هدف' }).first().locator('.lcf').evaluate(e => parseFloat(getComputedStyle(e).fontSize));
+  const f0 = await fsz(); await p.click('[data-lf="l"]'); await p.waitForTimeout(250); const f1 = await fsz(); await p.click('[data-lf="s"]'); await p.waitForTimeout(250); const f2 = await fsz();
+  ok(f1 > f0 && f2 < f0, 'card font size: small < normal < large (' + [f2, f0, f1].map(v => v.toFixed(1)).join(' / ') + ')');
+  await p.click('[data-lf=""]'); await p.waitForTimeout(250); ok(await fsz() === f0, 'normal restores the default');
+  await p.click('[data-lkmove]'); await p.waitForTimeout(300); await p.locator('#nodes .tn', { hasText: 'موقع' }).first().click(); await p.waitForTimeout(400);
+  const mv2 = await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const o = {}; (function w(n) { o[n.text] = n.link; (n.children || []).forEach(w); })(l.maps[l.current].tree); return o; });
+  ok(mv2['موقع'] === 'https://youtu.be/abc123XYZ_-?si=1' && !mv2['هدف'], 'the move button sends the link to the next tapped node');
   console.log('errors', errs); ok(!errs.length, 'no page errors'); await b.close(); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();
