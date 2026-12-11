@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="c6aee8ef">
+<meta name="app-build" content="7579b398">
 <meta name="app-built" content="2026-12-11">
-<meta name="app-version" content="108">
+<meta name="app-version" content="109">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -4289,7 +4289,8 @@ function showDrop(d) {
   else { const y = d.pos === 'before' ? b.y0 - 9 : b.y1 + 5; l.style.cssText = `left:${b.x0 - 4}px;top:${y}px;width:${b.x1 - b.x0 + 8}px;height:4px`; }
   nodesEl.append(l);
 }
-function linkTarget(wx, wy) { // the node box under the point (the smallest one), never the node the link comes from
+function linkTarget(wx, wy, cx, cy) { // the node under the finger: an inner row of a card/outline first (these have no box of their own), else the smallest node box; never the node the link comes from
+  if (cx != null) { for (const e of document.elementsFromPoint(cx, cy)) { const r = e.closest && e.closest('#nodes [data-id]'); if (r && r.dataset.id !== g.id && layout.bounds[r.dataset.id] === undefined && find(r.dataset.id)) return { id: r.dataset.id, pos: 'child' }; if (r && r.dataset.id !== g.id && find(r.dataset.id) && r.classList.contains('orow')) return { id: r.dataset.id, pos: 'child' }; } }
   let best = null, ba = 1e18; for (const tid in layout.bounds) { if (tid === g.id) continue; const b = layout.bounds[tid], m = 10; if (wx >= b.x0 - m && wx <= b.x1 + m && wy >= b.y0 - m && wy <= b.y1 + m) { const a = (b.x1 - b.x0) * (b.y1 - b.y0); if (a < ba) { ba = a; best = tid; } } }
   return best ? { id: best, pos: 'child' } : null;
 }
@@ -4314,7 +4315,7 @@ async function copyLink(id) {
   toast('تم نسخ الرابط');
 }
 function updateDrag() {
-  if (g.lkd) { const k = view.k, r = vp.getBoundingClientRect(); ghostW.style.transform = `translate(${g.cx - 50}px,${g.cy - 40}px)`; const d = linkTarget((g.cx - r.left - view.x) / k, (g.cy - r.top - view.y) / k), key = d ? d.id : ''; if (key !== g.dkey) { g.dkey = key; g.drop = d; showDrop(d); if (d) buzz(6); } return; }
+  if (g.lkd) { const k = view.k, r = vp.getBoundingClientRect(); ghostW.style.transform = `translate(${g.cx - 50}px,${g.cy - 40}px)`; const d = linkTarget((g.cx - r.left - view.x) / k, (g.cy - r.top - view.y) / k, g.cx, g.cy), key = d ? d.id : ''; if (key !== g.dkey) { g.dkey = key; g.drop = d; showDrop(d); if (d) buzz(6); } return; }
   const k = view.k, r = vp.getBoundingClientRect(), w = g.el.offsetWidth * k, h = g.el.offsetHeight * k;
   ghostW.style.transform = `translate(${g.cx - w / 2}px,${g.cy - h / 2}px) scale(${k})`;
   const d = findDrop(g.id, (g.cx - r.left - view.x) / k, (g.cy - r.top - view.y) / k);
