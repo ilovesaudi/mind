@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="c24a6f29">
+<meta name="app-build" content="21d05f27">
 <meta name="app-built" content="2026-12-11">
-<meta name="app-version" content="114">
+<meta name="app-version" content="115">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -380,6 +380,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .lci.x .nimg{width:50px;height:50px;aspect-ratio:1;object-fit:cover;border-radius:8px}.lbl .lci.x{float:inline-start;margin-inline-end:8px;margin-bottom:2px}.lkghost{position:fixed;left:0;top:0;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--accent);color:#fff;font:700 13px var(--font);box-shadow:var(--shadow);direction:ltr;pointer-events:none}.lkghost svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}.lcf svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lcf.l{display:flex;justify-content:space-between;width:100%;border-radius:8px;background:rgba(255,255,255,.4)}
 .lbl .lcf{margin-top:6px;align-self:auto}.lbl.c .lcf{margin-inline:auto}.lbl .lcf.l{margin-top:8px}
+.pgt.wdi{opacity:0}.tn.wd-t .lcf .lch,.tn.wd-i .lcf .lch,.lbl.wd-t .lcf .lch,.lbl.wd-i .lcf .lch{display:none}
 .tn.wd-t .dsc,.tn.wd-i .dsc,.lbl.wd-t .dsc,.lbl.wd-i .dsc,.tn.wd-i .trow,.lbl.wd-i .ttl{display:none}
 .tn.has-lc{flex-direction:column;gap:5px}.tn.has-lc .trow{justify-content:center}
 .tn.has-lc .bdg[data-badge="link"],.lbl.has-lc .bdg[data-badge="link"]{display:none}
@@ -2945,7 +2946,7 @@ function layoutPage() {
     const pic = isImg(n.img) ? { src: n.img, w: n.iw || 160, h: n.ih || 120 } : stkOf(n) ? { src: stkSrc(stkOf(n)), w: 1, h: 1 } : null, wide = !!pic && (r0 || n.pm === 'w'), side = !!pic && !wide;
     let pw = 0, ph = 0; if (pic) { const bw = wide ? full : hd ? 112 : 80, bh = wide ? 224 : hd ? 96 : 64, k = Math.min(bw / pic.w, bh / pic.h, 2.5); pw = Math.max(8, Math.round(pic.w * k)); ph = Math.max(8, Math.round(pic.h * k)); }
     const chip = !r0 && n.time ? Math.min(130, 22 + 9 * Array.from(n.time).length) : 0, tw = full - lead - (side ? pw + 14 : 0) - (chip ? chip + 10 : 0), card = ln && mode !== 's', cw = full - lead;
-    const t = mk('pgt ' + (r0 ? 'pgr' : hd ? 'pgh' : 'pgi'), n.id, tSpan(n, true), tw);
+    const t = mk('pgt ' + (r0 ? 'pgr' : hd ? 'pgh' : 'pgi') + (card && wcMode(n) === 'i' ? ' wdi' : ''), n.id, tSpan(n, true), tw);
     const bd = hd ? mk('pgn', n.id, pgDig(idx + 1)) : null, bl = !hd && !r0 ? mk('pgb' + (d > 2 ? ' o' : ''), n.id, '') : null;
     if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none') && n.sty.bg !== 'none') { t.classList.add('pgbg'); t.style.setProperty('--fill', n.sty.bg); t.style.color = onc(n.sty.bg); }
     if (bd) bd.style.setProperty('--pc', pgCol(ci)); if (bl) bl.style.setProperty('--pc', pgCol(ci)); if (hd) t.style.setProperty('--pc', pgCol(ci));
@@ -2953,7 +2954,7 @@ function layoutPage() {
     if (ds) ds.style.setProperty('--lfz', lkFz(n));
     const lk = ln && mode === 's' ? mk('pgl', n.id, `<a data-badge="link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1" title="${esc(n.link)}">${bdg('link')}<span>${esc(lkHost(n.link))}</span></a>`, tw) : null;
     const SZ = { x: { r: 2, hh: 52, th: 40, q: 44 }, m: { r: 3, hh: 70, th: 54, q: 56 }, l: { r: 4, hh: 106, th: 88, q: 76 } }[mode] || null;
-    const cr = card ? mk('pgcard ' + mode, n.id, `<div class="pgcin" data-lkdrag="1" title="${esc(n.link)}">${isImg(n.lki) ? `<span class="pgcty${ytId(n.link) ? ' yt' : ''}"><img class="pgct" src="${n.lki}" style="width:${SZ.th}px;height:${SZ.th}px" alt="" draggable="false"></span>` : ''}<span class="pgcm"><b>${esc(ytId(n.link) && n.lka ? n.lka : lkHost(n.link))}</b>${mode === 'x' ? '' : `<i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i>`}</span><span class="pgcq">${qrSvg(n.link, SZ.q)}</span><span class="pgbt">${lkBtns(n)}</span></div>`, cw) : null;
+    const cr = card ? mk('pgcard ' + mode, n.id, `<div class="pgcin" data-lkdrag="1" title="${esc(n.link)}">${isImg(n.lki) ? `<span class="pgcty${ytId(n.link) ? ' yt' : ''}"><img class="pgct" src="${n.lki}" style="width:${SZ.th}px;height:${SZ.th}px" alt="" draggable="false"></span>` : ''}${card && wcMode(n) === 'i' ? '' : `<span class="pgcm"><b>${esc(ytId(n.link) && n.lka ? n.lka : lkHost(n.link))}</b>${mode === 'x' || wcMode(n) !== 'f' ? '' : `<i>${esc(n.link.replace(/^https?:\/\/(www\.)?/i, '').slice(0, mode === 'l' ? 90 : 48))}</i>`}</span>`}<span class="pgcq">${qrSvg(n.link, SZ.q)}</span><span class="pgbt">${lkBtns(n)}</span></div>`, cw) : null;
     if (cr) { cr._ph = SZ.r; cr._hh = SZ.hh; cr.style.setProperty('--lfz', lkFz(n)); }
     if (lk) lk.style.setProperty('--lfz', lkFz(n));
     const im = pic ? mk('pgi2', n.id, `<img class="nimg" src="${pic.src}" width="${pw}" height="${ph}" alt="" draggable="false">`) : null;
