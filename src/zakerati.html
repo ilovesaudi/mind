@@ -99,7 +99,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .pgh{font-size:21px;font-weight:800;color:#14161b}
 .pgd{font-size:calc(15px*var(--lfz,1));color:#566070;white-space:pre-wrap}.pgdr{text-align:center;font-size:calc(16px*var(--lfz,1))}
 .pgn{width:28px;height:28px;border-radius:50%;background:var(--pc);color:#fff;font:800 15px/28px var(--font);text-align:center;cursor:pointer}
-.pgb{width:8px;height:8px;border-radius:50%;background:var(--pc)}.pgb.o{background:transparent;border:2px solid var(--pc);box-sizing:border-box}
+.pgb{width:8px;height:8px;border-radius:50%;background:var(--pc)}.pgb.pgls{width:auto;height:auto;border-radius:0;background:none;border:0;font:700 15px/1 var(--font);color:var(--pc);white-space:nowrap}.pgb.ck{font-size:18px;cursor:pointer}.pgb.o{background:transparent;border:2px solid var(--pc);box-sizing:border-box}
 .pgc{height:26px;line-height:26px;padding:0 10px;border-radius:99px;background:#eef1f6;color:#4a5262;font-size:13px;font-weight:700;text-align:center;box-sizing:border-box;white-space:nowrap}
 .pgl a{text-decoration:none}.pgl a{font-size:calc(13px*var(--lfz,1));color:#2f6bff;display:inline-flex;gap:6px;align-items:center;direction:ltr}
 .pgl svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
@@ -149,11 +149,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .pgi2 .nimg{display:block;border-radius:8px;object-fit:contain}
 .pgt.pgbg{background:var(--fill);border-radius:8px;padding:0 10px;box-sizing:border-box}
 .pgt.sel{outline:2px dashed var(--accent);outline-offset:2px;border-radius:6px}
-.pgbar{position:absolute;left:calc(max(12px,env(safe-area-inset-left,0px)) + 50px);bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:6px;width:62px;max-height:calc(100% - 200px);overflow-y:auto;scrollbar-width:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);direction:rtl;font-size:11px;color:var(--muted);text-align:center}
+.pgbar{position:absolute;top:120px;width:164px;max-height:calc(100% - 190px);z-index:25;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:8px;overflow-y:auto;scrollbar-width:none;background:var(--surface);border:1px solid var(--line);box-shadow:6px 8px 34px rgba(0,0,0,.28);direction:rtl;font-size:11px;color:var(--muted);text-align:center;visibility:hidden;pointer-events:auto;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s .24s}
+.pgbar.l{left:0;border-left:0;border-radius:0 18px 18px 0;transform:translateX(-106%)}.pgbar.r{right:0;border-right:0;border-radius:18px 0 0 18px;transform:translateX(106%)}.pgbar.open{visibility:visible;transform:none;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+#pgtabs{position:absolute;inset:0;z-index:24;pointer-events:none}.app.homeon #pgtabs{display:none}.pgbar .pgttl{font:800 13px var(--font);color:var(--ink);padding:2px 0 4px}
 .pgbar::-webkit-scrollbar{display:none}.pgbar[hidden],.app.kb .pgbar,.app.homeon .pgbar{display:none}.app.viewer .pgbar .ed{display:none}
-.pgbar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 12px var(--font);cursor:pointer;padding:0 2px;height:32px;border-radius:10px}
+.pgbar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 12px var(--font);cursor:pointer;padding:0 2px;height:28px;border-radius:10px}
 .pgbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.pgbar .wcx{display:none}.pgbar.wcm .wcx{display:block}.pgbar.wcm{min-width:104px}.pgbar select{width:100%;box-sizing:border-box;height:32px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 12px var(--font);padding:0 4px}.pgbar .wcl{display:flex;flex-direction:column;gap:2px}.pgbar .wcl .ed{font-size:11px}.pgbar.wcm .pgx{display:none}
+.pgbar:not(.wcm) .wcx{display:none!important}.pgbar.wcm .wcx{display:block}.pgbar select{width:100%;box-sizing:border-box;height:28px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 12px var(--font);padding:0 4px}.pgbar .wcl{display:flex;flex-direction:column;gap:1px}.pgbar .wcl .ed{font-size:11px}.pgbar.wcm .pgx{display:none}
 .pgbar .pgsep{height:1px;background:var(--line);flex:none}
 .lbl.sel,.bigtitle.sel,.desc.sel{outline:2px dashed var(--accent);outline-offset:6px;border-radius:10px}
 .t.editing{background:var(--surface);color:var(--ink);border-radius:6px;padding:0 6px;box-shadow:0 0 0 2px var(--accent);outline:none;
@@ -348,7 +350,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .lci.x .nimg{width:50px;height:50px;aspect-ratio:1;object-fit:cover;border-radius:8px}.lbl .lci.x{float:inline-start;margin-inline-end:8px;margin-bottom:2px}.lkghost{position:fixed;left:0;top:0;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--accent);color:#fff;font:700 13px var(--font);box-shadow:var(--shadow);direction:ltr;pointer-events:none}.lkghost svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}.lcf svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lcf.l{display:flex;justify-content:space-between;width:100%;border-radius:8px;background:rgba(255,255,255,.4)}
 .lbl .lcf{margin-top:6px;align-self:auto}.lbl.c .lcf{margin-inline:auto}.lbl .lcf.l{margin-top:8px}
-.lkt{display:flex;gap:6px;margin:10px 0 4px}.lkt button{flex:1;border:0;border-radius:12px;background:var(--chip,rgba(127,127,127,.14));color:inherit;font:700 13px/1.25 var(--font);padding:8px 3px;cursor:pointer}.lkt button small{display:block;font:500 10.5px var(--font);opacity:.7;margin-top:2px}.lkt button.on{background:var(--accent);color:#fff}.lkt button.on small{opacity:.85}
+.lkseg.wrap{flex-wrap:wrap}.lkt{display:flex;gap:6px;margin:10px 0 4px}.lkt button{flex:1;border:0;border-radius:12px;background:var(--chip,rgba(127,127,127,.14));color:inherit;font:700 13px/1.25 var(--font);padding:8px 3px;cursor:pointer}.lkt button small{display:block;font:500 10.5px var(--font);opacity:.7;margin-top:2px}.lkt button.on{background:var(--accent);color:#fff}.lkt button.on small{opacity:.85}
 .wcard .wcbs[hidden]{display:none}.wcard .wci.yt img{object-fit:contain;background:#000}.wcard .wcch{font:600 11px var(--font);color:#6b7385;margin-top:-2px}.wcard.m-i .wcch{display:none}
 #vpl{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px}#vpl .vbox{width:min(94vw,880px);background:#14171f;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #vpl .vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff;font:600 13px var(--font)}#vpl .vbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vpl .vbar button,#vpl .vbar a{border:0;border-radius:9px;background:#2b303d;color:#fff;font:600 12.5px var(--font);padding:7px 11px;text-decoration:none;cursor:pointer}
@@ -1036,7 +1038,7 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
   <div class="vgate" id="vgate" hidden></div>
 
   <div class="lvbar" id="lvbar" role="toolbar" aria-label="إضافة فرع عند مستوى" hidden></div>
-  <div class="pgbar" id="pgbar" role="toolbar" aria-label="أدوات ورقة A4" hidden></div>
+  <div id="pgtabs"><button type="button" class="et-tab l" id="pgTab" aria-label="أدوات الصفحة" hidden></button><div class="pgbar l" id="pgbar" role="toolbar" aria-label="أدوات الصفحة" hidden></div></div>
 
   <div class="hint" id="hint">المس عقدة لتحديدها · مرتين للكتابة</div>
 
@@ -1499,7 +1501,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.wd, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, n.lf, n.lka, n.lkt, n.lts, n.lt, n.vc, n.vh, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.wd, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, n.lf, n.lka, n.lkt, n.lts, n.lt, n.vc, n.vh, n.lb, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -2911,7 +2913,9 @@ function layoutDayPlan() {
 const PGM = { W: 600, H: 848, ROW: 32, NR: 23, TOP: 52, XR: 52, GAP: 48 }, PGCW = PGM.W - PGM.XR - 46;
 const pgDig = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const isPgT = () => state.template === 'page' || state.template === 'webcards';
-const pgPaper = () => { const p = mst().pp; return p === 'l' || p === 'g' ? p : 'w'; };
+const LB_OPT = [['o', 'نقطة'], ['n', 'بلا شيء'], ['d', 'شرطة'], ['k', 'رقم'], ['c', '☐ مهمة'], ['s', '★ نجمة']];
+const lbOf = n => ['o', 'n', 'd', 'k', 'c', 's'].includes(n.lb) ? n.lb : ['n', 'd', 'k', 'c', 's'].includes(mst().lb) ? mst().lb : 'o'; // how a line starts on the A4 sheet: its own choice, else the page's, else a dot
+const pgPaper = () => { const p = mst().pp; return p === 'l' || p === 'g' || p === 'y' ? p : 'w'; };
 const pgCol = ci => typeof ci === 'number' ? palCols(PALETTES[state.palette] ? state.palette : 'default', false)[ci % 6] : ci;
 function qrSvg(url, px) { const q = qrPath(url); return q ? `<svg class="pgqr" viewBox="-2 -2 ${q.n + 4} ${q.n + 4}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${q.n + 4}" height="${q.n + 4}" fill="#fff"/><path d="${q.d}" fill="#000"/></svg>` : ''; }
 function layoutPage() {
@@ -2919,12 +2923,12 @@ function layoutPage() {
   const mk = (cls, id, html, w) => { const e = part('pgp ' + cls, id, html); e._pw = w; all.push(e); return e; };
   const rowsOf = e => Math.max(1, Math.ceil((e._h - 6) / ROW));
   function nodeBlock(n, d, ci, idx) {
-    const hd = d === 1, r0 = d === 0, ind = r0 || hd ? 0 : (d - 2) * 24, lead = r0 ? 0 : hd ? 42 : 22, full = PGCW - ind, mode = lkMode(n), ln = safeUrl(n.link);
+    const hd = d === 1, r0 = d === 0, lb = hd || r0 ? 'o' : lbOf(n), ind = r0 || hd ? 0 : (d - 2) * 24, lead = r0 ? 0 : hd ? 42 : lb === 'n' ? 0 : 22, full = PGCW - ind, mode = lkMode(n), ln = safeUrl(n.link);
     const pic = isImg(n.img) ? { src: n.img, w: n.iw || 160, h: n.ih || 120 } : stkOf(n) ? { src: stkSrc(stkOf(n)), w: 1, h: 1 } : null, wide = !!pic && (r0 || n.pm === 'w'), side = !!pic && !wide;
     let pw = 0, ph = 0; if (pic) { const bw = wide ? full : hd ? 112 : 80, bh = wide ? 224 : hd ? 96 : 64, k = Math.min(bw / pic.w, bh / pic.h, 2.5); pw = Math.max(8, Math.round(pic.w * k)); ph = Math.max(8, Math.round(pic.h * k)); }
     const chip = !r0 && n.time ? Math.min(130, 22 + 9 * Array.from(n.time).length) : 0, tw = full - lead - (side ? pw + 14 : 0) - (chip ? chip + 10 : 0), card = ln && mode !== 's', cw = full - lead;
-    const t = mk('pgt ' + (r0 ? 'pgr' : hd ? 'pgh' : 'pgi') + (card && wcMode(n) === 'i' ? ' wdi' : ''), n.id, tSpan(n, true), tw);
-    const bd = hd ? mk('pgn', n.id, pgDig(idx + 1)) : null, bl = !hd && !r0 ? mk('pgb' + (d > 2 ? ' o' : ''), n.id, '') : null;
+    const t = mk('pgt ' + (r0 ? 'pgr' : hd ? 'pgh' : 'pgi') + (card && wcMode(n) === 'i' ? ' wdi' : ''), n.id, tSpan(lb === 'c' ? Object.assign({}, n, { icons: (n.icons || []).filter(x => !TASK_RE.test(x)) }) : n, true), tw);
+    const bd = hd ? mk('pgn', n.id, pgDig(idx + 1)) : null, bl = !hd && !r0 && lb !== 'n' ? mk(lb === 'o' ? 'pgb' + (d > 2 ? ' o' : '') : 'pgb pgls' + (lb === 'c' ? ' ck' : ''), n.id, lb === 'o' ? '' : lb === 'd' ? '–' : lb === 's' ? '★' : lb === 'k' ? pgDig(idx + 1) + '.' : (n.icons || []).includes('done') ? `<span data-ico="done">☑</span>` : `<span data-ico="${(n.icons || []).includes('doing') ? 'doing' : 'todo'}">☐</span>`) : null;
     if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none') && n.sty.bg !== 'none') { t.classList.add('pgbg'); t.style.setProperty('--fill', n.sty.bg); t.style.color = onc(n.sty.bg); }
     if (bd) bd.style.setProperty('--pc', pgCol(ci)); if (bl) bl.style.setProperty('--pc', pgCol(ci)); if (hd) t.style.setProperty('--pc', pgCol(ci));
     const ch = chip ? mk('pgc', n.id, esc(n.time), chip) : null, ds = n.desc && !(card && wcMode(n) !== 'f') ? mk('pgd' + (r0 ? ' pgdr' : ''), n.id, esc(n.desc), r0 ? full : tw) : null;
@@ -2960,8 +2964,8 @@ function layoutPage() {
   const N = pg + 1, pages = [], late = []; C.pages = pages;
   for (let p = 0; p < N; p++) {
     const x = PL, y = p * (PGM.H + PGM.GAP), top = y + PGM.TOP; pages.push({ x, y, w: PGM.W, h: PGM.H });
-    C.lines.push({ d: rrect(x, y, PGM.W, PGM.H, 3), w: 1, c: '#c9cfd9', f: '#ffffff' }); C.ext(x, y); C.ext(x + PGM.W, y + PGM.H);
-    if (paper === 'l') { let d = ''; for (let r = 0; r <= PGM.NR; r++) d += `M${x} ${top + r * ROW}H${x + PGM.W}`; C.lines.push({ d, w: 1, c: '#c5d5ee', f: 'none', k: 'pl' }); C.lines.push({ d: `M${XR + 16} ${y}V${y + PGM.H}`, w: 1.4, c: '#f3a5a5', f: 'none', k: 'pl' }); }
+    C.lines.push({ d: rrect(x, y, PGM.W, PGM.H, 3), w: 1, c: paper === 'y' ? '#d9c968' : '#c9cfd9', f: paper === 'y' ? '#fdf3a6' : '#ffffff' }); C.ext(x, y); C.ext(x + PGM.W, y + PGM.H);
+    if (paper === 'l' || paper === 'y') { const yl = paper === 'y'; let d = ''; for (let r = 0; r <= PGM.NR; r++) d += `M${x} ${top + r * ROW}H${x + PGM.W}`; C.lines.push({ d, w: 1, c: yl ? '#9db8da' : '#c5d5ee', f: 'none', k: 'pl' }); C.lines.push({ d: `M${XR + 16} ${y}V${y + PGM.H}`, w: yl ? 2 : 1.4, c: yl ? '#e45b5b' : '#f3a5a5', f: 'none', k: 'pl' }); }
     else if (paper === 'g') { let d = ''; for (let r = 0; r <= PGM.NR; r++) d += `M${x + 8} ${top + r * ROW}H${x + PGM.W - 8}`; for (let v = XR - ROW * Math.floor((XR - x - 8) / ROW); v <= x + PGM.W - 8; v += ROW) d += `M${v} ${top}V${top + PGM.NR * ROW}`; C.lines.push({ d, w: 1, c: '#d3deef', f: 'none', k: 'pl' }); }
     const ft = part('pgp pgf', '', `ورقة ${pgDig(p + 1)} من ${pgDig(N)}`); ft._pw = PGM.W; ft._top = y + PGM.H - 40; ft._lx = x; late.push(ft);
     if (p > 0) { const hh = part('pgp pgf pgf0', '', esc(root.text || '')); hh._pw = PGCW; hh._top = y + 18; hh._lx = XR - PGCW; late.push(hh); }
@@ -3748,7 +3752,7 @@ function relDrop() {
   if (r) { save(); drawRels(); }
 }
 function toggleTask(id) { // tap the task icon on the map: not done <-> done
-  const f = find(id); if (!f) return; const ic = (f.n.icons || []).slice(), i = ic.findIndex(x => TASK_RE.test(x)); if (i < 0) return;
+  const f = find(id); if (!f) return; const ic = (f.n.icons || []).slice(), i = ic.findIndex(x => TASK_RE.test(x)); if (i < 0) { ic.push('done'); mutate(() => { f.n.icons = ic; }); buzz([8, 30, 8]); return; } // a task box on the A4 sheet that has no state yet gets ticked
   ic[i] = ic[i] === 'done' ? 'todo' : 'done'; mutate(() => { f.n.icons = ic; }); buzz(ic[i] === 'done' ? [8, 30, 8] : 8);
 }
 function setTask(id, st) { // st: '', 'todo', 'doing', 'done' -> replaces any task icon of the node
@@ -3855,9 +3859,9 @@ const cmdOff = id => {
     case 'aFocus': return !f || !f.n.children.length || !!(viewRoot && f.n.id === viewRoot.id); case 'aNum': case 'aNumOff': return !f || !f.n.children.length; }
   return false;
 };
-const TOOLS = [['note', 'ملاحظة', 'doc'], ['link', 'رابط', 'link'], ['img', 'صورة', 'image'], ['date', 'تاريخ ووقت', 'cal'], ['desc', 'وصف', 'list'], ['co', 'وسيلة شرح', 'bubble'], ['task', 'مهمة', 'check'], ['tot', 'مبلغ', 'money'], ['sub', 'خريطة فرعية', 'nest']];
+const TOOLS = [['note', 'ملاحظة', 'doc'], ['link', 'رابط', 'link'], ['img', 'صورة', 'image'], ['date', 'تاريخ ووقت', 'cal'], ['desc', 'وصف', 'list'], ['co', 'وسيلة شرح', 'bubble'], ['task', 'مهمة', 'check'], ['tot', 'مبلغ', 'money'], ['sub', 'خريطة فرعية', 'nest'], ['lb', 'بداية السطر', 'list']];
 const toolDot = (k, n) => ({ note: !!n.note, link: !!n.link, img: isImg(n.img), date: /\{\{/.test(n.text || ''), desc: !!(n.desc || n.time), co: !!n.co, task: (n.icons || []).some(x => TASK_RE.test(x)) || !!n.due, tot: !!n.tot, sub: SUBN.has(n.id) })[k];
-const toolOff = (k, n, isRoot) => !n || (k === 'desc' && isRoot);
+const toolOff = (k, n, isRoot) => !n || (k === 'desc' && isRoot) || (k === 'lb' && (isRoot || state.template !== 'page' || n.id === (state.tree && state.tree.id) || find(n.id) && find(n.id).p === state.tree));
 let fldMode = '', fldDate = '', fldTime = '';
 function toolBody(k, n, isRoot) {
   const has = isImg(n.img);
@@ -3884,6 +3888,7 @@ function toolBody(k, n, isRoot) {
   if (k === 'desc') return (isRoot ? '' : `<div class="srow"><label>الزمن</label><input class="fsel" data-ptime type="text" value="${esc(n.time || '')}" placeholder="مثال: الأسبوع 1، أو 2-4 في الجانت" autocomplete="off"></div><div class="srow"><label>الوصف</label><textarea class="fsel" data-pdesc rows="2" placeholder="سطر قصير يظهر في القوالب الزمنية">${esc(n.desc || '')}</textarea></div>`);
   if (k === 'co') return `<div class="srow"><input class="fsel" id="coIn" data-pco type="text" maxlength="160" value="${esc(n.co || '')}" placeholder="نص قصير يظهر فوق العقدة" autocomplete="off" aria-label="نص وسيلة الشرح"></div>
   <div class="srow"><label>اللون</label><div class="sws">${COCOL.map(c => `<button type="button" class="sw${(n.cc || '') === c ? ' on' : ''}" data-cc="${c}" style="--c:${c || '#0F1115'}" aria-label="${c || 'الأصل'}"></button>`).join('')}</div></div><div class="srow"><label>الموضع</label>${seg([['', 'فوق العقدة'], ['b', 'تحت العقدة']], n.cp || '', 'data-cp')}</div><div class="srow"><button type="button" class="cact danger" data-coclr>حذف وسيلة الشرح</button></div><div class="sdesc">تظهر الفقاعة مع سهم صغير فوق العقدة. ظهورها للخريطة كلها يُضبط من «الخريطة» ← «وسائل الشرح».</div>`;
+  if (k === 'lb') return `<div class="lkh">شكل بداية السطر في ورقة A4</div><div class="lkseg wrap">${[['', 'حسب الصفحة']].concat(LB_OPT).map(([v, t]) => `<button type="button" data-lbn="${v}" class="${(n.lb || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div><div class="lkn">الاختيار للصفحة كلها في شريط «أدوات الصفحة».</div>`;
   if (k === 'task') return `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
   <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
   <div class="srow"><label>الاستحقاق</label><input class="fsel" data-due type="date" value="${esc(n.due || '')}" aria-label="تاريخ استحقاق المهمة">${n.due ? '<button type="button" class="cact" data-duex>مسح</button>' : ''}</div>`;
@@ -3998,6 +4003,7 @@ function bindSty() {
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
     if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
+    if ((b = q('[data-lbn]'))) { const v = b.dataset.lbn; upd(n => { if (v) n.lb = v; else delete n.lb; }); buildSty(); return; }
     if ((b = q('[data-lts]'))) { const v = b.dataset.lts; upd(n => { if (v) n.lts = v; else delete n.lts; }); buildSty(); return; }
     if ((b = q('[data-wdn]'))) { const v = b.dataset.wdn; upd(n => { if (v) n.wd = v; else delete n.wd; }); buildSty(); return; }
     if ((b = q('[data-lkf]'))) { toggleLkFlag(b.dataset.lkf); buildSty(); return; }
@@ -4623,7 +4629,7 @@ function cleanNode(n, d, ctx) {
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
   if (n.collapsed === true) o.collapsed = true;
-  if (n.pm === 'w') o.pm = 'w';
+  if (n.pm === 'w') o.pm = 'w'; if (['o', 'n', 'd', 'k', 'c', 's'].includes(n.lb)) o.lb = n.lb;
   if (typeof n.bst === 'string' && n.bst.trim()) { o.bst = n.bst.trim().slice(0, 24); if (STCOL[n.bsc]) o.bsc = n.bsc; } if (BSHAPES[n.bs]) o.bs = n.bs;
   if (n.bp && isFinite(n.bp.x) && isFinite(n.bp.y)) o.bp = { x: Math.max(-6000, Math.min(6000, Math.round(+n.bp.x))), y: Math.max(-6000, Math.min(6000, Math.round(+n.bp.y))) };
   if (n.sty && typeof n.sty === 'object') { // text style of the node
@@ -4642,7 +4648,7 @@ function cleanNode(n, d, ctx) {
   if (d === 0 && n.mst && typeof n.mst === 'object') { // map style: font, level scales, branch lines
     const m = n.mst, q = {}; if ((FONTS[m.ff] || /^u_[a-z0-9]{1,24}$/.test(m.ff)) && m.ff !== 'plex') q.ff = m.ff; if (['g', 'k', 'w'].includes(m.pb)) q.pb = m.pb; if (PAPERS[m.pc]) q.pc = m.pc; if ((FONTS[m.nf] || /^u_[a-z0-9]{1,24}$/.test(m.nf)) && m.nf !== 'plex') q.nf = m.nf; if (+m.fg >= 50 && +m.fg <= 250 && +m.fg !== 100) q.fg = Math.round(+m.fg);
     if (Array.isArray(m.fl)) { const f = m.fl.slice(0, 4).map(v => Math.min(250, Math.max(50, Math.round(+v) || 100))); if (f.some(v => v !== 100)) q.fl = f; }
-    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if (m.cm === 's' || m.cm === 'h') q.cm = m.cm; if (m.cf === 1) q.cf = 1; if (m.cs === 1) q.cs = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr); if (m.pp === 'l' || m.pp === 'g') q.pp = m.pp; if (['t', 'g', 'h', 'p'].includes(m.wk)) q.wk = m.wk; if (['a', 'b', 'c', 'd'].includes(m.wb)) q.wb = m.wb; if ([6, 9, 12, 16, 20].includes(+m.wn)) q.wn = +m.wn; else if (+m.wn === 3) q.wn = 9; if (m.wd === 't' || m.wd === 'i') q.wd = m.wd; if (m.wf === 'c' || m.wf === 'b') q.wf = m.wf;
+    if (['curve', 'elbow', 'straight'].includes(m.ls)) q.ls = m.ls; if (['dash', 'dot'].includes(m.ld)) q.ld = m.ld; if (['a', 'c'].includes(m.lw)) q.lw = m.lw; if (m.cb === 0) q.cb = 0; if (m.cr === 1) q.cr = 1; if (m.cm === 's' || m.cm === 'h') q.cm = m.cm; if (m.cf === 1) q.cf = 1; if (m.cs === 1) q.cs = 1; if ([1, 2, 3].includes(+m.pl)) q.pl = +m.pl; if (m.po === 'l' || m.po === 'p') q.po = m.po; if (+m.gc >= 2 && +m.gc <= 8 && +m.gc !== 5) q.gc = Math.round(+m.gc); if (+m.gr >= 1 && +m.gr <= 40) q.gr = Math.round(+m.gr); if (m.pp === 'l' || m.pp === 'g' || m.pp === 'y') q.pp = m.pp; if (['n', 'd', 'k', 'c', 's'].includes(m.lb)) q.lb = m.lb; if (['t', 'g', 'h', 'p'].includes(m.wk)) q.wk = m.wk; if (['a', 'b', 'c', 'd'].includes(m.wb)) q.wb = m.wb; if ([6, 9, 12, 16, 20].includes(+m.wn)) q.wn = +m.wn; else if (+m.wn === 3) q.wn = 9; if (m.wd === 't' || m.wd === 'i') q.wd = m.wd; if (m.wf === 'c' || m.wf === 'b') q.wf = m.wf;
     if (Object.keys(q).length) o.mst = q;
   }
   const idmap = {};
@@ -5325,10 +5331,19 @@ const WC_DEF = { wk: 'c', wd: 'f' };
 function syncPgBar() {
   const b = $('#pgbar'); if (!b) return; const on = isPgT() && !homeOn; b.hidden = !on; if (!on) return; const wc = state.template === 'webcards'; b.classList.toggle('wcm', wc);
   b.querySelectorAll('select[data-ws]').forEach(s => { const k = s.dataset.ws, v = mst()[k]; s.value = v == null ? (WC_DEF[k] || '') : String(v); });
-  const p = pgPaper(); b.querySelectorAll('[data-pp]').forEach(x => x.classList.toggle('on', x.dataset.pp === p)); b.querySelector('[data-pl]').classList.toggle('on', PG_LINES);
+  const p = pgPaper(); b.querySelectorAll('[data-pp]').forEach(x => x.classList.toggle('on', x.dataset.pp === p)); b.querySelector('[data-pl]').classList.toggle('on', PG_LINES); pgtLayout();
+}
+const PGT = { s: 'r', y: .3, open: false }; // the page tools drawer: its edge, its place along the edge, open or shut (kept on this device)
+function pgtSave() { try { localStorage.setItem('zakerati.pgtab', JSON.stringify(PGT)); } catch (_) {} }
+function pgtLayout() {
+  const tab = $('#pgTab'), b = $('#pgbar'); if (!tab || !b) return; const on = isPgT() && !homeOn; tab.hidden = !on; if (!on) return;
+  const D = etDims(), span = Math.max(1, D.H - D.top - 78), tt = etClamp(D.top + PGT.y * span, D.top, D.H - 78);
+  [tab, b].forEach(x => { x.classList.toggle('l', PGT.s === 'l'); x.classList.toggle('r', PGT.s === 'r'); });
+  tab.style.top = tt + 'px'; b.style.top = etClamp(tt - 8, D.top, Math.max(D.top, D.H - 330)) + 'px'; b.classList.toggle('open', PGT.open); b.inert = !PGT.open; tab.classList.toggle('on', PGT.open);
+  tab.style.transform = PGT.open ? `translateX(${PGT.s === 'l' ? 164 : -164}px)` : '';
 }
 function buildPgBar() {
-  $('#pgbar').innerHTML = WC_SEL.map(([k, t, o]) => `<label class="wcx wcl"><span class="ed">${t}</span><select class="ed" data-ws="${k}" aria-label="${t}">${o.map(([v, x]) => `<option value="${v}">${x}</option>`).join('')}</select></label>`).join('') + '<i class="pgsep wcx"></i><span class="ed pgx">الورقة</span>' + [['w', 'أبيض'], ['l', 'مسطّر'], ['g', 'مربعات']].map(([k, t]) => `<button type="button" class="ed pgx" data-pp="${k}">${t}</button>`).join('')
+  $('#pgbar').innerHTML = '<span class="pgttl">أدوات الصفحة</span>' + WC_SEL.map(([k, t, o]) => `<label class="wcx wcl"><span class="ed">${t}</span><select class="ed" data-ws="${k}" aria-label="${t}">${o.map(([v, x]) => `<option value="${v}">${x}</option>`).join('')}</select></label>`).join('') + '<i class="pgsep wcx"></i><label class="pgx wcl"><span class="ed">بداية السطر</span><select class="ed" data-ws="lb" aria-label="بداية السطر"><option value="">نقطة</option>' + LB_OPT.slice(1).map(([v, x]) => `<option value="${v}">${x}</option>`).join('') + '</select></label><span class="ed pgx">الورقة</span>' + [['w', 'أبيض'], ['l', 'مسطّر'], ['g', 'مربعات'], ['y', 'أصفر']].map(([k, t]) => `<button type="button" class="ed pgx" data-pp="${k}">${t}</button>`).join('')
     + '<i class="pgsep pgx"></i><button type="button" class="pgx" data-pl title="تصدير الأسطر والمربعات مع الصفحة">الأسطر</button><button type="button" data-pdf title="ملف PDF بصفحات A4 للطباعة">PDF</button>';
 }
 async function pageCanvases(noLines) { const out = []; for (const pg of (layout.pages || [])) out.push((await renderCanvas({ light: true, longest: 1754, clip: pg, noLines })).cv); return out; }
@@ -5360,6 +5375,15 @@ async function pgAction(kind, btn) {
 }
 function initPgBar() {
   const b = $('#pgbar'); if (!b) return; buildPgBar();
+  try { const j = JSON.parse(localStorage.getItem('zakerati.pgtab') || ''); if (j) { PGT.s = j.s === 'l' ? 'l' : 'r'; PGT.y = etClamp(isFinite(+j.y) ? +j.y : .3, 0, 1); PGT.open = !!j.open; } } catch (_) {}
+  const tab = $('#pgTab'); tab.innerHTML = eti('tune', 20);
+  tab.addEventListener('pointerdown', e => { // a short touch opens/shuts the drawer; dragging moves the tab along the edge or to the other edge
+    e.preventDefault(); const x0 = e.clientX, y0 = e.clientY; let drag = false;
+    const mv = ev => { if (!drag && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return; drag = true; tab.classList.add('drag'); const D = etDims(), ar = appEl.getBoundingClientRect(); PGT.s = ev.clientX - ar.left < D.W / 2 ? 'l' : 'r'; PGT.y = etClamp((ev.clientY - ar.top - D.top - 33) / Math.max(1, D.H - D.top - 78), 0, 1); pgtLayout(); };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); tab.classList.remove('drag'); if (!drag) PGT.open = !PGT.open; pgtSave(); pgtLayout(); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+  window.addEventListener('resize', pgtLayout);
   b.addEventListener('change', e => { const s = e.target.closest('select[data-ws]'); if (!s) return; const k = s.dataset.ws, v = s.value; setMst(m => { if (v === (WC_DEF[k] || '')) delete m[k]; else m[k] = k === 'wn' ? +v : v; }); });
   b.addEventListener('click', e => {
     const x = e.target.closest('button'); if (!x) return;
@@ -6225,7 +6249,7 @@ function bindTxt() {
 const ETI = {
   note: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h5"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3" rx=".6"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01" stroke-width="2.6"/>',
   pin: '<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/>', full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
-  grip: '<path d="M20 11 11 20M20 16l-4 4"/>'
+  grip: '<path d="M20 11 11 20M20 16l-4 4"/>', tune: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
 };
 const eti = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ETI[k]}</svg>`;
 let ET = { p: { on: false, s: 'l', y: .3 }, c: { on: false, s: 'l', y: .3 }, w: 0, h: 0, cw: 0, ch: 0, fs: 17, pin: false }, etOpen = '', etFull = false, etBuilt = false, padFor = '', padT = 0, padClr = 0;

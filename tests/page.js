@@ -4,6 +4,7 @@ const IMG = process.env.OG_IMG ? 'data:image/jpeg;base64,' + fs.readFileSync(pro
 (async () => {
   const b = await chromium.launch(); const errs = []; const c = await b.newContext({ viewport: { width: 1000, height: 900 } });
   await c.addInitScript(() => { window.__saves = []; window.claude = { use: async n => n === 'downloads' ? { save: async o => { let d = o.data; if (d instanceof Blob) d = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(d); }); window.__saves.push({ name: o.filename, data: d }); } } : null }; });
+  await c.addInitScript(() => { try { localStorage.setItem('zakerati.pgtab', JSON.stringify({ s: 'r', y: .3, open: true })); } catch (_) {} });
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('console: ' + m.text()); });
   await p.goto((process.env.APP_URL || 'file://' + path.resolve(__dirname, '../src/zakerati.html')) + '#edit'); await p.waitForTimeout(1700);
   await p.addStyleTag({ content: '#hint,#toast{display:none!important}' });
@@ -42,7 +43,7 @@ const IMG = process.env.OG_IMG ? 'data:image/jpeg;base64,' + fs.readFileSync(pro
   const bgc = await p.locator('#nodes .pgt.pgbg').evaluate(e => getComputedStyle(e).backgroundColor); ok(/255, 243, 191/.test(bgc), 'fill colour ' + bgc);
   ok(await p.locator('#nodes .hlm').count() === 1, 'text highlight shows on the page');
   // PDF pipeline
-  await p.click('[data-pdf]'); await p.waitForFunction(() => window.__saves.length >= 1, null, { timeout: 40000 }); const sv = await p.evaluate(() => window.__saves[0]);
+  await p.evaluate(() => document.querySelector('[data-pdf]').click()); await p.waitForFunction(() => window.__saves.length >= 1, null, { timeout: 40000 }); const sv = await p.evaluate(() => window.__saves[0]);
   const buf = Buffer.from(sv.data.split(',')[1], 'base64'); fs.writeFileSync('/tmp/page_out.pdf', buf); const txt = buf.toString('latin1');
   ok(txt.startsWith('%PDF') && new RegExp('/Count ' + N + ' ').test(txt), 'PDF has one A4 page per sheet (' + (txt.match(/\/Count (\d+)/) || [])[1] + ')');
   ok(/MediaBox \[0 0 595\.28 841\.89\]/.test(txt), 'A4 media box');

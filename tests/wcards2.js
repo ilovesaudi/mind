@@ -6,7 +6,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxA
   await c.route('https://s.qatif.link/**', r => { const u = new URL(r.request().url()); const H = { 'access-control-allow-origin': '*' };
     if (u.pathname === '/p') return r.fulfill({ status: 200, contentType: 'application/json', headers: H, body: JSON.stringify({ t: 'عنوان مجلوب', d: 'وصف مجلوب', a: 'قناة', i: 'https://x.test/og.png', h: 'example.com' }) });
     if (u.pathname === '/pi') return r.fulfill({ status: 200, contentType: 'image/png', headers: H, body: Buffer.from(PNG.split(',')[1], 'base64') }); r.fulfill({ status: 404, body: '' }); });
-  await p.addInitScript(() => { try { localStorage.setItem('zakerati.pvhost', 'https://pv.test'); } catch (_) {} });
+  await p.addInitScript(() => { try { localStorage.setItem('zakerati.pvhost', 'https://pv.test'); localStorage.setItem('zakerati.pgtab', JSON.stringify({ s: 'r', y: .3, open: true })); } catch (_) {} });
   await p.goto(process.env.APP_URL || ('file://' + path.resolve(__dirname, '../src/zakerati.html') + '#edit')); await p.waitForTimeout(2500);
   const sites = ['https://www.youtube.com/watch?v=aaa', 'https://t.me/x', 'https://wa.me/1', 'https://example.com/a', 'https://youtu.be/bbb', 'https://example.org'];
   await p.evaluate(({ sites, PNG }) => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; m.template = 'webcards';
