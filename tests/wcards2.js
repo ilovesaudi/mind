@@ -42,5 +42,15 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxA
   await p.locator('.wcard[data-id="nn"]').click({ position: { x: 20, y: 10 } }); await p.click('#bDet'); await p.waitForTimeout(300); await p.click('[data-tool="link"]'); await p.waitForTimeout(250);
   ok(await p.locator('[data-wdn]').count() === 4 && await p.locator('[data-lkf]').count() === 3, 'link tool offers the per-card display and the fetch switches');
   await p.click('[data-wdn="i"]'); await p.waitForTimeout(400); ok(await p.locator('.wcard[data-id="nn"].m-i').count() === 1, 'one card shows the picture only');
+  // the link title (YouTube/page title) is stored beside the node's own text and shown on the card
+  await p.locator('.wcard[data-id="c0"]').click({ position: { x: 20, y: 10 } }); await p.waitForTimeout(400);
+  if (!(await p.locator('[data-lkf="t"]').count())) { await p.click('[data-tool="link"]').catch(() => {}); await p.waitForTimeout(250); }
+  if (!(await p.locator('[data-lkf="t"].on').count())) { await p.click('[data-lkf="t"]'); await p.waitForTimeout(200); }
+  await p.click('[data-lkfetch]'); await p.waitForTimeout(1300);
+  const c0 = await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); return l.maps[l.current].tree.children.find(x => x.id === 'c0'); });
+  ok(c0.lkt === 'عنوان مجلوب' && /^رقية/.test(c0.text), 'fetch keeps the node text and stores the link title');
+  { const tt = (await p.locator('.wcard[data-id="c0"] .wct').innerText()).trim(); ok(tt === 'عنوان مجلوب', 'the card shows the link title ' + tt); }
+  await p.click('[data-lts="n"]'); await p.waitForTimeout(400);
+  ok(/^رقية/.test((await p.locator('.wcard[data-id="c0"] .wct').innerText()).trim()), 'the user can show the node title instead');
   ok(errs.length === 0, 'no page errors ' + errs.join('|')); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();
