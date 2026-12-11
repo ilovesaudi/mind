@@ -128,6 +128,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .wcard.wh .wav.yt::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:18px;margin:-9px 0 0 -13px;border-radius:6px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/10px no-repeat}
 .wcard .wcb2.c{align-items:center;text-align:center;padding-top:4px}.wcard .wcb2.c .wcc{align-self:center}.wcard .wcb2.c .wcf{width:100%}.wcard .wcb2.c .wcs{align-items:center}
 .pgbar .wcpb{border-inline-start:10px solid var(--pbc)}
+.wcsec{box-sizing:border-box;border-inline-start:6px solid var(--pc);padding:4px 12px;font:700 17px/1.4 var(--font);color:#1f2430;background:color-mix(in srgb,var(--pc) 12%,#fff);border-radius:10px;cursor:pointer}.wcsec .t{white-space:normal;display:inline-block;max-width:100%}.wcsec.sub{font-size:14.5px;background:transparent;border-radius:0;padding:2px 10px}
 .wcard.sel{outline:2px dashed var(--accent);outline-offset:3px}
 .tn.wctitle{max-width:520px}
 .pgcard .pgct{object-fit:cover;border-radius:8px;flex:none;display:block}.pgcty{position:relative;flex:none;line-height:0}.pgcty.yt::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:15px;margin:-7px 0 0 -11px;border-radius:5px;background:#e62117 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.3v5.4L7.8 5z' fill='%23fff'/%3E%3C/svg%3E") center/8px no-repeat}
@@ -2953,10 +2954,22 @@ const WC_PAPER = { a: '#e6ecfa', b: '#8d86b8', c: '#f6efe3', d: '#dfe3ea' }, wcS
 function layoutWebCards() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), cols = wcCols(), sty = wcStyle(), W = PGM.W, H = PGM.H, M = 34, GX = 14, GY = 14, late = [];
   const cw = Math.floor((W - 2 * M - (cols - 1) * GX) / cols), title = treeNode(root, 0, 0, 'x'); title.classList.add('wctitle'); title._pw = W - 2 * M - 40; all.push(title);
-  const cards = kids.map((k, i) => {
-    const ci = k.color != null ? k.color : i % 6, ln = safeUrl(k.link), src = ln ? wcSrc(k.link) : null, pic = isImg(k.lki) ? k.lki : isImg(k.img) ? k.img : '', ph = Math.round(cw * (sty === 'g' ? .38 : .4));
+  // every node that carries a link becomes a card, whatever its depth (a map switched from another template keeps all its links); a node with linked nodes below it becomes a section heading
+  const hasL = n => !!safeUrl(n.link) || n.children.some(hasL), ents = [];
+  const walk = (n, ci, top) => {
+    if (safeUrl(n.link)) { ents.push({ k: n, ci, subs: n.children.filter(c => !hasL(c)) }); n.children.filter(hasL).forEach(c => walk(c, c.color != null ? c.color : ci)); }
+    else if (hasL(n)) { ents.push({ k: n, ci, sec: true, top }); n.children.forEach(c => walk(c, c.color != null ? c.color : ci)); }
+    else ents.push({ k: n, ci, subs: n.children });
+  };
+  kids.forEach((k, i) => walk(k, k.color != null ? k.color : i % 6, true));
+  let cn = 0;
+  const cards = ents.map(en => {
+    const k = en.k, ci = en.ci, i = cn;
+    if (en.sec) { const e = part('pgp wcsec' + (en.top ? '' : ' sub'), k.id, tSpan(k, true)); e.style.setProperty('--pc', pgCol(ci)); e._pw = W - 2 * M; e._sec = true; all.push(e); return e; }
+    cn++;
+    const ln = safeUrl(k.link), src = ln ? wcSrc(k.link) : null, pic = isImg(k.lki) ? k.lki : isImg(k.img) ? k.img : '', ph = Math.round(cw * (sty === 'g' ? .38 : .4));
     const th = pic ? `<span class="wci${src && src.k === 'yt' ? ' yt' : ''}" style="height:${ph}px"><img class="nimg" src="${pic}" alt="" draggable="false"></span>` : ln ? `<span class="wci ph" style="height:${Math.round(ph * .55)}px;--pc:${pgCol(ci)}">${esc(lkHost(k.link))}</span>` : '';
-    const subs = kidsOf(k), more = subs.length - 4;
+    const subs = en.subs, more = subs.length - 4;
     const ds = k.desc ? `<span class="wcd">${esc(k.desc)}</span>` : '', sb = subs.length ? `<span class="wcs">${subs.slice(0, 4).map(s => `<span>${esc(s.text || '')}</span>`).join('')}${more > 0 ? `<span class="m">+${more}</span>` : ''}</span>` : '';
     const ft = ln ? `<span class="wcf"><a class="wcb" data-badge="link" href="${esc(k.link)}" target="_blank" rel="noopener noreferrer" draggable="false" data-lkdrag="1">فتح ↗</a><span class="wch" data-lkdrag="1">${esc(lkHost(k.link))}</span></span>` : '';
     const chip = src ? `<span class="wcc" style="background:${src.c}">${src.t}</span>` : '', bodyHtml = `${chip}<span class="wct">${tSpan(k, true)}</span>${ds}${sb}${ft}`;
@@ -2967,12 +2980,14 @@ function layoutWebCards() {
     e.style.setProperty('--pc', pgCol(ci)); e._pw = cw; all.push(e); return e;
   });
   mountAll(all); all.forEach(e => { if (e._pw) setW(e, e._pw); });
-  const rows = []; for (let i = 0; i < cards.length; i += cols) { const r = cards.slice(i, i + cols), h2 = Math.max(...r.map(e => e._h)); r.forEach(e => { e.style.height = h2 + 'px'; e._h = h2; }); rows.push({ r, h: h2 }); }
+  const rows = []; let buf = [];
+  const flush = () => { if (!buf.length) return; const h2 = Math.max(...buf.map(e => e._h)); buf.forEach(e => { e.style.height = h2 + 'px'; e._h = h2; }); rows.push({ r: buf, h: h2 }); buf = []; };
+  cards.forEach(e => { if (e._sec) { flush(); rows.push({ r: [e], h: e._h, sec: true }); } else { buf.push(e); if (buf.length === cols) flush(); } }); flush();
   // paginate: the first sheet carries the title, the next ones a small running title
   const pgs = []; let cur = null, y = 0;
   const startPg = first => { cur = { rows: [], first }; pgs.push(cur); y = first ? 24 + title._h + 16 : 44; };
   startPg(true);
-  rows.forEach(rw => { if (cur.rows.length && y + rw.h > H - 44) startPg(false); cur.rows.push({ ...rw, y }); y += rw.h + GY; });
+  rows.forEach((rw, i) => { const nx = rows[i + 1], need = rw.h + (rw.sec && nx ? GY + nx.h : 0); if (cur.rows.length && y + need > H - 44) startPg(false); cur.rows.push({ ...rw, y }); y += rw.h + GY; });
   const N = pgs.length, pages = []; C.pages = pages;
   pgs.forEach((pg, p) => {
     const x = -W / 2, oy = p * (H + PGM.GAP); pages.push({ x, y: oy, w: W, h: H });
@@ -2980,7 +2995,7 @@ function layoutWebCards() {
     if (p === 0) put(C, title, 0, oy + 24 + title._h / 2);
     else { const hh = part('pgp pgf pgf0', '', esc(root.text || '')); hh._pw = W - 2 * M; hh._top = oy + 16; hh._lx = x + M; late.push(hh); }
     const ft = part('pgp pgf', '', `ورقة ${pgDig(p + 1)} من ${pgDig(N)}`); ft._pw = W; ft._top = oy + H - 34; ft._lx = x; late.push(ft);
-    pg.rows.forEach(rw => rw.r.forEach((e, j) => put(C, e, W / 2 - M - j * (cw + GX) - cw / 2, oy + rw.y + rw.h / 2)));
+    pg.rows.forEach(rw => rw.r.forEach((e, j) => put(C, e, rw.sec ? 0 : W / 2 - M - j * (cw + GX) - cw / 2, oy + rw.y + rw.h / 2)));
   });
   mountAll(late); late.forEach(e => { setW(e, e._pw); e.style.left = e._lx + 'px'; e.style.top = e._top + 'px'; });
   return C;
