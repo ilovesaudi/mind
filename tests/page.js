@@ -33,28 +33,15 @@ const IMG = process.env.OG_IMG ? 'data:image/jpeg;base64,' + fs.readFileSync(pro
   await p.click('[data-pp="g"]'); await p.waitForTimeout(400); t = await tree(); ok(t.t.mst.pp === 'g', 'grid paper');
   await p.click('[data-pp="w"]'); await p.waitForTimeout(400); t = await tree(); ok(!t.t.mst, 'white paper clears the option'); ok(await p.locator('#links path[data-k="pl"]').count() === 0, 'no lines on white');
   await p.click('[data-pp="l"]'); await p.waitForTimeout(300);
-  // marker: tap a word, drag a phrase, other colour, erase, undo
-  await p.click('[data-mk="1"]'); await p.waitForTimeout(200);
-  const tgt = p.locator('#nodes .pgt .t', { hasText: 'تفصيل أعمق' }).first(); const bb = await tgt.boundingBox();
-  await p.mouse.click(bb.x + bb.width - 6, bb.y + bb.height / 2); await p.waitForTimeout(400); t = await tree();
-  const hasMk = JSON.stringify(t.t).includes('"mk"'); ok(hasMk, 'tap marks a word'); 
-  ok(await p.locator('#nodes mark.mk').count() === 1, 'mark painted');
-  const col1 = await p.locator('#nodes mark.mk').first().evaluate(e => getComputedStyle(e).backgroundColor); ok(/134, 239, 172/.test(col1), 'green marker colour (' + col1 + ')');
-  const tg2 = p.locator('#nodes .pgt .t', { hasText: 'نقطة ثانية' }).first(); const b2 = await tg2.boundingBox();
-  await p.click('[data-mk="2"]'); await p.mouse.move(b2.x + b2.width - 4, b2.y + 8); await p.mouse.down(); await p.mouse.move(b2.x + b2.width - 90, b2.y + 8, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(400);
-  ok(await p.locator('#nodes mark.mk').count() >= 2, 'drag marks a phrase');
-  await p.screenshot({ path: '/tmp/page_b.png' });
-  await p.keyboard.press('Control+z'); await p.waitForTimeout(300); ok(await p.locator('#nodes mark.mk').count() === 1, 'undo removes the last marking');
-  await p.click('[data-mk="-1"]'); await p.mouse.click(bb.x + bb.width - 6, bb.y + bb.height / 2); await p.waitForTimeout(400); ok(await p.locator('#nodes mark.mk').count() === 0, 'eraser removes it');
-  t = await tree(); ok(!JSON.stringify(t.t).includes('"mk"'), 'no empty marks left in the data');
-  await p.click('[data-mk="-1"]'); await p.waitForTimeout(200);
-  ok(await p.locator('#nodes mark.mk').count() === 0 && !(await p.evaluate(() => document.querySelector('#vp').classList.contains('mkmode'))), 'marker mode off');
-  // editing text keeps the marks on surviving words
-  await p.click('[data-mk="0"]'); const t3 = p.locator('#nodes .pgt .t', { hasText: 'نقطة أولى' }).first(); const b3 = await t3.boundingBox(); await p.mouse.click(b3.x + b3.width - 6, b3.y + b3.height / 2); await p.waitForTimeout(300); await p.click('[data-mk="0"]');
-  const before = await p.locator('#nodes mark.mk').first().innerText();
-  await p.locator('#nodes .pgt .t', { hasText: 'نقطة أولى' }).first().dblclick(); await p.waitForTimeout(250); await p.keyboard.press('Control+a'); await p.keyboard.type('بداية ' + 'نقطة أولى في القسم ١'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
-  console.log('mark before:', before, '| after:', await p.locator('#nodes mark.mk').count());
-  // PDF + print pipeline
+  // text highlight + node fill come from the style panel (not from the page bar)
+  ok(await p.locator('#pgbar [data-mk], #pgbar [data-print]').count() === 0, 'no marker colours / print button in the bar');
+  const bw = await p.locator('#pgbar').evaluate(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }); ok(bw[1] > bw[0], 'bar is vertical (' + bw.join('×') + ')');
+  await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; m.tree.children[2].sty = { bg: '#FFF3BF' }; m.tree.children[2].children[0].sty = { hl: '#86EFAC' }; localStorage.setItem('zakerati.v2.local', JSON.stringify(l)); });
+  await p.reload(); await p.waitForTimeout(1700);
+  ok(await p.locator('#nodes .pgt.pgbg').count() === 1, 'node fill (خلفية/تظليل العقدة) shows on the page');
+  const bgc = await p.locator('#nodes .pgt.pgbg').evaluate(e => getComputedStyle(e).backgroundColor); ok(/255, 243, 191/.test(bgc), 'fill colour ' + bgc);
+  ok(await p.locator('#nodes .hlm').count() === 1, 'text highlight shows on the page');
+  // PDF pipeline
   await p.click('[data-pdf]'); await p.waitForFunction(() => window.__saves.length >= 1, null, { timeout: 40000 }); const sv = await p.evaluate(() => window.__saves[0]);
   const buf = Buffer.from(sv.data.split(',')[1], 'base64'); fs.writeFileSync('/tmp/page_out.pdf', buf); const txt = buf.toString('latin1');
   ok(txt.startsWith('%PDF') && new RegExp('/Count ' + N + ' ').test(txt), 'PDF has one A4 page per sheet (' + (txt.match(/\/Count (\d+)/) || [])[1] + ')');
