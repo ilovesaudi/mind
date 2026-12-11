@@ -42,32 +42,14 @@ function livePage(input) {
 }
 
 async function fetchText(url) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    // مهلة 15 ثانية لكل طلب ليوتيوب (تشمل قراءة الصفحة)
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 15000);
-    try {
-      const r = await fetch(url, {
-        headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI" },
-        redirect: "follow",
-        signal: ac.signal,
-      });
-      if (r.status === 404) throw new Err("القناة غير موجودة، تأكد من الرابط.", 404);
-      if (r.status === 429) {
-        if (attempt === 0) { await sleep(1800 + Math.floor(Math.random() * 1200)); continue; }   // تمهّل ثم أعد المحاولة مرة
-        throw new Err("طلبات كثيرة على يوتيوب، حاول بعد قليل.", 429);
-      }
-      if (!r.ok) throw new Err("خطأ من يوتيوب (HTTP " + r.status + ")");
-      return await r.text();
-    } catch (e) {
-      if (e instanceof Err) throw e;
-      if (e && e.name === "AbortError") throw new Err("انتهت مهلة يوتيوب، حاول مرة أخرى.", 504);
-      throw new Err("تعذر الاتصال بيوتيوب");
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw new Err("طلبات كثيرة على يوتيوب، حاول بعد قليل.", 429);
+  const r = await fetch(url, {
+    headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI" },
+    redirect: "follow",
+  });
+  if (r.status === 404) throw new Err("القناة غير موجودة، تأكد من الرابط.", 404);
+  if (r.status === 429) throw new Err("طلبات كثيرة على يوتيوب، حاول بعد قليل.", 429);
+  if (!r.ok) throw new Err("خطأ من يوتيوب (HTTP " + r.status + ")");
+  return await r.text();
 }
 
 const unesc = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
@@ -157,9 +139,8 @@ async function lookup(input, resolved) {
     if (vid) { resolved = await channelFromVideo(vid); target = resolved; }
   }
   let page = "", url = "";
-  const t0 = Date.now();
   // يوتيوب يرجع أحيانًا نسخة ناقصة من الصفحة (canonical = undefined): نعيد المحاولة
-  for (let i = 0; i < 6 && Date.now() - t0 < 28000; i++) {
+  for (let i = 0; i < 6; i++) {
     page = await fetchText(livePage(target));
     url = canonicalOf(page);
     if (url.startsWith("http")) break;
@@ -198,24 +179,18 @@ function json(obj, status = 200, extra = {}) {
 async function api(url, ctx) {
   const ch = (url.searchParams.get("channel") || "").trim();
   const resolved = (url.searchParams.get("resolved") || "").trim();
-  const bypass = url.searchParams.has("_");        // طلب «مسح الذاكرة»: تجاوز القراءة من الذاكرة المؤقتة
   if (!ch || ch.length > 300) return json({ error: "channel مطلوب" }, 400, { "Cache-Control": "no-store" });
   const cache = typeof caches !== "undefined" && caches.default ? caches.default : null;
-  const key = new Request(url.origin + "/api/live?channel=" + encodeURIComponent(ch) + "&resolved=" + encodeURIComponent(resolved));
-  if (cache && !bypass) {
+  const key = new Request(url.toString());
+  if (cache) {
     const hit = await cache.match(key);
-    if (hit) {
-      const h = new Response(hit.body, hit);
-      h.headers.set("Cache-Control", "no-store");   // المتصفح لا يحفظ؛ الحافة تحفظ فقط
-      return h;
-    }
+    if (hit) return hit;
   }
   try {
     const r = await lookup(ch, resolved);
-    const resp = json(r, 200, { "Cache-Control": "public, max-age=180" });
-    const out = new Response(resp.clone().body, resp); out.headers.set("Cache-Control", "no-store");
+    const resp = json(r, 200, { "Cache-Control": "public, max-age=45" });
     if (cache && ctx && ctx.waitUntil) ctx.waitUntil(cache.put(key, resp.clone()));
-    return out;
+    return resp;
   } catch (e) {
     return json({ error: e.message || "خطأ" }, e.code || 502, { "Cache-Control": "no-store" });
   }

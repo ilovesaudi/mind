@@ -2,10 +2,7 @@
 """يبني dist/worker.js: يدمج index.html داخل worker-src.js في ملف واحد جاهز للصق في Cloudflare."""
 import json, pathlib
 here = pathlib.Path(__file__).parent
-import datetime
-ver = (here / "VERSION").read_text().strip()
-stamp = "v%s · %s" % (ver, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"))
-html = (here / "index.html").read_text(encoding="utf-8").replace("__VERSION__", stamp)
+html = (here / "index.html").read_text(encoding="utf-8")
 src = (here / "worker-src.js").read_text(encoding="utf-8")
 out = src.replace("__HTML__", json.dumps(html, ensure_ascii=False))
 (here / "dist").mkdir(exist_ok=True)

@@ -20,8 +20,6 @@ input,textarea,select{font-family:inherit;color:var(--txt)}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 header{background:linear-gradient(180deg,#2b050c,var(--bg));padding:18px 0 14px}
 header h1{font-family:Cairo,sans-serif;font-weight:800;font-size:24px}
-.ver{font-family:Tajawal,sans-serif;font-size:12px;font-weight:500;color:var(--gold);border:1px solid #d4a84b55;border-radius:10px;padding:2px 9px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
-.stale{position:absolute;top:6px;left:12px;z-index:2;background:#f59e0bdd;color:#000;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px}
 header .sub{color:var(--gold);font-size:13px;font-weight:500;margin-top:4px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
@@ -132,7 +130,7 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
 </head>
 <body>
 <header><div class="wrap">
-  <h1>تطبيق البث الحسيني <span class="ver" id="ver">__VERSION__</span></h1>
+  <h1>تطبيق البث الحسيني</h1>
   <div class="sub" id="sub"></div>
 </div></header>
 
@@ -163,8 +161,6 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
     <div class="row" style="margin-top:12px">
       <button class="chip" id="importBtn">⬆ استيراد ملف</button>
       <button class="chip" id="exportBtn">⬇ تصدير ملف</button>
-      <button class="chip" id="resetBtn">🧹 مسح الذاكرة وإعادة الفحص</button>
-      <button class="chip" id="diagBtn">🩺 تشخيص</button>
       <input type="file" id="file" accept=".json,application/json,text/plain,*/*" hidden>
     </div>
     <div class="card" style="margin-top:14px">
@@ -226,7 +222,7 @@ channels.forEach((c) => { c.state = c.state || "checking"; c.token = 0; });
 
 function save() {
   LS.set("channels", channels.map((c) => ({ src: c.src, name: c.name, region: c.region, pinned: !!c.pinned,
-    customName: !!c.customName, resolved: c.resolved || "", state: c.state, ts: c.ts || 0,
+    customName: !!c.customName, resolved: c.resolved || "", state: c.state === "checking" ? "none" : c.state,
     url: c.url || "", title: c.title || "", thumb: c.thumb || "", vid: c.vid || "" })));
   LS.set("regions", regions);
   LS.set("settings", S);
@@ -253,8 +249,7 @@ function dialog(html, buttons) {
 
 /* ---------- الفحص ---------- */
 let queue = [], running = 0;
-const prog = { done: 0, total: 0, errors: 0 };
-let bust = false;   // تجاوز ذاكرة الخادم المؤقتة بعد «المسح»
+const prog = { done: 0, total: 0 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function check(c, soft) {
   const my = ++c.token;
@@ -263,50 +258,32 @@ function check(c, soft) {
   render();
   queue.push(() => doCheck(c, my, soft, false)); pump();
 }
-let lastStart = 0;
 function pump() {
-  while (running < 2 && queue.length) {
+  while (running < 5 && queue.length) {
     const job = queue.shift(); running++;
-    const wait = Math.max(0, lastStart + (window.START_GAP_MS || 400) - Date.now());
-    lastStart = Date.now() + wait;
-    sleep(wait).then(job).finally(() => { running--; pump(); });
+    job().finally(() => { running--; pump(); });
   }
 }
 async function doCheck(c, my, soft, retried) {
   if (c.token !== my || !channels.includes(c)) return;   // طلب قديم ألغاه تحديث أحدث
   let data = null, err = null;
   try {
-    // مهلة للطلب: الطلب العالق لا يجوز أن يحجز خانة في الطابور إلى الأبد
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), window.FETCH_TIMEOUT_MS || 40000);
-    try {
-      const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) +
-        "&resolved=" + encodeURIComponent(c.resolved || "") + (retried || bust ? "&_=" + Date.now() : ""), { signal: ac.signal, cache: "no-store" });
-      const txt = await r.text();
-      try { data = JSON.parse(txt); } catch (e) { data = null; err = "رد الخادم ليس JSON (HTTP " + r.status + "): " + txt.replace(/\s+/g, " ").slice(0, 40); }
-      if (!err && !r.ok) { err = (data && data.error) || ("HTTP " + r.status); data = null; }
-    } finally { clearTimeout(timer); }
-  } catch (e) { err = e && e.name === "AbortError" ? "انتهت مهلة الفحص" : "تعذر الاتصال"; }
+    const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) +
+      "&resolved=" + encodeURIComponent(c.resolved || "") + (retried ? "&_=" + Date.now() : ""));
+    data = await r.json();
+    if (!r.ok) { err = data.error || ("HTTP " + r.status); data = null; }
+  } catch (e) { err = "تعذر الاتصال"; }
   if (c.token !== my || !channels.includes(c)) return;
   // قناة كانت مباشرة وقيل الآن «لا بث»: نتأكد مرة ثانية قبل أن نغيّر حالتها
   if (!err && data && !data.live && c.state === "live" && !retried) {
     await sleep(1500);
     return doCheck(c, my, soft, true);
   }
-  if (err && /طلبات كثيرة|HTTP 429/.test(err) && (c.retryN || 0) < 3) {
-    c.retryN = (c.retryN || 0) + 1;
-    setTimeout(() => { if (c.token === my && channels.includes(c)) { queue.push(() => doCheck(c, my, soft, false)); pump(); } },
-      (window.RETRY_MS || 12000) + Math.random() * 5000);
-    render();
-    return;
-  }
   c.busy = false; prog.done++;
   if (err) {
-    prog.errors++;
-    if (soft && (c.state === "live" || c.state === "none")) { c.stale = true; save(); render(); return; }   // نُبقي الحالة لكن نُنبّه أنها قديمة
+    if (soft && (c.state === "live" || c.state === "none")) { render(); return; }
     c.state = "error"; c.err = err;
   } else {
-    c.ts = Date.now(); c.stale = false;
     if (data.resolved) c.resolved = data.resolved;
     if (data.channel && !c.customName) c.name = data.channel;
     if (data.live) { c.state = "live"; c.url = data.url; c.title = data.title; c.thumb = data.thumb; c.vid = data.videoId; }
@@ -316,52 +293,14 @@ async function doCheck(c, my, soft, retried) {
 }
 function refreshAll(soft) {
   queue.length = 0;                                       // ألغِ ما لم يبدأ من تحديث سابق
-  prog.done = 0; prog.total = channels.length; prog.errors = 0;
+  prog.done = 0; prog.total = channels.length;
   channels.forEach((c) => {
-    c.token++; c.busy = true; c.retryN = 0;
+    c.token++; c.busy = true;
     if (c.state !== "live" && c.state !== "none") c.state = "checking";   // نُبقي آخر حالة معروفة
   });
   render();
   channels.forEach((c) => { const my = c.token; queue.push(() => doCheck(c, my, soft, false)); });
   pump();
-}
-async function runDiag() {
-  toast("جارٍ التشخيص… قد يستغرق نصف دقيقة");
-  const L = [];
-  L.push("تقرير تشخيص — البث الحسيني", "الإصدار: " + $("ver").textContent, "الوقت: " + new Date().toString(),
-    "المتصفح: " + navigator.userAgent, "متصل بالإنترنت: " + navigator.onLine);
-  const st = {}; channels.forEach((c) => { st[c.state] = (st[c.state] || 0) + 1; });
-  L.push("حالات القنوات: " + JSON.stringify(st) + " من " + channels.length);
-  const errs = Array.from(new Set(channels.filter((c) => c.err && c.state === "error").map((c) => c.err)));
-  L.push("أنواع الأخطاء الظاهرة: " + (errs.join(" | ") || "لا شيء"));
-  try {
-    const x = await (await fetch("/cdn-cgi/trace")).text();
-    L.push("خادم Cloudflare: " + ((/colo=(\w+)/.exec(x) || [])[1] || "؟") + " | الدولة: " + ((/loc=(\w+)/.exec(x) || [])[1] || "؟"));
-  } catch (e) { L.push("تعذر قراءة موقع Cloudflare"); }
-  const tests = ["@aljazeera"].concat(channels.slice(0, 3).map((c) => c.src));
-  for (const q of tests) {
-    const t0 = performance.now();
-    try {
-      const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(q) + "&_=" + Date.now(), { cache: "no-store" });
-      const txt = await r.text();
-      L.push("فحص " + q + ": HTTP " + r.status + " في " + Math.round(performance.now() - t0) + " مللي ثانية | " + txt.replace(/\s+/g, " ").slice(0, 110));
-    } catch (e) { L.push("فحص " + q + ": فشل (" + (e && e.message) + ") بعد " + Math.round(performance.now() - t0) + " مللي ثانية"); }
-  }
-  const report = L.join("\n");
-  dialog('<h3>🩺 تقرير التشخيص</h3><p>انسخ التقرير وأرسله للمطوّر.</p><textarea id="dg" readonly style="width:100%;height:230px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;direction:ltr">' + esc(report) + "</textarea>", [
-    { t: "إغلاق", ghost: 1 },
-    { t: "نسخ التقرير", f: () => { try { navigator.clipboard.writeText(report); toast("تم النسخ"); } catch (e) { toast("انسخ النص يدويًا"); } } },
-  ]);
-}
-$("diagBtn").onclick = runDiag;
-function resetAll() {
-  queue.length = 0;
-  channels.forEach((c) => { c.token++; c.state = "checking"; c.url = c.title = c.thumb = c.vid = ""; c.err = ""; c.busy = false; });
-  noEmbed.clear(); LS.set("noembed", []);
-  bust = true; setTimeout(() => { bust = false; }, 120000);
-  save(); render();
-  refreshAll(false);
-  toast("تم مسح الذاكرة المؤقتة وإعادة الفحص");
 }
 let autoH = null;
 function schedule() {
@@ -381,7 +320,7 @@ function cellHtml(c, i) {
     const msg = c.state === "checking" ? "جارٍ الفحص…" : c.state === "error" ? "تعذر الفحص · اضغط للإعادة" : "لا يوجد بث";
     tile = '<div class="tile off" ' + (c.state === "error" ? 'tabindex="0" data-retry="' + i + '" style="cursor:pointer;color:#f59e0b"' : "") + '><div class="nosig"></div><span>' + msg + '</span></div>';
   }
-  return '<div class="cell' + (c.busy ? " busy" : "") + '">' + (c.stale ? '<span class="stale" title="تعذر تحديث هذه القناة فالحالة المعروضة قديمة">⚠ قديمة</span>' : "") + tile + '<div class="meta"><div class="info"><div class="nm' + (live ? "" : " dim") + '" dir="auto">' + esc(label(c)) + '</div>' +
+  return '<div class="cell' + (c.busy ? " busy" : "") + '">' + tile + '<div class="meta"><div class="info"><div class="nm' + (live ? "" : " dim") + '" dir="auto">' + esc(label(c)) + '</div>' +
     (c.region ? '<div class="rg">📍 ' + esc(c.region) + '</div>' : "") +
     (live && c.title ? '<div class="tt" dir="auto">' + esc(c.title) + '</div>' : "") + '</div>' +
     (live ? '<button class="sh" data-share="' + i + '" title="مشاركة">' + SHARE_SVG + '</button>' : "") + '</div></div>';
@@ -444,11 +383,7 @@ function renderChips() {
 function render() {
   renderGrid(); renderList();
   const vis = visible(), live = vis.filter((c) => c.state === "live").length;
-  let busy = prog.done < prog.total ? " · ⏳ جارٍ الفحص " + prog.done + "/" + prog.total : "";
-  if (prog.done >= prog.total && prog.errors > 0) {
-    const last = channels.reduce((m, c) => Math.max(m, c.ts || 0), 0);
-    busy = " · ⚠ تعذر فحص " + prog.errors + (last ? " · آخر تحديث ناجح " + new Date(last).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" }) : "");
-  }
+  const busy = prog.done < prog.total ? " · ⏳ جارٍ الفحص " + prog.done + "/" + prog.total : "";
   $("sub").textContent = curTab === 0
     ? "البث المباشر الآن · " + live + " من " + vis.length + (S.filter !== "*" ? " · " + (S.filter === "★" ? "المثبّتة" : (S.filter || "غير محددة")) : "") + busy
     : "إدارة القنوات";
@@ -508,7 +443,7 @@ $("refresh").onclick = () => refreshAll(false);
 
 function exportJson() {
   return JSON.stringify({ app: "البث الحسيني", version: 1, date: new Date().toISOString().slice(0, 16).replace("T", " "), regions,
-    channels: channels.map((c) => ({ link: c.src, name: c.name, region: c.region, pinned: !!c.pinned, customName: !!c.customName, resolved: c.resolved || "" })) }, null, 2);
+    channels: channels.map((c) => ({ link: c.src, name: c.name, region: c.region, pinned: !!c.pinned, customName: !!c.customName })) }, null, 2);
 }
 $("exportBtn").onclick = () => {
   if (!channels.length) return toast("لا توجد قنوات للتصدير");
@@ -520,7 +455,6 @@ $("exportBtn").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 };
 $("importBtn").onclick = () => $("file").click();
-$("resetBtn").onclick = resetAll;
 $("file").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   const text = await f.text();
@@ -529,7 +463,7 @@ $("file").onchange = async (e) => {
     const t = text.replace(/^﻿/, "").trim();
     if (t.startsWith("{")) {
       const o = JSON.parse(t); regs = o.regions || [];
-      (o.channels || []).forEach((j) => { if (j.link) parsed.push(newChannel(String(j.link).trim(), { name: j.name || "", region: j.region || "", pinned: !!j.pinned, customName: !!j.customName, resolved: /^https:\/\/www\.youtube\.com\/channel\/UC[\w-]{22}$/.test(j.resolved || "") ? j.resolved : "" })); });
+      (o.channels || []).forEach((j) => { if (j.link) parsed.push(newChannel(String(j.link).trim(), { name: j.name || "", region: j.region || "", pinned: !!j.pinned, customName: !!j.customName })); });
     } else {
       t.split("\n").forEach((line) => {
         if (!line.trim()) return; const p = line.split("\t");
