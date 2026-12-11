@@ -1360,8 +1360,8 @@ public class MainActivity extends Activity {
                 c.region = j.optString("region", "");
                 c.pinned = j.optBoolean("pinned", false);
                 c.customName = j.optBoolean("customName", false);
-                String rs = j.optString("resolved", "");
-                if (rs.matches("https://www\\.youtube\\.com/channel/UC[A-Za-z0-9_-]{22}")) c.resolved = rs;
+                String resolvedStr = j.optString("resolved", "");
+                if (resolvedStr.matches("https://www\\.youtube\\.com/channel/UC[A-Za-z0-9_-]{22}")) c.resolved = resolvedStr;
                 out.add(c);
             }
         } else {
