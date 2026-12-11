@@ -126,11 +126,12 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
 .tile:focus-visible{outline-offset:-3px}
 .toast{position:fixed;bottom:84px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#222228;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13px;z-index:60;opacity:0;transition:.2s;pointer-events:none}
 .toast.on{opacity:1}
+.ver{font-family:Tajawal,sans-serif;font-size:12px;font-weight:500;color:var(--gold);border:1px solid #d4a84b55;border-radius:10px;padding:2px 9px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <h1>تطبيق البث الحسيني</h1>
+  <h1>تطبيق البث الحسيني <span class="ver" id="ver">__VERSION__</span></h1>
   <div class="sub" id="sub"></div>
 </div></header>
 
