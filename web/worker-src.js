@@ -42,9 +42,9 @@ function livePage(input) {
 }
 
 async function fetchText(url) {
-  // مهلة 8 ثوانٍ لكل طلب ليوتيوب (تشمل قراءة الصفحة)
+  // مهلة 15 ثانية لكل طلب ليوتيوب (تشمل قراءة الصفحة)
   const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 8000);
+  const timer = setTimeout(() => ac.abort(), 15000);
   try {
     const r = await fetch(url, {
       headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI" },
@@ -153,7 +153,7 @@ async function lookup(input, resolved) {
   let page = "", url = "";
   const t0 = Date.now();
   // يوتيوب يرجع أحيانًا نسخة ناقصة من الصفحة (canonical = undefined): نعيد المحاولة
-  for (let i = 0; i < 6 && Date.now() - t0 < 20000; i++) {
+  for (let i = 0; i < 6 && Date.now() - t0 < 28000; i++) {
     page = await fetchText(livePage(target));
     url = canonicalOf(page);
     if (url.startsWith("http")) break;

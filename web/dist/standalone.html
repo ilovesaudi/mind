@@ -132,7 +132,7 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
 </head>
 <body>
 <header><div class="wrap">
-  <h1>تطبيق البث الحسيني <span class="ver" id="ver">v7 · 2026-12-11</span></h1>
+  <h1>تطبيق البث الحسيني <span class="ver" id="ver">v8 · 2026-12-11</span></h1>
   <div class="sub" id="sub"></div>
 </div></header>
 
@@ -164,6 +164,7 @@ nav button.on:before{content:"";position:absolute;top:0;width:44px;height:3px;ba
       <button class="chip" id="importBtn">⬆ استيراد ملف</button>
       <button class="chip" id="exportBtn">⬇ تصدير ملف</button>
       <button class="chip" id="resetBtn">🧹 مسح الذاكرة وإعادة الفحص</button>
+      <button class="chip" id="diagBtn">🩺 تشخيص</button>
       <input type="file" id="file" accept=".json,application/json,text/plain,*/*" hidden>
     </div>
     <div class="card" style="margin-top:14px">
@@ -274,12 +275,13 @@ async function doCheck(c, my, soft, retried) {
   try {
     // مهلة للطلب: الطلب العالق لا يجوز أن يحجز خانة في الطابور إلى الأبد
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), window.FETCH_TIMEOUT_MS || 25000);
+    const timer = setTimeout(() => ac.abort(), window.FETCH_TIMEOUT_MS || 40000);
     try {
       const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(c.src) +
         "&resolved=" + encodeURIComponent(c.resolved || "") + (retried || bust ? "&_=" + Date.now() : ""), { signal: ac.signal });
-      data = await r.json();
-      if (!r.ok) { err = data.error || ("HTTP " + r.status); data = null; }
+      const txt = await r.text();
+      try { data = JSON.parse(txt); } catch (e) { data = null; err = "رد الخادم ليس JSON (HTTP " + r.status + "): " + txt.replace(/\s+/g, " ").slice(0, 40); }
+      if (!err && !r.ok) { err = (data && data.error) || ("HTTP " + r.status); data = null; }
     } finally { clearTimeout(timer); }
   } catch (e) { err = e && e.name === "AbortError" ? "انتهت مهلة الفحص" : "تعذر الاتصال"; }
   if (c.token !== my || !channels.includes(c)) return;
@@ -313,6 +315,35 @@ function refreshAll(soft) {
   channels.forEach((c) => { const my = c.token; queue.push(() => doCheck(c, my, soft, false)); });
   pump();
 }
+async function runDiag() {
+  toast("جارٍ التشخيص… قد يستغرق نصف دقيقة");
+  const L = [];
+  L.push("تقرير تشخيص — البث الحسيني", "الإصدار: " + $("ver").textContent, "الوقت: " + new Date().toString(),
+    "المتصفح: " + navigator.userAgent, "متصل بالإنترنت: " + navigator.onLine);
+  const st = {}; channels.forEach((c) => { st[c.state] = (st[c.state] || 0) + 1; });
+  L.push("حالات القنوات: " + JSON.stringify(st) + " من " + channels.length);
+  const errs = Array.from(new Set(channels.filter((c) => c.err && c.state === "error").map((c) => c.err)));
+  L.push("أنواع الأخطاء الظاهرة: " + (errs.join(" | ") || "لا شيء"));
+  try {
+    const x = await (await fetch("/cdn-cgi/trace")).text();
+    L.push("خادم Cloudflare: " + ((/colo=(\w+)/.exec(x) || [])[1] || "؟") + " | الدولة: " + ((/loc=(\w+)/.exec(x) || [])[1] || "؟"));
+  } catch (e) { L.push("تعذر قراءة موقع Cloudflare"); }
+  const tests = ["@aljazeera"].concat(channels.slice(0, 3).map((c) => c.src));
+  for (const q of tests) {
+    const t0 = performance.now();
+    try {
+      const r = await fetch((window.API_BASE || "") + "/api/live?channel=" + encodeURIComponent(q) + "&_=" + Date.now());
+      const txt = await r.text();
+      L.push("فحص " + q + ": HTTP " + r.status + " في " + Math.round(performance.now() - t0) + " مللي ثانية | " + txt.replace(/\s+/g, " ").slice(0, 110));
+    } catch (e) { L.push("فحص " + q + ": فشل (" + (e && e.message) + ") بعد " + Math.round(performance.now() - t0) + " مللي ثانية"); }
+  }
+  const report = L.join("\n");
+  dialog('<h3>🩺 تقرير التشخيص</h3><p>انسخ التقرير وأرسله للمطوّر.</p><textarea id="dg" readonly style="width:100%;height:230px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;direction:ltr">' + esc(report) + "</textarea>", [
+    { t: "إغلاق", ghost: 1 },
+    { t: "نسخ التقرير", f: () => { try { navigator.clipboard.writeText(report); toast("تم النسخ"); } catch (e) { toast("انسخ النص يدويًا"); } } },
+  ]);
+}
+$("diagBtn").onclick = runDiag;
 function resetAll() {
   queue.length = 0;
   channels.forEach((c) => { c.token++; c.state = "checking"; c.url = c.title = c.thumb = c.vid = ""; c.err = ""; c.busy = false; });
@@ -467,7 +498,7 @@ $("refresh").onclick = () => refreshAll(false);
 
 function exportJson() {
   return JSON.stringify({ app: "البث الحسيني", version: 1, date: new Date().toISOString().slice(0, 16).replace("T", " "), regions,
-    channels: channels.map((c) => ({ link: c.src, name: c.name, region: c.region, pinned: !!c.pinned, customName: !!c.customName })) }, null, 2);
+    channels: channels.map((c) => ({ link: c.src, name: c.name, region: c.region, pinned: !!c.pinned, customName: !!c.customName, resolved: c.resolved || "" })) }, null, 2);
 }
 $("exportBtn").onclick = () => {
   if (!channels.length) return toast("لا توجد قنوات للتصدير");
@@ -488,7 +519,7 @@ $("file").onchange = async (e) => {
     const t = text.replace(/^﻿/, "").trim();
     if (t.startsWith("{")) {
       const o = JSON.parse(t); regs = o.regions || [];
-      (o.channels || []).forEach((j) => { if (j.link) parsed.push(newChannel(String(j.link).trim(), { name: j.name || "", region: j.region || "", pinned: !!j.pinned, customName: !!j.customName })); });
+      (o.channels || []).forEach((j) => { if (j.link) parsed.push(newChannel(String(j.link).trim(), { name: j.name || "", region: j.region || "", pinned: !!j.pinned, customName: !!j.customName, resolved: /^https:\/\/www\.youtube\.com\/channel\/UC[\w-]{22}$/.test(j.resolved || "") ? j.resolved : "" })); });
     } else {
       t.split("\n").forEach((line) => {
         if (!line.trim()) return; const p = line.split("\t");

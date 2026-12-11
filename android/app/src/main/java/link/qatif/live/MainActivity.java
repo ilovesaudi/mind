@@ -1251,6 +1251,7 @@ public class MainActivity extends Activity {
                 j.put("region", c.region);
                 j.put("pinned", c.pinned);
                 j.put("customName", c.customName);
+                j.put("resolved", c.resolved);
                 cs.put(j);
             }
             o.put("channels", cs);
@@ -1359,6 +1360,8 @@ public class MainActivity extends Activity {
                 c.region = j.optString("region", "");
                 c.pinned = j.optBoolean("pinned", false);
                 c.customName = j.optBoolean("customName", false);
+                String rs = j.optString("resolved", "");
+                if (rs.matches("https://www\\.youtube\\.com/channel/UC[A-Za-z0-9_-]{22}")) c.resolved = rs;
                 out.add(c);
             }
         } else {
