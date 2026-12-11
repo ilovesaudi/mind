@@ -5093,7 +5093,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && clo
 const SH_ID_RE = /^[A-Za-z0-9_-]{10,64}$/;
 function cleanSh(o) { if (!o || typeof o !== 'object' || !SH_ID_RE.test(String(o.id || ''))) return undefined; return { id: String(o.id), live: o.live ? 1 : 0, ex: +o.ex > 0 ? Math.round(+o.ex) : 0, pw: o.pw ? 1 : 0, hn: o.hn ? 1 : 0, hl: o.hl ? 1 : 0, hi: o.hi ? 1 : 0, nm: o.nm ? 1 : 0, th: o.th ? 1 : 0, at: +o.at || 0 }; }
 const shRand = () => { const u = crypto.getRandomValues(new Uint8Array(12)); let t = ''; u.forEach(c => t += String.fromCharCode(c)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_'); };
-const SHARE_HOST = ''; // set to 'https://s.qatif.link' once the Worker is deployed. A small Cloudflare Worker (tools/share-worker) answers here with a preview card carrying the map's name, then sends the visitor on to the app
+const SHARE_HOST = 'https://s.qatif.link'; // set to 'https://s.qatif.link' once the Worker is deployed. A small Cloudflare Worker (tools/share-worker) answers here with a preview card carrying the map's name, then sends the visitor on to the app
 const shSlug = t => encodeURIComponent(String(t || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/, ''));
 function shLink(o, title) {
   if (SHARE_HOST && location.hostname === 'mind.qatif.link') { const sl = o.nm && !o.pw ? shSlug(fieldsPlain(title || '')) : ''; return SHARE_HOST + '/' + o.id + (sl ? '/' + sl : ''); }

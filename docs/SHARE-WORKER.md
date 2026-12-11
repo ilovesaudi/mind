@@ -30,3 +30,7 @@
 2. نفّذ خطوات «النشر» أعلاه حرفياً (الـ Worker `mind-share`، لصق `tools/share-worker/worker.js` كاملاً، دومين مخصص `s.qatif.link`).
 3. تحقق: `https://s.qatif.link/abcdefghij` يرد بصفحة، و`curl -H "Origin: https://mind.qatif.link" "https://s.qatif.link/p?u=https://adhan.qatif.link/"` يرد JSON فيه `t` و`i`، وبدون Origin يرد 403.
 4. أعد للمطوّر عنوان الـ Worker الفعلي ليُضبط `SHARE_HOST` في `src/zakerati.html`.
+
+## الحالة
+- نُشر الـ Worker `mind-share` على `https://s.qatif.link` (2026-12-11)، وضُبط `SHARE_HOST` في التطبيق. الاحتياطي: `https://mind-share.ilovesaudi2030.workers.dev`.
+- لم يُجرَّب بعد برابط مشاركة حقيقي (البطاقة والصورة المصغرة والخريطة المحمية).

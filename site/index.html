@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="a535b81b">
-<meta name="app-built" content="2026-12-10">
-<meta name="app-version" content="101">
+<meta name="app-build" content="825d6d14">
+<meta name="app-built" content="2026-12-11">
+<meta name="app-version" content="102">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -5128,7 +5128,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && clo
 const SH_ID_RE = /^[A-Za-z0-9_-]{10,64}$/;
 function cleanSh(o) { if (!o || typeof o !== 'object' || !SH_ID_RE.test(String(o.id || ''))) return undefined; return { id: String(o.id), live: o.live ? 1 : 0, ex: +o.ex > 0 ? Math.round(+o.ex) : 0, pw: o.pw ? 1 : 0, hn: o.hn ? 1 : 0, hl: o.hl ? 1 : 0, hi: o.hi ? 1 : 0, nm: o.nm ? 1 : 0, th: o.th ? 1 : 0, at: +o.at || 0 }; }
 const shRand = () => { const u = crypto.getRandomValues(new Uint8Array(12)); let t = ''; u.forEach(c => t += String.fromCharCode(c)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_'); };
-const SHARE_HOST = ''; // set to 'https://s.qatif.link' once the Worker is deployed. A small Cloudflare Worker (tools/share-worker) answers here with a preview card carrying the map's name, then sends the visitor on to the app
+const SHARE_HOST = 'https://s.qatif.link'; // set to 'https://s.qatif.link' once the Worker is deployed. A small Cloudflare Worker (tools/share-worker) answers here with a preview card carrying the map's name, then sends the visitor on to the app
 const shSlug = t => encodeURIComponent(String(t || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/, ''));
 function shLink(o, title) {
   if (SHARE_HOST && location.hostname === 'mind.qatif.link') { const sl = o.nm && !o.pw ? shSlug(fieldsPlain(title || '')) : ''; return SHARE_HOST + '/' + o.id + (sl ? '/' + sl : ''); }

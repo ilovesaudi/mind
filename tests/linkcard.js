@@ -3,7 +3,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxAAAAFUlEQVR4nGNQmHCBbMQwqnlUMyEEAPm+LBDvWpQpAAAAAElFTkSuQmCC', 'base64');
 (async () => {
   const b = await chromium.launch(); const errs = []; const c = await b.newContext({ viewport: { width: 1000, height: 800 } }); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
-  await c.route('https://pv.test/**', r => {
+  await c.route('https://s.qatif.link/**', r => {
     const u = new URL(r.request().url());
     if (u.pathname === '/p') return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ t: 'أذان القطيف', d: 'مواقيت الصلاة', i: 'https://x.test/og.png', h: 'adhan.qatif.link' }) });
     if (u.pathname === '/pi') return r.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: PNG });
