@@ -84,6 +84,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   background:var(--surface);border:2.5px solid var(--c,var(--ink));font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .desc{color:var(--muted);font-size:15px;line-height:1.5;text-align:center;max-width:270px}
 .bigtitle{font-size:34px;font-weight:800;line-height:1.35;padding:4px 10px;white-space:nowrap}
+.bigtitle.ctt{font-size:calc(30px*var(--fz,1));text-align:center}
+.bigtitle.ctt.g,.bigtitle.ctt.k{color:#F4F1E4;text-shadow:0 0 1px rgba(255,255,255,.55),1px 1px 0 rgba(0,0,0,.25);padding:4px 22px 12px}
+.bigtitle.ctt.g::after,.bigtitle.ctt.k::after{content:'';position:absolute;left:8%;right:8%;bottom:2px;height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(244,241,228,.65) 0 14px,transparent 14px 20px)}
+.bigtitle.ctt.w{color:#1C1F27;padding:4px 22px 10px;border-bottom:3px solid #1C1F27}
+.bigtitle.ctt.c{background:#FFF8DC;color:#3B2F1A;border-radius:3px;padding:8px 26px;box-shadow:0 3px 8px rgba(0,0,0,.35);transform:rotate(-.6deg)}
+.bigtitle.ctt.c::before,.bigtitle.ctt.c::after{content:'';position:absolute;top:-6px;width:12px;height:12px;border-radius:50%;background:#D6336C;box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.bigtitle.ctt.c::before{right:14px}.bigtitle.ctt.c::after{left:14px}
 .lbl{max-width:320px;text-align:right;line-height:1.4}
 .lbl.c{text-align:center;max-width:210px}
 .lbl .tw{display:flex;margin-bottom:6px}
@@ -2560,19 +2567,19 @@ function layoutStepper() {
 /* sticky notes pinned on a cork board */
 const PASTEL = ['#FFE98A', '#FFC9DE', '#BFE3FF', '#C9F2C7', '#FFD6A5', '#E3D4FF'], PINS = ['#D32F2F', '#1976D2', '#2E7D32', '#F57C00', '#7B1FA2', '#C2185B'], TILT = [-2.2, 1.6, -.8, 2.4, -1.4, .9, -2.6, 1.2, -.3, 2];
 function layoutCork() {
-  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, title = titleEl(root), po = mst().po; // po: 'l' landscape, 'p' portrait (A4 proportions), none = fit the content
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), N = kids.length, title = titleEl(root), po = mst().po; title.classList.add('ctt', mst().pb || 'c'); // the title sits inside the board; po: 'l' landscape, 'p' portrait (A4 proportions), none = fit the content
   const G = 34, board = part('corkbd' + (mst().pb ? ' ' + mst().pb : ''), '', ''), nfk = mst().nf, nff = nfk && FONTS[nfk] && FONTS[nfk][1]; all.push(board);
   const notes = kids.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; if (nff) e.style.fontFamily = nff; all.push(e); return e; });
   all.push(title); mountAll(all);
-  const Wc = Math.max(190, ...notes.map(e => e._w)), PADX = 48, PADT = 50, PADB = 36, R = po === 'l' ? Math.SQRT2 : po === 'p' ? 1 / Math.SQRT2 : 0;
+  const Wc = Math.max(190, ...notes.map(e => e._w)), PADX = 48, TT = 34, PADT = TT + title._h + 34, PADB = 36, R = po === 'l' ? Math.SQRT2 : po === 'p' ? 1 / Math.SQRT2 : 0;
   const flow = cols => { const colH = new Array(cols).fill(0), pos = notes.map(e => { let c = 0; for (let k = 1; k < cols; k++) if (colH[k] < colH[c] - 1) c = k; const h = Math.max(120, e._h), y = colH[c]; colH[c] += h + G; return { e, c, y, h }; }); const w = cols * Wc + (cols - 1) * G + 2 * PADX, h = Math.max(...colH.map(v => v - G), 120) + PADT + PADB; return { cols, pos, w, h }; };
   let best = null; const tries = []; for (let c = 1; c <= Math.max(1, Math.min(8, N)); c++) tries.push(flow(c));
   const target = R || 1.5; tries.forEach(t => { t.err = Math.abs(Math.log(t.w / t.h / target)); if (!best || t.err < best.err) best = t; }); if (!best) best = flow(1);
-  let bw = best.w, bh = best.h; if (R) { if (bw / bh < R) bw = bh * R; else bh = bw / R; } // pad out to the chosen paper shape
+  let bw = Math.max(best.w, title._w + 2 * PADX), bh = best.h; if (R) { if (bw / bh < R) bw = bh * R; else bh = bw / R; } // pad out to the chosen paper shape
   board.style.width = bw + 'px'; board.style.height = bh + 'px'; board._w = bw; board._h = bh; put(C, board, 0, bh / 2);
   const dy = (bh - best.h) / 2, cw = best.cols * Wc + (best.cols - 1) * G;
   best.pos.forEach(p => { const cx = cw / 2 - Wc / 2 - p.c * (Wc + G); put(C, p.e, cx, PADT + dy + p.y + p.h / 2); });
-  put(C, title, 0, -36 - title._h / 2);
+  put(C, title, 0, TT + title._h / 2);
   return C;
 }
 /* detective board: paper cards pinned round the main paper, joined by red strings; links drawn between ideas become strings with a tag */
