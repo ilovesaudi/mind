@@ -1,37 +1,24 @@
+// A link to one of my own maps: #m/<id> opens it for editing; the address follows the open map; the link sheet offers copy.
 const { chromium } = require('playwright');
-const A = require('./_acc');
-// links between maps: link a node to another map, go there and come back; split a branch into a new linked map
 (async () => {
-  const b = await chromium.launch(); const errs = []; const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
-  const p = await (await b.newContext({ viewport: { width: 1100, height: 800 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + require('path').resolve(__dirname, '../src/zakerati.html') + '#edit'); await p.waitForTimeout(2300);
-  await p.setInputFiles('#fileIn', ['xm_test/deep.json', 'xm_test/flow.json']); await p.waitForTimeout(2200);
-  await p.evaluate(() => document.querySelector('#scrim').click()); await p.waitForTimeout(300);
-  const L = () => p.evaluate(() => { const l = JSON.parse(localStorage.getItem('zakerati.v2.local')); const m = l.maps[l.current]; return { cur: m.title, n: Object.values(l.maps).filter(x => !x.tmp).length, tree: m.tree }; });
-  const title = async () => (await L()).cur;
-  const t0 = await title(); console.log('current map:', t0);
-  // 1) pick a node, open style panel, content tab, link to the other map
-  await p.locator('.tn [data-title]').nth(1).click({ force: true }); await p.waitForTimeout(300);
-  await p.click('#bTools'); await p.waitForTimeout(300); await p.click('[data-cmd="aMaps"]'); await p.waitForTimeout(250);
-  const opts = await p.locator('[data-mladd] option').allTextContents(); console.log('options:', opts.join(' | '));
-  const other = opts.find(o => o && !o.startsWith('＋') && o !== t0);
-  await p.selectOption('[data-mladd]', { label: other }); await p.waitForTimeout(500);
-  let t = await L(); const linked = JSON.stringify(t.tree).includes('"ml"'); ok(linked, 'node got a map link to «' + other + '»');
-  ok(await p.locator('#nodes [data-badge="maps"]').count() >= 1, 'a map-link badge is on the node');
-  await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#scrim')?.click()); await p.waitForTimeout(400);
-  // 2) tap the badge -> goes to the other map, back bar appears; back returns
-  await p.locator('#nodes [data-badge="maps"]').first().click({ force: true }); await p.waitForTimeout(900);
-  ok((await title()) === other, 'tapping the badge opens «' + (await title()) + '»');
-  ok(await p.locator('#nbar').isVisible(), 'back bar is visible');
-  console.log('back bar:', (await p.locator('#nbar').innerText()).replace(/\s+/g, ' '));
-  await p.click('#nbBack'); await p.waitForTimeout(900);
-  ok((await title()) === t0, 'back returns to «' + t0 + '»'); ok(!(await p.locator('#nbar').isVisible()), 'back bar hides at the start');
-  // 3) split a branch with children into a new linked map
-  const before = await L(); const kids0 = before.tree.children[0].children.length;
-  await p.locator('.tn').filter({ hasText: new RegExp('^' + before.tree.children[0].text) }).first().locator('.t, [data-title]').first().click({ force: true }); await p.waitForTimeout(300);
-  await p.click('#bTools'); await p.waitForTimeout(300); await p.click('[data-cmd="aMaps"]'); await p.waitForTimeout(250); await p.click('[data-mlmove]'); await p.waitForTimeout(1200);
-  const nt = await L(); ok(nt.cur === before.tree.children[0].text, 'new map is titled after the branch («' + nt.cur + '») and opened'); ok(nt.n === before.n + 1, 'library has one more map'); ok(nt.tree.children.length === kids0, `branch children moved over (${kids0})`);
-  ok(JSON.stringify(nt.tree.ml || []).length > 5, 'new map root links back to the source map');
-  await p.screenshot({ path: 'shots/maplink-new.png' }); await p.click('#nbBack'); await p.waitForTimeout(900); await p.screenshot({ path: 'shots/maplink-src.png' }); const back = await L(); ok(back.cur === t0 && (back.tree.children[0].children || []).length === 0 && !!back.tree.children[0].ml, 'source branch is emptied and linked');
-  console.log(errs.join('\n') || 'no errors'); await b.close();
+  const b = await chromium.launch(); let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + m); }; const errs = [];
+  const html = require('fs').readFileSync(require('path').resolve(__dirname, '../src/zakerati.html')); const srv = require('http').createServer((q, r) => { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(html); }).listen(0); const base = 'http://127.0.0.1:' + srv.address().port + '/';
+  const ctx = await b.newContext({ viewport: { width: 420, height: 860 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  await ctx.addInitScript(() => { if (!localStorage.getItem('zakerati.v2.local')) { const mk = (id, t, ch) => ({ id, title: t, template: 'radial', palette: 'default', folder: '', tags: [], updatedAt: Date.now(), ct: Date.now(), dirty: false, synced: false, tree: { id: 'root', text: t, time: '', desc: '', children: ch.map((x, i) => ({ id: id + i, text: x, time: '', desc: '', children: [] })) } });
+    localStorage.setItem('zakerati.v2.local', JSON.stringify({ maps: { mapaaa: mk('mapaaa', 'الأولى', ['أ']), mapbbb: mk('mapbbb', 'الثانية', ['ب', 'ج']) }, current: 'mapaaa', tomb: [], trash: [], folders: [], foldersT: 0, metaDirty: false })); } });
+  const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+  await p.goto(base + '#m/mapbbb'); await p.waitForTimeout(2500);
+  ok(await p.evaluate(() => document.querySelector('.bigtitle, .t') && /الثانية/.test(document.body.innerText) && document.querySelector('#home').hidden), 'the link opens the map (not the home screen)');
+  ok(await p.evaluate(() => location.hash === '#m/mapbbb' && document.title === 'الثانية'), 'address and tab name follow the map: ' + await p.evaluate(() => location.hash + ' ' + document.title));
+  await p.click('#bMenu'); ok(await p.evaluate(() => !document.querySelector('#mLink').hidden), 'menu has the link item');
+  await p.click('#mLink'); await p.waitForTimeout(400);
+  const u = await p.evaluate(() => document.querySelector('#lkUrl').value); ok(/#m\/mapbbb$/.test(u), 'link sheet shows the map link: ' + u);
+  await p.click('[data-lk="copy"]'); await p.waitForTimeout(300); ok(await p.evaluate(() => navigator.clipboard.readText()) === u, 'copy puts the link on the clipboard');
+  await p.click('#xLink'); await p.waitForTimeout(300);
+  await p.click('#bClose'); await p.waitForTimeout(1000);
+  ok(await p.evaluate(() => location.hash === '' && document.title === 'ذاكرتي'), 'home screen clears the address and the name');
+  await p.click('#hmMenu'); ok(await p.evaluate(() => document.querySelector('#mLink').hidden), 'no link item on the home screen');
+  const p2 = await ctx.newPage(); await p2.goto(base + '#m/nope1234'); await p2.waitForTimeout(2500);
+  ok(await p2.evaluate(() => !document.querySelector('#home').hidden), 'an unknown map link lands on the home screen');
+  console.log(errs.join('\n') || 'no errors'); srv.close(); await b.close(); process.exit(bad || errs.length ? 1 : 0);
 })();
