@@ -1554,7 +1554,7 @@ function stampChanges(oldSnap) { // every node that is new or changed gets a mod
     const now = Date.now(); walk(state.tree, n => { if (old.get(n.id) !== fpNode(n)) n.mt = now; });
   } catch (_) {}
 }
-const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.wd, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, n.lf, n.lka, n.lkt, n.lts, n.lt, n.vc, n.vh, n.lb, (n.children || []).length]);
+const fpNode = n => JSON.stringify([n.text, n.time, n.desc, n.note, n.color, n.icons, n.emoji, n.link, n.lm, n.lki ? n.lki.length : 0, n.wd, n.img ? n.img.length : 0, n.stk, n.ss, n.sty, n.ml, n.due, n.nr, n.tot, n.co, n.cc, n.cp, n.sums, n.bp, n.bst, n.bsc, n.bs, n.pm, n.lf, n.lka, n.lkt, n.lts, n.lt, n.vc, n.vh, n.lb, n.nw, (n.children || []).length]);
 function mutate(fn) { if (viewing) { fn(); render(); return; } const s = snapshot(); fn(); stampChanges(s); pushHist(s); save(); render(); }
 function fixSel() {
   if (!state.sel) return;
@@ -1849,6 +1849,7 @@ function treeNode(n, depth, ci, side, deep) {
   if (n.sty && SHAPE_SVG[n.sty.sh]) e.insertAdjacentHTML('afterbegin', shapeSvg(n.sty.sh));
   if (n.sty && (SHAPE_DECO[n.sty.sh] || n.sty.sh === 'cn')) e.insertAdjacentHTML('afterbegin', shapeDeco(n.sty.sh));
   if (n.sty && (isHex(n.sty.bg) || n.sty.bg === 'none')) { e.dataset.bg = '1'; e.style.setProperty('--fill', n.sty.bg === 'none' ? 'transparent' : n.sty.bg); e.style.color = n.sty.bg === 'none' ? 'var(--ink)' : onc(n.sty.bg); }
+  if (n.nw === 'f') { e.style.width = 'max-content'; e.style.maxWidth = '900px'; } else if (n.nw >= 100) { e.style.width = e.style.maxWidth = n.nw + 'px'; } // the node's own width: fit the text, or a width I chose
   e.dataset.side = side;
   if (depth > 0 && n.children.length) {
     const b = document.createElement('button');
@@ -3972,7 +3973,7 @@ const cmdOff = id => {
     case 'aFocus': return !f || !f.n.children.length || !!(viewRoot && f.n.id === viewRoot.id); case 'aNum': case 'aNumOff': return !f || !f.n.children.length; }
   return false;
 };
-const TOOLS = [['note', 'ملاحظة', 'doc'], ['link', 'رابط', 'link'], ['img', 'صورة', 'image'], ['date', 'تاريخ ووقت', 'cal'], ['desc', 'وصف', 'list'], ['co', 'وسيلة شرح', 'bubble'], ['task', 'مهمة', 'check'], ['tot', 'مبلغ', 'money'], ['sub', 'خريطة فرعية', 'nest'], ['lb', 'بداية السطر', 'list']];
+const TOOLS = [['note', 'ملاحظة', 'doc'], ['link', 'رابط', 'link'], ['img', 'صورة', 'image'], ['date', 'تاريخ ووقت', 'cal'], ['desc', 'وصف', 'list'], ['co', 'وسيلة شرح', 'bubble'], ['task', 'مهمة', 'check'], ['tot', 'مبلغ', 'money'], ['sub', 'خريطة فرعية', 'nest'], ['lb', 'بداية السطر', 'list'], ['nw', 'عرض العقدة', 'tune']];
 const toolDot = (k, n) => ({ note: !!n.note, link: !!n.link, img: isImg(n.img), date: /\{\{/.test(n.text || ''), desc: !!(n.desc || n.time), co: !!n.co, task: (n.icons || []).some(x => TASK_RE.test(x)) || !!n.due, tot: !!n.tot, sub: SUBN.has(n.id) })[k];
 const toolOff = (k, n, isRoot) => !n || (k === 'desc' && isRoot) || (k === 'lb' && (isRoot || state.template !== 'page' || n.id === (state.tree && state.tree.id) || find(n.id) && find(n.id).p === state.tree));
 let fldMode = '', fldDate = '', fldTime = '';
@@ -4001,6 +4002,7 @@ function toolBody(k, n, isRoot) {
   if (k === 'desc') return (isRoot ? '' : `<div class="srow"><label>الزمن</label><input class="fsel" data-ptime type="text" value="${esc(n.time || '')}" placeholder="مثال: الأسبوع 1، أو 2-4 في الجانت" autocomplete="off"></div><div class="srow"><label>الوصف</label><textarea class="fsel" data-pdesc rows="2" placeholder="سطر قصير يظهر في القوالب الزمنية">${esc(n.desc || '')}</textarea></div>`);
   if (k === 'co') return `<div class="srow"><input class="fsel" id="coIn" data-pco type="text" maxlength="160" value="${esc(n.co || '')}" placeholder="نص قصير يظهر فوق العقدة" autocomplete="off" aria-label="نص وسيلة الشرح"></div>
   <div class="srow"><label>اللون</label><div class="sws">${COCOL.map(c => `<button type="button" class="sw${(n.cc || '') === c ? ' on' : ''}" data-cc="${c}" style="--c:${c || '#0F1115'}" aria-label="${c || 'الأصل'}"></button>`).join('')}</div></div><div class="srow"><label>الموضع</label>${seg([['', 'فوق العقدة'], ['b', 'تحت العقدة']], n.cp || '', 'data-cp')}</div><div class="srow"><button type="button" class="cact danger" data-coclr>حذف وسيلة الشرح</button></div><div class="sdesc">تظهر الفقاعة مع سهم صغير فوق العقدة. ظهورها للخريطة كلها يُضبط من «الخريطة» ← «وسائل الشرح».</div>`;
+  if (k === 'nw') { const md = n.nw === 'f' ? 'f' : n.nw >= 100 ? 'w' : '', sc = nwScope; return `<div class="lkh">عرض العقدة</div>${seg([['', 'تلقائي'], ['f', 'احتواء النص'], ['w', 'عرض حر']], md, 'data-nwm')}${md === 'w' ? `<div class="srow"><label>العرض <b id="nwv">${n.nw}</b></label><input type="range" min="100" max="900" step="10" value="${n.nw}" data-nwr aria-label="عرض العقدة"></div>` : ''}<div class="lkh">يُطبَّق على</div>${seg([['n', 'هذه العقدة'], ['b', 'هذه العقدة وفروعها'], ['a', 'كل العقد']], sc, 'data-nws')}<p class="lk-n">«تلقائي» يعيد العرض المعتاد. الاختيار يشمل النطاق المحدد.</p>`; }
   if (k === 'lb') return `<div class="lkh">شكل بداية السطر في ورقة A4</div><div class="lkseg wrap">${[['', 'حسب الصفحة']].concat(LB_OPT).map(([v, t]) => `<button type="button" data-lbn="${v}" class="${(n.lb || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div><div class="lkn">الاختيار للصفحة كلها في شريط «أدوات الصفحة».</div>`;
   if (k === 'task') return `<div class="sgrp">المهمة</div><div class="srow"><label>الحالة</label>${seg([['', 'بلا'], ['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']], (n.icons || []).find(x => TASK_RE.test(x)) || '', 'data-task')}</div>
   <div class="srow"><label>نسبة الإنجاز</label>${seg([['', 'تُحسب في الأب'], ['1', 'مستقلة عن الأب']], n.nr ? '1' : '', 'data-nr')}</div>
@@ -4100,6 +4102,11 @@ function insertField(code) { // put {{code}} into the title field at the caret (
   const ins = (a && !/\s$/.test(a) ? ' ' : '') + tok + (z && !/^\s/.test(z) ? ' ' : ''); i.value = a + ins + z; const np = (a + ins).length; try { i.setSelectionRange(np, np); } catch (_) {}
   i.dispatchEvent(new Event('input', { bubbles: true })); toast('أُدرج الحقل');
 }
+let nwScope = 'n';
+function nwApply(v) { // v: '' (auto), 'f' (fit) or a width; the scope is this node, its branch, or every node
+  mutate(() => { const f = state.sel && find(state.sel); if (!f) return; const set = n => { if (v === '' || v == null) delete n.nw; else n.nw = v; };
+    if (nwScope === 'a') walk(state.tree, set); else if (nwScope === 'b') walk(f.n, set); else set(f.n); });
+}
 function bindSty() {
   $('#ufIn').addEventListener('change', e => { const t = e.target, f = t.files && t.files[0]; t.value = ''; if (f) ufAdd(f).then(okk => { if (okk) { buildSty(); render(); } }); });
   $('#bSty').onclick = () => togglePanel('shape'); $('#bBrush').onclick = () => { closeMorePop(); closeColorPop(); styTab = 'text'; openSty('shape'); }; $('#bMap').onclick = () => togglePanel('map');
@@ -4116,6 +4123,8 @@ function bindSty() {
     if (q('#stySw')) { if (e.target.matches('input[type=color]')) return; const sw = q('.sw'); if (sw && !sw.classList.contains('custom') && node()) { setColor(parseColorAttr(sw.dataset.c)); buildSty(); } return; }
     if ((b = q('[data-tg]'))) { const k = b.dataset.tg; upd(n => { n.sty = n.sty || {}; if (k === 'b') { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.b === 1 || (n.sty.b == null && te && parseInt(getComputedStyle(te).fontWeight, 10) >= 600); n.sty.b = cur ? 0 : 1; } else if (n.sty[k]) delete n.sty[k]; else n.sty[k] = 1; }); buildSty(); return; }
     if ((b = q('[data-fs]'))) { const d = +b.dataset.fs; upd(n => { n.sty = n.sty || {}; if (!d) delete n.sty.fs; else { const te = nodesEl.querySelector(`[data-id="${CSS.escape(n.id)}"] .t`), cur = n.sty.fs || (te ? Math.round(parseFloat(getComputedStyle(te).fontSize)) : 16) || 16; n.sty.fs = Math.min(120, Math.max(8, cur + d)); } }); buildSty(); return; }
+    if ((b = q('[data-nwm]'))) { const m = b.dataset.nwm, f = state.sel && find(state.sel); nwApply(m === 'f' ? 'f' : m === 'w' ? Math.min(900, Math.max(100, Math.round(((f && f.n.nw >= 100 ? f.n.nw : 0) || (document.querySelector(`[data-id="${CSS.escape(state.sel)}"]`) || {}).offsetWidth || 240) / 10) * 10)) : ''); buildSty(); return; }
+    if ((b = q('[data-nws]'))) { nwScope = b.dataset.nws; buildSty(); return; }
     if ((b = q('[data-lbn]'))) { const v = b.dataset.lbn; upd(n => { if (v) n.lb = v; else delete n.lb; }); buildSty(); return; }
     if ((b = q('[data-lts]'))) { const v = b.dataset.lts; upd(n => { if (v) n.lts = v; else delete n.lts; }); buildSty(); return; }
     if ((b = q('[data-wdn]'))) { const v = b.dataset.wdn; upd(n => { if (v) n.wd = v; else delete n.wd; }); buildSty(); return; }
@@ -4210,6 +4219,7 @@ function bindSty() {
     const t = e.target, n = node();
     if (t.matches('[data-mapq]')) { mapQ = t.value; applyMapQ(); return; }
     if (t.matches('[data-fdate]')) { fldDate = t.value; return; }
+    if (t.matches('[data-nwr]')) { const v = +t.value; $('#nwv').textContent = v; if (nwScope === 'n' && n) { n.nw = v; save(); render(); } else nwApply(v); return; }
     if (t.matches('[data-ftime]')) { fldTime = t.value; return; }
     if (t.matches('[data-ptitle]') && n) { n.text = oneLine(t.value).slice(0, 500); save(); render(); return; }
     if (t.matches('[data-ptime]') && n) { n.time = t.value.slice(0, 80); save(); render(); return; }
@@ -4742,7 +4752,7 @@ function cleanNode(n, d, ctx) {
   if (Array.isArray(n.icons)) { const ic = [...new Set(n.icons.filter(x => typeof x === 'string' && ICO[x]))].slice(0, 6); if (ic.length) o.icons = ic; }
   if (isImg(n.img) && n.img.length <= 220000) { o.img = n.img; o.iw = Math.min(400, Math.max(20, +n.iw || 160)); o.ih = Math.min(400, Math.max(20, +n.ih || 120)); }
   if (n.collapsed === true) o.collapsed = true;
-  if (n.pm === 'w') o.pm = 'w'; if (['o', 'n', 'd', 'k', 'c', 's'].includes(n.lb)) o.lb = n.lb;
+  if (n.pm === 'w') o.pm = 'w'; if (['o', 'n', 'd', 'k', 'c', 's'].includes(n.lb)) o.lb = n.lb; if (n.nw === 'f') o.nw = 'f'; else if (isFinite(n.nw) && n.nw >= 100 && n.nw <= 900) o.nw = Math.round(n.nw);
   if (typeof n.bst === 'string' && n.bst.trim()) { o.bst = n.bst.trim().slice(0, 24); if (STCOL[n.bsc]) o.bsc = n.bsc; } if (BSHAPES[n.bs]) o.bs = n.bs;
   if (n.bp && isFinite(n.bp.x) && isFinite(n.bp.y)) o.bp = { x: Math.max(-6000, Math.min(6000, Math.round(+n.bp.x))), y: Math.max(-6000, Math.min(6000, Math.round(+n.bp.y))) };
   if (n.sty && typeof n.sty === 'object') { // text style of the node
