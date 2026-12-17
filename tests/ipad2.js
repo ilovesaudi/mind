@@ -35,7 +35,7 @@ const A = require('./_acc');
   ok(await p.evaluate(() => !document.querySelector('#ncard').hidden), 'sticky note shows');
   await p.click('[data-ncol="p"]'); await p.waitForTimeout(400);
   t = await tree(); ok(t.children.find(c => c.text === 'الحجوزات').nc === 'p', 'note colour saved');
-  await p.locator('#ncB').tap(); await p.waitForTimeout(300); await p.fill('#ncT', 'ملاحظة معدّلة من البطاقة'); await p.locator('#ncC').tap({ position: { x: 5, y: 5 } }).catch(() => {}); await p.evaluate(() => document.querySelector('#ncT').blur()); await p.waitForTimeout(500);
+  await p.locator('#ncEdit').tap(); await p.waitForTimeout(300); await p.fill('#ncT', 'ملاحظة معدّلة من البطاقة'); await p.locator('#ncC').tap({ position: { x: 5, y: 5 } }).catch(() => {}); await p.evaluate(() => document.querySelector('#ncT').blur()); await p.waitForTimeout(500);
   t = await tree(); ok(t.children.find(c => c.text === 'الحجوزات').note === 'ملاحظة معدّلة من البطاقة', 'note text edited inline');
   await p.screenshot({ path: 'shots/ipad-note.png' });
   console.log(errs.join('\n') || 'no errors'); await b.close();

@@ -748,7 +748,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .ncard::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:20px;margin-left:-37px;background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.15);transform:rotate(1.5deg);border-radius:2px}
 .ncard .nh b,.ncard .nl{color:rgba(59,51,0,.65)}
 .ncard .ib{color:#3b3300}
-.ncard .nb{font-size:17px;line-height:1.8;cursor:text;min-height:30px}
+.ncard .nb{font-size:17px;line-height:1.8;cursor:default;min-height:30px}
 .ncard .nt{width:100%;box-sizing:border-box;border:0;background:rgba(255,255,255,.35);border-radius:8px;padding:6px 8px;font:inherit;font-size:17px;line-height:1.8;color:inherit;resize:none;outline:2px solid rgba(59,51,0,.25)}
 .ncard .ncol{display:flex;gap:10px;margin-top:10px;justify-content:center}
 .ncard .ncd{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:var(--c);box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer;padding:0}
@@ -5536,9 +5536,8 @@ function wire() {
   $('#bColor').onclick = e => { e.stopPropagation(); closeMorePop(); toggleColorPop(); };
   $('#ncX').onclick = () => { endNoteEdit(); noteHide = state.sel; $('#ncard').hidden = true; };
   $('#ncC').addEventListener('click', e => { const b = e.target.closest('[data-ncol]'), f = state.sel && find(state.sel); if (!b || !f) return; mutate(() => { if (b.dataset.ncol === 'y') delete f.n.nc; else f.n.nc = b.dataset.ncol; }); refreshNoteCard(true); });
-  $('#ncB').addEventListener('click', () => beginNoteEdit());
   $('#ncT').addEventListener('blur', () => endNoteEdit());
-  $('#ncEdit').onclick = () => { if (state.sel) { openDetails(state.sel, 'note'); setTimeout(() => { const t = document.querySelector('[data-pnote]'); if (t) t.focus(); }, 380); } };
+  $('#ncEdit').onclick = () => beginNoteEdit(); // the note is read-only; only the pencil opens it for writing
   $('#bMore').onclick = e => { e.stopPropagation(); toggleMorePop(); }; $('#bTools').onclick = e => { e.stopPropagation(); closeColorPop(); closeMorePop(); togglePanel('tools'); };
   $('#aCopy').onclick = () => { closeMorePop(); copyNode(false); }; $('#aCut').onclick = () => { closeMorePop(); copyNode(true); };
   $('#aPaste').onclick = () => { closeMorePop(); pasteNode(); }; $('#aDup').onclick = () => { closeMorePop(); dupNode(); };

@@ -19,7 +19,7 @@ const A = require('./_acc');
   await p.screenshot({path:'shots/n13-card.png'});
   await p.tap('#ncX'); await p.waitForTimeout(200); console.log('closed:', await p.locator('#ncard').isHidden());
   await tap('.tn.lv1:has-text("البحث") .bdg[data-badge="note"]'); await p.waitForTimeout(300); console.log('badge tap reopens:', await p.locator('#ncard').isVisible());
-  await p.tap('#ncEdit'); await p.waitForTimeout(600); console.log('edit opens the note field, focused:', await p.evaluate(()=>document.activeElement.hasAttribute('data-pnote')));
+  await p.tap('#ncEdit'); await p.waitForTimeout(600); console.log('pencil opens the card for writing:', await p.evaluate(()=>document.activeElement.id==='ncT'));
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   // auto-number children of root
   await tap('.tn.lv0'); await p.waitForTimeout(300); await p.tap('#bMap'); await p.waitForTimeout(200); await p.tap('[data-cmd="aNum"]'); await p.waitForTimeout(500);
