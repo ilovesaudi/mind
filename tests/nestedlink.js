@@ -1,0 +1,11 @@
+// A web-link card on a NESTED node (a line inside a step) shows its picture and footer, in every outline-style template.
+const { chromium } = require('playwright'); const fs = require('fs'); let bad = 0;
+(async () => { const b = await chromium.launch(); const img = 'data:image/png;base64,' + fs.readFileSync('/tmp/img.b64', 'utf8').trim(); const errs = [];
+  const html = fs.readFileSync(require('path').resolve(__dirname, '../src/zakerati.html')); const srv = require('http').createServer((q, r) => { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(html); }).listen(0); const url = 'http://127.0.0.1:' + srv.address().port + '/';
+  for (const t of ['cork', 'board', 'kanban', 'calendar', 'week', 'quad', 'cards3', 'tchart', 'vert', 'radial']) {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
+    await ctx.addInitScript(([t, img]) => localStorage.setItem('zakerati.v2.local', JSON.stringify({ maps: { m1: { id: 'm1', title: 'ع', template: t, palette: 'default', folder: '', tags: [], updatedAt: Date.now(), ct: Date.now(), dirty: false, synced: false, tree: { id: 'root', text: 'جذر', time: '', desc: '', children: [{ id: 'p', text: 'المصادر', time: '', desc: '', children: [{ id: 'c1', text: 'فرع جديد', time: '', desc: '', children: [] }, { id: 'c2', text: 'تطبيق الأذان', time: '', desc: '', children: [], link: 'https://adhan.qatif.link/', lt: 'w', lm: 'm', lki: img, lkt: 'تطبيق الأذان' }] }] } } }, current: 'm1', tomb: [], trash: [], folders: [], foldersT: 0, metaDirty: false })), [t, img]);
+    const p = await ctx.newPage(); p.on('pageerror', e => errs.push(t + ': ' + e.message)); await p.goto(url + '#edit'); await p.waitForTimeout(1800);
+    const r = await p.evaluate(() => { const n = document.querySelector('[data-id="c2"]'); const q = e => !!e && e.checkVisibility() && e.getBoundingClientRect().width > 8; return n ? { img: q(n.querySelector('.lci')), foot: q(n.querySelector('.lcf')) } : null; });
+    const ok = r && r.img && r.foot; if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + t + ' ' + JSON.stringify(r)); await p.screenshot({ path: 'shots/nested_cal.png' }); await ctx.close(); }
+  console.log(errs.join('\n') || 'no errors'); srv.close(); await b.close(); process.exit(bad || errs.length ? 1 : 0); })();

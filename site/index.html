@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="95f576a8">
-<meta name="app-built" content="2026-12-14">
-<meta name="app-version" content="127">
+<meta name="app-build" content="0ea41c4b">
+<meta name="app-built" content="2026-12-23">
+<meta name="app-version" content="128">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -523,6 +523,7 @@ a.bdg:hover{background:rgba(127,127,127,.28)}
 .otg{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border:1.5px solid var(--c,var(--muted));border-radius:999px;background:var(--surface);color:var(--ink);font:600 12px var(--font);cursor:pointer;flex:none;margin-inline-start:6px;box-sizing:border-box}
 .outl>.otg{margin:0 0 4px}
 .orow{flex-wrap:wrap;display:flex;align-items:center;gap:6px;padding:3px 6px 3px 2px;border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none;white-space:normal}
+.orow.has-lc .bdg[data-badge="link"]{display:none}.cev .orc,.orow .orc{flex:0 0 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-inline-start:13px;line-height:1.4}.orow .orc .lci.l{flex:0 0 100%}.orow .orc .lci.m,.orow .orc .lci.x{float:none;margin:0}
 .orow::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--c,var(--muted))}
 .orow .t{display:block;overflow-wrap:anywhere}
 .okids{margin-inline-start:7px;padding-inline-start:10px;border-inline-start:2px solid color-mix(in srgb,var(--c,var(--muted)) 50%,transparent)}
@@ -1768,7 +1769,8 @@ function rowsHtml(list, d) {
   return list.map(k => {
     const kids = kidsOf(k), st = k.color != null ? ` style="--c:${cv(k.color)}"` : '';
     const tg = k.children.length ? `<button class="otg" data-toggle="${k.id}" aria-label="${k.collapsed ? 'توسيع' : 'طيّ'}">${k.collapsed ? countAll(k) : '−'}</button>` : '';
-    return `<div class="orow"${st} data-id="${k.id}" data-d="${d}">${miniImg(k, 22)}${iconsHtml(k)}<span class="t" data-title="${k.id}"${stAttr(k)}>${txtHtml(k)}</span>${badgesHtml(k, false)}${tg}${inlCo(k)}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
+    const lc = lkFoot(k), lt = lc ? lkTop(k) : '', card = lc ? `<div class="orc">${lt}${lc}</div>` : ''; // a web-link card under its line, as on a first-level node
+    return `<div class="orow${lc ? ' has-lc' : ''}"${st} data-id="${k.id}" data-d="${d}">${miniImg(k, 22)}${iconsHtml(k)}<span class="t" data-title="${k.id}"${stAttr(k)}>${txtHtml(k)}</span>${badgesHtml(k, false)}${tg}${inlCo(k)}${card}</div>` + (kids.length ? `<div class="okids"${st}>${rowsHtml(kids, d + 1)}</div>` : '');
   }).join('');
 }
 function deepHtml(n, inv) { // every level below a step, as a nested list
@@ -3172,7 +3174,7 @@ function layoutCalendar() {
   const pages = (fp ? [viewRoot] : kidsOf(root)).map((n, i) => {
     const ci = n.color != null ? n.color : (fp ? Math.max(0, state.tree.children.indexOf(n)) % 6 : i % 6), he = treeNode(n, 1, ci, 'x'); he.classList.add('chead');
     const es = kidsOf(n).map(k => {
-      const kc = k.color != null ? k.color : ci, e = part('cev', k.id, `<div class="crow">${k.time ? `<span class="cday">${esc(k.time)}</span>` : ''}${tSpan(k)}</div>` + deepHtml(k));
+      const kc = k.color != null ? k.color : ci, e = part('cev', k.id, `<div class="crow">${k.time ? `<span class="cday">${esc(k.time)}</span>` : ''}${tSpan(k)}</div>` + (lkFoot(k) ? `<div class="orc">${lkTop(k)}${lkFoot(k)}</div>` : '') + deepHtml(k));
       e.style.setProperty('--c', cv(kc)); e.style.setProperty('--on-c', onc(kc)); all.push(e); return { k, e };
     });
     all.push(he); return { n, ci, he, es };
