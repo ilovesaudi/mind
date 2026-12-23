@@ -109,18 +109,24 @@ w('manifest.webmanifest', json.dumps({
 w('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#0F1115"/><g transform="translate(50 50) scale(1) translate(-50 -50)"><path d="M50 50L50 15" stroke="#EA5F25" stroke-width="5.5" stroke-linecap="round"/><circle cx="50" cy="15" r="8.5" fill="#EA5F25"/><path d="M50 50L85 38" stroke="#F5A80B" stroke-width="5.5" stroke-linecap="round"/><circle cx="85" cy="38" r="8.5" fill="#F5A80B"/><path d="M50 50L72 82" stroke="#13A3A5" stroke-width="5.5" stroke-linecap="round"/><circle cx="72" cy="82" r="8.5" fill="#13A3A5"/><path d="M50 50L28 82" stroke="#5B8CFF" stroke-width="5.5" stroke-linecap="round"/><circle cx="28" cy="82" r="8.5" fill="#5B8CFF"/><path d="M50 50L15 38" stroke="#D93C79" stroke-width="5.5" stroke-linecap="round"/><circle cx="15" cy="38" r="8.5" fill="#D93C79"/><circle cx="50" cy="50" r="23" fill="#fff"/><path d="M39 59V41L50 53L61 41V59" stroke="#0F1115" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>\n')
 w('robots.txt', f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
 w('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{DOMAIN}/</loc></url><url><loc>{DOMAIN}/privacy.html</loc></url><url><loc>{DOMAIN}/terms.html</loc></url></urlset>\n')
-if os.environ.get('CF_HEADERS'):  # only for Cloudflare Pages; nginx sets headers in security.conf
-  w('_headers', """/*
+# Cloudflare Pages headers (nginx ignores this file and keeps using security.conf). Keep the CSP identical to security.conf.
+w('_headers', """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://s.qatif.link; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://www.google.com; font-src 'self' data:; connect-src 'self' https://s.qatif.link https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com; frame-src https://www.youtube-nocookie.com https://accounts.google.com https://*.firebaseapp.com https://content.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Cache-Control: public, max-age=3600
 /index.html
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
+/*.png
+  Cache-Control: public, max-age=604800
+/*.svg
+  Cache-Control: public, max-age=604800
 """)
 
 PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} — ذاكرتي</title><link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
