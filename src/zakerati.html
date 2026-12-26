@@ -2532,7 +2532,7 @@ function tabSet(id) { const m = tabMemo(); m[lib.current] = id; try { localStora
 function layoutTabs() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); tabIds = new Set(kids.map(k => k.id));
   const sel = tabSelOf(kids), act = kids.find(k => k.id === sel) || null, nfk = mst().nf, nff = nfk && FONTS[nfk] && FONTS[nfk][1], G = 26, PAD = 28, B = 16;
-  const board = part('corkbd' + (mst().pb ? ' ' + mst().pb : ''), '', ''), bar = part('tfbar', '', ''); all.push(bar, title);
+  const board = part('corkbd bgb' + (mst().pb ? ' ' + mst().pb : ''), '', ''), bar = part('tfbar', '', ''); // «bgb»: the board is placed under the relations layer and swept at every render all.push(bar, title);
   const tabs = kids.map((n, i) => { const e = part('ftab' + (n.id === sel ? ' on' : ''), n.id, tSpan(n, true) + `<small>${n.children.length}</small>`); const c = n.color != null ? n.color : i % 6; e.style.setProperty('--c', cv(c)); all.push(e); return e; });
   const roll = part('tfroll', '__tabroll', act ? '⌃' : '⌄'); all.push(roll);
   const items = act ? kidsOf(act) : [], notes = items.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; if (nff) e.style.fontFamily = nff; all.push(e); return e; });

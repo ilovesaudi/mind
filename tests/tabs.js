@@ -22,6 +22,8 @@ const { chromium } = require('playwright');
   await p.screenshot({ path: 'shots/tabs_real.png' });
   await p.click('[data-id="t1"]'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => { const l = document.querySelector('.relp'); if (!l) return false; const q = l.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, top = document.elementFromPoint(x, y); const board = document.querySelector('.corkbd'); return !!board && !(board.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_PRECEDING) ; }), 'the relation line is drawn above the board');
+  await p.click('[data-id="t2"]'); await p.waitForTimeout(300); await p.click('[data-id="t1"]'); await p.waitForTimeout(300); await p.click('[data-id="t2"]'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.querySelectorAll('.corkbd').length) === 1, 'only one board after switching tabs several times');
   await p.screenshot({ path: 'shots/tabs_rel.png' });
   console.log(errs.join('\n') || 'no errors'); srv.close(); await b.close(); process.exit(bad || errs.length ? 1 : 0);
 })();
