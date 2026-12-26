@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="1469b6e3">
+<meta name="app-build" content="73b67d16">
 <meta name="app-built" content="2026-12-26">
-<meta name="app-version" content="131">
+<meta name="app-version" content="132">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -2567,7 +2567,7 @@ function tabSet(id) { const m = tabMemo(); m[lib.current] = id; try { localStora
 function layoutTabs() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); tabIds = new Set(kids.map(k => k.id));
   const sel = tabSelOf(kids), act = kids.find(k => k.id === sel) || null, nfk = mst().nf, nff = nfk && FONTS[nfk] && FONTS[nfk][1], G = 26, PAD = 28, B = 16;
-  const board = part('corkbd bgb' + (mst().pb ? ' ' + mst().pb : ''), '', ''), bar = part('tfbar', '', ''); // «bgb»: the board is placed under the relations layer and swept at every render all.push(bar, title);
+  const board = part('corkbd bgb' + (mst().pb ? ' ' + mst().pb : ''), '', ''), bar = part('tfbar', '', ''); all.push(bar, title); // «bgb»: the board sits under the relations layer and is swept at every render
   const tabs = kids.map((n, i) => { const e = part('ftab' + (n.id === sel ? ' on' : ''), n.id, tSpan(n, true) + `<small>${n.children.length}</small>`); const c = n.color != null ? n.color : i % 6; e.style.setProperty('--c', cv(c)); all.push(e); return e; });
   const roll = part('tfroll', '__tabroll', act ? '⌃' : '⌄'); all.push(roll);
   const items = act ? kidsOf(act) : [], notes = items.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; if (nff) e.style.fontFamily = nff; all.push(e); return e; });
