@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0F1115">
-<meta name="app-build" content="0ea41c4b">
+<meta name="app-build" content="816cd5fc">
 <meta name="app-built" content="2026-12-23">
-<meta name="app-version" content="128">
+<meta name="app-version" content="129">
 <meta name="description" content="ذاكرتي: تطبيق عربي للخرائط الذهنية بأكثر من 50 قالباً، يعمل على الآيباد والجوال والحاسوب، ويستورد ملفات XMind.">
 <meta property="og:title" content="ذاكرتي — خرائط ذهنية">
 <meta property="og:description" content="خرائط ذهنية عربية بقوالب كثيرة، تعمل على الآيباد والجوال والحاسوب.">
@@ -1053,6 +1053,11 @@ button.hm-tile-btn{all:unset;display:block;cursor:pointer;min-width:0}
 .faqa{border-top:1px solid var(--line);padding:8px 20px 16px;font-size:17px;line-height:1.9;font-weight:500}
 .faqa .outl,.faqa .okids{font-size:inherit}.faqa .orow{padding:5px 4px}.faqd{margin:6px 0 4px;color:var(--ink)}
 .faqn{border:0;background:transparent;font-weight:500;color:var(--muted);font-size:14px}
+.tfbar{box-sizing:border-box;background:rgba(32,22,12,.62);border-radius:10px 10px 0 0;pointer-events:none}.corkbd.g~.tfbar,.tfbar.g{background:rgba(0,0,0,.38)}
+.ftab{box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:11px;padding:8px 16px;font-size:15px;font-weight:700;white-space:nowrap;color:#fff;background:rgba(255,255,255,.1);border-bottom:3px solid var(--c,transparent);cursor:pointer}
+.ftab small{background:rgba(255,255,255,.24);border-radius:9px;padding:0 7px;font-size:11.5px;font-weight:700}
+.ftab.on{background:rgba(255,255,255,.96);color:#2a1d0c}.ftab.on small{background:rgba(42,29,12,.1)}.ftab.sel:not(.on){outline:2px solid var(--accent);outline-offset:1px}
+.tfroll{box-sizing:border-box;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer}
 .faqtab{box-sizing:border-box;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 18px;font-size:15px;font-weight:700;white-space:nowrap}
 .faqtab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.faqtab.sel:not(.on){outline:2px solid var(--accent);outline-offset:1px}
 .faqsec{font-size:17px;font-weight:800;color:var(--muted);padding:4px 6px;white-space:nowrap}
@@ -2554,6 +2559,35 @@ function layoutFaq() {
   seq.forEach(it => { if (it.k === 'h') y += 8; put(C, it.e, 0, y + it.e._h / 2); y += it.e._h + (it.k === 'h' ? 8 : 12); });
   return C;
 }
+/* tabs: each first-level node is a tab on a strip; the tab pressed shows its ideas as sticky notes, pressing the open tab rolls everything up */
+let tabIds = new Set();
+const tabMemo = () => { try { return JSON.parse(localStorage.getItem('zakerati.tabsel') || '{}') || {}; } catch (_) { return {}; } };
+function tabSelOf(kids) { const v = tabMemo()[lib.current]; if (v === '') return ''; return kids.some(k => k.id === v) ? v : (kids[0] ? kids[0].id : ''); }
+function tabSet(id) { const m = tabMemo(); m[lib.current] = id; try { localStorage.setItem('zakerati.tabsel', JSON.stringify(m)); } catch (_) {} }
+function layoutTabs() {
+  const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); tabIds = new Set(kids.map(k => k.id));
+  const sel = tabSelOf(kids), act = kids.find(k => k.id === sel) || null, nfk = mst().nf, nff = nfk && FONTS[nfk] && FONTS[nfk][1], G = 26, PAD = 28, B = 16;
+  const board = part('corkbd' + (mst().pb ? ' ' + mst().pb : ''), '', ''), bar = part('tfbar', '', ''); all.push(board, bar, title);
+  const tabs = kids.map((n, i) => { const e = part('ftab' + (n.id === sel ? ' on' : ''), n.id, tSpan(n, true) + `<small>${n.children.length}</small>`); const c = n.color != null ? n.color : i % 6; e.style.setProperty('--c', cv(c)); all.push(e); return e; });
+  const roll = part('tfroll', '__tabroll', act ? '⌃' : '⌄'); all.push(roll);
+  const items = act ? kidsOf(act) : [], notes = items.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; if (nff) e.style.fontFamily = nff; all.push(e); return e; });
+  const hint = act && !items.length ? decorEl('أضف أفكاراً كفروع لهذا اللسان', 'faqn') : null; if (hint) all.push(hint);
+  mountAll(all);
+  const Wc = Math.max(200, ...notes.map(e => e._w)), cols = Math.max(1, Math.min(3, notes.length)), bodyW = cols * Wc + (cols - 1) * G;
+  const tabsW = tabs.reduce((a, t) => a + t._w + 8, 0) + roll._w + 24, BW = Math.max(bodyW + 2 * PAD + 2 * B, Math.min(tabsW + 2 * B, 1400), 520), rowsW = BW - 2 * B - roll._w - 28;
+  let rows = [[]], rw = 0; tabs.forEach(t => { if (rw + t._w > rowsW && rows[rows.length - 1].length) { rows.push([]); rw = 0; } rows[rows.length - 1].push(t); rw += t._w + 8; });
+  const th = Math.max(...tabs.map(t => t._h), 38), BAR = rows.length * (th + 8) + 10;
+  const colH = new Array(cols).fill(0), pos = notes.map(e => { let c = 0; for (let k = 1; k < cols; k++) if (colH[k] < colH[c] - 1) c = k; const h = Math.max(110, e._h), y = colH[c]; colH[c] += h + G; return { e, c, y, h }; });
+  const bodyH = act ? (notes.length ? Math.max(...colH) - G : (hint ? hint._h : 0)) + 2 * PAD : 0, BH = B + BAR + bodyH + B;
+  let y = 0; put(C, title, 0, y + title._h / 2); y += title._h + 14;
+  board.style.width = BW + 'px'; board.style.height = BH + 'px'; board._w = BW; board._h = BH; put(C, board, 0, y + BH / 2);
+  bar.style.width = (BW - 2 * B) + 'px'; bar.style.height = BAR + 'px'; bar._w = BW - 2 * B; bar._h = BAR; put(C, bar, 0, y + B + BAR / 2);
+  rows.forEach((r, ri) => { let x = BW / 2 - B - 12; r.forEach(t => { put(C, t, x - t._w / 2, y + B + 5 + ri * (th + 8) + th / 2 + 4); x -= t._w + 8; }); });
+  put(C, roll, -BW / 2 + B + 12 + roll._w / 2, y + B + BAR / 2);
+  const cx0 = bodyW / 2 - Wc / 2; pos.forEach(p => put(C, p.e, cx0 - p.c * (Wc + G), y + B + BAR + PAD + p.y + p.h / 2));
+  if (hint) put(C, hint, 0, y + B + BAR + PAD + hint._h / 2);
+  return C;
+}
 function layoutTreemap() {
   const C = ctxNew(), root = rootNode(), all = [], kids = kidsOf(root), title = titleEl(root); all.push(title);
   const W0 = 1000, H0 = 640, items = kids.map((n, i) => ({ n, w: 1 + countAll(n), ci: n.color != null ? n.color : i % 6, i })).sort((a, b) => b.w - a.w), R = [];
@@ -3369,6 +3403,7 @@ const TEMPLATES = {
   tlscale: { group: 'horizontal', name: 'خط زمني بمقياس زمني', tl: true, layout: layoutTlScale, thumb: `<path d="M6 40H114" stroke-width="2.6"/><path d="M104 36v8M74 36v8M44 36v8M20 36v8"/><path d="M98 40V22M62 40V58M30 40V16"/><rect x="82" y="10" width="30" height="12" rx="4"/><rect x="46" y="58" width="30" height="12" rx="4"/><rect x="14" y="4" width="30" height="12" rx="4"/>` },
   stepper: { group: 'horizontal', name: 'مسار التقدّم', tl: true, layout: layoutStepper, thumb: `<path d="M20 34H100" stroke-width="4" opacity=".35"/><path d="M60 34H100" stroke-width="4"/><circle cx="100" cy="34" r="9" fill="currentColor" fill-opacity=".3"/><path d="M96 34l3 3 5-6"/><circle cx="60" cy="34" r="9"/><path d="M60 25a9 9 0 0 1 0 18Z" fill="currentColor" fill-opacity=".5"/><circle cx="20" cy="34" r="9"/><path d="M84 52H116M44 52H76M6 52H34" stroke-width="3"/>` },
   cork: { group: 'plan', name: 'لوح الملاحظات اللاصقة', layout: layoutCork, thumb: `<rect x="5" y="5" width="110" height="70" rx="6" stroke-width="3"/><rect x="14" y="14" width="26" height="24" rx="2" fill="currentColor" fill-opacity=".25" transform="rotate(-4 27 26)"/><rect x="48" y="12" width="26" height="22" rx="2" fill="currentColor" fill-opacity=".15" transform="rotate(3 61 23)"/><rect x="82" y="16" width="26" height="26" rx="2" fill="currentColor" fill-opacity=".25" transform="rotate(-2 95 29)"/><rect x="18" y="44" width="28" height="24" rx="2" fill="currentColor" fill-opacity=".15" transform="rotate(3 32 56)"/><rect x="56" y="46" width="26" height="22" rx="2" fill="currentColor" fill-opacity=".25" transform="rotate(-3 69 57)"/><circle cx="27" cy="16" r="2.4" fill="currentColor"/><circle cx="61" cy="14" r="2.4" fill="currentColor"/><circle cx="95" cy="18" r="2.4" fill="currentColor"/>` },
+  tabs: { group: 'plan', name: 'الألسنة (أسوار منطوية)', layout: layoutTabs, thumb: `<rect x="5" y="6" width="110" height="68" rx="6" stroke-width="3"/><rect x="10" y="11" width="28" height="10" rx="3" fill="currentColor" fill-opacity=".4"/><rect x="42" y="11" width="26" height="10" rx="3" fill="currentColor" fill-opacity=".15"/><rect x="72" y="11" width="26" height="10" rx="3" fill="currentColor" fill-opacity=".15"/><rect x="14" y="30" width="28" height="18" rx="2" fill="currentColor" fill-opacity=".25" transform="rotate(-3 28 39)"/><rect x="48" y="30" width="28" height="18" rx="2" fill="currentColor" fill-opacity=".18" transform="rotate(2 62 39)"/><rect x="82" y="30" width="28" height="18" rx="2" fill="currentColor" fill-opacity=".25" transform="rotate(-2 96 39)"/><rect x="30" y="54" width="28" height="15" rx="2" fill="currentColor" fill-opacity=".18"/>` },
   board: { group: 'plan', name: 'الأفكار المترابطة (لوحة المحقق)', layout: layoutBoard, thumb: `<rect x="6" y="4" width="108" height="72" rx="6" stroke-width="3"/><rect x="44" y="30" width="32" height="20" rx="2" fill="currentColor" fill-opacity=".3"/><rect x="14" y="12" width="26" height="18" rx="2" fill="currentColor" fill-opacity=".18"/><rect x="80" y="12" width="26" height="18" rx="2" fill="currentColor" fill-opacity=".18"/><rect x="14" y="52" width="26" height="18" rx="2" fill="currentColor" fill-opacity=".18"/><rect x="80" y="52" width="26" height="18" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M60 30L27 21M60 30L93 21M60 50L27 61M60 50L93 61" stroke="#C92A2A" stroke-width="2"/>` },
   grid: { group: 'plan', name: 'شبكة الصناديق (دفتر مربّع)', layout: layoutGrid, thumb: `<rect x="86" y="6" width="26" height="18" rx="2"/><rect x="57" y="6" width="26" height="18" rx="2" fill="currentColor" fill-opacity=".25"/><rect x="28" y="6" width="26" height="18" rx="2"/><rect x="86" y="28" width="26" height="18" rx="2"/><rect x="57" y="28" width="26" height="18" rx="2"/><rect x="28" y="28" width="26" height="18" rx="2" fill="currentColor" fill-opacity=".25"/><rect x="86" y="50" width="26" height="18" rx="2" stroke-dasharray="3 3"/><rect x="57" y="50" width="26" height="18" rx="2" stroke-dasharray="3 3"/><rect x="28" y="50" width="26" height="18" rx="2" stroke-dasharray="3 3"/><rect x="8" y="6" width="17" height="18" rx="2" stroke-dasharray="3 3"/><rect x="8" y="28" width="17" height="18" rx="2"/><rect x="8" y="50" width="17" height="18" rx="2" stroke-dasharray="3 3"/>` },
   quad: { group: 'diagram', name: 'أربعة أرباع (SWOT)', levels: 2, layout: () => layoutBoards(2, 'plain'), thumb: `<rect x="62" y="6" width="50" height="32" rx="5"/><rect x="8" y="6" width="50" height="32" rx="5"/><rect x="62" y="42" width="50" height="32" rx="5"/><rect x="8" y="42" width="50" height="32" rx="5"/><path d="M68 14h28M14 14h28M68 50h28M14 50h28" stroke-width="3"/><path d="M68 22h38M68 28h30M14 22h38M14 28h30M68 58h38M14 58h38M68 64h30M14 64h30"/>` },
@@ -3427,6 +3462,7 @@ function zoomAt(cx, cy, f) {
   view.k = k; view.x = px - wx * k; view.y = py - wy * k; applyView(); userMoved = true;
 }
 function reveal(id) {
+  if (state.template === 'tabs' && layout && !layout.bounds[id]) { const sc = kidsOf(rootNode()).find(x => find2(x, id)); if (sc && tabSelOf(kidsOf(rootNode())) !== sc.id) { tabSet(sc.id); render(); } }
   if (state.template === 'faq' && faqSel && layout && !layout.bounds[id]) { const sc = state.tree.children.find(x => faqTabs.has(x.id) && find2(x, id)); if (sc && sc.id !== faqSel) { faqSel = sc.id; render(); } }
   const b = layout && layout.bounds[id]; if (!b) return;
   const r = vp.getBoundingClientRect(), k = view.k;
@@ -4092,7 +4128,8 @@ function styMap(m) {
   const fl = m.fl || [100, 100, 100, 100], sl = (k, v, t) => `<div class="srow"><label>${t}</label><input type="range" min="50" max="${k === 'g' ? 200 : 250}" step="5" value="${v}" data-fz="${k}" aria-label="${t}"><span class="sval">${v}%</span></div>`;
   const tpl = state.template, tplT = { grid: 'شبكة الصناديق', board: 'لوحة الأفكار المترابطة', cork: 'لوح الملاحظات' }[tpl], tplB = `${state.template === 'grid' ? `<div class="sgrp">شبكة الصناديق</div><div class="srow"><label>عدد الأعمدة</label>${seg([['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7']], String(m.gc || 5), 'data-gc')}</div><div class="srow"><label>أقل عدد صفوف</label>${seg([['', 'تلقائي'], ['4', '4'], ['6', '6'], ['8', '8'], ['10', '10']], String(m.gr || ''), 'data-gr')}</div><div class="srow"><label>صفحة A4</label>${seg([['', 'بلا'], ['l', 'عرضية'], ['p', 'طولية']], m.po || '', 'data-po')}</div>` : ''}
   ${state.template === 'board' ? `<div class="sgrp">لوحة الأفكار المترابطة</div><div class="srow"><label>لون الورق</label>${seg([['', 'متنوع']].concat(Object.keys(PAPERS).map(k => [k, PAPERS[k][0]])), m.pc || '', 'data-pc')}</div><div class="srow"><label>مكان البطاقات</label><button type="button" class="cact" data-bpreset>إعادة الترتيب تلقائياً</button></div><div class="sdesc">اسحب أي بطاقة (اضغط عليها قليلاً ثم حرّكها) لتضعها حيث تريد، ويُحفظ مكانها. لتلوين بطاقة واحدة اختر لون العقدة نفسها. وللربط بين فكرتين أضف «علاقة بين عقدتين» فتظهر خيطاً بملصق.</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div>` : ''}
-  ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}`;
+  ${state.template === 'cork' ? `<div class="sgrp">لوح الملاحظات</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}
+  ${state.template === 'tabs' ? `<div class="sgrp">الألسنة</div><div class="srow"><label>لون اللوح</label>${seg([['', 'فلين'], ['g', 'سبورة خضراء'], ['k', 'سبورة سوداء'], ['w', 'أبيض']], m.pb || '', 'data-pb')}</div><div class="srow"><label>خط الأوراق</label>${fontSel(m.nf, 'data-mnf', 'كخط الخريطة')}</div><div class="srow"><label>اتجاه اللوح</label>${seg([['', 'حسب المحتوى'], ['l', 'عرضي (A4)'], ['p', 'طولي (A4)']], m.po || '', 'data-po')}</div>` : ''}`;
   const lsL = { '': 'كما القالب', curve: 'منحنٍ', elbow: 'زاوية', straight: 'مستقيم' }[m.ls || ''], ldL = { '': 'متصل', dash: 'متقطع', dot: 'منقط' }[m.ld || ''];
   const fnm = m.ff && FONTS[m.ff] ? FONTS[m.ff][0] : 'الافتراضي', cmL = { '': 'دائماً', s: 'عند التحديد', h: 'مخفية' }[m.cm || ''], plL = { '': 'المركز', 1: 'الفروع الرئيسية', 2: 'المستوى 2', 3: 'المستوى 3' }[m.pl || ''];
   const cmds = [['aFind', 'بحث', 'search', 'بحث'], ['aText', 'تحرير كنص', 'list', 'تحرير نص'], ['aNum', 'ترقيم الفروع', 'list', 'ترقيم'], ['aNumOff', 'إزالة الترقيم', 'x', 'ترقيم'], ['bFull', 'ملء الشاشة', 'fs', 'شاشة كاملة']];
@@ -4738,6 +4775,8 @@ function bindTk(c) {
 }
 function handleTap(t) {
   if (LKMOVE) { const from = LKMOVE; LKMOVE = null; $('#toast').classList.remove('on'); if (t.id && t.id !== from && !t.tg) moveLink(from, t.id); else toast('أُلغي نقل الرابط'); return; }
+  if (state.template === 'tabs' && t.id === '__tabroll') { const k = kidsOf(rootNode()), cur = tabSelOf(k); tabSet(cur ? '' : (k[0] ? k[0].id : '')); render(); return; }
+  if (state.template === 'tabs' && t.id && tabIds.has(t.id)) { const k = kidsOf(rootNode()), cur = tabSelOf(k); tabSet(cur === t.id ? '' : t.id); render(); }
   if (state.template === 'faq') { if (t.id === '__faqall') { if (faqSel) { faqSel = ''; render(); } return; } if (t.id && faqTabs.has(t.id) && faqSel !== t.id) { faqSel = t.id; render(); } }
   if (t.badge === 'lkcopy' && t.id) { copyLink(t.id); return; }
   if (t.badge === 'lkref' && t.id) { lkFetch(t.id); return; }
