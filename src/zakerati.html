@@ -2537,13 +2537,14 @@ function layoutTabs() {
   const roll = part('tfroll', '__tabroll', act ? '⌃' : '⌄'); all.push(roll);
   const items = act ? kidsOf(act) : [], notes = items.map((n, i) => { const e = lblEl(n, { time: true }); e.classList.add('stk'); e.style.setProperty('--sbg', n.color != null ? `color-mix(in srgb, ${cv(n.color)} 32%, #fff)` : PASTEL[i % 6]); e.style.setProperty('--pin', PINS[(i * 5 + 1) % 6]); e.style.transform = `rotate(${TILT[i % TILT.length]}deg)`; if (nff) e.style.fontFamily = nff; all.push(e); return e; });
   const hint = act && !items.length ? decorEl('أضف أفكاراً كفروع لهذا اللسان', 'faqn') : null; if (hint) all.push(hint);
-  mountAll(all); worldEl.insertBefore(board, linksEl); board._w = 0; board._h = 0; // the board sits under the relations layer, so arrows and labels show above it
-  const Wc = Math.max(200, ...notes.map(e => e._w)), cols = Math.max(1, Math.min(3, notes.length)), bodyW = cols * Wc + (cols - 1) * G;
-  const tabsW = tabs.reduce((a, t) => a + t._w + 8, 0) + roll._w + 24, BW = Math.max(bodyW + 2 * PAD + 2 * B, Math.min(tabsW + 2 * B, 1400), 520), rowsW = BW - 2 * B - roll._w - 28;
+  const ghosts = act ? kids.filter(k => k !== act).map(k => kidsOf(k).map(n => { const e = lblEl(n, { time: true }); e.classList.add('stk'); all.push(e); return e; })) : []; // the other tabs are measured too, so the board keeps the size of the biggest tab and does not jump
+  mountAll(all); ghosts.forEach(g => g.forEach(e => e.remove())); worldEl.insertBefore(board, linksEl); board._w = 0; board._h = 0; // the board sits under the relations layer, so arrows and labels show above it
+  const flowOf = list => { const Wc = Math.max(200, ...list.map(e => e._w)), cols = Math.max(1, Math.min(3, list.length)), colH = new Array(cols).fill(0), pos = list.map(e => { let c = 0; for (let k = 1; k < cols; k++) if (colH[k] < colH[c] - 1) c = k; const h = Math.max(110, e._h), y = colH[c]; colH[c] += h + G; return { e, c, y, h }; }); return { Wc, cols, bodyW: cols * Wc + (cols - 1) * G, bodyH: list.length ? Math.max(...colH) - G : 40, pos }; };
+  const F = flowOf(notes), Wc = F.Wc, cols = F.cols, bodyW = F.bodyW, allF = [F].concat(ghosts.map(flowOf)), maxBodyW = Math.max(...allF.map(f => f.bodyW)), maxBodyH = Math.max(...allF.map(f => f.bodyH));
+  const tabsW = tabs.reduce((a, t) => a + t._w + 8, 0) + roll._w + 24, BW = Math.max(maxBodyW + 2 * PAD + 2 * B, Math.min(tabsW + 2 * B, 1400), 520), rowsW = BW - 2 * B - roll._w - 28;
   let rows = [[]], rw = 0; tabs.forEach(t => { if (rw + t._w > rowsW && rows[rows.length - 1].length) { rows.push([]); rw = 0; } rows[rows.length - 1].push(t); rw += t._w + 8; });
   const th = Math.max(...tabs.map(t => t._h), 38), BAR = rows.length * (th + 8) + 10;
-  const colH = new Array(cols).fill(0), pos = notes.map(e => { let c = 0; for (let k = 1; k < cols; k++) if (colH[k] < colH[c] - 1) c = k; const h = Math.max(110, e._h), y = colH[c]; colH[c] += h + G; return { e, c, y, h }; });
-  const bodyH = act ? (notes.length ? Math.max(...colH) - G : (hint ? hint._h : 0)) + 2 * PAD : 0, BH = B + BAR + bodyH + B;
+  const pos = F.pos, bodyH = act ? maxBodyH + 2 * PAD : 0, BH = B + BAR + bodyH + B;
   let y = 0; put(C, title, 0, y + title._h / 2); y += title._h + 14;
   board.style.width = BW + 'px'; board.style.height = BH + 'px'; board._w = BW; board._h = BH; put(C, board, 0, y + BH / 2);
   bar.style.width = (BW - 2 * B) + 'px'; bar.style.height = BAR + 'px'; bar._w = BW - 2 * B; bar._h = BAR; put(C, bar, 0, y + B + BAR / 2);
